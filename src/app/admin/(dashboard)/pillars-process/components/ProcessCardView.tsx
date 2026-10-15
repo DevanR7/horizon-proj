@@ -1,0 +1,193 @@
+"use client";
+
+import React from "react";
+import { Edit2, Trash2, Copy, Eye, CheckCircle2, Milestone } from "lucide-react";
+import { Button, Tooltip } from "@/components/ui";
+import { useLanguage } from "@/context/LanguageContext";
+import { StepItem } from "../types";
+import { renderPillarOrStepIcon } from "./iconMap";
+
+interface ProcessCardViewProps {
+  steps: StepItem[];
+  onEdit: (item: StepItem) => void;
+  onDelete: (item: StepItem) => void;
+  onPreview: (item: StepItem) => void;
+  onDuplicate: (item: StepItem) => void;
+  isPending: boolean;
+}
+
+export function ProcessCardView({
+  steps,
+  onEdit,
+  onDelete,
+  onPreview,
+  onDuplicate,
+  isPending,
+}: ProcessCardViewProps) {
+  const { t, language } = useLanguage();
+  const sDict = t.admin.pillarsProcess;
+  const getPhaseColorClasses = (index: number) => {
+    const colors = [
+      "text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20",
+      "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20",
+      "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
+      "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+    ];
+    return colors[index % colors.length];
+  };
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {steps.map((s, idx) => (
+        <div
+          key={s.id}
+          className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/40 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+        >
+          <div>
+            {/* Header: Step Number, Phase, Icon, Actions */}
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                <div
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center border font-geist text-xl font-black tracking-tight shadow-xs ${getPhaseColorClasses(
+                    idx
+                  )}`}
+                >
+                  {s.stepNumber}
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="font-geist font-semibold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/60">
+                      {language === "id" && s.phaseId ? s.phaseId : s.phase}
+                    </span>
+                    <span className="text-[10px] font-sans text-zinc-400">
+                      #{s.order}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[11px] font-sans text-zinc-500">
+                    {renderPillarOrStepIcon(s.iconName, "w-3.5 h-3.5 text-zinc-400")}
+                    <span>{sDict.iconLabel} {s.iconName || "Search"}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-1">
+                <Tooltip content={sDict.previewTooltip} side="top">
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onClick={() => onPreview(s)}
+                    className="p-1.5"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                  </Button>
+                </Tooltip>
+
+                <Tooltip content={sDict.duplicateTooltip} side="top">
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onClick={() => onDuplicate(s)}
+                    disabled={isPending}
+                    className="p-1.5"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </Button>
+                </Tooltip>
+
+                <Tooltip content={sDict.editTooltip} side="top">
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onClick={() => onEdit(s)}
+                    className="p-1.5"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </Button>
+                </Tooltip>
+
+                <Tooltip content={sDict.deleteTooltip} side="top">
+                  <Button
+                    variant="danger"
+                    size="xs"
+                    onClick={() => onDelete(s)}
+                    disabled={isPending}
+                    className="p-1.5"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </Button>
+                </Tooltip>
+              </div>
+            </div>
+
+            {/* Title & Description */}
+            <div className="mb-2">
+              <h3
+                onClick={() => onPreview(s)}
+                className="font-geist text-base font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              >
+                {language === "id" && s.titleId ? s.titleId : s.title}
+              </h3>
+              {language === "id" && s.titleId ? (
+                s.title && s.title !== s.titleId ? (
+                  <div className="text-xs font-sans text-zinc-400 mt-0.5">
+                    🇬🇧 {s.title}
+                  </div>
+                ) : null
+              ) : (
+                s.titleId && (
+                  <div className="text-xs font-sans text-purple-600 dark:text-purple-400 mt-0.5">
+                    🇮🇩 {s.titleId}
+                  </div>
+                )
+              )}
+            </div>
+
+            <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans mb-3 line-clamp-3">
+              {language === "id" && s.descriptionId ? s.descriptionId : s.description}
+            </p>
+
+            {/* Micro-tags */}
+            {s.tags && (
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {(language === "id" && s.tagsId ? s.tagsId : s.tags)
+                  .split(",")
+                  .map((t, i) => (
+                    <span
+                      key={i}
+                      className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/60"
+                    >
+                      {t.trim()}
+                    </span>
+                  ))}
+              </div>
+            )}
+          </div>
+
+          {/* Deliverable Badge */}
+          {(s.deliverable || s.deliverableId) && (
+            <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a]/70 flex items-center justify-between text-[11px] font-sans gap-2">
+              <div className="flex items-center gap-1.5 truncate">
+                <span className="text-zinc-400 font-geist text-[10px] uppercase tracking-wider shrink-0">
+                  {sDict.deliverableHeading}:
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium font-sans text-[11px] truncate">
+                  <CheckCircle2 className="w-3 h-3 shrink-0" />
+                  <span className="truncate max-w-[200px]">
+                    {language === "id" && s.deliverableId ? s.deliverableId : s.deliverable}
+                  </span>
+                </span>
+              </div>
+
+              {s.previewType && (
+                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
+                  {s.previewType}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}

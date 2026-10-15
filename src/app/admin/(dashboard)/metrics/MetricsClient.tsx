@@ -1,0 +1,431 @@
+"use client";
+
+import React, { useState, useTransition, useMemo } from "react";
+import { BarChart2, Radio, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button, toast, Pagination } from "@/components/ui";
+import {
+  AdminPageHeader,
+  TabSwitcher,
+  AdminEmptyState,
+  AdminFloatingActionButton,
+} from "@/components/admin";
+import {
+  deleteMetricAction,
+  duplicateMetricAction,
+  saveTelemetryAction,
+  reorderMetricsAction,
+} from "./actions";
+import dynamic from "next/dynamic";
+import { MetricsStatsCards, MetricItem } from "./components/MetricsStatsCards";
+import { MetricCardView } from "./components/MetricCardView";
+import { MetricTableView } from "./components/MetricTableView";
+import type { TelemetryConfig } from "./components/TelemetrySettingsCard";
+import {
+  MetricsFilterToolbar,
+  METRIC_SORT_OPTIONS,
+  getMetricSortOptions,
+} from "./components/MetricsFilterToolbar";
+import { useLanguage } from "@/context/LanguageContext";
+
+const TelemetrySettingsCard = dynamic(
+  () => import("./components/TelemetrySettingsCard").then((m) => m.TelemetrySettingsCard),
+  { ssr: false }
+);
+
+const ConfirmDialog = dynamic(
+  () => import("@/components/ui/ConfirmDialog").then((m) => m.ConfirmDialog),
+  { ssr: false }
+);
+
+export function MetricsClient({
+  initialMetrics,
+  initialTelemetry,
+}: {
+  initialMetrics: MetricItem[];
+  initialTelemetry?: TelemetryConfig;
+}) {
+  const router = useRouter();
+  const { t } = useLanguage();
+  const sDict = t.admin.metrics;
+  const sortOptions = useMemo(() => getMetricSortOptions(t), [t]);
+  const [activeTab, setActiveTab] = useState<"METRICS" | "TELEMETRY">("METRICS");
+
+  // Metrics Data & Filter State
+  const [metrics, setMetrics] = useState<MetricItem[]>(initialMetrics);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("ORDER_ASC");
+  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Telemetry Config State
+  const [telemetry, setTelemetry] = useState<TelemetryConfig>(
+    initialTelemetry || { githubUsername: "DevanR7", discordUserId: "", wakatimeUser: "" }
+  );
+
+  // Modals & Confirmation States
+  const [deleteTarget, setDeleteTarget] = useState<MetricItem | null>(null);
+
+  const [isPending, startTransition] = useTransition();
+
+  // Reset page on search or sort change
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [search, sortBy]);
+
+  // Sync initial metrics
+  React.useEffect(() => {
+    setMetrics(initialMetrics);
+  }, [initialMetrics]);
+
+  // Filtered & Sorted Metrics
+  const filteredMetrics = useMemo(() => {
+    return metrics
+      .filter((m) => {
+        if (!search) return true;
+        const q = search.toLowerCase();
+        return (
+          m.label.toLowerCase().includes(q) ||
+          m.value.toString().includes(q) ||
+          (m.prefix && m.prefix.toLowerCase().includes(q)) ||
+          (m.suffix && m.suffix.toLowerCase().includes(q))
+        );
+      })
+      .sort((a, b) => {
+        switch (sortBy) {
+          case "ORDER_ASC":
+            return a.order - b.order;
+          case "ORDER_DESC":
+            return b.order - a.order;
+          case "VALUE_DESC":
+            return b.value - a.value;
+          case "LABEL_ASC":
+            return a.label.localeCompare(b.label);
+          default:
+            return 0;
+        }
+      });
+  }, [metrics, search, sortBy]);
+
+  // Paginated Slice
+  const paginatedMetrics = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredMetrics.slice(start, start + pageSize);
+  }, [filteredMetrics, currentPage, pageSize]);
+
+  // Handlers
+  const handleOpenAdd = () => {
+    router.push("/admin/metrics/create");
+  };
+
+  const handleOpenEdit = (metric: MetricItem) => {
+    router.push(`/admin/metrics/${metric.id}/edit`);
+  };
+
+  const handleOpenPreview = (metric: MetricItem) => {
+    router.push(`/admin/metrics/${metric.id}`);
+  };
+
+  const handleDuplicate = (metric: MetricItem) => {
+    startTransition(async () => {
+      const res = await duplicateMetricAction(metric.id);
+      if (res.success && res.metric) {
+        toast.success(sDict.toastDuplicated.replace("{label}", metric.label));
+        setMetrics((prev) => [...prev, res.metric!]);
+      } else {
+        toast.error(res.error || sDict.toastDuplicateFailed);
+      }
+    });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    const targetId = deleteTarget.id;
+    const targetLabel = deleteTarget.label;
+
+    startTransition(async () => {
+      const res = await deleteMetricAction(targetId);
+      if (res.success) {
+        toast.success(sDict.toastDeleted.replace("{label}", targetLabel));
+        setMetrics((prev) => prev.filter((m) => m.id !== targetId));
+      } else {
+        toast.error(res.error || sDict.toastDeleteFailed);
+      }
+      setDeleteTarget(null);
+    });
+  };
+
+  const handleReorder = (fromId: number, toId: number) => {
+    const fromIndex = metrics.findIndex((m) => m.id === fromId);
+    const toIndex = metrics.findIndex((m) => m.id === toId);
+    if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) return;
+
+    const previousMetrics = [...metrics];
+    const newMetrics = [...metrics];
+    const [moved] = newMetrics.splice(fromIndex, 1);
+    newMetrics.splice(toIndex, 0, moved);
+
+    const reorderedWithUpdatedOrder = newMetrics.map((item, idx) => ({
+      ...item,
+      order: idx,
+    }));
+
+    setMetrics(reorderedWithUpdatedOrder);
+
+    startTransition(async () => {
+      try {
+        const res = await reorderMetricsAction(reorderedWithUpdatedOrder.map((m) => m.id));
+        if (res.success) {
+          toast.success(sDict.toastReordered);
+        } else {
+          setMetrics(previousMetrics);
+          toast.error(res.error || sDict.toastReorderFailed);
+        }
+      } catch (err: any) {
+        setMetrics(previousMetrics);
+        toast.error(sDict.toastReorderFailed + ": " + err.message);
+      }
+    });
+  };
+
+  const handleSaveTelemetry = async (formData: FormData) => {
+    startTransition(async () => {
+      const res = await saveTelemetryAction(formData);
+      if (res.success) {
+        toast.success(sDict.toastTelemetrySaved);
+        setTelemetry({
+          githubUsername: (formData.get("githubUsername") as string) || "",
+          discordUserId: (formData.get("discordUserId") as string) || "",
+          wakatimeUser: (formData.get("wakatimeUser") as string) || "",
+        });
+      } else {
+        toast.error(res.error || sDict.toastTelemetryFailed);
+      }
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-6 font-sans pb-16">
+      {/* 1. Page Header */}
+      <AdminPageHeader
+        category={sDict.category}
+        badgeText={sDict.badgeText}
+        title={sDict.pageTitle}
+        subtitle={sDict.pageSubtitle}
+        actions={
+          <div className="flex items-center gap-2.5">
+            <Link href="/" target="_blank">
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<ExternalLink className="w-3.5 h-3.5" />}
+              >
+                {sDict.viewHome}
+              </Button>
+            </Link>
+          </div>
+        }
+      />
+
+      {/* 2. Primary Tabs */}
+      <TabSwitcher<"METRICS" | "TELEMETRY">
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        size="md"
+        tabs={[
+          {
+            id: "METRICS",
+            label: sDict.tabMetrics,
+            icon: <BarChart2 className="w-3.5 h-3.5 text-purple-500" />,
+            badge: metrics.length,
+          },
+          {
+            id: "TELEMETRY",
+            label: sDict.tabTelemetry,
+            icon: <Radio className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />,
+            badge: sDict.telemetryLiveBadge,
+          },
+        ]}
+      />
+
+      {/* TAB 1: METRICS & ANIMATED COUNTERS */}
+      {activeTab === "METRICS" && (
+        <div className="flex flex-col gap-6">
+          {/* KPI Summary Cards */}
+          <MetricsStatsCards
+            metrics={metrics}
+            filteredCount={filteredMetrics.length}
+          />
+
+          {/* Main Metrics Content: Empty / Grid / Table */}
+          {viewMode === "table" ? (
+            <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden flex flex-col">
+              <MetricsFilterToolbar
+                search={search}
+                onSearchChange={setSearch}
+                sortBy={sortBy}
+                onSortByChange={setSortBy}
+                sortOptions={sortOptions}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                filteredCount={filteredMetrics.length}
+                totalCount={metrics.length}
+                onResetSearch={() => setSearch("")}
+                integrated={true}
+              />
+              <div className="min-h-[340px] flex-1">
+                {filteredMetrics.length === 0 ? (
+                  <div className="p-8">
+                    <AdminEmptyState
+                      icon={<BarChart2 className="w-8 h-8 text-zinc-400" />}
+                      title={sDict.emptyTitle}
+                      description={
+                        search
+                          ? sDict.emptyDescQuery.replace("{query}", search)
+                          : sDict.emptyDescDefault
+                      }
+                      action={
+                        search ? (
+                          <Button variant="secondary" size="sm" onClick={() => setSearch("")}>
+                            {sDict.resetSearch}
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={handleOpenAdd}
+                          >
+                            {sDict.createFirstMetric}
+                          </Button>
+                        )
+                      }
+                    />
+                  </div>
+                ) : (
+                  <MetricTableView
+                    metrics={paginatedMetrics}
+                    onEdit={handleOpenEdit}
+                    onDelete={(m) => setDeleteTarget(m)}
+                    onPreview={handleOpenPreview}
+                    onDuplicate={handleDuplicate}
+                    onReorder={sortBy === "ORDER_ASC" ? handleReorder : undefined}
+                    isPending={isPending}
+                  />
+                )}
+              </div>
+              {filteredMetrics.length > 0 && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalItems={filteredMetrics.length}
+                  pageSize={pageSize}
+                  pageSizeOptions={[5, 10, 20, 30]}
+                  onPageChange={setCurrentPage}
+                  onPageSizeChange={setPageSize}
+                  integrated={true}
+                />
+              )}
+            </div>
+          ) : (
+            <>
+              <MetricsFilterToolbar
+                search={search}
+                onSearchChange={setSearch}
+                sortBy={sortBy}
+                onSortByChange={setSortBy}
+                sortOptions={sortOptions}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                filteredCount={filteredMetrics.length}
+                totalCount={metrics.length}
+                onResetSearch={() => setSearch("")}
+              />
+              <div className="min-h-[340px] transition-opacity duration-150">
+                {filteredMetrics.length === 0 ? (
+                  <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden p-6">
+                    <AdminEmptyState
+                      icon={<BarChart2 className="w-8 h-8 text-zinc-400" />}
+                      title={sDict.emptyTitle}
+                      description={
+                        search
+                          ? sDict.emptyDescQuery.replace("{query}", search)
+                          : sDict.emptyDescDefault
+                      }
+                      action={
+                        search ? (
+                          <Button variant="secondary" size="sm" onClick={() => setSearch("")}>
+                            {sDict.resetSearch}
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={handleOpenAdd}
+                          >
+                            {sDict.createFirstMetric}
+                          </Button>
+                        )
+                      }
+                    />
+                  </div>
+                ) : (
+                  <MetricCardView
+                    metrics={paginatedMetrics}
+                    onEdit={handleOpenEdit}
+                    onDelete={(m) => setDeleteTarget(m)}
+                    onPreview={handleOpenPreview}
+                    onDuplicate={handleDuplicate}
+                    isPending={isPending}
+                  />
+                )}
+              </div>
+              {filteredMetrics.length > 0 && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalItems={filteredMetrics.length}
+                  pageSize={pageSize}
+                  pageSizeOptions={[5, 10, 20, 30]}
+                  onPageChange={setCurrentPage}
+                  onPageSizeChange={setPageSize}
+                />
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* TAB 2: LIVE TELEMETRY INTEGRATION */}
+      {activeTab === "TELEMETRY" && (
+        <div className="animate-in fade-in-50 duration-200">
+          <TelemetrySettingsCard
+            telemetry={telemetry}
+            onSave={handleSaveTelemetry}
+            isPending={isPending}
+          />
+        </div>
+      )}
+
+      {/* Standalone Action Floating Button */}
+      {activeTab === "METRICS" && (
+        <AdminFloatingActionButton
+          href="/admin/metrics/create"
+          label={sDict.createTitle}
+        />
+      )}
+
+      {/* Reusable Confirm Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title={sDict.deleteConfirmTitle}
+        description={sDict.deleteConfirmDesc.replace("{label}", deleteTarget?.label || "")}
+        confirmText={sDict.deleteConfirmBtn}
+        cancelText={sDict.btnCancel}
+      />
+    </div>
+  );
+}
+
+export default MetricsClient;

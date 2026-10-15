@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ExperienceType {
+  WORK
+  EDUCATION
+  ORGANIZATION
+}
+
+// 1. Akun Admin untuk Login Dashboard
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // Hashed password menggunakan bcrypt
+  name      String?
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 2. Data Profil Pengembang & Ringkasan CV
+model Profile {
+  id           Int      @id @default(autoincrement())
+  name         String   // Nama lengkap
+  title        String   // e.g. "Full-Stack Web Developer (Laravel, Vue, Next.js)"
+  bio          String   @db.Text
+  heroDesc     String?  @db.Text
+  ethosQuote   String?  @db.Text // Kutipan Architectural Ethos pada homepage (English / Default)
+  ethosQuoteId String?  @db.Text // Kutipan Architectural Ethos pada homepage (Bahasa Indonesia)
+  avatarUrl    String?  // URL foto profil
+  cvUrl        String?  // URL file CV PDF
+  email        String?
+  phone        String?
+  location     String?
+  githubUrl    String?
+  githubUsername String?  @default("DevanR7")
+  discordUserId  String?  // Discord Snowflake User ID untuk Lanyard Rich Presence
+  wakatimeUser   String?  // WakaTime username / API key
+  linkedinUrl  String?
+  socialLinks  String?  @db.Text // JSON serialised SocialLink[] array
+  availability String?  // Status ketersediaan hero (e.g. "Available for advisory & full-stack development")
+  socialProof  String?  // Social proof badge text (e.g. "Trusted by Tier-1 Orgs // $420M+ scale handled")
+  pgpKey       String?  // Fingerprint PGP
+  matrixHandle String?  // Handle Matrix Chat
+  appVersion   String?  @default("v1.0.0") // Versi Rilis Aplikasi (e.g. "v1.0.0")
+  appEnvironment String? @default("Production Enclave") // Mode Enclave (e.g. "Production Enclave")
+  appNode      String?  @default("postgres-pooled-01") // Database Node Identifier
+  appSla       String?  @default("99.98% SLA") // Target Reliabilitas Sistem
+  experienceHeading   String?  @db.Text // Custom headline for /experience (English / Default)
+  experienceHeadingId String?  @db.Text // Custom headline for /experience (Bahasa Indonesia)
+  experienceDesc      String?  @db.Text // Custom description for /experience (English / Default)
+  experienceDescId    String?  @db.Text // Custom description for /experience (Bahasa Indonesia)
+  updatedAt    DateTime @updatedAt
+}
+
+// 3. Riwayat Pengalaman Kerja, Pendidikan, & Organisasi
+model Experience {
+  id          Int            @id @default(autoincrement())
+  type        ExperienceType @default(WORK)
+  position    String         // Posisi / Jurusan / Peran
+  institution String         // Perusahaan / Universitas / Organisasi
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?      // Kosong (null) jika masih berlangsung
+  isCurrent   Boolean        @default(false)
+  description String?        @db.Text
+  order       Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+// 4. Manajemen Proyek Portfolio
+model Project {
+  id              Int            @id @default(autoincrement())
+  slug            String         @unique
+  title           String
+  category        String?        // e.g. "FINTECH / DISTRIBUTED LEDGER", "ENTERPRISE ERP"
+  metricHighlight String?        // e.g. "< 12ms Finality", "Real-Time Sync"
+  shortDesc       String
+  fullDesc        String?        @db.Text
+  demoUrl         String?        // URL Live Demo eksternal (misal aplikasi Laravel)
+  repoUrl         String?        // URL GitHub Repository
+  techStack       String         // e.g. "Laravel, Vue, Inertia, Tailwind"
+  isFeatured      Boolean        @default(false)
+  order           Int            @default(0)
+  images          ProjectImage[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+// 5. Galeri Screenshot / Gambar Proyek
+model ProjectImage {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  imageUrl  String
+  caption   String?
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// 6. Pesan Masuk & Inquiries dari Formulir Kontak Publik
+model Message {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String?
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// 7. Tech Stack & Keahlian (Ditampilkan di Hero Running Ribbon & Portofolio)
+model Skill {
+  id          Int      @id @default(autoincrement())
+  name        String   // e.g. "Next.js", "Laravel", "PostgreSQL", "Tailwind CSS"
+  category    String?  // e.g. "Frontend", "Backend", "Cloud/DevOps", "Database"
+  iconName    String?  // e.g. "Nextjs", "React", "Laravel", "Docker", "PostgreSQL", "TailwindCSS"
+  imageUrl    String?  // URL gambar/logo kustom (PNG, SVG, WebP) yang diupload
+  order       Int      @default(0)
+  description String?  @db.Text // Uraian dokumentasi arsitektur, use-case utama, & ekosistem
+  isFeatured  Boolean  @default(false) // Pin sebagai tech stack unggulan di running ribbon / hero
+  proficiency Int?     @default(85) // Persentase tingkat kemahiran (0-100)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+
+// 8. Statistik & Key Production Metrics (Ditampilkan di Homepage & About)
+model Metric {
+  id          Int      @id @default(autoincrement())
+  label       String   // e.g. "Years Production", "Daily Volume", "Observed Uptime SLA"
+  value       Float    // e.g. 12, 420, 99.999
+  prefix      String?  // e.g. "$"
+  suffix      String?  // e.g. "+", "M+", "%"
+  decimals    Int      @default(0)
+  order       Int      @default(0)
+  description String?  @db.Text // Uraian metodologi pengukuran & justifikasi data
+  isFeatured  Boolean  @default(true) // Ditampilkan aktif di beranda
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 9. Pilar Kapabilitas Rekayasa / Architectural Pillars (Ditampilkan di /about)
+model CapabilityPillar {
+  id          Int      @id @default(autoincrement())
+  title       String   // e.g. "Distributed Consensus & State Engines"
+  description String   @db.Text
+  specs       String   // Comma-separated specs, e.g. "< 12ms Finality, Zero Split-Brain, Deterministic Replay"
+  iconName    String?  // e.g. "Cpu", "Layers", "ShieldCheck", "Zap"
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 10. Tahapan Metodologi Rekayasa / Engineering Process (Ditampilkan di /process)
+model ProcessStep {
+  id            Int      @id @default(autoincrement())
+  stepNumber    String   // e.g. "01", "02"
+  title         String   // e.g. "Scoping & System Architecture" (English / Default)
+  titleId       String?  // Judul Fase (Bahasa Indonesia)
+  phase         String   // e.g. "PHASE I: SCOPING & ARCHITECTURE"
+  phaseId       String?  // e.g. "FASE I: SCOPING & ARCHITECTURE"
+  description   String   @db.Text // Deskripsi (English / Default)
+  descriptionId String?  @db.Text // Deskripsi (Bahasa Indonesia)
+  deliverable   String   // Hasil Luaran (English / Default)
+  deliverableId String?  // Hasil Luaran (Bahasa Indonesia)
+  tags          String?  // Micro-tags koma terpisah (EN) e.g. "ERD & Indexing, System Architecture, Tech Spec"
+  tagsId        String?  // Micro-tags koma terpisah (ID)
+  previewType   String?  @default("schema") // "schema" | "api" | "test" | "deploy" | "custom"
+  previewData   String?  @db.Text // Custom code / json snippet for interactive deliverable preview
+  iconName      String?  // e.g. "Search", "Code", "Zap", "Rocket"
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// 11. Pelacak Kunjungan Web & Analitik Lalu Lintas Pengunjung (Traffic Analytics)
+model PageView {
+  id          Int      @id @default(autoincrement())
+  path        String   // Path yang dikunjungi, e.g. "/", "/about", "/experience"
+  ipHash      String?  // Hash IP anonim untuk menghitung unique visitors
+  country     String?  @default("ID") // Kode negara ISO 2 huruf (ID, US, SG, DE, JP, dsb)
+  countryName String?  @default("Indonesia")
+  city        String?  // Kota pengunjung jika terdeteksi
+  browser     String?  // Chrome, Safari, Firefox, Edge, Arc
+  os          String?  // Windows, macOS, iOS, Android, Linux
+  device      String?  @default("Desktop") // Desktop, Mobile, Tablet
+  referrer    String?  // Direct, Google, GitHub, LinkedIn, Twitter/X
+  userAgent   String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([country])
+}
+
+// 12. Manajemen Kustomisasi Header & Sub Header Halaman Publik
+model PageHeader {
+  id           Int      @id @default(autoincrement())
+  pageKey      String   @unique // "about" | "process" | "case-studies" | "experience" | "contact"
+  tag          String?  // Micro-tag label (EN)
+  tagId        String?  // Micro-tag label (ID)
+  heading      String?  @db.Text // Main title / Heading (EN)
+  headingId    String?  @db.Text // Main title / Heading (ID)
+  subheading   String?  @db.Text // Sub header / Description (EN)
+  subheadingId String?  @db.Text // Sub header / Description (ID)
+  badge        String?  // Optional extra badge text (EN)
+  badgeId      String?  // Optional extra badge text (ID)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// 13. Sertifikasi, Lisensi, & Kredensial Profesional
+model Certification {
+  id            Int       @id @default(autoincrement())
+  name          String    // Nama Sertifikasi (e.g. "AWS Certified Solutions Architect", "Dicoding Front-End Developer Expert")
+  issuer        String    // Lembaga / Institusi Penerbit (e.g. "Amazon Web Services", "Dicoding", "Badan Nasional Sertifikasi Profesi")
+  issueDate     DateTime  // Tanggal Terbit
+  expiryDate    DateTime? // Tanggal Berakhir (null jika berlaku selamanya)
+  doesNotExpire Boolean   @default(true) // Status berlaku selamanya / tidak kedaluwarsa
+  credentialId  String?   // Nomor / ID Kredensial Lisensi
+  credentialUrl String?   // Link tautan verifikasi online
+  fileUrl       String?   // Path / URL berkas sertifikat yang diunggah (PDF / Gambar)
+  category      String?   // e.g. "Cloud & DevOps", "Web Development", "Data Science", "Cybersecurity", "Professional"
+  skills        String?   // Tag keahlian terkait (koma terpisah) e.g. "React, Next.js, TypeScript"
+  description   String?   @db.Text // Ringkasan kompetensi / silabus
+  order         Int       @default(0)
+  isFeatured    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([order])
+  @@index([issueDate])
+}
+
+// 14. Kegiatan Organisasi, Aktivitas Kampus, Kepanitiaan, & Relawan
+model Activity {
+  id             Int       @id @default(autoincrement())
+  title          String    // Nama Posisi / Peran / Kegiatan (e.g. "Ketua Divisi PSDM", "Koordinator Acara Seminar Nasional")
+  type           String    @default("ORGANIZATION") // "ORGANIZATION" | "CAMPUS_EVENT" | "ACADEMIC" | "VOLUNTEER" | "COMPETITION" | "OTHER"
+  organization   String    // Nama Organisasi / Lembaga / Kampus Penyelenggara (e.g. "Badan Eksekutif Mahasiswa (BEM)", "Himpunan Mahasiswa")
+  role           String?   // Peran / Jabatan spesifik
+  location       String?   // Lokasi / Kampus / Remote
+  startDate      DateTime  // Tanggal Mulai
+  endDate        DateTime? // Tanggal Selesai (null jika masih berlangsung)
+  isCurrent      Boolean   @default(false) // Apakah kegiatan masih aktif / berjalan
+  description    String?   @db.Text // Deskripsi tanggung jawab, program kerja, dan capaian
+  attachmentUrl  String?   // Path / URL berkas dokumen bukti (Sertifikat kepanitiaan, SK, Foto kegiatan, PDF)
+  attachmentName String?   // Nama berkas bukti kegiatan
+  skills         String?   // Tag skill / kompetensi yang diasah (e.g. "Leadership, Public Speaking, Project Management")
+  linkUrl        String?   // Tautan eksternal dokumentasi / publikasi kegiatan
+  order          Int       @default(0)
+  isFeatured     Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([order])
+  @@index([startDate])
+}

@@ -1,0 +1,295 @@
+"use client";
+
+import React, { useState } from "react";
+import { Edit2, Trash2, Copy, Eye, CheckCircle2, GripVertical } from "lucide-react";
+import { Button, Tooltip } from "@/components/ui";
+import { useLanguage } from "@/context/LanguageContext";
+import { StepItem } from "../types";
+import { renderPillarOrStepIcon } from "./iconMap";
+
+interface ProcessTableViewProps {
+  steps: StepItem[];
+  onEdit: (item: StepItem) => void;
+  onDelete: (item: StepItem) => void;
+  onPreview: (item: StepItem) => void;
+  onDuplicate: (item: StepItem) => void;
+  onReorder?: (fromId: number, toId: number) => void;
+  isPending: boolean;
+}
+
+export function ProcessTableView({
+  steps,
+  onEdit,
+  onDelete,
+  onPreview,
+  onDuplicate,
+  onReorder,
+  isPending,
+}: ProcessTableViewProps) {
+  const { t, language } = useLanguage();
+  const sDict = t.admin.pillarsProcess;
+  const [draggedId, setDraggedId] = useState<number | null>(null);
+  const [dragOverId, setDragOverId] = useState<number | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, id: number) => {
+    setDraggedId(id);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(id));
+  };
+
+  const handleDragOver = (e: React.DragEvent, id: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dragOverId !== id) {
+      setDragOverId(id);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent, targetId: number) => {
+    e.preventDefault();
+    if (!draggedId || draggedId === targetId || !onReorder) {
+      setDraggedId(null);
+      setDragOverId(null);
+      return;
+    }
+
+    onReorder(draggedId, targetId);
+    setDraggedId(null);
+    setDragOverId(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedId(null);
+    setDragOverId(null);
+  };
+
+  return (
+    <div className="overflow-x-auto w-full table-scrollbar">
+      <table className="w-full text-left border-collapse text-xs min-w-full">
+        <thead>
+          <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/50 dark:bg-[#121215]/50 text-zinc-500 dark:text-zinc-400 font-geist font-semibold uppercase text-[10px] tracking-wider">
+            {onReorder && <th className="py-3 px-3 w-10 text-center">{sDict.colOrder}</th>}
+            <th className="py-3 px-4 font-semibold w-16 text-center">{sDict.colStep}</th>
+            <th className="py-3 px-4 font-semibold hidden md:table-cell">{sDict.phaseBadge}</th>
+            <th className="py-3 px-4 font-semibold">{sDict.colTitle}</th>
+            <th className="py-3 px-4 font-semibold hidden lg:table-cell">{sDict.colDescription}</th>
+            <th className="py-3 px-4 font-semibold hidden sm:table-cell">{sDict.colDeliverable}</th>
+            <th className="py-3 px-4 font-semibold text-right">{sDict.colActions}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]/60 font-sans">
+          {steps.map((s) => {
+            const isDragging = draggedId === s.id;
+            const isOver = dragOverId === s.id;
+
+            return (
+              <tr
+                key={s.id}
+                onDragOver={(e) => handleDragOver(e, s.id)}
+                onDrop={(e) => handleDrop(e, s.id)}
+                className={`hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition-all group ${
+                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                } ${
+                  isOver ? "border-t-2 border-purple-500" : ""
+                }`}
+              >
+                {/* 0. Drag Handle */}
+                {onReorder && (
+                  <td className="py-3 px-3 text-center w-10">
+                    <Tooltip content={sDict.dragHandleTooltip} side="top">
+                      <div
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, s.id)}
+                        onDragEnd={handleDragEnd}
+                        className="inline-flex p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-grab active:cursor-grabbing transition-colors"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </div>
+                    </Tooltip>
+                  </td>
+                )}
+              {/* Step Number Badge */}
+              <td className="py-3.5 px-4 text-center">
+                <span className="font-geist text-base font-extrabold text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/20">
+                  {s.stepNumber}
+                </span>
+              </td>
+
+              {/* Phase */}
+              <td className="py-3.5 px-4 hidden md:table-cell">
+                <div className="font-geist text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                  {language === "id" && s.phaseId ? s.phaseId : s.phase}
+                </div>
+                {language === "id" && s.phaseId ? (
+                  s.phase && s.phase !== s.phaseId ? (
+                    <div className="text-[10px] font-sans text-zinc-400">
+                      🇬🇧 {s.phase}
+                    </div>
+                  ) : null
+                ) : (
+                  s.phaseId && (
+                    <div className="text-[10px] font-sans text-purple-600 dark:text-purple-400">
+                      🇮🇩 {s.phaseId}
+                    </div>
+                  )
+                )}
+                <div className="text-[10px] font-sans text-zinc-400 mt-0.5">
+                  #{s.order}
+                </div>
+              </td>
+
+              {/* Icon & Title */}
+              <td className="py-3.5 px-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                    {renderPillarOrStepIcon(s.iconName, "w-4 h-4")}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div
+                      onClick={() => onPreview(s)}
+                      className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                    >
+                      {language === "id" && s.titleId ? s.titleId : s.title}
+                    </div>
+                    {language === "id" && s.titleId ? (
+                      s.title && s.title !== s.titleId ? (
+                        <div className="text-[11px] font-sans text-zinc-400">
+                          🇬🇧 {s.title}
+                        </div>
+                      ) : null
+                    ) : (
+                      s.titleId && (
+                        <div className="text-[11px] font-sans text-purple-600 dark:text-purple-400">
+                          🇮🇩 {s.titleId}
+                        </div>
+                      )
+                    )}
+                    {/* Mobile phase badge & deliverables */}
+                    <div className="flex items-center gap-1.5 flex-wrap mt-1 md:hidden">
+                      <span className="text-[10px] font-geist font-medium px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                        {language === "id" && s.phaseId ? s.phaseId : s.phase}
+                      </span>
+                      {(s.deliverable || s.deliverableId) && (
+                        <span className="sm:hidden text-[10px] font-sans text-emerald-600 dark:text-emerald-400 font-medium">
+                          ✓ {language === "id" && s.deliverableId ? s.deliverableId : s.deliverable}
+                        </span>
+                      )}
+                    </div>
+                    {s.tags && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {(language === "id" && s.tagsId ? s.tagsId : s.tags)
+                          .split(",")
+                          .slice(0, 2)
+                          .map((t, i) => (
+                            <span
+                              key={i}
+                              className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200/60 dark:border-zinc-700/60"
+                            >
+                              {t.trim()}
+                            </span>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </td>
+
+              {/* Description */}
+              <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-300 hidden lg:table-cell">
+                <p className="line-clamp-2 leading-relaxed">
+                  {language === "id" && s.descriptionId ? s.descriptionId : s.description}
+                </p>
+                {language === "id" && s.descriptionId ? (
+                  s.description && s.description !== s.descriptionId ? (
+                    <p className="line-clamp-1 leading-relaxed text-[11px] text-zinc-400 mt-0.5 italic">
+                      EN: {s.description}
+                    </p>
+                  ) : null
+                ) : (
+                  s.descriptionId && (
+                    <p className="line-clamp-1 leading-relaxed text-[11px] text-zinc-400 mt-0.5 italic">
+                      ID: {s.descriptionId}
+                    </p>
+                  )
+                )}
+              </td>
+
+              {/* Deliverable */}
+              <td className="py-3.5 px-4 hidden sm:table-cell">
+                {(s.deliverable || s.deliverableId) ? (
+                  <div className="space-y-1">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-sans px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <CheckCircle2 className="w-3 h-3 shrink-0" />
+                      <span className="truncate max-w-[180px]">
+                        {language === "id" && s.deliverableId ? s.deliverableId : s.deliverable}
+                      </span>
+                    </span>
+                    {s.previewType && (
+                      <div className="text-[9px] font-mono font-semibold text-purple-600 dark:text-purple-400 uppercase">
+                        Preview: {s.previewType}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <span className="text-[11px] text-zinc-400 italic font-sans">-</span>
+                )}
+              </td>
+
+              {/* Actions */}
+              <td className="py-3.5 px-4 text-right shrink-0 whitespace-nowrap">
+                <div className="flex items-center justify-end gap-1">
+                  <Tooltip content={sDict.previewTooltip} side="top">
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      onClick={() => onPreview(s)}
+                      className="p-1.5"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                    </Button>
+                  </Tooltip>
+
+                  <Tooltip content={sDict.duplicateTooltip} side="top">
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      onClick={() => onDuplicate(s)}
+                      disabled={isPending}
+                      className="p-1.5"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </Button>
+                  </Tooltip>
+
+                  <Tooltip content={sDict.editTooltip} side="top">
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      onClick={() => onEdit(s)}
+                      className="p-1.5"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </Tooltip>
+
+                  <Tooltip content={sDict.deleteTooltip} side="top">
+                    <Button
+                      variant="danger"
+                      size="xs"
+                      onClick={() => onDelete(s)}
+                      disabled={isPending}
+                      className="p-1.5"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </Tooltip>
+                </div>
+              </td>
+            </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -1,0 +1,205 @@
+"use server";
+
+import prisma from "@/lib/prisma";
+import { ExperienceType } from "@prisma/client";
+import { revalidatePath } from "next/cache";
+
+export async function saveExperienceAction(formData: FormData) {
+  const idStr = formData.get("id") as string;
+  const id = idStr ? parseInt(idStr, 10) : null;
+  const typeStr = formData.get("type") as string;
+  const type = (typeStr in ExperienceType ? typeStr : ExperienceType.WORK) as ExperienceType;
+  const position = (formData.get("position") as string)?.trim();
+  const institution = (formData.get("institution") as string)?.trim();
+  const location = (formData.get("location") as string)?.trim() || null;
+  const startDateStr = formData.get("startDate") as string;
+  const endDateStr = formData.get("endDate") as string;
+  const isCurrent = formData.get("isCurrent") === "on";
+  const description = (formData.get("description") as string)?.trim() || null;
+
+  if (!position || !institution || !startDateStr) {
+    return { success: false, error: "Posisi/Gelar, Institusi, dan Tanggal Mulai wajib diisi." };
+  }
+
+  const startDate = new Date(startDateStr);
+  const endDate = isCurrent || !endDateStr ? null : new Date(endDateStr);
+
+  try {
+    let saved;
+    if (id) {
+      saved = await prisma.experience.update({
+        where: { id },
+        data: {
+          type,
+          position,
+          institution,
+          location,
+          startDate,
+          endDate,
+          isCurrent,
+          description,
+        },
+      });
+    } else {
+      saved = await prisma.experience.create({
+        data: {
+          type,
+          position,
+          institution,
+          location,
+          startDate,
+          endDate,
+          isCurrent,
+          description,
+        },
+      });
+    }
+
+    safeRevalidate([
+      "/admin/experience",
+      "/admin",
+      "/",
+      "/experience",
+      `/admin/experience/${saved.id}`,
+    ]);
+    return { success: true, id: saved.id };
+  } catch (error: any) {
+    console.error("Save experience error:", error);
+    return { success: false, error: "Gagal menyimpan pengalaman: " + error.message };
+  }
+}
+
+export async function deleteExperienceAction(id: number) {
+  try {
+    await prisma.experience.delete({
+      where: { id },
+    });
+    safeRevalidate(["/admin/experience", "/admin", "/", "/experience"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Delete experience error:", error);
+    return { success: false, error: "Gagal menghapus pengalaman: " + error.message };
+  }
+}
+
+export async function toggleExperienceCurrentAction(id: number, isCurrent: boolean) {
+  try {
+    await prisma.experience.update({
+      where: { id },
+      data: {
+        isCurrent,
+        endDate: isCurrent ? null : new Date(),
+      },
+    });
+    safeRevalidate(["/admin/experience", "/admin", "/", "/experience"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Toggle experience current error:", error);
+    return { success: false, error: "Gagal mengubah status aktif: " + error.message };
+  }
+}
+
+export async function duplicateExperienceAction(id: number) {
+  try {
+    const original = await prisma.experience.findUnique({
+      where: { id },
+    });
+
+    if (!original) {
+      return { success: false, error: "Pengalaman asli tidak ditemukan." };
+    }
+
+    const duplicated = await prisma.experience.create({
+      data: {
+        type: original.type,
+        position: `${original.position} (Salinan)`,
+        institution: original.institution,
+        location: original.location,
+        startDate: original.startDate,
+        endDate: original.endDate,
+        isCurrent: original.isCurrent,
+        description: original.description,
+        order: original.order + 1,
+      },
+    });
+
+    safeRevalidate(["/admin/experience", "/admin", "/", "/experience"]);
+    return { success: true, experience: duplicated };
+  } catch (error: any) {
+    console.error("Duplicate experience error:", error);
+    return { success: false, error: "Gagal menduplikasi pengalaman: " + error.message };
+  }
+}
+
+export interface ExperienceHeaderData {
+  experienceHeading?: string | null;
+  experienceHeadingId?: string | null;
+  experienceDesc?: string | null;
+  experienceDescId?: string | null;
+}
+
+export async function updateExperienceHeaderAction(data: ExperienceHeaderData) {
+  try {
+    const profile = await prisma.profile.findFirst();
+    if (profile) {
+      await prisma.profile.update({
+        where: { id: profile.id },
+        data: {
+          experienceHeading: data.experienceHeading?.trim() || null,
+          experienceHeadingId: data.experienceHeadingId?.trim() || null,
+          experienceDesc: data.experienceDesc?.trim() || null,
+          experienceDescId: data.experienceDescId?.trim() || null,
+        },
+      });
+    } else {
+      await prisma.profile.create({
+        data: {
+          name: "Devan",
+          title: "Full-Stack Developer",
+          bio: "",
+          experienceHeading: data.experienceHeading?.trim() || null,
+          experienceHeadingId: data.experienceHeadingId?.trim() || null,
+          experienceDesc: data.experienceDesc?.trim() || null,
+          experienceDescId: data.experienceDescId?.trim() || null,
+        },
+      });
+    }
+
+    safeRevalidate(["/admin/experience", "/admin/profile", "/experience", "/"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Update experience header error:", error);
+    return { success: false, error: "Gagal memperbarui header pengalaman: " + error.message };
+  }
+}
+
+export async function reorderExperiencesAction(orderedIds: number[]) {
+  try {
+    await prisma.$transaction(
+      orderedIds.map((id, index) =>
+        prisma.experience.update({
+          where: { id },
+          data: { order: index },
+        })
+      )
+    );
+
+    safeRevalidate(["/admin/experience", "/admin", "/", "/experience"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Reorder experiences error:", error);
+    return { success: false, error: "Gagal menyimpan urutan pengalaman: " + error.message };
+  }
+}
+
+
+function safeRevalidate(paths: string[]) {
+  for (const p of paths) {
+    try {
+      revalidatePath(p);
+    } catch {
+      // ignore outside request context
+    }
+  }
+}
+

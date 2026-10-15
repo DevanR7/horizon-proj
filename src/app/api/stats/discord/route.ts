@@ -1,0 +1,102 @@
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    let userId = searchParams.get("userId");
+
+    // Ambil default dari profile jika tidak ada di query parameter
+    if (!userId) {
+      const profile = await prisma.profile.findFirst().catch(() => null);
+      userId = (profile as any)?.discordUserId || null;
+    }
+
+    if (!userId) {
+      return NextResponse.json({
+        success: false,
+        connected: false,
+        message: "Discord User ID belum diatur di pengaturan admin.",
+      });
+    }
+
+    // Panggil Lanyard API
+    const res = await fetch(`https://api.lanyard.rest/v1/users/${userId}`, {
+      next: { revalidate: 30 }, // Cache pendek (30 detik) agar status live real-time
+    }).catch(() => null);
+
+    if (!res || !res.ok) {
+      return NextResponse.json({
+        success: false,
+        connected: false,
+        message:
+          "Akun Discord belum terhubung ke Lanyard. Pastikan Anda sudah bergabung di Discord server: discord.gg/lanyard.",
+      });
+    }
+
+    const json = await res.json();
+    if (!json.success || !json.data) {
+      return NextResponse.json({
+        success: false,
+        connected: false,
+        message: "Data Discord tidak ditemukan di Lanyard.",
+      });
+    }
+
+    const data = json.data;
+
+    // Filter aktivitas ngoding (VS Code, Code, Antigravity, Cursor, Neovim)
+    const codingActivity = data.activities?.find(
+      (act: any) =>
+        act.name?.toLowerCase().includes("code") ||
+        act.name?.toLowerCase().includes("studio") ||
+        act.name?.toLowerCase().includes("cursor") ||
+        act.name?.toLowerCase().includes("neovim") ||
+        act.name?.toLowerCase().includes("vim") ||
+        act.name?.toLowerCase().includes("antigravity") ||
+        act.name?.toLowerCase().includes("terminal")
+    );
+
+    return NextResponse.json({
+      success: true,
+      connected: true,
+      user: {
+        id: data.discord_user?.id,
+        username: data.discord_user?.username,
+        discriminator: data.discord_user?.discriminator,
+        avatar: data.discord_user?.avatar
+          ? `https://cdn.discordapp.com/avatars/${data.discord_user.id}/${data.discord_user.avatar}.png`
+          : null,
+      },
+      status: data.discord_status, // "online" | "idle" | "dnd" | "offline"
+      activeOnDiscordWeb: data.active_on_discord_web,
+      activeOnDiscordDesktop: data.active_on_discord_desktop,
+      activeOnDiscordMobile: data.active_on_discord_mobile,
+      isCoding: Boolean(codingActivity),
+      codingActivity: codingActivity
+        ? {
+            name: codingActivity.name,
+            details: codingActivity.details || null, // e.g. "Editing page.tsx"
+            state: codingActivity.state || null, // e.g. "Workspace: horizon"
+            startedAt: codingActivity.timestamps?.start || null,
+          }
+        : null,
+      isListeningSpotify: data.listening_to_spotify,
+      spotify: data.spotify
+        ? {
+            song: data.spotify.song,
+            artist: data.spotify.artist,
+            album: data.spotify.album,
+            albumArtUrl: data.spotify.album_art_url,
+          }
+        : null,
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, connected: false, error: error.message },
+      { status: 500 }
+    );
+  }
+}

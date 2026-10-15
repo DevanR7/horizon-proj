@@ -1,0 +1,71 @@
+"use client";
+
+import React from "react";
+import { cn } from "@/lib/utils";
+import { Trans } from "@/context/LanguageContext";
+
+import { AdminBackButton } from "./AdminBackButton";
+
+export interface AdminPageHeaderProps {
+  category?: string;
+  badgeText?: string;
+  title: string;
+  subtitle?: React.ReactNode;
+  actions?: React.ReactNode;
+  backHref?: string;
+  backLabel?: string;
+  className?: string;
+}
+
+export function AdminPageHeader({
+  category = "Dashboard Core",
+  badgeText,
+  title,
+  subtitle,
+  actions,
+  backHref,
+  backLabel,
+  className,
+}: AdminPageHeaderProps) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1",
+        className
+      )}
+    >
+      <div className="flex flex-col gap-1.5 max-w-3xl">
+        {backHref && (
+          <div className="pb-0.5">
+            <AdminBackButton href={backHref} label={backLabel} />
+          </div>
+        )}
+        <div className="flex items-center gap-2 text-[11px] font-geist font-semibold text-zinc-500 dark:text-[#a1a1aa] uppercase tracking-wider">
+          <span><Trans>{category}</Trans></span>
+          <span className="w-1.5 h-1.5 rounded-full bg-[#800020] dark:bg-[#6b081e]" />
+          {badgeText && (
+            <span className="text-[#800020] dark:text-[#ffb2b6] font-semibold">
+              <Trans>{badgeText}</Trans>
+            </span>
+          )}
+        </div>
+
+        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist">
+          <Trans>{title}</Trans>
+        </h1>
+
+        {subtitle && (
+          <div className="text-xs font-sans text-zinc-500 dark:text-[#a1a1aa] leading-relaxed">
+            <Trans>{subtitle}</Trans>
+          </div>
+        )}
+      </div>
+
+      {actions && (
+        <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+          {actions}
+        </div>
+      )}
+    </div>
+  );
+}

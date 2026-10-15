@@ -1,0 +1,233 @@
+import React, { useState } from "react";
+import { Edit2, Trash2, Copy, Eye, CheckCircle2, GripVertical } from "lucide-react";
+import { Button, Tooltip } from "@/components/ui";
+import { useLanguage } from "@/context/LanguageContext";
+import { PillarItem } from "../types";
+import { renderPillarOrStepIcon } from "./iconMap";
+
+interface PillarTableViewProps {
+  pillars: PillarItem[];
+  onEdit: (item: PillarItem) => void;
+  onDelete: (item: PillarItem) => void;
+  onPreview: (item: PillarItem) => void;
+  onDuplicate: (item: PillarItem) => void;
+  onReorder?: (fromId: number, toId: number) => void;
+  isPending: boolean;
+}
+
+export function PillarTableView({
+  pillars,
+  onEdit,
+  onDelete,
+  onPreview,
+  onDuplicate,
+  onReorder,
+  isPending,
+}: PillarTableViewProps) {
+  const { t, language } = useLanguage();
+  const sDict = t.admin.pillarsProcess;
+  const [draggedId, setDraggedId] = useState<number | null>(null);
+  const [dragOverId, setDragOverId] = useState<number | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, id: number) => {
+    setDraggedId(id);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(id));
+  };
+
+  const handleDragOver = (e: React.DragEvent, id: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dragOverId !== id) {
+      setDragOverId(id);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent, targetId: number) => {
+    e.preventDefault();
+    if (!draggedId || draggedId === targetId || !onReorder) {
+      setDraggedId(null);
+      setDragOverId(null);
+      return;
+    }
+
+    onReorder(draggedId, targetId);
+    setDraggedId(null);
+    setDragOverId(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedId(null);
+    setDragOverId(null);
+  };
+
+  return (
+    <div className="overflow-x-auto w-full table-scrollbar">
+      <table className="w-full text-left border-collapse text-xs min-w-full">
+        <thead>
+          <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/50 dark:bg-[#121215]/50 text-zinc-500 dark:text-zinc-400 font-geist font-semibold uppercase text-[10px] tracking-wider">
+            {onReorder && <th className="py-3 px-3 w-10 text-center">{sDict.colOrder}</th>}
+            <th className="py-3 px-4 font-semibold w-16 text-center hidden sm:table-cell">{sDict.colOrder}</th>
+            <th className="py-3 px-4 font-semibold">{sDict.colTitle}</th>
+            <th className="py-3 px-4 font-semibold hidden md:table-cell">{sDict.colDescription}</th>
+            <th className="py-3 px-4 font-semibold hidden lg:table-cell">{sDict.colSpecs}</th>
+            <th className="py-3 px-4 font-semibold text-right">{sDict.colActions}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]/60 font-sans">
+          {pillars.map((p) => {
+            const specsList = p.specs
+              ? p.specs
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter((s) => s.length > 0)
+              : [];
+            const isDragging = draggedId === p.id;
+            const isOver = dragOverId === p.id;
+
+            return (
+              <tr
+                key={p.id}
+                onDragOver={(e) => handleDragOver(e, p.id)}
+                onDrop={(e) => handleDrop(e, p.id)}
+                className={`hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition-all group ${
+                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                } ${
+                  isOver ? "border-t-2 border-purple-500" : ""
+                }`}
+              >
+                {/* 0. Drag Handle */}
+                {onReorder && (
+                  <td className="py-3 px-3 text-center w-10">
+                    <Tooltip content={sDict.dragHandleTooltip} side="top">
+                      <div
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, p.id)}
+                        onDragEnd={handleDragEnd}
+                        className="inline-flex p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-grab active:cursor-grabbing transition-colors"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </div>
+                    </Tooltip>
+                  </td>
+                )}
+                {/* Order Badge */}
+                <td className="py-3.5 px-4 text-center font-geist font-bold text-zinc-400 hidden sm:table-cell">
+                  <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/60 text-xs">
+                    #{p.order}
+                  </span>
+                </td>
+
+                {/* Icon & Title */}
+                <td className="py-3.5 px-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                      {renderPillarOrStepIcon(p.iconName, "w-4 h-4")}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          onClick={() => onPreview(p)}
+                          className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                        >
+                          {p.title}
+                        </span>
+                        <span className="sm:hidden text-[10px] font-geist font-bold text-zinc-400">
+                          #{p.order}
+                        </span>
+                      </div>
+                      <div className="text-[10px] font-sans text-zinc-400">
+                        {sDict.iconLabel} {p.iconName || "Cpu"}
+                      </div>
+                      <p className="line-clamp-2 text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 md:hidden">
+                        {p.description}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+
+                {/* Description */}
+                <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-300 hidden md:table-cell">
+                  <p className="line-clamp-2 leading-relaxed">
+                    {p.description}
+                  </p>
+                </td>
+
+                {/* Specs */}
+                <td className="py-3.5 px-4 hidden lg:table-cell">
+                  <div className="flex flex-wrap items-center gap-1">
+                    {specsList.slice(0, 2).map((s, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1 text-[10px] font-sans px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/60"
+                      >
+                        <CheckCircle2 className="w-2.5 h-2.5 text-purple-500" />
+                        {s}
+                      </span>
+                    ))}
+                    {specsList.length > 2 && (
+                      <span className="text-[10px] font-geist text-purple-600 dark:text-purple-400 font-semibold px-1">
+                        +{specsList.length - 2} {language === "id" ? "lagi" : "more"}
+                      </span>
+                    )}
+                  </div>
+                </td>
+
+                {/* Actions */}
+                <td className="py-3.5 px-4 text-right shrink-0 whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-1">
+                    <Tooltip content={sDict.previewTooltip} side="top">
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => onPreview(p)}
+                        className="p-1.5"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </Button>
+                    </Tooltip>
+
+                    <Tooltip content={sDict.duplicateTooltip} side="top">
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => onDuplicate(p)}
+                        disabled={isPending}
+                        className="p-1.5"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </Button>
+                    </Tooltip>
+
+                    <Tooltip content={sDict.editTooltip} side="top">
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => onEdit(p)}
+                        className="p-1.5"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </Tooltip>
+
+                    <Tooltip content={sDict.deleteTooltip} side="top">
+                      <Button
+                        variant="danger"
+                        size="xs"
+                        onClick={() => onDelete(p)}
+                        disabled={isPending}
+                        className="p-1.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </Tooltip>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

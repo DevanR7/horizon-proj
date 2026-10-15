@@ -1,0 +1,95 @@
+"use client";
+
+import React from "react";
+import dynamic from "next/dynamic";
+import type { GradientWavesProps } from "@/components/ui/GradientWaves";
+import { useTheme } from "@/components/theme/ThemeProvider";
+
+const GradientWaves = dynamic(
+  () => import("@/components/ui/GradientWaves").then((mod) => mod.GradientWaves),
+  { ssr: false }
+);
+
+export interface GradientWavesBackgroundProps extends Partial<GradientWavesProps> {
+  className?: string;
+}
+
+export function GradientWavesBackground({
+  className = "",
+  horizonColor,
+  waveColor,
+  crestColor,
+  speed = 0.32,
+  amplitude = 3.2,
+  waveScale = 0.65,
+  waveRatio = 0.9,
+  swell = 38,
+  turbulence = 22,
+  tilt = 1.12,
+  zoom = 1.05,
+  height = 5.2,
+  fogDepth = 24,
+  detail = "high",
+  brightness = 1.2,
+  opacity,
+  mouseInteraction = true,
+  parallaxStrength = 0.5,
+  grain = true,
+  grainIntensity = 0.04,
+  ...rest
+}: GradientWavesBackgroundProps) {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
+
+  // Palette tuned for Atelier Editorial design system (Project Horizon)
+  const activeHorizonColor = horizonColor ?? (isLight ? "#fcfaf6" : "#161311");
+  const activeWaveColor = waveColor ?? (isLight ? "#c29b72" : "#8c6239");
+  const activeCrestColor = crestColor ?? (isLight ? "#ffffff" : "#f5d5b3");
+  const activeOpacity = opacity ?? (isLight ? 0.65 : 0.94);
+
+  return (
+    <div
+      style={{
+        maskImage:
+          "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 62%, rgba(0,0,0,0.85) 82%, rgba(0,0,0,0) 100%)",
+        WebkitMaskImage:
+          "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 62%, rgba(0,0,0,0.85) 82%, rgba(0,0,0,0) 100%)",
+      }}
+      className={`absolute top-0 inset-x-0 h-[880px] sm:h-[960px] lg:h-[1020px] pointer-events-none z-0 overflow-hidden ${className}`}
+    >
+      <GradientWaves
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        horizonColor={activeHorizonColor}
+        waveColor={activeWaveColor}
+        crestColor={activeCrestColor}
+        speed={speed}
+        amplitude={amplitude}
+        waveScale={waveScale}
+        waveRatio={waveRatio}
+        swell={swell}
+        turbulence={turbulence}
+        tilt={tilt}
+        zoom={zoom}
+        height={height}
+        fogDepth={fogDepth}
+        detail={detail}
+        brightness={brightness}
+        opacity={activeOpacity}
+        mouseInteraction={mouseInteraction}
+        parallaxStrength={parallaxStrength}
+        grain={grain}
+        grainIntensity={grainIntensity}
+        {...rest}
+      />
+
+      {/* Atmospheric Soft Ambient Radial Glows (Atelier Warm Bronze & Terracotta) */}
+      <div className="absolute top-[22%] left-1/4 w-[620px] h-[460px] bg-[#c29b72]/[0.10] dark:bg-[#c29b72]/[0.14] blur-[160px] rounded-full pointer-events-none" />
+      <div className="absolute top-[34%] right-1/4 w-[500px] h-[390px] bg-[#9e7d63]/[0.08] dark:bg-[#9e7d63]/[0.12] blur-[150px] rounded-full pointer-events-none" />
+
+      {/* Subtle Vignette for deep espresso atmosphere in dark mode */}
+      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#161311]/15 to-[#161311]/75 pointer-events-none dark:block hidden" />
+    </div>
+  );
+}
+
+export default GradientWavesBackground;

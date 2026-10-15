@@ -1,0 +1,331 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import {
+  Layers,
+  Sparkles,
+  Hash,
+  ImageIcon,
+  Check,
+  Search,
+} from "lucide-react";
+import {
+  Modal,
+  Button,
+  Input,
+  CustomSelect,
+  SelectOption,
+  TechIcon,
+  TECH_ICON_SELECT_OPTIONS,
+  Dropzone,
+  TabSwitcher,
+  TabPanel,
+} from "@/components/ui";
+import { useLanguage } from "@/context/LanguageContext";
+
+interface SkillItem {
+  id: number;
+  name: string;
+  category: string | null;
+  iconName: string | null;
+  imageUrl?: string | null;
+  order: number;
+}
+
+interface SkillFormModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  editingSkill: SkillItem | null;
+  onSubmit: (formData: FormData) => void;
+  isPending: boolean;
+}
+
+const iconOptions: SelectOption[] = TECH_ICON_SELECT_OPTIONS.map((opt) => ({
+  value: opt.value,
+  label: opt.label,
+  icon: <TechIcon name={opt.value} className="w-4 h-4" />,
+}));
+
+const TECH_SUGGESTIONS = [
+  "NEXT.JS",
+  "REACT",
+  "TYPESCRIPT",
+  "VUE.JS",
+  "LARAVEL",
+  "TAILWIND CSS",
+  "POSTGRESQL",
+  "MYSQL",
+  "DOCKER",
+  "REDIS",
+  "GO",
+  "PYTHON",
+  "PRISMA",
+];
+
+const CATEGORY_SUGGESTIONS = [
+  "Frontend",
+  "Backend",
+  "Fullstack",
+  "Database & Storage",
+  "DevOps & Cloud",
+  "Architecture & Systems",
+];
+
+export function SkillFormModal({
+  isOpen,
+  onClose,
+  editingSkill,
+  onSubmit,
+  isPending,
+}: SkillFormModalProps) {
+  const { t } = useLanguage();
+  const sDict = t.admin.skills;
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("Frontend");
+  const [order, setOrder] = useState(0);
+  const [selectedIcon, setSelectedIcon] = useState("Nextjs");
+  const [customImageUrl, setCustomImageUrl] = useState<string>("");
+  const [iconMode, setIconMode] = useState<"brand" | "upload">("brand");
+
+  useEffect(() => {
+    if (editingSkill) {
+      setName(editingSkill.name || "");
+      setCategory(editingSkill.category || "Frontend");
+      setOrder(editingSkill.order ?? 0);
+      setSelectedIcon(editingSkill.iconName || "Nextjs");
+      setCustomImageUrl(editingSkill.imageUrl || "");
+      setIconMode(editingSkill.imageUrl ? "upload" : "brand");
+    } else {
+      setName("");
+      setCategory("Frontend");
+      setOrder(0);
+      setSelectedIcon("Nextjs");
+      setCustomImageUrl("");
+      setIconMode("brand");
+    }
+  }, [editingSkill, isOpen]);
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    formData.set("name", name);
+    formData.set("category", category);
+    formData.set("order", order.toString());
+    formData.set("iconName", selectedIcon);
+    formData.set("imageUrl", iconMode === "upload" ? customImageUrl : "");
+
+    onSubmit(formData);
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={
+        <div className="flex items-center gap-2">
+          <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+            <TechIcon
+              name={iconMode === "brand" ? selectedIcon : undefined}
+              imageUrl={iconMode === "upload" ? customImageUrl : undefined}
+              className="w-5 h-5"
+            />
+          </div>
+          <div>
+            <span className="text-base font-bold text-zinc-900 dark:text-white">
+              {editingSkill
+                ? sDict.editTitle.replace("{name}", editingSkill.name)
+                : sDict.createTitle}
+            </span>
+            <p className="text-xs text-zinc-400 font-normal mt-0.5">
+              {sDict.homepageRibbonSub}
+            </p>
+          </div>
+        </div>
+      }
+      maxWidth="lg"
+      footer={
+        <div className="flex items-center justify-between gap-3 w-full">
+          <span className="text-[11px] text-zinc-400 hidden sm:inline">
+            {sDict.homepageRibbonNotice}
+          </span>
+          <div className="flex items-center gap-2 ml-auto">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onClose}
+              disabled={isPending}
+            >
+              {sDict.cancelBtn}
+            </Button>
+            <Button
+              type="submit"
+              form="skill-modal-form"
+              variant="primary"
+              size="sm"
+              isLoading={isPending}
+              leftIcon={<Check className="w-4 h-4" />}
+            >
+              {editingSkill ? sDict.floatingEditButton : sDict.floatingCreateButton}
+            </Button>
+          </div>
+        </div>
+      }
+    >
+      <form
+        id="skill-modal-form"
+        onSubmit={handleFormSubmit}
+        className="flex flex-col gap-4 text-xs"
+      >
+        {editingSkill && <input type="hidden" name="id" value={editingSkill.id} />}
+
+        {/* 1. Skill Name */}
+        <div>
+          <Input
+            label={sDict.fieldName}
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            leftIcon={<Layers className="w-4 h-4 text-purple-500" />}
+            required
+            placeholder={sDict.fieldNamePlaceholder}
+            helperText={sDict.fieldNameSub}
+          />
+          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <span className="text-[10px] text-zinc-400">{sDict.quickTechSuggestions}</span>
+            {TECH_SUGGESTIONS.slice(0, 7).map((sug) => (
+              <button
+                key={sug}
+                type="button"
+                onClick={() => {
+                  setName(sug);
+                  const matched = TECH_ICON_SELECT_OPTIONS.find(
+                    (opt) => opt.label.toUpperCase() === sug
+                  );
+                  if (matched) setSelectedIcon(matched.value);
+                }}
+                className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 transition-colors"
+              >
+                {sug}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 2. Category & Order */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <Input
+              label={sDict.fieldCategory}
+              name="category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              leftIcon={<Sparkles className="w-4 h-4 text-sky-500" />}
+              placeholder={sDict.fieldCategoryPlaceholder}
+              helperText={sDict.tabIdentityDesc}
+            />
+            <div className="flex flex-wrap items-center gap-1 mt-1.5">
+              {CATEGORY_SUGGESTIONS.slice(0, 3).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <Input
+              type="number"
+              label={sDict.fieldOrder}
+              name="order"
+              value={order.toString()}
+              onChange={(e) => setOrder(parseInt(e.target.value, 10) || 0)}
+              leftIcon={<Hash className="w-4 h-4 text-amber-500" />}
+              helperText={sDict.fieldOrderHelper}
+            />
+          </div>
+        </div>
+
+        {/* 3. Icon Choice: Official Brand SVG vs Custom Logo Upload */}
+        <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-[#27272a] flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-[#27272a]/60">
+            <span className="font-semibold text-zinc-900 dark:text-white flex items-center gap-1.5 text-xs">
+              <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              {sDict.cardVisualAssetTitle}
+            </span>
+
+            {/* Mode Switcher Tabs */}
+            <TabSwitcher<"brand" | "upload">
+              activeTab={iconMode}
+              onChange={setIconMode}
+              size="sm"
+              tabs={[
+                { id: "brand", label: sDict.iconTabBrand },
+                { id: "upload", label: sDict.iconTabUpload },
+              ]}
+            />
+          </div>
+
+          <TabPanel tabKey={iconMode}>
+            {iconMode === "brand" ? (
+              <div>
+                <label className="block text-zinc-600 dark:text-zinc-400 text-[11px] mb-1.5 font-medium">
+                  {sDict.selectBrandIconLabel}
+                </label>
+                <CustomSelect
+                  options={iconOptions}
+                  value={selectedIcon}
+                  onChange={setSelectedIcon}
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="block text-zinc-600 dark:text-zinc-400 text-[11px] mb-1.5 font-medium">
+                  {sDict.uploadLogoLabel}
+                </label>
+                <Dropzone
+                  uploadFolder="skills"
+                  accept="image/svg+xml,image/png,image/webp"
+                  maxSizeMB={5}
+                  value={customImageUrl}
+                  onChange={setCustomImageUrl}
+                  helperText={sDict.uploadLogoHelper}
+                />
+              </div>
+            )}
+          </TabPanel>
+        </div>
+
+        {/* 4. Live Running Ribbon Badge Preview */}
+        <div className="p-3 rounded-xl bg-purple-500/5 border border-purple-500/20 flex items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider block">
+              {sDict.homepageRibbonNotice}
+            </span>
+            <span className="text-[11px] text-zinc-400">
+              {sDict.homepageRibbonSub}
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-xs">
+            <div className="w-5 h-5 flex items-center justify-center">
+              <TechIcon
+                name={iconMode === "brand" ? selectedIcon : undefined}
+                imageUrl={iconMode === "upload" ? customImageUrl : undefined}
+                className="w-4 h-4"
+              />
+            </div>
+            <span className="font-bold text-xs text-zinc-900 dark:text-white uppercase tracking-wider font-geist">
+              {name || "NAMA SKILL"}
+            </span>
+          </div>
+        </div>
+      </form>
+    </Modal>
+  );
+}

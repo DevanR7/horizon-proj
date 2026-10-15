@@ -1,0 +1,187 @@
+"use server";
+
+import prisma from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+
+function safeRevalidate(paths: string[]) {
+  for (const path of paths) {
+    try {
+      revalidatePath(path);
+    } catch (e) {
+      console.warn(`revalidatePath failed for ${path}:`, e);
+    }
+  }
+}
+
+export async function saveCertificationAction(formData: FormData) {
+  const idStr = formData.get("id") as string;
+  const id = idStr ? parseInt(idStr, 10) : null;
+  const name = (formData.get("name") as string)?.trim();
+  const issuer = (formData.get("issuer") as string)?.trim();
+  const category = (formData.get("category") as string)?.trim() || null;
+  const issueDateStr = formData.get("issueDate") as string;
+  const expiryDateStr = formData.get("expiryDate") as string;
+  const doesNotExpire = formData.get("doesNotExpire") === "true" || formData.get("doesNotExpire") === "on";
+  const credentialId = (formData.get("credentialId") as string)?.trim() || null;
+  const credentialUrl = (formData.get("credentialUrl") as string)?.trim() || null;
+  const fileUrl = (formData.get("fileUrl") as string)?.trim() || null;
+  const skills = (formData.get("skills") as string)?.trim() || null;
+  const description = (formData.get("description") as string)?.trim() || null;
+  const isFeatured = formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
+
+  if (!name || !issuer || !issueDateStr) {
+    return {
+      success: false,
+      error: "Nama sertifikasi, lembaga penerbit, dan tanggal terbit wajib diisi.",
+    };
+  }
+
+  const issueDate = new Date(issueDateStr);
+  const expiryDate = doesNotExpire || !expiryDateStr ? null : new Date(expiryDateStr);
+
+  try {
+    if (id) {
+      const updated = await prisma.certification.update({
+        where: { id },
+        data: {
+          name,
+          issuer,
+          category,
+          issueDate,
+          expiryDate,
+          doesNotExpire,
+          credentialId,
+          credentialUrl,
+          fileUrl,
+          skills,
+          description,
+          isFeatured,
+        },
+      });
+
+      safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
+      return { success: true, certification: updated };
+    } else {
+      const created = await prisma.certification.create({
+        data: {
+          name,
+          issuer,
+          category,
+          issueDate,
+          expiryDate,
+          doesNotExpire,
+          credentialId,
+          credentialUrl,
+          fileUrl,
+          skills,
+          description,
+          isFeatured,
+        },
+      });
+
+      safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
+      return { success: true, certification: created };
+    }
+  } catch (error: any) {
+    console.error("Save certification error:", error);
+    return {
+      success: false,
+      error: "Gagal menyimpan sertifikasi: " + error.message,
+    };
+  }
+}
+
+export async function deleteCertificationAction(id: number) {
+  try {
+    await prisma.certification.delete({
+      where: { id },
+    });
+    safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Delete certification error:", error);
+    return {
+      success: false,
+      error: "Gagal menghapus sertifikasi: " + error.message,
+    };
+  }
+}
+
+export async function toggleCertificationFeaturedAction(id: number, isFeatured: boolean) {
+  try {
+    await prisma.certification.update({
+      where: { id },
+      data: { isFeatured },
+    });
+    safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Toggle certification featured error:", error);
+    return {
+      success: false,
+      error: "Gagal mengubah status unggulan: " + error.message,
+    };
+  }
+}
+
+export async function duplicateCertificationAction(id: number) {
+  try {
+    const original = await prisma.certification.findUnique({
+      where: { id },
+    });
+
+    if (!original) {
+      return { success: false, error: "Data sertifikasi tidak ditemukan." };
+    }
+
+    const duplicated = await prisma.certification.create({
+      data: {
+        name: `${original.name} (Salinan)`,
+        issuer: original.issuer,
+        category: original.category,
+        issueDate: original.issueDate,
+        expiryDate: original.expiryDate,
+        doesNotExpire: original.doesNotExpire,
+        credentialId: original.credentialId,
+        credentialUrl: original.credentialUrl,
+        fileUrl: original.fileUrl,
+        skills: original.skills,
+        description: original.description,
+        isFeatured: false,
+        order: original.order + 1,
+      },
+    });
+
+    safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
+    return { success: true, certification: duplicated };
+  } catch (error: any) {
+    console.error("Duplicate certification error:", error);
+    return {
+      success: false,
+      error: "Gagal menduplikasi sertifikasi: " + error.message,
+    };
+  }
+}
+
+export async function reorderCertificationsAction(orderedIds: number[]) {
+  try {
+    await prisma.$transaction(
+      orderedIds.map((id, index) =>
+        prisma.certification.update({
+          where: { id },
+          data: { order: index },
+        })
+      )
+    );
+
+    safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Reorder certifications error:", error);
+    return {
+      success: false,
+      error: "Gagal menyimpan urutan sertifikasi: " + error.message,
+    };
+  }
+}
+
