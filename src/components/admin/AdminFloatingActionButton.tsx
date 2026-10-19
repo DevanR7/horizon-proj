@@ -23,6 +23,10 @@ export interface AdminFloatingActionButtonProps {
   enableScrollTop?: boolean;
   /** Posisi bottom (default: 6 / 24px) */
   className?: string;
+  /** Sembunyikan tombol aksi pada desktop (sm:hidden) karena sudah ada di header */
+  hideOnDesktop?: boolean;
+  /** Tampilkan tombol aksi sebagai lingkaran bulat di mode mobile (hanya ikon) - default: true */
+  mobileRound?: boolean;
 }
 
 export function AdminFloatingActionButton({
@@ -34,6 +38,8 @@ export function AdminFloatingActionButton({
   scrollThreshold = 0,
   enableScrollTop = true,
   className,
+  hideOnDesktop = false,
+  mobileRound = true,
 }: AdminFloatingActionButtonProps) {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isVisible, setIsVisible] = useState(scrollThreshold === 0);
@@ -78,20 +84,31 @@ export function AdminFloatingActionButton({
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
       className={cn(
-        "flex items-center gap-2.5 h-12 px-4 rounded-full shadow-xl border backdrop-blur-md transition-all duration-200 cursor-pointer select-none font-medium text-xs sm:text-sm font-geist",
+        "flex items-center shadow-xl border backdrop-blur-md transition-all duration-200 cursor-pointer select-none font-medium font-geist pointer-events-auto",
+        mobileRound
+          ? "w-12 h-12 p-0 justify-center rounded-full sm:w-auto sm:h-12 sm:px-4 sm:gap-2.5 text-xs sm:text-sm"
+          : "gap-2.5 h-12 px-4 rounded-full text-xs sm:text-sm",
         variantStyles
       )}
       title={label}
+      aria-label={label}
     >
-      <span className="shrink-0">{icon}</span>
-      <span className="whitespace-nowrap tracking-wide">{label}</span>
+      <span className="shrink-0 flex items-center justify-center">{icon}</span>
+      <span
+        className={cn(
+          "whitespace-nowrap tracking-wide",
+          mobileRound ? "hidden sm:inline" : "inline"
+        )}
+      >
+        {label}
+      </span>
     </motion.button>
   );
 
   return (
     <div
       className={cn(
-        "fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40 flex items-center gap-2.5 pointer-events-auto",
+        "fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40 flex items-center gap-2.5 pointer-events-none",
         className
       )}
     >
@@ -105,7 +122,7 @@ export function AdminFloatingActionButton({
             exit={{ opacity: 0, scale: 0.8, x: 10 }}
             transition={{ duration: 0.18 }}
             onClick={scrollToTop}
-            className="w-10 h-10 rounded-full bg-white/90 dark:bg-[#1f1f23]/90 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-white/10 shadow-lg backdrop-blur-md flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-full bg-white/90 dark:bg-[#1f1f23]/90 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-white/10 shadow-lg backdrop-blur-md flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer pointer-events-auto"
             title="Kembali ke atas"
           >
             <ArrowUp className="w-4 h-4" />
@@ -114,13 +131,15 @@ export function AdminFloatingActionButton({
       </AnimatePresence>
 
       {/* Main Action FAB */}
-      {href ? (
-        <Link href={href} className="inline-block">
-          {ButtonContent}
-        </Link>
-      ) : (
-        ButtonContent
-      )}
+      <div className={cn("pointer-events-auto", hideOnDesktop && "sm:hidden")}>
+        {href ? (
+          <Link href={href} className="inline-block" aria-label={label}>
+            {ButtonContent}
+          </Link>
+        ) : (
+          ButtonContent
+        )}
+      </div>
     </div>
   );
 }

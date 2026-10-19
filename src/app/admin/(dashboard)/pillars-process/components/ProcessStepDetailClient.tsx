@@ -387,6 +387,10 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
       <AdminFloatingActionButton
         href={`/admin/pillars-process/process/${step.id}/edit`}
         label={sDict.btnEditStep}
+        icon={<Edit2 className="w-4 h-4" />}
+        variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
 
       {/* Delete Confirmation Dialog */}

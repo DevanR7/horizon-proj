@@ -262,17 +262,17 @@ function ActivityTablePure({
   const typeLabels = useMemo(() => getActivityTypeLabels(t), [t]);
 
   return (
-    <table className="w-full text-left border-collapse text-xs min-w-full">
+    <table className="w-full text-left border-collapse text-xs min-w-[800px]">
       <thead>
-        <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/70 dark:bg-[#131316] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider text-[10px]">
-          {onReorder && <th className="py-3 px-3 w-10 text-center">{t.admin.activities.colOrder}</th>}
-          <th className="py-3 px-4 min-w-[190px]">{t.admin.activities.colTitleOrg}</th>
-          <th className="py-3 px-4 hidden md:table-cell">{t.admin.activities.colCategory}</th>
-          <th className="py-3 px-4 hidden sm:table-cell">{t.admin.activities.colPeriod}</th>
-          <th className="py-3 px-4 hidden lg:table-cell">{t.admin.activities.colAttachment}</th>
-          <th className="py-3 px-4 text-center">{t.admin.activities.colStatus}</th>
-          <th className="py-3 px-4 text-center hidden sm:table-cell">{t.admin.activities.colFeatured}</th>
-          <th className="py-3 px-4 text-right">{t.admin.activities.colActions}</th>
+        <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/70 dark:bg-[#131316] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider text-[10px] whitespace-nowrap">
+          {onReorder && <th className="py-3 px-3 w-10 text-center shrink-0">{t.admin.activities.colOrder}</th>}
+          <th className="py-3 px-4 min-w-[200px]">{t.admin.activities.colTitleOrg}</th>
+          <th className="py-3 px-4 hidden md:table-cell min-w-[130px]">{t.admin.activities.colCategory}</th>
+          <th className="py-3 px-4 hidden sm:table-cell min-w-[140px]">{t.admin.activities.colPeriod}</th>
+          <th className="py-3 px-4 hidden lg:table-cell min-w-[110px]">{t.admin.activities.colAttachment}</th>
+          <th className="py-3 px-4 text-center w-24">{t.admin.activities.colStatus}</th>
+          <th className="py-3 px-4 text-center hidden sm:table-cell w-16">{t.admin.activities.colFeatured}</th>
+          <th className="py-3 px-4 text-right w-24 shrink-0">{t.admin.activities.colActions}</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-zinc-100 dark:divide-[#242428]">
@@ -339,7 +339,7 @@ function ActivityTablePure({
                       </span>
                       {/* Mobile Category Badge (< md) */}
                       <span
-                        className={`md:hidden px-1.5 py-0.5 rounded text-[9px] font-bold border uppercase tracking-wider ${typeMeta.badgeBg} ${typeMeta.color}`}
+                        className={`md:hidden inline-flex items-center shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded text-[9px] font-bold border uppercase tracking-wider ${typeMeta.badgeBg} ${typeMeta.color}`}
                       >
                         {typeMeta.label}
                       </span>
@@ -351,7 +351,7 @@ function ActivityTablePure({
 
                     {/* Mobile Period Line (< sm) */}
                     <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] sm:hidden text-zinc-500 dark:text-zinc-400">
-                      <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                      <span className="font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                         {startDateStr} — {endDateStr}
                       </span>
                     </div>
@@ -363,10 +363,10 @@ function ActivityTablePure({
                           href={item.attachmentUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-purple-600 dark:text-zinc-400 dark:hover:text-purple-400 underline"
+                          className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-purple-600 dark:text-zinc-400 dark:hover:text-purple-400 underline whitespace-nowrap"
                         >
                           <FileText className="w-3 h-3" />
-                          <span>{item.attachmentName || t.admin.activities.colAttachment}</span>
+                          <span className="truncate max-w-[150px]">{item.attachmentName || t.admin.activities.colAttachment}</span>
                         </a>
                       </div>
                     )}
@@ -377,7 +377,7 @@ function ActivityTablePure({
               {/* Category (Hidden < md) */}
               <td className="py-3 px-4 hidden md:table-cell whitespace-nowrap">
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold border uppercase tracking-wider ${typeMeta.badgeBg} ${typeMeta.color}`}
+                  className={`inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-bold border uppercase tracking-wider ${typeMeta.badgeBg} ${typeMeta.color}`}
                 >
                   {typeMeta.label}
                 </span>
@@ -426,7 +426,7 @@ function ActivityTablePure({
                 <button
                   type="button"
                   onClick={() => onToggleCurrent(item)}
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer ${
                     item.isCurrent
                       ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40"
                       : "bg-zinc-100 dark:bg-[#25252a] text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800"

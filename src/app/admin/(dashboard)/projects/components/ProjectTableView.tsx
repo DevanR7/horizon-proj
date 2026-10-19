@@ -103,16 +103,16 @@ export function ProjectTableView({
 
   return (
     <div className="overflow-x-auto w-full table-scrollbar">
-      <table className="w-full text-left text-xs min-w-full">
+      <table className="w-full text-left text-xs min-w-[840px]">
         <thead>
-          <tr className="bg-zinc-50/80 dark:bg-[#121215] border-b border-zinc-200 dark:border-[#27272a] font-sans font-semibold text-[11px] text-zinc-500 dark:text-[#71717a] uppercase tracking-wider">
-            {onReorder && <th className="py-3.5 px-3 w-10 text-center"><Trans>{t.admin.projects.colOrder}</Trans></th>}
-            <th className="py-3.5 px-4"><Trans>{t.admin.projects.colProjectCover}</Trans></th>
-            <th className="py-3.5 px-4 hidden md:table-cell"><Trans>{t.admin.projects.colCategoryHighlight}</Trans></th>
-            <th className="py-3.5 px-4 hidden lg:table-cell"><Trans>{t.admin.projects.colToolsStack}</Trans></th>
-            <th className="py-3.5 px-4 hidden sm:table-cell"><Trans>{t.admin.projects.colLinks}</Trans></th>
-            <th className="py-3.5 px-3 text-center hidden sm:table-cell"><Trans>{t.admin.projects.colFeatured}</Trans></th>
-            <th className="py-3.5 px-4 text-right"><Trans>{t.admin.projects.colActions}</Trans></th>
+          <tr className="bg-zinc-50/80 dark:bg-[#121215] border-b border-zinc-200 dark:border-[#27272a] font-sans font-semibold text-[11px] text-zinc-500 dark:text-[#71717a] uppercase tracking-wider whitespace-nowrap">
+            {onReorder && <th className="py-3.5 px-3 w-10 text-center shrink-0"><Trans>{t.admin.projects.colOrder}</Trans></th>}
+            <th className="py-3.5 px-4 min-w-[220px]"><Trans>{t.admin.projects.colProjectCover}</Trans></th>
+            <th className="py-3.5 px-4 hidden md:table-cell min-w-[150px]"><Trans>{t.admin.projects.colCategoryHighlight}</Trans></th>
+            <th className="py-3.5 px-4 hidden lg:table-cell min-w-[160px]"><Trans>{t.admin.projects.colToolsStack}</Trans></th>
+            <th className="py-3.5 px-4 hidden sm:table-cell min-w-[120px]"><Trans>{t.admin.projects.colLinks}</Trans></th>
+            <th className="py-3.5 px-3 text-center hidden sm:table-cell w-20"><Trans>{t.admin.projects.colFeatured}</Trans></th>
+            <th className="py-3.5 px-4 text-right w-28 shrink-0"><Trans>{t.admin.projects.colActions}</Trans></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]/60">
@@ -216,12 +216,12 @@ export function ProjectTableView({
                       {/* Mobile metadata tags */}
                       <div className="flex items-center gap-1.5 flex-wrap mt-1 md:hidden">
                         {p.category && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-geist font-semibold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+                          <span className="inline-flex items-center shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded text-[10px] font-geist font-semibold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
                             {p.category}
                           </span>
                         )}
                         {p.metricHighlight && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-geist font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                          <span className="inline-flex items-center shrink-0 whitespace-nowrap gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-geist font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                             <Sparkles className="w-2.5 h-2.5" />
                             {p.metricHighlight}
                           </span>
@@ -231,7 +231,7 @@ export function ProjectTableView({
                             href={p.demoUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-0.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium hover:underline"
+                            className="inline-flex items-center shrink-0 whitespace-nowrap gap-0.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium hover:underline"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <Globe className="w-2.5 h-2.5" />
@@ -243,7 +243,7 @@ export function ProjectTableView({
                             href={p.repoUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-0.5 text-[10px] text-zinc-500 dark:text-zinc-400 font-medium hover:underline"
+                            className="inline-flex items-center shrink-0 whitespace-nowrap gap-0.5 text-[10px] text-zinc-500 dark:text-zinc-400 font-medium hover:underline"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <GitBranch className="w-2.5 h-2.5" />
@@ -259,7 +259,7 @@ export function ProjectTableView({
                 <td className="py-3.5 px-4 whitespace-nowrap hidden md:table-cell">
                   <div className="flex flex-col gap-1.5 items-start">
                     {p.category ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-geist font-semibold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+                      <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-geist font-semibold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
                         {p.category}
                       </span>
                     ) : (
@@ -267,7 +267,7 @@ export function ProjectTableView({
                     )}
 
                     {p.metricHighlight && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-geist font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <span className="inline-flex items-center shrink-0 whitespace-nowrap gap-1 px-2 py-0.5 rounded text-[10px] font-geist font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                         <Sparkles className="w-2.5 h-2.5" />
                         {p.metricHighlight}
                       </span>

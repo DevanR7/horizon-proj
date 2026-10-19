@@ -51,20 +51,20 @@ export function OverviewRecentProjects({
           <Trans>{t.admin.overview.noProjects}</Trans>
         </div>
       ) : (
-        <div className="overflow-x-auto mt-4">
-          <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto mt-4 table-scrollbar">
+          <table className="w-full text-left text-xs min-w-[640px]">
             <thead>
-              <tr className="border-b border-zinc-200 dark:border-[#27272a] text-[11px] text-zinc-400 dark:text-[#71717a] uppercase font-semibold font-geist">
-                <th className="pb-3 font-semibold">
+              <tr className="border-b border-zinc-200 dark:border-[#27272a] text-[11px] text-zinc-400 dark:text-[#71717a] uppercase font-semibold font-geist whitespace-nowrap">
+                <th className="pb-3 font-semibold min-w-[200px]">
                   <Trans>{t.admin.overview.colProjectTitle}</Trans>
                 </th>
-                <th className="pb-3 font-semibold hidden sm:table-cell">
+                <th className="pb-3 font-semibold hidden sm:table-cell min-w-[140px]">
                   <Trans>{t.admin.overview.colTechStack}</Trans>
                 </th>
-                <th className="pb-3 font-semibold hidden md:table-cell">
+                <th className="pb-3 font-semibold hidden md:table-cell min-w-[80px]">
                   <Trans>{t.admin.overview.colDemo}</Trans>
                 </th>
-                <th className="pb-3 font-semibold text-right">
+                <th className="pb-3 font-semibold text-right w-20 shrink-0">
                   <Trans>{t.admin.overview.colAction}</Trans>
                 </th>
               </tr>
@@ -76,7 +76,7 @@ export function OverviewRecentProjects({
                     <div className="font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
                       <span>{p.title}</span>
                       {p.isFeatured && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-geist bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold uppercase">
+                        <span className="inline-flex items-center shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded text-[9px] font-geist bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold uppercase">
                           <Trans>{t.admin.overview.featuredBadge}</Trans>
                         </span>
                       )}

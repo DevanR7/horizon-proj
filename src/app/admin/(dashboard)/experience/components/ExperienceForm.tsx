@@ -212,7 +212,12 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
             ? `Changes to "${position}" saved!`
             : `Perubahan "${position}" berhasil disimpan!`
         );
-        router.push("/admin/experience");
+        const targetId = res.id ?? initialExperience?.id;
+        if (targetId) {
+          router.push(`/admin/experience/${targetId}`);
+        } else {
+          router.push("/admin/experience");
+        }
         router.refresh();
       } else {
         toast.error(

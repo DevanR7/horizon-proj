@@ -527,52 +527,6 @@ export function ExperienceDetailClient({
 
         {/* Right Column (4 Cols): Sidebar Controls & Audit */}
         <div className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-20">
-          {/* Quick Controls Card */}
-          <ExpandableCard
-            title={t.admin.experience.detailQuickActions}
-            description={t.admin.experience.detailQuickActionsDesc}
-            icon={<Sliders className="w-4 h-4 text-purple-500" />}
-            defaultExpanded={true}
-          >
-            <div className="flex flex-col gap-2">
-              <Button
-                type="button"
-                variant={experience.isCurrent ? "primary" : "secondary"}
-                size="sm"
-                onClick={handleToggleCurrent}
-                disabled={isPending}
-                leftIcon={<Clock className="w-3.5 h-3.5" />}
-                className="w-full justify-center"
-              >
-                {experience.isCurrent
-                  ? t.admin.experience.markCompleted
-                  : t.admin.experience.markActive}
-              </Button>
-
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={handleDuplicate}
-                disabled={isPending}
-                leftIcon={<Copy className="w-3.5 h-3.5" />}
-                className="w-full justify-center"
-              >
-                {t.admin.experience.duplicateExperience}
-              </Button>
-
-              <Link href={`/admin/experience/${experience.id}/edit`} className="w-full">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  leftIcon={<Edit2 className="w-3.5 h-3.5" />}
-                  className="w-full justify-center"
-                >
-                  {t.admin.experience.openFullEditor}
-                </Button>
-              </Link>
-            </div>
-          </ExpandableCard>
 
           {/* Audit Metadata Card */}
           <ExpandableCard
@@ -672,6 +626,8 @@ export function ExperienceDetailClient({
         label={t.admin.experience.editExperience}
         icon={<Edit2 className="w-4 h-4" />}
         variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
     </div>
   );

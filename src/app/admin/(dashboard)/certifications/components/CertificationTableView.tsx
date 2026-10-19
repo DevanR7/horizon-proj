@@ -101,16 +101,16 @@ export function CertificationTableView({
           : "w-full table-scrollbar overflow-x-auto rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-xs"
       }
     >
-      <table className="min-w-full text-left border-collapse text-xs">
+      <table className="w-full min-w-[780px] text-left border-collapse text-xs">
         <thead>
-          <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/70 dark:bg-[#131316] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider text-[10px]">
-            {onReorder && <th className="py-3 px-3 w-10 text-center">{cT.colOrder}</th>}
-            <th className="py-3 px-4">{cT.colCertIssuer}</th>
-            <th className="py-3 px-4 hidden md:table-cell">{cT.colCategory}</th>
-            <th className="py-3 px-4 hidden sm:table-cell">{cT.colIssueDate}</th>
-            <th className="py-3 px-4 hidden lg:table-cell">{cT.colCredentialFile}</th>
-            <th className="py-3 px-4 text-center hidden sm:table-cell">{cT.colFeatured}</th>
-            <th className="py-3 px-4 text-right">{cT.colActions}</th>
+          <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/70 dark:bg-[#131316] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider text-[10px] whitespace-nowrap">
+            {onReorder && <th className="py-3 px-3 w-10 text-center shrink-0">{cT.colOrder}</th>}
+            <th className="py-3 px-4 min-w-[220px]">{cT.colCertIssuer}</th>
+            <th className="py-3 px-4 hidden md:table-cell min-w-[140px]">{cT.colCategory}</th>
+            <th className="py-3 px-4 hidden sm:table-cell min-w-[130px]">{cT.colIssueDate}</th>
+            <th className="py-3 px-4 hidden lg:table-cell min-w-[130px]">{cT.colCredentialFile}</th>
+            <th className="py-3 px-4 text-center hidden sm:table-cell w-16">{cT.colFeatured}</th>
+            <th className="py-3 px-4 text-right w-24 shrink-0">{cT.colActions}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]">
@@ -135,7 +135,7 @@ export function CertificationTableView({
               >
                 {/* Drag Handle */}
                 {onReorder && (
-                  <td className="py-3 px-2 text-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
+                  <td className="py-3 px-2 text-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 shrink-0">
                     <Tooltip content={cT.dragTooltip} side="right">
                       <div
                         draggable={Boolean(onReorder)}
@@ -156,6 +156,23 @@ export function CertificationTableView({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className={`inline-flex items-center shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase border whitespace-nowrap ${
+                          cert.type === "COURSE"
+                            ? "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800"
+                            : cert.type === "BOOTCAMP"
+                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                            : cert.type === "WORKSHOP"
+                            ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                            : "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800"
+                        }`}>
+                          {cert.type === "COURSE"
+                            ? (language === "en" ? "Course" : "Kursus")
+                            : cert.type === "BOOTCAMP"
+                            ? "Bootcamp"
+                            : cert.type === "WORKSHOP"
+                            ? "Workshop"
+                            : (language === "en" ? "Cert" : "Sertifikasi")}
+                        </span>
                         <span
                           onClick={() => onPreview(cert)}
                           className="font-bold text-zinc-900 dark:text-white hover:text-[#800020] dark:hover:text-[#ffb2b6] cursor-pointer transition-colors"
@@ -163,7 +180,7 @@ export function CertificationTableView({
                           {cert.name}
                         </span>
                         {cert.isFeatured && (
-                          <span className="sm:hidden inline-flex items-center text-amber-500">
+                          <span className="sm:hidden inline-flex items-center text-amber-500 shrink-0">
                             <Sparkles className="w-3.5 h-3.5 fill-amber-500/20" />
                           </span>
                         )}
@@ -175,11 +192,11 @@ export function CertificationTableView({
                       {/* Mobile metadata tags */}
                       <div className="flex items-center flex-wrap gap-1.5 mt-1.5 sm:hidden">
                         {cert.category && (
-                          <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#25252a] text-zinc-600 dark:text-zinc-300 text-[10px] font-medium">
+                          <span className="inline-flex items-center shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#25252a] text-zinc-600 dark:text-zinc-300 text-[10px] font-medium">
                             {cert.category}
                           </span>
                         )}
-                        <span className="text-[10px] text-zinc-400 font-medium">
+                        <span className="text-[10px] text-zinc-400 font-medium whitespace-nowrap">
                           {issueDateStr}
                         </span>
                         {cert.fileUrl && (
@@ -187,7 +204,7 @@ export function CertificationTableView({
                             href={cert.fileUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 text-[10px] text-purple-600 dark:text-purple-400 font-medium hover:underline"
+                            className="inline-flex items-center gap-0.5 text-[10px] text-purple-600 dark:text-purple-400 font-medium hover:underline whitespace-nowrap"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <FileText className="w-2.5 h-2.5" /> {cT.mobileFile}
@@ -198,7 +215,7 @@ export function CertificationTableView({
                             href={cert.credentialUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 text-[10px] text-sky-600 dark:text-sky-400 font-medium hover:underline"
+                            className="inline-flex items-center gap-0.5 text-[10px] text-sky-600 dark:text-sky-400 font-medium hover:underline whitespace-nowrap"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <ExternalLink className="w-2.5 h-2.5" /> {cT.mobileVerify}
@@ -210,9 +227,9 @@ export function CertificationTableView({
                 </td>
 
                 {/* Category */}
-                <td className="py-3 px-4 hidden md:table-cell">
+                <td className="py-3 px-4 hidden md:table-cell whitespace-nowrap">
                   {cert.category ? (
-                    <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-[#25252a] text-zinc-600 dark:text-zinc-300 text-[11px] font-medium">
+                    <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-[#25252a] text-zinc-600 dark:text-zinc-300 text-[11px] font-medium">
                       {cert.category}
                     </span>
                   ) : (
@@ -221,12 +238,12 @@ export function CertificationTableView({
                 </td>
 
                 {/* Date */}
-                <td className="py-3 px-4 hidden sm:table-cell">
-                  <div className="text-[11px]">
-                    <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-geist">
+                <td className="py-3 px-4 hidden sm:table-cell whitespace-nowrap">
+                  <div className="text-[11px] whitespace-nowrap">
+                    <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-geist block whitespace-nowrap">
                       {issueDateStr}
                     </span>
-                    <p className="text-zinc-400">
+                    <p className="text-zinc-400 whitespace-nowrap">
                       {cert.doesNotExpire ? cT.lifetimeValidityTag : cT.hasExpiryTag}
                     </p>
                   </div>

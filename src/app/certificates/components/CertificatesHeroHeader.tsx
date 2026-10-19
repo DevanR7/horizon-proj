@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Search, X } from "lucide-react";
+import { Search, X, Award, BookOpen, Terminal, GraduationCap, Filter } from "lucide-react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export interface CertificatesHeroHeaderProps {
@@ -10,6 +10,9 @@ export interface CertificatesHeroHeaderProps {
   pageSubheading: string;
   certificationsCount: number;
   isId: boolean;
+  selectedType: string;
+  setSelectedType: (type: string) => void;
+  typeCounts: { ALL: number; CERTIFICATION: number; COURSE: number; BOOTCAMP: number; WORKSHOP: number };
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
   categories: Array<{ name: string; count: number }>;
@@ -23,12 +26,23 @@ export function CertificatesHeroHeader({
   pageSubheading,
   certificationsCount,
   isId,
+  selectedType,
+  setSelectedType,
+  typeCounts,
   selectedCategory,
   setSelectedCategory,
   categories,
   searchQuery,
   setSearchQuery,
 }: CertificatesHeroHeaderProps) {
+  const typeTabs = [
+    { id: "ALL", label: isId ? "Semua" : "All", icon: Filter, count: typeCounts.ALL },
+    { id: "CERTIFICATION", label: isId ? "Sertifikasi Profesi" : "Certifications", icon: Award, count: typeCounts.CERTIFICATION },
+    { id: "COURSE", label: isId ? "Kursus & Pelatihan" : "Courses", icon: BookOpen, count: typeCounts.COURSE },
+    { id: "BOOTCAMP", label: "Bootcamp", icon: Terminal, count: typeCounts.BOOTCAMP },
+    { id: "WORKSHOP", label: "Workshop", icon: GraduationCap, count: typeCounts.WORKSHOP },
+  ].filter((tab) => tab.id === "ALL" || tab.count > 0);
+
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-10 pb-10 sm:pb-14 max-w-7xl 2xl:max-w-[1440px] mx-auto">
       <ScrollReveal direction="up" distance={20} delay={50}>
@@ -45,8 +59,8 @@ export function CertificatesHeroHeader({
               <span className="uppercase tracking-wider">
                 {certificationsCount > 0
                   ? isId
-                    ? `${certificationsCount} Kredensial Terverifikasi`
-                    : `${certificationsCount} Verified Credentials`
+                    ? `${certificationsCount} Kredensial & Kursus`
+                    : `${certificationsCount} Credentials & Courses`
                   : isId
                   ? "Registri Siap"
                   : "Registry Ready"}
@@ -84,57 +98,81 @@ export function CertificatesHeroHeader({
 
           {/* Search & Domain Filter Toolbar (Only when certifications exist) */}
           {certificationsCount > 0 && (
-            <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-stone-200/60 dark:border-[#2E2A27]/80">
-              {/* Category Pills */}
+            <div className="pt-4 flex flex-col gap-4 border-t border-stone-200/60 dark:border-[#2E2A27]/80">
+              {/* Type Switcher Pills (All / Certifications / Courses / Bootcamps / Workshops) */}
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory("ALL")}
-                  className={`group flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                    selectedCategory === "ALL"
-                      ? "bg-[#C29B72] text-[#141211] font-semibold shadow-md shadow-[#C29B72]/20"
-                      : "bg-white/80 dark:bg-[#1C1917]/80 text-stone-600 dark:text-[#A8A29E] hover:text-stone-900 dark:hover:text-white border border-stone-200/80 dark:border-[#2E2A27]"
-                  }`}
-                >
-                  <span>{isId ? "Semua Kredensial" : "All Credentials"}</span>
-                  <span
-                    className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
-                      selectedCategory === "ALL"
-                        ? "bg-black/15 text-[#141211]"
-                        : "bg-stone-200/70 dark:bg-[#2E2A27] text-stone-600 dark:text-[#A8A29E]"
-                    }`}
-                  >
-                    {certificationsCount}
-                  </span>
-                </button>
-
-                {categories.map((cat) => {
-                  const isSelected = selectedCategory.toLowerCase() === cat.name.toLowerCase();
+                {typeTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isSelected = selectedType === tab.id;
                   return (
                     <button
-                      key={cat.name}
+                      key={tab.id}
                       type="button"
-                      onClick={() => setSelectedCategory(cat.name)}
-                      className={`group flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                      onClick={() => setSelectedType(tab.id)}
+                      className={`group flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
                         isSelected
-                          ? "bg-[#C29B72] text-[#141211] font-semibold shadow-md shadow-[#C29B72]/20"
-                          : "bg-white/80 dark:bg-[#1C1917]/80 text-stone-600 dark:text-[#A8A29E] hover:text-stone-900 dark:hover:text-white border border-stone-200/80 dark:border-[#2E2A27]"
+                          ? "bg-[#800020] text-white shadow-md shadow-[#800020]/25 font-bold"
+                          : "bg-stone-100/80 dark:bg-[#1f1d1b] text-stone-600 dark:text-[#A8A29E] hover:text-stone-900 dark:hover:text-white border border-stone-200/80 dark:border-[#2E2A27]"
                       }`}
                     >
-                      <span>{cat.name}</span>
+                      <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-white" : "text-[#C29B72]"}`} />
+                      <span>{tab.label}</span>
                       <span
                         className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
                           isSelected
-                            ? "bg-black/15 text-[#141211]"
+                            ? "bg-white/20 text-white"
                             : "bg-stone-200/70 dark:bg-[#2E2A27] text-stone-600 dark:text-[#A8A29E]"
                         }`}
                       >
-                        {cat.count}
+                        {tab.count}
                       </span>
                     </button>
                   );
                 })}
               </div>
+
+              {/* Category Pills & Search */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory("ALL")}
+                    className={`group flex items-center gap-2 px-3 py-1 rounded-lg text-[11px] font-medium uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                      selectedCategory === "ALL"
+                        ? "bg-[#C29B72] text-[#141211] font-semibold shadow-xs"
+                        : "bg-white/80 dark:bg-[#1C1917]/80 text-stone-600 dark:text-[#A8A29E] hover:text-stone-900 dark:hover:text-white border border-stone-200/80 dark:border-[#2E2A27]"
+                    }`}
+                  >
+                    <span>{isId ? "Semua Topik" : "All Topics"}</span>
+                  </button>
+
+                  {categories.map((cat) => {
+                    const isSelected = selectedCategory.toLowerCase() === cat.name.toLowerCase();
+                    return (
+                      <button
+                        key={cat.name}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.name)}
+                        className={`group flex items-center gap-2 px-3 py-1 rounded-lg text-[11px] font-medium uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                          isSelected
+                            ? "bg-[#C29B72] text-[#141211] font-semibold shadow-xs"
+                            : "bg-white/80 dark:bg-[#1C1917]/80 text-stone-600 dark:text-[#A8A29E] hover:text-stone-900 dark:hover:text-white border border-stone-200/80 dark:border-[#2E2A27]"
+                        }`}
+                      >
+                        <span>{cat.name}</span>
+                        <span
+                          className={`px-1 py-0.2 rounded text-[10px] font-mono ${
+                            isSelected
+                              ? "bg-black/15 text-[#141211]"
+                              : "bg-stone-200/70 dark:bg-[#2E2A27] text-stone-600 dark:text-[#A8A29E]"
+                          }`}
+                        >
+                          {cat.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
               {/* Search input */}
               <div className="relative w-full sm:w-64">
@@ -157,9 +195,10 @@ export function CertificatesHeroHeader({
                 )}
               </div>
             </div>
-          )}
-        </div>
-      </ScrollReveal>
-    </section>
-  );
+          </div>
+        )}
+      </div>
+    </ScrollReveal>
+  </section>
+);
 }

@@ -174,7 +174,12 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
             ? (language === "id" ? `Proyek "${title}" berhasil dibuat!` : `Project "${title}" successfully created!`)
             : (language === "id" ? `Perubahan proyek "${title}" berhasil disimpan!` : `Changes to project "${title}" successfully saved!`)
         );
-        router.push("/admin/projects");
+        const targetId = res.id ?? initialProject?.id;
+        if (targetId) {
+          router.push(`/admin/projects/${targetId}`);
+        } else {
+          router.push("/admin/projects");
+        }
         router.refresh();
       } else {
         toast.error(res.error || (language === "id" ? "Gagal menyimpan proyek." : "Failed to save project."));

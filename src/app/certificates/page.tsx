@@ -37,6 +37,7 @@ export default async function CertificatesPage() {
 
   const certifications: PublicCertificationItem[] = dbCerts.map((c) => ({
     id: c.id,
+    type: (c.type as any) || "CERTIFICATION",
     name: c.name,
     issuer: c.issuer,
     issueDate: c.issueDate instanceof Date ? c.issueDate.toISOString() : new Date(c.issueDate).toISOString(),

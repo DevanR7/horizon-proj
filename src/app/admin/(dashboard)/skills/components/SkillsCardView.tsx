@@ -97,16 +97,16 @@ export function SkillsCardView({
                 )}
 
                 {s.imageUrl ? (
-                  <span className="text-[9px] font-geist font-medium px-1.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                  <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[9px] font-geist font-medium px-1.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
                     {sDict.customLogoBadge}
                   </span>
                 ) : (
-                  <span className="text-[9px] font-geist font-medium px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-400">
+                  <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[9px] font-geist font-medium px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-400">
                     {sDict.officialSvgBadge}
                   </span>
                 )}
 
-                <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                   {s.proficiency ?? 85}%
                 </span>
               </div>

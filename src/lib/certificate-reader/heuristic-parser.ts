@@ -360,6 +360,26 @@ export function parseCertificateText(rawText: string): ExtractedCertificateData 
   }
   detectedFields.push("category");
 
+  // --- 6b. DETECT CREDENTIAL TYPE (CERTIFICATION, COURSE, BOOTCAMP, WORKSHOP) ---
+  let detectedType: "CERTIFICATION" | "COURSE" | "BOOTCAMP" | "WORKSHOP" = "CERTIFICATION";
+  if (/(bootcamp|boot\s*camp|intensive\s+program|kampus\s+merdeka)/i.test(nameAndText)) {
+    detectedType = "BOOTCAMP";
+    detectedDoesNotExpire = true;
+    detectedExpiryDate = null;
+  } else if (/(workshop|lokakarya|webinar|hands-on\s+session|seminar|short\s+course)/i.test(nameAndText)) {
+    detectedType = "WORKSHOP";
+    detectedDoesNotExpire = true;
+    detectedExpiryDate = null;
+  } else if (
+    /(course|kursus|kelas|pelatihan|tutorial|specialization|coursera|udemy|dicoding|freecodecamp|codecademy|sanbercode|buildwithangga)/i.test(nameAndText) &&
+    !/(certified\s+solutions\s+architect|ciss[p]|ckad|cka\b|aws\s+certified|gcp\s+professional|azure\s+certified|bnsp|uji\s+kompetensi)/i.test(nameAndText)
+  ) {
+    detectedType = "COURSE";
+    detectedDoesNotExpire = true;
+    detectedExpiryDate = null;
+  }
+  detectedFields.push("type");
+
   // Language tests like TOEFL & IELTS have an official 2-year validity window
   if (isLanguageTest && !detectedExpiryDate && detectedIssueDate) {
     const dateParts = detectedIssueDate.split("-");
@@ -513,6 +533,7 @@ export function parseCertificateText(rawText: string): ExtractedCertificateData 
   if (foundSkills.length > 0) score += 10;
 
   return {
+    type: detectedType,
     name: detectedName,
     issuer: detectedIssuer,
     category: detectedCategory,

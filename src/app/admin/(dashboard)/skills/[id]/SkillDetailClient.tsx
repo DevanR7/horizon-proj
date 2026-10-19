@@ -438,6 +438,8 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
         label={sDict.btnEdit}
         icon={<Edit2 className="w-4 h-4" />}
         variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
     </div>
   );

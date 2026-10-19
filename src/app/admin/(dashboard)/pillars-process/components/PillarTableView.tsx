@@ -64,15 +64,15 @@ export function PillarTableView({
 
   return (
     <div className="overflow-x-auto w-full table-scrollbar">
-      <table className="w-full text-left border-collapse text-xs min-w-full">
+      <table className="w-full text-left border-collapse text-xs min-w-[760px]">
         <thead>
-          <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/50 dark:bg-[#121215]/50 text-zinc-500 dark:text-zinc-400 font-geist font-semibold uppercase text-[10px] tracking-wider">
-            {onReorder && <th className="py-3 px-3 w-10 text-center">{sDict.colOrder}</th>}
+          <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/50 dark:bg-[#121215]/50 text-zinc-500 dark:text-zinc-400 font-geist font-semibold uppercase text-[10px] tracking-wider whitespace-nowrap">
+            {onReorder && <th className="py-3 px-3 w-10 text-center shrink-0">{sDict.colOrder}</th>}
             <th className="py-3 px-4 font-semibold w-16 text-center hidden sm:table-cell">{sDict.colOrder}</th>
-            <th className="py-3 px-4 font-semibold">{sDict.colTitle}</th>
-            <th className="py-3 px-4 font-semibold hidden md:table-cell">{sDict.colDescription}</th>
-            <th className="py-3 px-4 font-semibold hidden lg:table-cell">{sDict.colSpecs}</th>
-            <th className="py-3 px-4 font-semibold text-right">{sDict.colActions}</th>
+            <th className="py-3 px-4 font-semibold min-w-[180px]">{sDict.colTitle}</th>
+            <th className="py-3 px-4 font-semibold hidden md:table-cell min-w-[200px]">{sDict.colDescription}</th>
+            <th className="py-3 px-4 font-semibold hidden lg:table-cell min-w-[150px]">{sDict.colSpecs}</th>
+            <th className="py-3 px-4 font-semibold text-right w-24 shrink-0">{sDict.colActions}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]/60 font-sans">
@@ -160,14 +160,14 @@ export function PillarTableView({
                     {specsList.slice(0, 2).map((s, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center gap-1 text-[10px] font-sans px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/60"
+                        className="inline-flex items-center shrink-0 whitespace-nowrap gap-1 text-[10px] font-sans px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/60"
                       >
                         <CheckCircle2 className="w-2.5 h-2.5 text-purple-500" />
                         {s}
                       </span>
                     ))}
                     {specsList.length > 2 && (
-                      <span className="text-[10px] font-geist text-purple-600 dark:text-purple-400 font-semibold px-1">
+                      <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist text-purple-600 dark:text-purple-400 font-semibold px-1">
                         +{specsList.length - 2} {language === "id" ? "lagi" : "more"}
                       </span>
                     )}

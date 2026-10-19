@@ -50,12 +50,13 @@ export async function POST(req: NextRequest) {
     const prompt = `You are an expert Document AI assistant specialized in analyzing professional credentials, certifications, diplomas, and licenses (supporting Indonesian and English).
 Analyze this certificate document (image or PDF scan) with extreme precision and extract the following structured JSON:
 {
+  "type": "One of: 'CERTIFICATION' (official industry/vendor certification/exam e.g. AWS, Cisco, BNSP), 'COURSE' (online course e.g. Coursera, Udemy, Dicoding completion), 'BOOTCAMP' (intensive bootcamp program), 'WORKSHOP' (hands-on seminar/workshop)",
   "name": "Full title/course name/competency certified (exclude student/person name)",
   "issuer": "Official issuing organization/company/institution (e.g. AWS, Dicoding Indonesia, Google Cloud, Microsoft, Coursera, BNSP, etc.)",
   "category": "One of: 'Web Development', 'Cloud & DevOps', 'Software Architecture', 'Cybersecurity', 'Data Science & AI', 'Mobile Development', 'Database Engineering', 'Professional Accreditation', 'Language Proficiency', 'Academic & Honors', 'UI/UX Design'",
   "issueDate": "Date issued in ISO YYYY-MM-DD (e.g. 2024-05-12)",
   "expiryDate": "Expiry date in ISO YYYY-MM-DD. For language tests like TOEFL/IELTS, calculate exactly 2 years after issueDate if not explicitly printed.",
-  "doesNotExpire": "false for TOEFL/IELTS/timed credentials, true if lifetime validity",
+  "doesNotExpire": "false for TOEFL/IELTS/timed credentials, true if lifetime validity or course",
   "credentialId": "Credential ID, registration number, appointment number, or verification code if present, or null",
   "credentialUrl": "Verification link, credential URL, or QR destination link if present, or null",
   "skills": "Comma-separated list of relevant technologies, skills, and tools covered (e.g. 'English Proficiency, Listening Comprehension, Structure & Written Expression, Reading Comprehension')",

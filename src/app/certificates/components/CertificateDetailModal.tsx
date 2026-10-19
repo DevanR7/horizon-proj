@@ -108,6 +108,23 @@ export function CertificateDetailModal({
             <div className="flex items-start justify-between pb-4 border-b border-stone-200/80 dark:border-[#2E2A27]">
               <div className="pr-4">
                 <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider border ${
+                    previewCert.type === "COURSE"
+                      ? "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25"
+                      : previewCert.type === "BOOTCAMP"
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                      : previewCert.type === "WORKSHOP"
+                      ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25"
+                      : "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25"
+                  }`}>
+                    {previewCert.type === "COURSE"
+                      ? (isId ? "Kursus" : "Course")
+                      : previewCert.type === "BOOTCAMP"
+                      ? "Bootcamp"
+                      : previewCert.type === "WORKSHOP"
+                      ? "Workshop"
+                      : (isId ? "Sertifikasi Profesi" : "Professional Certification")}
+                  </span>
                   <span className="font-mono text-xs uppercase tracking-widest text-[#8f663c] dark:text-[#e9bf93] font-semibold">
                     {previewCert.issuer}
                   </span>

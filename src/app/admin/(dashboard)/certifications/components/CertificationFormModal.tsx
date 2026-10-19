@@ -15,6 +15,9 @@ import {
   HelpCircle,
   Clock,
   Layers,
+  BookOpen,
+  Terminal,
+  GraduationCap,
 } from "lucide-react";
 import {
   Modal,
@@ -27,7 +30,7 @@ import {
   Badge,
   Dropzone,
 } from "@/components/ui";
-import { CertificationItem } from "../types";
+import { CertificationItem, CredentialType } from "../types";
 import { formatFormDateValue } from "@/lib/date-utils";
 
 interface CertificationFormModalProps {
@@ -71,6 +74,7 @@ export function CertificationFormModal({
   onSubmit,
   isPending,
 }: CertificationFormModalProps) {
+  const [type, setType] = useState<CredentialType>("CERTIFICATION");
   const [name, setName] = useState("");
   const [issuer, setIssuer] = useState("");
   const [category, setCategory] = useState("Web Development");
@@ -86,6 +90,7 @@ export function CertificationFormModal({
 
   useEffect(() => {
     if (editingCert) {
+      setType(editingCert.type || "CERTIFICATION");
       setName(editingCert.name || "");
       setIssuer(editingCert.issuer || "");
       setCategory(editingCert.category || "Web Development");
@@ -108,6 +113,7 @@ export function CertificationFormModal({
       setIsFeatured(editingCert.isFeatured ?? false);
     } else {
       // Default clean values for new certificate
+      setType("CERTIFICATION");
       setName("");
       setIssuer("");
       setCategory("Web Development");
@@ -129,6 +135,7 @@ export function CertificationFormModal({
     if (editingCert) {
       formData.append("id", editingCert.id.toString());
     }
+    formData.append("type", type);
     formData.append("name", name);
     formData.append("issuer", issuer);
     formData.append("category", category);
@@ -207,6 +214,45 @@ export function CertificationFormModal({
               </h3>
             </div>
             <span className="text-[10px] text-zinc-400">Identitas Kredensial</span>
+          </div>
+
+          {/* Type Selector */}
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+              Tipe Kredensial / Pembelajaran <span className="text-rose-500">*</span>
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { id: "CERTIFICATION" as const, label: "Sertifikasi", icon: Award, color: "text-purple-600 dark:text-purple-400" },
+                { id: "COURSE" as const, label: "Kursus", icon: BookOpen, color: "text-sky-600 dark:text-sky-400" },
+                { id: "BOOTCAMP" as const, label: "Bootcamp", icon: Terminal, color: "text-emerald-600 dark:text-emerald-400" },
+                { id: "WORKSHOP" as const, label: "Workshop", icon: GraduationCap, color: "text-amber-600 dark:text-amber-400" },
+              ].map((item) => {
+                const Icon = item.icon;
+                const isSelected = type === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setType(item.id);
+                      if (item.id !== "CERTIFICATION") {
+                        setDoesNotExpire(true);
+                        setExpiryDate("");
+                      }
+                    }}
+                    className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+                      isSelected
+                        ? "border-[#800020] dark:border-[#ffb2b6] bg-rose-50/60 dark:bg-rose-950/20 text-[#800020] dark:text-[#ffb2b6] font-semibold"
+                        : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-900/50 text-zinc-600 dark:text-zinc-400"
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${item.color}`} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useMemo } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, ExternalLink, Layers3 } from "lucide-react";
 import { Button, toast, SelectOption, Pagination } from "@/components/ui";
@@ -224,12 +225,23 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 1. Page Header (Clean, without duplicate create button) */}
+      {/* 1. Page Header */}
       <AdminPageHeader
         category={sDict.category}
         badgeText={sDict.badgeText}
         title={sDict.pageTitle}
         subtitle={sDict.pageSubtitle}
+        actions={
+          <div className="flex items-center gap-2">
+            <Link
+              href="/admin/skills/create"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#800020] via-[#990026] to-[#800020] dark:from-[#6b081e] dark:via-[#800020] dark:to-[#8e0f28] hover:brightness-110 shadow-md shadow-[#800020]/20 border border-[#a51d35]/30 transition-all active:scale-[0.98] cursor-pointer"
+            >
+              <Plus className="w-4 h-4 shrink-0" />
+              <span>{sDict.addSkill}</span>
+            </Link>
+          </div>
+        }
       />
 
       {/* 2. Interactive KPI Overview Cards */}
@@ -396,6 +408,8 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
         label={sDict.addSkill}
         icon={<Plus className="w-5 h-5" />}
         variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
     </div>
   );

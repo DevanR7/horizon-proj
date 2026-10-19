@@ -368,6 +368,8 @@ export function MetricDetailClient({ metric }: { metric: MetricItem }) {
         label={sDict.btnEdit}
         icon={<Edit2 className="w-4 h-4" />}
         variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
     </div>
   );

@@ -66,16 +66,16 @@ export function ProcessTableView({
 
   return (
     <div className="overflow-x-auto w-full table-scrollbar">
-      <table className="w-full text-left border-collapse text-xs min-w-full">
+      <table className="w-full text-left border-collapse text-xs min-w-[780px]">
         <thead>
-          <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/50 dark:bg-[#121215]/50 text-zinc-500 dark:text-zinc-400 font-geist font-semibold uppercase text-[10px] tracking-wider">
-            {onReorder && <th className="py-3 px-3 w-10 text-center">{sDict.colOrder}</th>}
+          <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/50 dark:bg-[#121215]/50 text-zinc-500 dark:text-zinc-400 font-geist font-semibold uppercase text-[10px] tracking-wider whitespace-nowrap">
+            {onReorder && <th className="py-3 px-3 w-10 text-center shrink-0">{sDict.colOrder}</th>}
             <th className="py-3 px-4 font-semibold w-16 text-center">{sDict.colStep}</th>
-            <th className="py-3 px-4 font-semibold hidden md:table-cell">{sDict.phaseBadge}</th>
-            <th className="py-3 px-4 font-semibold">{sDict.colTitle}</th>
-            <th className="py-3 px-4 font-semibold hidden lg:table-cell">{sDict.colDescription}</th>
-            <th className="py-3 px-4 font-semibold hidden sm:table-cell">{sDict.colDeliverable}</th>
-            <th className="py-3 px-4 font-semibold text-right">{sDict.colActions}</th>
+            <th className="py-3 px-4 font-semibold hidden md:table-cell min-w-[130px]">{sDict.phaseBadge}</th>
+            <th className="py-3 px-4 font-semibold min-w-[180px]">{sDict.colTitle}</th>
+            <th className="py-3 px-4 font-semibold hidden lg:table-cell min-w-[180px]">{sDict.colDescription}</th>
+            <th className="py-3 px-4 font-semibold hidden sm:table-cell min-w-[140px]">{sDict.colDeliverable}</th>
+            <th className="py-3 px-4 font-semibold text-right w-24 shrink-0">{sDict.colActions}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]/60 font-sans">
@@ -96,7 +96,7 @@ export function ProcessTableView({
               >
                 {/* 0. Drag Handle */}
                 {onReorder && (
-                  <td className="py-3 px-3 text-center w-10">
+                  <td className="py-3 px-3 text-center w-10 shrink-0">
                     <Tooltip content={sDict.dragHandleTooltip} side="top">
                       <div
                         draggable
@@ -110,8 +110,8 @@ export function ProcessTableView({
                   </td>
                 )}
               {/* Step Number Badge */}
-              <td className="py-3.5 px-4 text-center">
-                <span className="font-geist text-base font-extrabold text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/20">
+              <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                <span className="inline-flex items-center shrink-0 whitespace-nowrap font-geist text-base font-extrabold text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/20">
                   {s.stepNumber}
                 </span>
               </td>

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Award, ArrowRight, FileText } from "lucide-react";
+import { Award, ArrowRight, FileText, BookOpen, Terminal, GraduationCap } from "lucide-react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import {
   type PublicCertificationItem,
@@ -37,8 +37,25 @@ export function CertificateCard({
           {/* Header row with badge & year */}
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold uppercase tracking-wider border ${
+                cert.type === "COURSE"
+                  ? "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25"
+                  : cert.type === "BOOTCAMP"
+                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                  : cert.type === "WORKSHOP"
+                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25"
+                  : "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25"
+              }`}>
+                {cert.type === "COURSE"
+                  ? (isId ? "Kursus" : "Course")
+                  : cert.type === "BOOTCAMP"
+                  ? "Bootcamp"
+                  : cert.type === "WORKSHOP"
+                  ? "Workshop"
+                  : (isId ? "Sertifikasi" : "Cert")}
+              </span>
               <span className="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-[#201d1b] font-mono text-[11px] text-[#8f663c] dark:text-[#e9bf93] tracking-wide border border-stone-200/60 dark:border-[#2E2A27]">
-                [ {year} ] · {cert.credentialId || "CERT"}
+                [ {year} ] {cert.credentialId ? `· ${cert.credentialId}` : ""}
               </span>
               {cert.isFeatured && (
                 <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 font-mono text-[10px] font-semibold uppercase tracking-wider border border-amber-500/25">
@@ -47,7 +64,15 @@ export function CertificateCard({
               )}
             </div>
             <div className="w-9 h-9 rounded-full bg-[#C29B72]/10 border border-[#C29B72]/20 flex items-center justify-center text-[#C29B72] dark:text-[#e9bf93] group-hover:bg-[#C29B72] group-hover:text-[#141211] transition-colors shrink-0">
-              <Award className="w-4 h-4" />
+              {cert.type === "COURSE" ? (
+                <BookOpen className="w-4 h-4" />
+              ) : cert.type === "BOOTCAMP" ? (
+                <Terminal className="w-4 h-4" />
+              ) : cert.type === "WORKSHOP" ? (
+                <GraduationCap className="w-4 h-4" />
+              ) : (
+                <Award className="w-4 h-4" />
+              )}
             </div>
           </div>
 

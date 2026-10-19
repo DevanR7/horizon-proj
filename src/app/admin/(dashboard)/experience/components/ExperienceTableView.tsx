@@ -93,47 +93,47 @@ export function ExperienceTableView({
     switch (item.type) {
       case "EDUCATION":
         return (
-          <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+          <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
             EDUCATION
           </span>
         );
       case "ORGANIZATION":
         return (
-          <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
             ORGANIZATION
           </span>
         );
       default:
         if (item.employmentType === "INTERNSHIP") {
           return (
-            <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap">
+            <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               MAGANG / PKL
             </span>
           );
         }
         if (item.employmentType === "CONTRACT") {
           return (
-            <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 whitespace-nowrap">
+            <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
               CONTRACT
             </span>
           );
         }
         if (item.employmentType === "FREELANCE") {
           return (
-            <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 whitespace-nowrap">
+            <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
               FREELANCE
             </span>
           );
         }
         if (item.employmentType === "PART_TIME") {
           return (
-            <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 whitespace-nowrap">
+            <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
               PART-TIME
             </span>
           );
         }
         return (
-          <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 whitespace-nowrap">
+          <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
             FULL-TIME
           </span>
         );
@@ -153,16 +153,16 @@ export function ExperienceTableView({
 
   return (
     <div className="w-full overflow-x-auto table-scrollbar">
-      <table className="w-full text-left text-xs min-w-full">
+      <table className="w-full text-left text-xs min-w-[800px]">
         <thead>
-          <tr className="bg-zinc-50/80 dark:bg-[#121215] border-b border-zinc-200 dark:border-[#27272a] font-sans font-semibold text-[11px] text-zinc-500 dark:text-[#71717a] uppercase tracking-wider">
-            {onReorder && <th className="py-3.5 px-3 w-10 text-center">{t.admin.experience.colOrder}</th>}
+          <tr className="bg-zinc-50/80 dark:bg-[#121215] border-b border-zinc-200 dark:border-[#27272a] font-sans font-semibold text-[11px] text-zinc-500 dark:text-[#71717a] uppercase tracking-wider whitespace-nowrap">
+            {onReorder && <th className="py-3.5 px-3 w-10 text-center shrink-0">{t.admin.experience.colOrder}</th>}
             <th className="py-3.5 px-4 min-w-[200px]">{t.admin.experience.colRoleCompany}</th>
-            <th className="py-3.5 px-4 hidden sm:table-cell w-28">{t.admin.experience.colType}</th>
+            <th className="py-3.5 px-4 hidden sm:table-cell w-32">{t.admin.experience.colType}</th>
             <th className="py-3.5 px-4 hidden md:table-cell w-48">{t.admin.experience.colPeriodDuration}</th>
             <th className="py-3.5 px-4 hidden lg:table-cell w-56">{t.admin.experience.colLocation}</th>
             <th className="py-3.5 px-3 text-center w-28">{t.admin.experience.colStatus}</th>
-            <th className="py-3.5 px-4 text-right w-36">{t.admin.experience.colActions}</th>
+            <th className="py-3.5 px-4 text-right w-36 shrink-0">{t.admin.experience.colActions}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]/60">

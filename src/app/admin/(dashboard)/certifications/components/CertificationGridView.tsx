@@ -118,14 +118,31 @@ export function CertificationGridView({
               )}
 
               {/* Badges on banner */}
-              <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
+              <div className="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 z-10 max-w-[85%]">
+                <span className={`inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md backdrop-blur-xs text-[9px] font-bold tracking-wider uppercase border shadow-xs ${
+                  cert.type === "COURSE"
+                    ? "bg-sky-600/90 text-white border-sky-400/30"
+                    : cert.type === "BOOTCAMP"
+                    ? "bg-emerald-600/90 text-white border-emerald-400/30"
+                    : cert.type === "WORKSHOP"
+                    ? "bg-amber-600/90 text-white border-amber-400/30"
+                    : "bg-purple-600/90 text-white border-purple-400/30"
+                }`}>
+                  {cert.type === "COURSE"
+                    ? (language === "en" ? "Course" : "Kursus")
+                    : cert.type === "BOOTCAMP"
+                    ? "Bootcamp"
+                    : cert.type === "WORKSHOP"
+                    ? "Workshop"
+                    : (language === "en" ? "Cert" : "Sertifikasi")}
+                </span>
                 {cert.category && (
-                  <span className="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-white text-[10px] font-medium tracking-wide">
+                  <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-white text-[10px] font-medium tracking-wide">
                     {cert.category}
                   </span>
                 )}
                 {cert.isFeatured && (
-                  <span className="px-2 py-0.5 rounded-md bg-amber-500/90 backdrop-blur-xs text-white text-[10px] font-semibold flex items-center gap-1 shadow-xs">
+                  <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md bg-amber-500/90 backdrop-blur-xs text-white text-[10px] font-semibold gap-1 shadow-xs">
                     <Sparkles className="w-3 h-3" /> {cT.filterPillFeatured}
                   </span>
                 )}

@@ -123,7 +123,12 @@ export function MetricForm({ initialMetric, mode }: MetricFormProps) {
             ? sDict.toastCreated.replace("{label}", label)
             : sDict.toastUpdated.replace("{label}", label)
         );
-        router.push("/admin/metrics");
+        const targetId = res.id ?? initialMetric?.id;
+        if (targetId) {
+          router.push(`/admin/metrics/${targetId}`);
+        } else {
+          router.push("/admin/metrics");
+        }
         router.refresh();
       } else {
         toast.error(res.error || sDict.toastSaveFailed);

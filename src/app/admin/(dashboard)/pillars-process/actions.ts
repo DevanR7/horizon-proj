@@ -19,19 +19,22 @@ export async function savePillarAction(formData: FormData) {
   }
 
   try {
+    let savedId = id;
     if (id) {
-      await prisma.capabilityPillar.update({
+      const updated = await prisma.capabilityPillar.update({
         where: { id },
         data: { title, description, specs, iconName, order },
       });
+      savedId = updated.id;
     } else {
-      await prisma.capabilityPillar.create({
+      const created = await prisma.capabilityPillar.create({
         data: { title, description, specs, iconName, order },
       });
+      savedId = created.id;
     }
 
-    safeRevalidate(["/admin/pillars-process", "/about"]);
-    return { success: true };
+    safeRevalidate(["/admin/pillars-process", savedId ? `/admin/pillars-process/pillars/${savedId}` : "", "/about"].filter(Boolean));
+    return { success: true, id: savedId };
   } catch (error: any) {
     console.error("Save pillar error:", error);
     return { success: false, error: "Gagal menyimpan pilar: " + error.message };
@@ -118,19 +121,22 @@ export async function saveProcessStepAction(formData: FormData) {
       order,
     };
 
+    let savedId = id;
     if (id) {
-      await prisma.processStep.update({
+      const updated = await prisma.processStep.update({
         where: { id },
         data: dataPayload,
       });
+      savedId = updated.id;
     } else {
-      await prisma.processStep.create({
+      const created = await prisma.processStep.create({
         data: dataPayload,
       });
+      savedId = created.id;
     }
 
-    safeRevalidate(["/admin/pillars-process", "/process"]);
-    return { success: true };
+    safeRevalidate(["/admin/pillars-process", savedId ? `/admin/pillars-process/process/${savedId}` : "", "/process"].filter(Boolean));
+    return { success: true, id: savedId };
   } catch (error: any) {
     console.error("Save process step error:", error);
     return { success: false, error: "Gagal menyimpan tahapan: " + error.message };

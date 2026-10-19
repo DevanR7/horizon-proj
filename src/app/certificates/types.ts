@@ -1,8 +1,11 @@
 import type { PageHeaderItem } from "@/lib/page-headers-types";
 import { formatSmartDateHuman } from "@/lib/date-utils";
 
+export type CredentialType = "CERTIFICATION" | "COURSE" | "BOOTCAMP" | "WORKSHOP";
+
 export interface PublicCertificationItem {
   id: number;
+  type: CredentialType;
   name: string;
   issuer: string;
   issueDate: string; // ISO string

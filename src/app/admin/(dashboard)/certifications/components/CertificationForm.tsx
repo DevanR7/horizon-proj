@@ -21,6 +21,9 @@ import {
   Copy,
   Check,
   RefreshCw,
+  BookOpen,
+  Terminal,
+  GraduationCap,
 } from "lucide-react";
 import {
   Button,
@@ -37,7 +40,7 @@ import { AdminFloatingBar, AdminBackButton } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatFormDateValue } from "@/lib/date-utils";
 import { saveCertificationAction } from "../actions";
-import { CertificationItem } from "../types";
+import { CertificationItem, CredentialType } from "../types";
 import { SmartCertificateReaderBanner } from "./SmartCertificateReaderBanner";
 import { useCertificateReader } from "@/lib/certificate-reader/useCertificateReader";
 import { ExtractedCertificateData } from "@/lib/certificate-reader/types";
@@ -72,6 +75,7 @@ export const CERT_ISSUER_SUGGESTIONS = [
 
 export interface CertificationFormData {
   id?: number;
+  type?: CredentialType;
   name: string;
   issuer: string;
   issueDate: Date | string;
@@ -105,6 +109,9 @@ export function CertificationForm({
   const [isPending, startTransition] = useTransition();
 
   // Controlled form state
+  const [type, setType] = useState<CredentialType>(
+    initialCertification?.type || "CERTIFICATION"
+  );
   const [name, setName] = useState(initialCertification?.name || "");
   const [issuer, setIssuer] = useState(initialCertification?.issuer || "");
   const [category, setCategory] = useState(
@@ -152,6 +159,7 @@ export function CertificationForm({
     data: ExtractedCertificateData,
     uploadedUrl?: string
   ) => {
+    if (data.type) setType(data.type);
     if (data.name) setName(data.name);
     if (data.issuer) setIssuer(data.issuer);
     if (data.category) setCategory(data.category);
@@ -238,6 +246,7 @@ export function CertificationForm({
       if (initialCertification?.id) {
         formData.append("id", initialCertification.id.toString());
       }
+      formData.append("type", type);
       formData.append("name", name.trim());
       formData.append("issuer", issuer.trim());
       formData.append("category", category.trim());
@@ -260,7 +269,12 @@ export function CertificationForm({
             ? cT.toastCreated
             : cT.toastUpdated
         );
-        router.push("/admin/certifications");
+        const targetId = res.certification?.id ?? (res as any).id ?? initialCertification?.id;
+        if (targetId) {
+          router.push(`/admin/certifications/${targetId}`);
+        } else {
+          router.push("/admin/certifications");
+        }
         router.refresh();
       } else {
         toast.error(res.error || cT.toastSaveFailed);
@@ -345,6 +359,77 @@ export function CertificationForm({
             }
             defaultExpanded={true}
           >
+            {/* Tipe Kredensial & Pembelajaran */}
+            <div className="flex flex-col gap-2">
+              <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-between">
+                <span>
+                  {cT.fieldType} <span className="text-rose-500">*</span>
+                </span>
+                <span className="text-[11px] font-normal text-zinc-400">
+                  {cT.fieldTypeDesc}
+                </span>
+              </label>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {[
+                  {
+                    id: "CERTIFICATION" as const,
+                    label: cT.typeCertification,
+                    icon: Award,
+                    color: "text-purple-600 dark:text-purple-400",
+                    borderActive: "border-purple-500 bg-purple-500/10 text-purple-700 dark:text-purple-300",
+                  },
+                  {
+                    id: "COURSE" as const,
+                    label: cT.typeCourse,
+                    icon: BookOpen,
+                    color: "text-sky-600 dark:text-sky-400",
+                    borderActive: "border-sky-500 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+                  },
+                  {
+                    id: "BOOTCAMP" as const,
+                    label: cT.typeBootcamp,
+                    icon: Terminal,
+                    color: "text-emerald-600 dark:text-emerald-400",
+                    borderActive: "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                  },
+                  {
+                    id: "WORKSHOP" as const,
+                    label: cT.typeWorkshop,
+                    icon: GraduationCap,
+                    color: "text-amber-600 dark:text-amber-400",
+                    borderActive: "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+                  },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  const isSelected = type === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setType(item.id);
+                        if (item.id !== "CERTIFICATION") {
+                          setDoesNotExpire(true);
+                          setExpiryDate("");
+                        }
+                      }}
+                      className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer ${
+                        isSelected
+                          ? `${item.borderActive} shadow-xs font-semibold`
+                          : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-900/50 text-zinc-600 dark:text-zinc-400"
+                      }`}
+                    >
+                      <Icon className={`w-5 h-5 mb-1.5 ${item.color}`} />
+                      <span className="text-[11px] font-medium">
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Nama Sertifikasi */}
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-between">

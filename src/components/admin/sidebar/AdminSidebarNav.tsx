@@ -51,7 +51,7 @@ export function AdminSidebarNav({
       icon: BriefcaseBusiness,
     },
     {
-      name: t.admin.nav.certifications || "Sertifikasi",
+      name: t.admin.nav.certifications || "Sertifikasi & Kursus",
       href: "/admin/certifications",
       icon: Award,
     },

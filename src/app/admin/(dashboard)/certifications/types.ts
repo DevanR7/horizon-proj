@@ -1,5 +1,8 @@
+export type CredentialType = "CERTIFICATION" | "COURSE" | "BOOTCAMP" | "WORKSHOP";
+
 export interface CertificationItem {
   id: number;
+  type: CredentialType;
   name: string;
   issuer: string;
   issueDate: Date;
@@ -17,6 +20,8 @@ export interface CertificationItem {
   updatedAt: Date;
 }
 
+export type CertificationTypeFilter = "ALL" | CredentialType;
 export type CertificationCategoryFilter = "ALL" | string;
 export type CertificationStatusFilter = "ALL" | "ACTIVE" | "EXPIRED" | "HAS_FILE" | "VERIFIED";
 export type CertificationSortOption = "ORDER_ASC" | "DATE_DESC" | "DATE_ASC" | "NAME_ASC" | "ISSUER_ASC";
+

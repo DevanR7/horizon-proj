@@ -230,7 +230,12 @@ export function ActivityForm({
             ? t.admin.activities.toastCreated.replace("{title}", title)
             : t.admin.activities.toastUpdated.replace("{title}", title)
         );
-        router.push("/admin/activities");
+        const targetId = res.activity?.id ?? (res as any).id ?? initialActivity?.id;
+        if (targetId) {
+          router.push(`/admin/activities/${targetId}`);
+        } else {
+          router.push("/admin/activities");
+        }
         router.refresh();
       } else {
         toast.error(res.error || t.admin.activities.toastSaveFailed);

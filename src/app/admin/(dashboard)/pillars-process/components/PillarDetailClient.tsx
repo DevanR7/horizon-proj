@@ -289,6 +289,10 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
       <AdminFloatingActionButton
         href={`/admin/pillars-process/pillars/${pillar.id}/edit`}
         label={sDict.btnEditPillar}
+        icon={<Edit2 className="w-4 h-4" />}
+        variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
 
       {/* Delete Confirmation Dialog */}

@@ -21,6 +21,13 @@ enum EmploymentType {
   FREELANCE
 }
 
+enum CredentialType {
+  CERTIFICATION
+  COURSE
+  BOOTCAMP
+  WORKSHOP
+}
+
 // 1. Akun Admin untuk Login Dashboard
 model User {
   id        Int      @id @default(autoincrement())
@@ -227,27 +234,29 @@ model PageHeader {
   updatedAt    DateTime @updatedAt
 }
 
-// 13. Sertifikasi, Lisensi, & Kredensial Profesional
+// 13. Sertifikasi, Lisensi, Kursus, & Kredensial Profesional
 model Certification {
-  id            Int       @id @default(autoincrement())
-  name          String    // Nama Sertifikasi (e.g. "AWS Certified Solutions Architect", "Dicoding Front-End Developer Expert")
-  issuer        String    // Lembaga / Institusi Penerbit (e.g. "Amazon Web Services", "Dicoding", "Badan Nasional Sertifikasi Profesi")
-  issueDate     DateTime  // Tanggal Terbit
-  expiryDate    DateTime? // Tanggal Berakhir (null jika berlaku selamanya)
-  doesNotExpire Boolean   @default(true) // Status berlaku selamanya / tidak kedaluwarsa
-  credentialId  String?   // Nomor / ID Kredensial Lisensi
-  credentialUrl String?   // Link tautan verifikasi online
-  fileUrl       String?   // Path / URL berkas sertifikat yang diunggah (PDF / Gambar)
-  category      String?   // e.g. "Cloud & DevOps", "Web Development", "Data Science", "Cybersecurity", "Professional"
-  skills        String?   // Tag keahlian terkait (koma terpisah) e.g. "React, Next.js, TypeScript"
-  description   String?   @db.Text // Ringkasan kompetensi / silabus
-  order         Int       @default(0)
-  isFeatured    Boolean   @default(false)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id            Int            @id @default(autoincrement())
+  type          CredentialType @default(CERTIFICATION) // CERTIFICATION | COURSE | BOOTCAMP | WORKSHOP
+  name          String         // Nama Sertifikasi / Kursus (e.g. "AWS Certified Solutions Architect", "Dicoding Front-End Developer Expert")
+  issuer        String         // Lembaga / Institusi Penerbit (e.g. "Amazon Web Services", "Dicoding", "Badan Nasional Sertifikasi Profesi")
+  issueDate     DateTime       // Tanggal Terbit / Selesai
+  expiryDate    DateTime?      // Tanggal Berakhir (null jika berlaku selamanya / kursus tanpa kedaluwarsa)
+  doesNotExpire Boolean        @default(true) // Status berlaku selamanya / tidak kedaluwarsa
+  credentialId  String?        // Nomor / ID Kredensial Lisensi
+  credentialUrl String?        // Link tautan verifikasi online
+  fileUrl       String?        // Path / URL berkas sertifikat yang diunggah (PDF / Gambar)
+  category      String?        // e.g. "Cloud & DevOps", "Web Development", "Data Science", "Cybersecurity", "Professional"
+  skills        String?        // Tag keahlian terkait (koma terpisah) e.g. "React, Next.js, TypeScript"
+  description   String?        @db.Text // Ringkasan kompetensi / silabus
+  order         Int            @default(0)
+  isFeatured    Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
   @@index([order])
   @@index([issueDate])
+  @@index([type])
 }
 
 // 14. Kegiatan Organisasi, Aktivitas Kampus, Kepanitiaan, & Relawan

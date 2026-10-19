@@ -1,4 +1,5 @@
 export interface ExtractedCertificateData {
+  type?: "CERTIFICATION" | "COURSE" | "BOOTCAMP" | "WORKSHOP";
   name: string;
   issuer: string;
   category: string;

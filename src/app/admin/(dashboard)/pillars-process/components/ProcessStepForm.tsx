@@ -299,7 +299,12 @@ export function ProcessStepForm({
         toast.success(
           isEdit ? sDict.toastStepUpdated : sDict.toastStepCreated
         );
-        router.push("/admin/pillars-process");
+        const targetId = res.id ?? initialData?.id;
+        if (targetId) {
+          router.push(`/admin/pillars-process/process/${targetId}`);
+        } else {
+          router.push("/admin/pillars-process");
+        }
         router.refresh();
       } else {
         toast.error(res.error || sDict.toastStepSaveFailed);

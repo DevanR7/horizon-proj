@@ -17,6 +17,9 @@ function safeRevalidate(paths: string[]) {
 export async function saveCertificationAction(formData: FormData) {
   const idStr = formData.get("id") as string;
   const id = idStr ? parseInt(idStr, 10) : null;
+  const rawType = (formData.get("type") as string)?.trim()?.toUpperCase();
+  const validTypes = ["CERTIFICATION", "COURSE", "BOOTCAMP", "WORKSHOP"];
+  const type = validTypes.includes(rawType) ? (rawType as any) : "CERTIFICATION";
   const name = (formData.get("name") as string)?.trim();
   const issuer = (formData.get("issuer") as string)?.trim();
   const category = (formData.get("category") as string)?.trim() || null;
@@ -33,7 +36,7 @@ export async function saveCertificationAction(formData: FormData) {
   if (!name || !issuer || !issueDateStr) {
     return {
       success: false,
-      error: "Nama sertifikasi, lembaga penerbit, dan tanggal terbit wajib diisi.",
+      error: "Nama sertifikasi/kursus, lembaga penyelenggara, dan tanggal selesai wajib diisi.",
     };
   }
 
@@ -45,6 +48,7 @@ export async function saveCertificationAction(formData: FormData) {
       const updated = await prisma.certification.update({
         where: { id },
         data: {
+          type,
           name,
           issuer,
           category,
@@ -60,11 +64,12 @@ export async function saveCertificationAction(formData: FormData) {
         },
       });
 
-      safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
-      return { success: true, certification: updated };
+      safeRevalidate(["/admin/certifications", `/admin/certifications/${updated.id}`, "/admin", "/", "/experience", "/certificates"]);
+      return { success: true, certification: updated, id: updated.id };
     } else {
       const created = await prisma.certification.create({
         data: {
+          type,
           name,
           issuer,
           category,
@@ -80,8 +85,8 @@ export async function saveCertificationAction(formData: FormData) {
         },
       });
 
-      safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
-      return { success: true, certification: created };
+      safeRevalidate(["/admin/certifications", `/admin/certifications/${created.id}`, "/admin", "/", "/experience", "/certificates"]);
+      return { success: true, certification: created, id: created.id };
     }
   } catch (error: any) {
     console.error("Save certification error:", error);
@@ -137,6 +142,7 @@ export async function duplicateCertificationAction(id: number) {
 
     const duplicated = await prisma.certification.create({
       data: {
+        type: original.type,
         name: `${original.name} (Salinan)`,
         issuer: original.issuer,
         category: original.category,

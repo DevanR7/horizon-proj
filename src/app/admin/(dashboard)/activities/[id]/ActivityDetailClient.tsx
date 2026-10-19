@@ -473,6 +473,8 @@ export function ActivityDetailClient({
         label={actDict.btnEdit}
         icon={<Edit2 className="w-4 h-4" />}
         variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
     </div>
   );

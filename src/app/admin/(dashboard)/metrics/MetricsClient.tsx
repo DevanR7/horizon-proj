@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useMemo } from "react";
-import { BarChart2, Radio, ExternalLink } from "lucide-react";
+import { BarChart2, Radio, ExternalLink, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, toast, Pagination } from "@/components/ui";
@@ -215,15 +215,22 @@ export function MetricsClient({
         title={sDict.pageTitle}
         subtitle={sDict.pageSubtitle}
         actions={
-          <div className="flex items-center gap-2.5">
-            <Link href="/" target="_blank">
-              <Button
-                variant="secondary"
-                size="sm"
-                leftIcon={<ExternalLink className="w-3.5 h-3.5" />}
-              >
-                {sDict.viewHome}
-              </Button>
+          <div className="flex items-center gap-2">
+            <a
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
+            >
+              <span>{sDict.viewHome}</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+            </a>
+            <Link
+              href="/admin/metrics/create"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#800020] via-[#990026] to-[#800020] dark:from-[#6b081e] dark:via-[#800020] dark:to-[#8e0f28] hover:brightness-110 shadow-md shadow-[#800020]/20 border border-[#a51d35]/30 transition-all active:scale-[0.98] cursor-pointer"
+            >
+              <Plus className="w-4 h-4 shrink-0" />
+              <span>{sDict.createTitle}</span>
             </Link>
           </div>
         }
@@ -411,6 +418,10 @@ export function MetricsClient({
         <AdminFloatingActionButton
           href="/admin/metrics/create"
           label={sDict.createTitle}
+          icon={<Plus className="w-5 h-5" />}
+          variant="primary"
+          hideOnDesktop={true}
+          mobileRound={true}
         />
       )}
 

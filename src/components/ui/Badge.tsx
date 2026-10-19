@@ -61,7 +61,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-lg border font-geist font-medium tracking-wide transition-colors select-none",
+        "inline-flex items-center rounded-lg border font-geist font-medium tracking-wide transition-colors select-none whitespace-nowrap shrink-0",
         variantStyles[variant].container,
         sizeStyles[size],
         className
@@ -69,7 +69,7 @@ export function Badge({
       {...props}
     >
       {pulseDot && (
-        <span className="relative flex h-1.5 w-1.5">
+        <span className="relative flex h-1.5 w-1.5 shrink-0">
           <span
             className={cn(
               "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
@@ -85,7 +85,7 @@ export function Badge({
         </span>
       )}
       {icon && <span className="shrink-0">{icon}</span>}
-      <span>{children}</span>
+      <span className="whitespace-nowrap">{children}</span>
     </span>
   );
 }

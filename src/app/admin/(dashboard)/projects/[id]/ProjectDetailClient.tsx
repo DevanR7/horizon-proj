@@ -462,44 +462,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
             </ExpandableCard>
           )}
 
-          {/* Quick Controls Card */}
-          <ExpandableCard
-            title={t.admin.projects.detailQuickActions}
-            description={t.admin.projects.detailQuickActionsDesc}
-            icon={<Sliders className="w-4 h-4 text-purple-500" />}
-            defaultExpanded={true}
-          >
-            <div className="flex flex-col gap-2">
-              <Button
-                type="button"
-                variant={isFeatured ? "primary" : "secondary"}
-                size="sm"
-                onClick={handleToggleFeatured}
-                leftIcon={<Star className={`w-3.5 h-3.5 ${isFeatured ? "fill-white" : ""}`} />}
-                className="w-full justify-center"
-              >
-                {isFeatured ? t.admin.projects.unmarkFeatured : t.admin.projects.markFeatured}
-              </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={handleDuplicate}
-                disabled={isPending}
-                leftIcon={<Copy className="w-3.5 h-3.5" />}
-                className="w-full justify-center"
-              >
-                {t.admin.projects.duplicateProject}
-              </Button>
-
-              <Link href={`/admin/projects/${project.id}/edit`} className="w-full">
-                <Button variant="secondary" size="sm" leftIcon={<Edit2 className="w-3.5 h-3.5" />} className="w-full justify-center">
-                  {t.admin.projects.openFullEditor}
-                </Button>
-              </Link>
-            </div>
-          </ExpandableCard>
 
           {/* Audit Metadata Card */}
           <ExpandableCard
@@ -586,6 +549,8 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
         label={t.admin.projects.editProject}
         icon={<Edit2 className="w-4 h-4" />}
         variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
     </div>
   );

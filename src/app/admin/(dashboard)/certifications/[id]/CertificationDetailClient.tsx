@@ -41,9 +41,11 @@ import {
   duplicateCertificationAction,
 } from "../actions";
 import { formatSmartDateHuman } from "@/lib/date-utils";
+import { CredentialType } from "../types";
 
 interface CertificationDetailData {
   id: number;
+  type?: CredentialType;
   name: string;
   issuer: string;
   issueDate: Date | string;
@@ -169,6 +171,24 @@ export function CertificationDetailClient({
               </span>
               <span>{certification.name}</span>
             </h1>
+
+            <span className={`px-2.5 py-1 rounded-xl text-xs font-bold tracking-wider uppercase border shadow-xs ${
+              certification.type === "COURSE"
+                ? "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800"
+                : certification.type === "BOOTCAMP"
+                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                : certification.type === "WORKSHOP"
+                ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                : "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800"
+            }`}>
+              {certification.type === "COURSE"
+                ? (language === "en" ? "Online Course" : "Kursus Online")
+                : certification.type === "BOOTCAMP"
+                ? "Bootcamp"
+                : certification.type === "WORKSHOP"
+                ? "Workshop"
+                : (language === "en" ? "Certification" : "Sertifikasi Profesi")}
+            </span>
 
             {certification.isFeatured && (
               <Badge variant="amber" size="sm">
@@ -518,6 +538,8 @@ export function CertificationDetailClient({
         label={cT.btnEdit}
         icon={<Edit2 className="w-4 h-4" />}
         variant="primary"
+        hideOnDesktop={true}
+        mobileRound={true}
       />
     </div>
   );

@@ -889,6 +889,18 @@ export interface Translations {
       tabBasic: string;
       tabBasicDesc: string;
       requiredBadge: string;
+      fieldType: string;
+      fieldTypeDesc: string;
+      typeCertification: string;
+      typeCourse: string;
+      typeBootcamp: string;
+      typeWorkshop: string;
+      typeAll: string;
+      filterTypeAll: string;
+      filterTypeCert: string;
+      filterTypeCourse: string;
+      filterTypeBootcamp: string;
+      filterTypeWorkshop: string;
       fieldName: string;
       fieldNamePlaceholder: string;
       charCount: string;

@@ -60,7 +60,7 @@ export async function saveMetricAction(formData: FormData) {
       }
     }
 
-    safeRevalidate(["/admin/metrics", "/admin", "/", "/about"]);
+    safeRevalidate(["/admin/metrics", savedId ? `/admin/metrics/${savedId}` : "", "/admin", "/", "/about"].filter(Boolean));
     return { success: true, id: savedId };
   } catch (error: any) {
     console.error("Save metric error:", error);

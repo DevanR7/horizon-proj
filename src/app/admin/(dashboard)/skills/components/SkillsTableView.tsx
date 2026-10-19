@@ -68,16 +68,16 @@ export function SkillsTableView({
 
   return (
     <div className="overflow-x-auto w-full table-scrollbar">
-      <table className="w-full text-left text-xs min-w-full">
+      <table className="w-full text-left text-xs min-w-[760px]">
         <thead>
-          <tr className="bg-zinc-50/80 dark:bg-[#121215] border-b border-zinc-200 dark:border-[#27272a] font-sans font-semibold text-[11px] text-zinc-500 dark:text-[#71717a] uppercase tracking-wider">
-            {onReorder && <th className="py-3.5 px-3 w-10 text-center">{sDict.colOrder}</th>}
-            <th className="py-3.5 px-4">{sDict.colTech}</th>
-            <th className="py-3.5 px-4 hidden md:table-cell">{sDict.colCategory}</th>
-            <th className="py-3.5 px-4 hidden sm:table-cell">{sDict.colStatus}</th>
-            <th className="py-3.5 px-3 text-center hidden lg:table-cell">{sDict.colProficiency}</th>
-            <th className="py-3.5 px-3 text-center hidden sm:table-cell">{sDict.colOrder}</th>
-            <th className="py-3.5 px-4 text-right">{sDict.colActions}</th>
+          <tr className="bg-zinc-50/80 dark:bg-[#121215] border-b border-zinc-200 dark:border-[#27272a] font-sans font-semibold text-[11px] text-zinc-500 dark:text-[#71717a] uppercase tracking-wider whitespace-nowrap">
+            {onReorder && <th className="py-3.5 px-3 w-10 text-center shrink-0">{sDict.colOrder}</th>}
+            <th className="py-3.5 px-4 min-w-[180px]">{sDict.colTech}</th>
+            <th className="py-3.5 px-4 hidden md:table-cell min-w-[140px]">{sDict.colCategory}</th>
+            <th className="py-3.5 px-4 hidden sm:table-cell min-w-[110px]">{sDict.colStatus}</th>
+            <th className="py-3.5 px-3 text-center hidden lg:table-cell w-28">{sDict.colProficiency}</th>
+            <th className="py-3.5 px-3 text-center hidden sm:table-cell w-20">{sDict.colOrder}</th>
+            <th className="py-3.5 px-4 text-right w-28 shrink-0">{sDict.colActions}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]/60">
@@ -134,16 +134,16 @@ export function SkillsTableView({
                       {/* Mobile inline chips */}
                       <div className="flex items-center gap-1.5 flex-wrap mt-1 md:hidden">
                         {s.category && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-geist font-medium bg-zinc-100 dark:bg-[#202025] text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/5">
+                          <span className="inline-flex items-center shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded text-[10px] font-geist font-medium bg-zinc-100 dark:bg-[#202025] text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/5">
                             {s.category}
                           </span>
                         )}
                         {s.isFeatured && (
-                          <span className="sm:hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                          <span className="sm:hidden inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                             {sDict.featuredBadge}
                           </span>
                         )}
-                        <span className="lg:hidden text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                        <span className="lg:hidden inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
                           {s.proficiency ?? 85}%
                         </span>
                       </div>
@@ -154,7 +154,7 @@ export function SkillsTableView({
                 {/* 2. Category */}
                 <td className="py-3 px-4 whitespace-nowrap hidden md:table-cell">
                   {s.category ? (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-geist font-medium bg-zinc-100 dark:bg-[#202025] text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/5">
+                    <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-geist font-medium bg-zinc-100 dark:bg-[#202025] text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/5">
                       {s.category}
                     </span>
                   ) : (

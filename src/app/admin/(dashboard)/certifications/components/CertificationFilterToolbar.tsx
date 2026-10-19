@@ -13,6 +13,10 @@ import {
   ShieldCheck,
   CheckCircle2,
   FileText,
+  BookOpen,
+  Terminal,
+  GraduationCap,
+  Award,
 } from "lucide-react";
 import { CustomSelect, SelectOption } from "@/components/ui/Select";
 import { Tooltip } from "@/components/ui";
@@ -59,6 +63,8 @@ export const CERT_SORT_OPTIONS: SelectOption[] = [
 interface CertificationFilterToolbarProps {
   search: string;
   onSearchChange: (value: string) => void;
+  typeFilter: string;
+  onTypeFilterChange: (type: string) => void;
   selectedCategory: string;
   onCategoryChange: (category: string) => void;
   categories: string[];
@@ -78,6 +84,8 @@ interface CertificationFilterToolbarProps {
 export function CertificationFilterToolbar({
   search,
   onSearchChange,
+  typeFilter,
+  onTypeFilterChange,
   selectedCategory,
   onCategoryChange,
   categories,
@@ -115,6 +123,34 @@ export function CertificationFilterToolbar({
           : "flex flex-col gap-3 p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-xs"
       }
     >
+      {/* Credential & Learning Type Filter Tabs (Sertifikasi, Kursus, Bootcamp, Workshop) */}
+      <div className="flex flex-wrap items-center gap-1.5 pb-2.5 border-b border-zinc-100 dark:border-[#222225]">
+        {[
+          { id: "ALL", label: cT.filterTypeAll, icon: Filter, color: "text-zinc-500" },
+          { id: "CERTIFICATION", label: cT.filterTypeCert, icon: Award, color: "text-purple-600 dark:text-purple-400" },
+          { id: "COURSE", label: cT.filterTypeCourse, icon: BookOpen, color: "text-sky-600 dark:text-sky-400" },
+          { id: "BOOTCAMP", label: cT.filterTypeBootcamp, icon: Terminal, color: "text-emerald-600 dark:text-emerald-400" },
+          { id: "WORKSHOP", label: cT.filterTypeWorkshop, icon: GraduationCap, color: "text-amber-600 dark:text-amber-400" },
+        ].map((item) => {
+          const Icon = item.icon;
+          const isActive = typeFilter === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onTypeFilterChange(item.id)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                isActive
+                  ? "bg-[#800020] dark:bg-[#6b081e] text-white shadow-xs font-semibold"
+                  : "bg-zinc-100/80 dark:bg-[#1a1a1e] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-[#25252a]"
+              }`}
+            >
+              <Icon className={`w-3.5 h-3.5 ${isActive ? "text-white" : item.color}`} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
       <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 justify-between">
         {/* Search input */}
         <div className="relative flex-1 min-w-[240px]">

@@ -64,8 +64,8 @@ export async function saveActivityAction(formData: FormData) {
         },
       });
 
-      safeRevalidate(["/admin/activities", "/admin", "/", "/experience", "/activities"]);
-      return { success: true, activity: updated };
+      safeRevalidate(["/admin/activities", `/admin/activities/${updated.id}`, "/admin", "/", "/experience", "/activities"]);
+      return { success: true, activity: updated, id: updated.id };
     } else {
       const created = await prisma.activity.create({
         data: {
@@ -86,8 +86,8 @@ export async function saveActivityAction(formData: FormData) {
         },
       });
 
-      safeRevalidate(["/admin/activities", "/admin", "/", "/experience", "/activities"]);
-      return { success: true, activity: created };
+      safeRevalidate(["/admin/activities", `/admin/activities/${created.id}`, "/admin", "/", "/experience", "/activities"]);
+      return { success: true, activity: created, id: created.id };
     }
   } catch (error: any) {
     console.error("Save activity error:", error);

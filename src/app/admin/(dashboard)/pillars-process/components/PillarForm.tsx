@@ -149,7 +149,12 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
         toast.success(
           isEdit ? sDict.toastPillarUpdated : sDict.toastPillarCreated
         );
-        router.push("/admin/pillars-process");
+        const targetId = res.id ?? initialData?.id;
+        if (targetId) {
+          router.push(`/admin/pillars-process/pillars/${targetId}`);
+        } else {
+          router.push("/admin/pillars-process");
+        }
         router.refresh();
       } else {
         toast.error(res.error || sDict.toastPillarSaveFailed);

@@ -42,6 +42,7 @@ export async function saveSkillAction(formData: FormData) {
   }
 
   try {
+    let savedId = id;
     if (id) {
       await prisma.$executeRawUnsafe(
         `UPDATE "Skill" 
@@ -55,12 +56,12 @@ export async function saveSkillAction(formData: FormData) {
         description,
         isFeatured,
         proficiency,
-        id
+        savedId
       );
     } else {
-      await prisma.$executeRawUnsafe(
+      const rows = await prisma.$queryRawUnsafe<any[]>(
         `INSERT INTO "Skill" ("name", "category", "iconName", "imageUrl", "order", "description", "isFeatured", "proficiency", "createdAt", "updatedAt") 
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW()) RETURNING id`,
         name,
         category,
         iconName,
@@ -70,10 +71,13 @@ export async function saveSkillAction(formData: FormData) {
         isFeatured,
         proficiency
       );
+      if (rows && rows[0]) {
+        savedId = rows[0].id;
+      }
     }
 
-    safeRevalidate(["/admin/skills", "/admin", "/"]);
-    return { success: true };
+    safeRevalidate(["/admin/skills", savedId ? `/admin/skills/${savedId}` : "", "/admin", "/"].filter(Boolean));
+    return { success: true, id: savedId };
   } catch (error: any) {
     console.error("Save skill error:", error);
     return { success: false, error: "Gagal menyimpan skill: " + error.message };

@@ -287,14 +287,14 @@ function ExperienceTimelineCard({
                   {item.position}
                 </h3>
                 <span
-                  className={`text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md border ${config.badgeClass}`}
+                  className={`inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md border ${config.badgeClass}`}
                 >
                   {config.badgeText}
                 </span>
 
                 {item.type === "WORK" && (
                   <span
-                    className={`text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md border ${
+                    className={`inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md border ${
                       item.employmentType === "INTERNSHIP"
                         ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                         : item.employmentType === "CONTRACT"

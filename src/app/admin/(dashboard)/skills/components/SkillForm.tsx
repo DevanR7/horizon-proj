@@ -157,7 +157,12 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
             ? sDict.toastCreated.replace("{name}", name)
             : sDict.toastUpdated.replace("{name}", name)
         );
-        router.push("/admin/skills");
+        const targetId = res.id ?? initialSkill?.id;
+        if (targetId) {
+          router.push(`/admin/skills/${targetId}`);
+        } else {
+          router.push("/admin/skills");
+        }
         router.refresh();
       } else {
         toast.error(res.error || sDict.toastSaveFailed);

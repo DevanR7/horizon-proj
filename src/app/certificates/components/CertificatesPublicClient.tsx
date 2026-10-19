@@ -26,10 +26,22 @@ export function CertificatesPublicClient({
   const isId = language === "id";
 
   // State
+  const [selectedType, setSelectedType] = useState<string>("ALL");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [previewCert, setPreviewCert] = useState<PublicCertificationItem | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Type Counts
+  const typeCounts = useMemo(() => {
+    return {
+      ALL: certifications.length,
+      CERTIFICATION: certifications.filter((c) => c.type === "CERTIFICATION").length,
+      COURSE: certifications.filter((c) => c.type === "COURSE").length,
+      BOOTCAMP: certifications.filter((c) => c.type === "BOOTCAMP").length,
+      WORKSHOP: certifications.filter((c) => c.type === "WORKSHOP").length,
+    };
+  }, [certifications]);
 
   // Determine Spotlight Featured Certificate purely from DB (only if explicitly marked as featured)
   const spotlightCert = useMemo(() => {
@@ -49,6 +61,10 @@ export function CertificatesPublicClient({
   // Filtered gallery items
   const filteredCerts = useMemo(() => {
     return certifications.filter((cert) => {
+      const matchesType =
+        selectedType === "ALL" ||
+        cert.type === selectedType;
+
       const matchesCategory =
         selectedCategory === "ALL" ||
         (cert.category?.trim().toLowerCase() === selectedCategory.toLowerCase()) ||
@@ -61,9 +77,9 @@ export function CertificatesPublicClient({
         (cert.skills && cert.skills.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (cert.credentialId && cert.credentialId.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      return matchesCategory && matchesSearch;
+      return matchesType && matchesCategory && matchesSearch;
     });
-  }, [certifications, selectedCategory, searchQuery, isId]);
+  }, [certifications, selectedType, selectedCategory, searchQuery, isId]);
 
   const handleCopy = useCallback((idStr: string) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -79,15 +95,15 @@ export function CertificatesPublicClient({
     : header?.tag || "Curated Registry // Folio 03";
 
   const pageHeading = isId
-    ? header?.headingId || header?.heading || "Sertifikasi & Lisensi Profesional"
-    : header?.heading || "Certifications & Professional Honors";
+    ? header?.headingId || header?.heading || "Sertifikasi, Kursus & Lisensi"
+    : header?.heading || "Certifications, Courses & Credentials";
 
   const pageSubheading = isId
     ? header?.subheadingId ||
       header?.subheading ||
-      "Manifestasi pembelajaran seumur hidup, rigor intelektual, dan penguasaan keahlian yang diaudit oleh institusi kredibel global dan nasional. Seluruh data kredensial terintegrasi langsung dengan database sistem."
+      "Manifestasi pembelajaran seumur hidup, rigor intelektual, riwayat kursus spesialis, dan penguasaan keahlian yang diaudit oleh institusi kredibel global dan nasional."
     : header?.subheading ||
-      "A rigorous manifest of lifelong learning, architectural standards, and verified domain mastery audited by global and national institutions. All credential data is synchronized directly from the database system.";
+      "A rigorous manifest of lifelong learning, architectural standards, verified domain mastery, and specialized courses audited by global and national institutions.";
 
   return (
     <div className="w-full text-[#1e1b19] dark:text-[#F5F2EB] selection:bg-[#C29B72]/30 selection:text-white">
@@ -98,6 +114,9 @@ export function CertificatesPublicClient({
         pageSubheading={pageSubheading}
         certificationsCount={certifications.length}
         isId={isId}
+        selectedType={selectedType}
+        setSelectedType={setSelectedType}
+        typeCounts={typeCounts}
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
         categories={categories}
