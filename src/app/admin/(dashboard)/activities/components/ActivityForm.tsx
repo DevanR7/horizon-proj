@@ -38,6 +38,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { saveActivityAction } from "../actions";
 import { ActivityItem, ACTIVITY_TYPE_OPTIONS, getActivityTypeOptions } from "../types";
 import { calculateActivityDuration } from "../utils";
+import { formatFormDateValue } from "@/lib/date-utils";
 
 export const TYPE_SELECT_OPTIONS: SelectOption[] = ACTIVITY_TYPE_OPTIONS.filter(
   (o: SelectOption) => o.value !== "ALL"
@@ -131,16 +132,12 @@ export function ActivityForm({
   const [location, setLocation] = useState(initialActivity?.location || "");
   const [startDate, setStartDate] = useState(
     initialActivity?.startDate
-      ? typeof initialActivity.startDate === "string"
-        ? initialActivity.startDate.split("T")[0]
-        : new Date(initialActivity.startDate).toISOString().split("T")[0]
-      : new Date().toISOString().split("T")[0]
+      ? formatFormDateValue(initialActivity.startDate)
+      : formatFormDateValue(new Date())
   );
   const [endDate, setEndDate] = useState(
     initialActivity?.endDate
-      ? typeof initialActivity.endDate === "string"
-        ? initialActivity.endDate.split("T")[0]
-        : new Date(initialActivity.endDate).toISOString().split("T")[0]
+      ? formatFormDateValue(initialActivity.endDate)
       : ""
   );
   const [isCurrent, setIsCurrent] = useState(
@@ -449,7 +446,12 @@ export function ActivityForm({
                 <DatePicker
                   value={startDate}
                   onChange={setStartDate}
-                  placeholder={t.admin.activities.fieldStartDatePlaceholder}
+                  placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
+                  helperText={
+                    language === "en"
+                      ? "Manual type (DD/MM/YYYY or MM/YYYY) or pick from calendar."
+                      : "Bisa ketik manual (DD/MM/YYYY atau MM/YYYY) atau pilih kalender."
+                  }
                   leftIcon={<Calendar className="w-4 h-4 text-sky-500" />}
                   required
                 />
@@ -469,7 +471,12 @@ export function ActivityForm({
                   <DatePicker
                     value={endDate}
                     onChange={setEndDate}
-                    placeholder={t.admin.activities.fieldEndDatePlaceholder}
+                    placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
+                    helperText={
+                      language === "en"
+                        ? "Optional. Leave blank if still ongoing."
+                        : "Opsional. Kosongkan jika masih berlangsung."
+                    }
                     leftIcon={<Calendar className="w-4 h-4 text-sky-500" />}
                   />
                 )}

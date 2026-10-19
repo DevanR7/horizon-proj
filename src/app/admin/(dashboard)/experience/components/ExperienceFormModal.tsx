@@ -24,10 +24,12 @@ import {
   RichTextEditor,
 } from "@/components/ui";
 import { calculateDuration } from "../utils";
+import { formatFormDateValue } from "@/lib/date-utils";
 
 interface ExperienceItem {
   id: number;
   type: "WORK" | "EDUCATION" | "ORGANIZATION";
+  employmentType?: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "FREELANCE" | null;
   position: string;
   institution: string;
   location: string | null;
@@ -63,6 +65,34 @@ const typeOptions: SelectOption[] = [
   },
 ];
 
+const employmentTypeOptions: SelectOption[] = [
+  {
+    value: "FULL_TIME",
+    label: "Penuh Waktu (Full-time)",
+    icon: <BriefcaseBusiness className="w-4 h-4 text-emerald-500" />,
+  },
+  {
+    value: "INTERNSHIP",
+    label: "Magang / PKL (Internship)",
+    icon: <Sparkles className="w-4 h-4 text-amber-500" />,
+  },
+  {
+    value: "CONTRACT",
+    label: "Kontrak (Contract)",
+    icon: <Clock className="w-4 h-4 text-purple-500" />,
+  },
+  {
+    value: "FREELANCE",
+    label: "Lepas / Proyek (Freelance)",
+    icon: <FileText className="w-4 h-4 text-sky-500" />,
+  },
+  {
+    value: "PART_TIME",
+    label: "Paruh Waktu (Part-time)",
+    icon: <Calendar className="w-4 h-4 text-blue-500" />,
+  },
+];
+
 const LOCATION_SUGGESTIONS = [
   "Remote",
   "Jakarta, Indonesia",
@@ -79,6 +109,7 @@ export function ExperienceFormModal({
   isPending,
 }: ExperienceFormModalProps) {
   const [selectedType, setSelectedType] = useState<string>("WORK");
+  const [selectedEmploymentType, setSelectedEmploymentType] = useState<string>("FULL_TIME");
   const [position, setPosition] = useState("");
   const [institution, setInstitution] = useState("");
   const [location, setLocation] = useState("");
@@ -90,23 +121,25 @@ export function ExperienceFormModal({
   useEffect(() => {
     if (editingExp) {
       setSelectedType(editingExp.type || "WORK");
+      setSelectedEmploymentType(editingExp.employmentType || "FULL_TIME");
       setPosition(editingExp.position || "");
       setInstitution(editingExp.institution || "");
       setLocation(editingExp.location || "");
       setStartDate(
         editingExp.startDate
-          ? new Date(editingExp.startDate).toISOString().split("T")[0]
+          ? formatFormDateValue(editingExp.startDate)
           : ""
       );
       setEndDate(
         editingExp.endDate
-          ? new Date(editingExp.endDate).toISOString().split("T")[0]
+          ? formatFormDateValue(editingExp.endDate)
           : ""
       );
       setIsCurrent(editingExp.isCurrent || false);
       setDescription(editingExp.description || "");
     } else {
       setSelectedType("WORK");
+      setSelectedEmploymentType("FULL_TIME");
       setPosition("");
       setInstitution("");
       setLocation("");
@@ -123,6 +156,9 @@ export function ExperienceFormModal({
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     formData.set("type", selectedType);
+    if (selectedType === "WORK") {
+      formData.set("employmentType", selectedEmploymentType);
+    }
     formData.set("position", position);
     formData.set("institution", institution);
     formData.set("location", location);
@@ -213,6 +249,22 @@ export function ExperienceFormModal({
           />
         </div>
 
+        {/* Employment Type for WORK */}
+        {selectedType === "WORK" && (
+          <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-rose-500/5 dark:bg-rose-500/[0.03] border border-rose-500/20">
+            <label className="font-semibold text-zinc-700 dark:text-zinc-300 text-xs flex items-center justify-between">
+              <span>Status Hubungan Kerja / Magang</span>
+              <span className="text-[10px] text-zinc-400 font-mono">{selectedEmploymentType}</span>
+            </label>
+            <CustomSelect
+              value={selectedEmploymentType}
+              onChange={setSelectedEmploymentType}
+              options={employmentTypeOptions}
+              placeholder="Pilih jenis hubungan kerja..."
+            />
+          </div>
+        )}
+
         {/* 2. Position & Institution */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
@@ -290,25 +342,28 @@ export function ExperienceFormModal({
             <DatePicker
               label="Tanggal Mulai"
               name="startDate"
+              mode="month-year"
               value={startDate}
               onChange={setStartDate}
               required
               leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
-              placeholder="Pilih tanggal mulai..."
+              placeholder="MM/YYYY (cth: 10/2025)"
+              helperText="Ketik MM/YYYY atau pilih Bulan & Tahun dari kalender."
             />
 
             <DatePicker
               label="Tanggal Selesai"
               name="endDate"
+              mode="month-year"
               value={isCurrent ? "" : endDate}
               onChange={setEndDate}
               disabled={isCurrent}
               leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
-              placeholder="Pilih tanggal selesai..."
+              placeholder="MM/YYYY (cth: 10/2025)"
               helperText={
                 isCurrent
                   ? "Status aktif dipilih (otomatis 'Sekarang')"
-                  : undefined
+                  : "Kosongkan jika masih berlangsung."
               }
             />
           </div>

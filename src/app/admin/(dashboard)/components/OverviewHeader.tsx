@@ -1,35 +1,20 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React from "react";
 import Link from "next/link";
 import {
   ExternalLink,
   PlusCircle,
-  ChevronDown,
   FolderKanban,
   Award,
   GraduationCap,
   BriefcaseBusiness,
 } from "lucide-react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
+import { AdminActionMenu } from "@/components/admin";
 
 export function OverviewHeader() {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const { t } = useLanguage();
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   return (
     <div className="relative rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-[#27272a] p-6 sm:p-8 shadow-sm dark:shadow-xl font-sans">
@@ -72,75 +57,41 @@ export function OverviewHeader() {
             </span>
           </Link>
 
-          {/* Quick Create Dropdown */}
-          <div className="relative" ref={dropdownRef}>
-            <button
-              onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#800020] to-[#990026] dark:from-[#6b081e] dark:to-[#800020] hover:brightness-110 text-white transition-all text-xs font-semibold shadow-lg shadow-[#800020]/25 border border-[#a51d35]/30 cursor-pointer active:scale-95"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>
-                <Trans>{t.admin.overview.quickAdd}</Trans>
-              </span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 opacity-80 transition-transform duration-200 ${
-                  dropdownOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {dropdownOpen && (
-              <div className="absolute right-0 mt-2 w-56 rounded-xl bg-white dark:bg-[#19191d] border border-zinc-200 dark:border-[#2b2b32] shadow-xl py-1.5 z-50 text-xs font-sans animate-in fade-in slide-in-from-top-2 duration-150">
-                <div className="px-3 py-1.5 border-b border-zinc-100 dark:border-white/[0.06] text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider font-geist">
-                  <Trans>{t.admin.overview.chooseEntity}</Trans>
-                </div>
-
-                <Link
-                  href="/admin/projects"
-                  onClick={() => setDropdownOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-zinc-700 dark:text-zinc-200 hover:bg-rose-50/70 dark:hover:bg-[#6b081e]/30 hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
-                >
-                  <FolderKanban className="w-3.5 h-3.5 text-rose-500" />
-                  <span>
-                    <Trans>{t.admin.overview.projectEntity}</Trans>
-                  </span>
-                </Link>
-
-                <Link
-                  href="/admin/certifications"
-                  onClick={() => setDropdownOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-zinc-700 dark:text-zinc-200 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
-                >
-                  <Award className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>
-                    <Trans>{t.admin.overview.certEntity}</Trans>
-                  </span>
-                </Link>
-
-                <Link
-                  href="/admin/activities"
-                  onClick={() => setDropdownOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-zinc-700 dark:text-zinc-200 hover:bg-sky-50/70 dark:hover:bg-sky-950/30 hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
-                >
-                  <GraduationCap className="w-3.5 h-3.5 text-sky-500" />
-                  <span>
-                    <Trans>{t.admin.overview.activityEntity}</Trans>
-                  </span>
-                </Link>
-
-                <Link
-                  href="/admin/experience"
-                  onClick={() => setDropdownOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-zinc-700 dark:text-zinc-200 hover:bg-purple-50/70 dark:hover:bg-purple-950/30 hover:text-purple-700 dark:hover:text-purple-400 transition-colors"
-                >
-                  <BriefcaseBusiness className="w-3.5 h-3.5 text-purple-500" />
-                  <span>
-                    <Trans>{t.admin.overview.experienceEntity}</Trans>
-                  </span>
-                </Link>
-              </div>
-            )}
-          </div>
+          {/* Quick Create Dropdown using AdminActionMenu */}
+          <AdminActionMenu
+            mode="button"
+            variant="primary"
+            label={t.admin.overview.quickAdd}
+            leftIcon={<PlusCircle className="w-3.5 h-3.5" />}
+            size="sm"
+            menuWidthClass="w-56"
+            items={[
+              {
+                separator: true,
+                label: t.admin.overview.chooseEntity,
+              },
+              {
+                label: t.admin.overview.projectEntity,
+                icon: <FolderKanban className="w-4 h-4 text-rose-500" />,
+                href: "/admin/projects",
+              },
+              {
+                label: t.admin.overview.certEntity,
+                icon: <Award className="w-4 h-4 text-emerald-500" />,
+                href: "/admin/certifications",
+              },
+              {
+                label: t.admin.overview.activityEntity,
+                icon: <GraduationCap className="w-4 h-4 text-sky-500" />,
+                href: "/admin/activities",
+              },
+              {
+                label: t.admin.overview.experienceEntity,
+                icon: <BriefcaseBusiness className="w-4 h-4 text-purple-500" />,
+                href: "/admin/experience",
+              },
+            ]}
+          />
         </div>
       </div>
     </div>

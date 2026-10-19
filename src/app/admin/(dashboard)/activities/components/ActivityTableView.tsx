@@ -20,9 +20,11 @@ import {
   GripVertical,
 } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { ActivityItem, getActivityTypeLabels } from "../types";
 import { getTypeConfig } from "./ActivityTimelineView";
+import { formatActivityDateCompact } from "../utils";
 
 export interface ActivityTableViewProps {
   activities: ActivityItem[];
@@ -34,6 +36,7 @@ export interface ActivityTableViewProps {
   onToggleFeatured: (activity: ActivityItem) => void;
   onAddWithCategory?: (category: string) => void;
   onReorder?: (fromId: number, toId: number) => void;
+  integrated?: boolean;
 }
 
 const TYPE_ORDER = [
@@ -55,6 +58,7 @@ export function ActivityTableView({
   onToggleFeatured,
   onAddWithCategory,
   onReorder,
+  integrated = false,
 }: ActivityTableViewProps) {
   const { t } = useLanguage();
   const typeConfig = useMemo(() => getTypeConfig(t), [t]);
@@ -113,6 +117,29 @@ export function ActivityTableView({
       };
     });
   }, [activities, typeConfig]);
+
+  if (integrated) {
+    return (
+      <div className="w-full table-scrollbar overflow-x-auto">
+        <ActivityTablePure
+          items={activities}
+          onPreview={onPreview}
+          onEdit={onEdit}
+          onDuplicate={onDuplicate}
+          onDelete={onDelete}
+          onToggleCurrent={onToggleCurrent}
+          onToggleFeatured={onToggleFeatured}
+          onReorder={onReorder}
+          draggedId={draggedId}
+          dragOverId={dragOverId}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+          onDragEnd={handleDragEnd}
+        />
+      </div>
+    );
+  }
 
   if (groupedActivities.length <= 1) {
     return (
@@ -256,15 +283,9 @@ function ActivityTablePure({
           let startDateStr = "-";
           let endDateStr = item.isCurrent ? t.admin.activities.present : t.admin.activities.completed;
           try {
-            startDateStr = new Date(item.startDate).toLocaleDateString(language === "en" ? "en-US" : "id-ID", {
-              month: "short",
-              year: "numeric",
-            });
+            startDateStr = formatActivityDateCompact(item.startDate, language);
             if (!item.isCurrent && item.endDate) {
-              endDateStr = new Date(item.endDate).toLocaleDateString(language === "en" ? "en-US" : "id-ID", {
-                month: "short",
-                year: "numeric",
-              });
+              endDateStr = formatActivityDateCompact(item.endDate, language);
             }
           } catch {
             startDateStr = "-";
@@ -453,26 +474,62 @@ function ActivityTablePure({
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                   </Tooltip>
-                  <Tooltip content={t.admin.activities.duplicateTooltip} side="top">
-                    <button
-                      type="button"
-                      onClick={() => onDuplicate(item)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors cursor-pointer"
-                      aria-label={t.admin.activities.duplicateTooltip}
-                    >
-                      <CopyCheck className="w-3.5 h-3.5" />
-                    </button>
-                  </Tooltip>
-                  <Tooltip content={t.admin.activities.deleteTooltip} side="top">
-                    <button
-                      type="button"
-                      onClick={() => onDelete(item)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer"
-                      aria-label={t.admin.activities.deleteTooltip}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </Tooltip>
+
+                  <AdminActionMenu
+                    mode="dots"
+                    size="xs"
+                    variant="ghost"
+                    align="end"
+                    ariaLabel={t.admin.activities.colActions || "Aksi Aktivitas"}
+                    items={[
+                      {
+                        label: t.admin.activities.duplicateTooltip,
+                        icon: <CopyCheck className="w-4 h-4" />,
+                        onClick: () => onDuplicate(item),
+                      },
+                      {
+                        label: item.isCurrent
+                          ? t.admin.activities.markCompleted
+                          : t.admin.activities.markActive,
+                        icon: <Calendar className="w-4 h-4" />,
+                        onClick: () => onToggleCurrent(item),
+                      },
+                      {
+                        label: item.isFeatured
+                          ? t.admin.activities.removeFromFeatured
+                          : t.admin.activities.addToFeatured,
+                        icon: <Sparkles className="w-4 h-4" />,
+                        onClick: () => onToggleFeatured(item),
+                      },
+                      ...(item.attachmentUrl
+                        ? [
+                            {
+                              label: t.admin.activities.openProofTooltip,
+                              icon: <FileText className="w-4 h-4" />,
+                              href: item.attachmentUrl,
+                              external: true,
+                            },
+                          ]
+                        : []),
+                      ...(item.linkUrl
+                        ? [
+                            {
+                              label: t.admin.activities.openDocLinkTooltip,
+                              icon: <ExternalLink className="w-4 h-4" />,
+                              href: item.linkUrl,
+                              external: true,
+                            },
+                          ]
+                        : []),
+                      { separator: true },
+                      {
+                        label: t.admin.activities.deleteTooltip,
+                        icon: <Trash2 className="w-4 h-4" />,
+                        variant: "danger" as const,
+                        onClick: () => onDelete(item),
+                      },
+                    ]}
+                  />
                 </div>
               </td>
             </tr>

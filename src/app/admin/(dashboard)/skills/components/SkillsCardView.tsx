@@ -3,6 +3,7 @@
 import React from "react";
 import { Edit2, Trash2, Copy, Sparkles, Hash, Eye, Star, Gauge } from "lucide-react";
 import { TechIcon, Tooltip, Button } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 
 export interface SkillItem {
@@ -140,18 +141,6 @@ export function SkillsCardView({
                 </Tooltip>
               )}
 
-              <Tooltip content={sDict.duplicateTooltip} side="top">
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => onDuplicate(s)}
-                  disabled={isPending}
-                  className="p-1.5"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                </Button>
-              </Tooltip>
-
               <Tooltip content={sDict.editTooltip} side="top">
                 <Button
                   variant="secondary"
@@ -163,17 +152,40 @@ export function SkillsCardView({
                 </Button>
               </Tooltip>
 
-              <Tooltip content={sDict.deleteTooltip} side="top">
-                <Button
-                  variant="danger"
-                  size="xs"
-                  onClick={() => onDelete(s)}
-                  disabled={isPending}
-                  className="p-1.5"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </Button>
-              </Tooltip>
+              <AdminActionMenu
+                mode="dots"
+                size="xs"
+                variant="ghost"
+                align="end"
+                ariaLabel={sDict.colActions || "Aksi Keahlian"}
+                items={[
+                  {
+                    label: sDict.duplicateTooltip,
+                    icon: <Copy className="w-4 h-4" />,
+                    onClick: () => onDuplicate(s),
+                    disabled: isPending,
+                  },
+                  ...(onToggleFeatured
+                    ? [
+                        {
+                          label: s.isFeatured
+                            ? sDict.starUnfeaturedTooltip
+                            : sDict.starFeaturedTooltip,
+                          icon: <Star className="w-4 h-4" />,
+                          onClick: () => onToggleFeatured(s),
+                        },
+                      ]
+                    : []),
+                  { separator: true },
+                  {
+                    label: sDict.deleteTooltip,
+                    icon: <Trash2 className="w-4 h-4" />,
+                    variant: "danger" as const,
+                    onClick: () => onDelete(s),
+                    disabled: isPending,
+                  },
+                ]}
+              />
             </div>
           </div>
         </div>

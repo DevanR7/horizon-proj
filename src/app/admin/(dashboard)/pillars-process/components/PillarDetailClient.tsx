@@ -16,7 +16,7 @@ import {
   Hash,
 } from "lucide-react";
 import { Button, toast, ConfirmDialog, ExpandableCard } from "@/components/ui";
-import { AdminPageHeader, AdminFloatingActionButton, AdminBackButton } from "@/components/admin";
+import { AdminPageHeader, AdminFloatingActionButton, AdminBackButton, AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem } from "../types";
 import { renderPillarOrStepIcon } from "./iconMap";
@@ -76,26 +76,6 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
           subtitle={sDict.pillarDetailSubtitle}
           actions={
             <div className="flex items-center gap-2.5">
-              <Link href="/about" target="_blank">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  leftIcon={<ExternalLink className="w-3.5 h-3.5" />}
-                >
-                  {sDict.viewAbout}
-                </Button>
-              </Link>
-
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleDuplicate}
-                disabled={isPending}
-                leftIcon={<Copy className="w-3.5 h-3.5" />}
-              >
-                {sDict.duplicateTooltip}
-              </Button>
-
               <Link href={`/admin/pillars-process/pillars/${pillar.id}/edit`}>
                 <Button
                   variant="primary"
@@ -105,6 +85,33 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
                   {sDict.btnEditPillar}
                 </Button>
               </Link>
+
+              <AdminActionMenu
+                mode="button"
+                label="Aksi Lainnya"
+                size="sm"
+                items={[
+                  {
+                    label: sDict.viewAbout,
+                    icon: <ExternalLink className="w-4 h-4" />,
+                    href: "/about",
+                    external: true,
+                  },
+                  {
+                    label: sDict.duplicateTooltip,
+                    icon: <Copy className="w-4 h-4" />,
+                    onClick: handleDuplicate,
+                    disabled: isPending,
+                  },
+                  { separator: true },
+                  {
+                    label: sDict.deletePillarConfirmBtn || "Hapus",
+                    icon: <Trash2 className="w-4 h-4" />,
+                    variant: "danger",
+                    onClick: () => setIsDeleteOpen(true),
+                  },
+                ]}
+              />
             </div>
           }
         />

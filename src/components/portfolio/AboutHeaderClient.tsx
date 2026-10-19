@@ -3,7 +3,7 @@
 import React from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useLanguage, T } from "@/context/LanguageContext";
-import { PageHeaderItem } from "@/lib/page-headers";
+import { PageHeaderItem } from "@/lib/page-headers-types";
 import { FileText } from "lucide-react";
 
 interface AboutHeaderClientProps {

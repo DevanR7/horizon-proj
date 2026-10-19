@@ -3,8 +3,9 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { getSession } from "@/lib/auth";
 
-// Allow up to 25MB file uploads for high-resolution transparent portraits and media
-const MAX_FILE_SIZE = 25 * 1024 * 1024;
+// Allow up to 25MB for images/documents, and up to 100MB for video demo uploads
+const MAX_IMAGE_SIZE = 25 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024;
 
 const ALLOWED_MIME_EXTENSIONS: Record<string, string[]> = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -14,6 +15,10 @@ const ALLOWED_MIME_EXTENSIONS: Record<string, string[]> = {
   "image/avif": [".avif"],
   "image/svg+xml": [".svg"],
   "application/pdf": [".pdf"],
+  "video/mp4": [".mp4"],
+  "video/webm": [".webm"],
+  "video/quicktime": [".mov"],
+  "video/ogg": [".ogv"],
 };
 
 const ALLOWED_TYPES = Object.keys(ALLOWED_MIME_EXTENSIONS);
@@ -25,6 +30,7 @@ const VALID_FOLDERS = [
   "media",
   "certificates",
   "activities",
+  "videos",
 ];
 
 export async function POST(req: NextRequest) {
@@ -56,17 +62,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: "Format berkas tidak didukung. Harap unggah format JPG, PNG, WebP, SVG, GIF, AVIF, atau PDF.",
+          error: "Format berkas tidak didukung. Harap unggah format JPG, PNG, WebP, SVG, GIF, AVIF, PDF, atau Video (MP4, WebM, MOV).",
         },
         { status: 400 }
       );
     }
 
-    if (file.size > MAX_FILE_SIZE) {
+    const isVideo = file.type.startsWith("video/");
+    const maxLimit = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
+    if (file.size > maxLimit) {
       return NextResponse.json(
         {
           success: false,
-          error: "Ukuran berkas melebihi batas maksimal (Maksimal 25 MB).",
+          error: `Ukuran berkas melebihi batas maksimal (Maksimal ${isVideo ? "100 MB" : "25 MB"}).`,
         },
         { status: 400 }
       );

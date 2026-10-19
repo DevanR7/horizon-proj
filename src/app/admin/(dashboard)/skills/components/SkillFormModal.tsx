@@ -17,6 +17,7 @@ import {
   SelectOption,
   TechIcon,
   TECH_ICON_SELECT_OPTIONS,
+  matchTechIcon,
   Dropzone,
   TabSwitcher,
   TabPanel,
@@ -43,7 +44,11 @@ interface SkillFormModalProps {
 const iconOptions: SelectOption[] = TECH_ICON_SELECT_OPTIONS.map((opt) => ({
   value: opt.value,
   label: opt.label,
-  icon: <TechIcon name={opt.value} className="w-4 h-4" />,
+  icon: (
+    <div className="w-5 h-5 rounded-md bg-zinc-100 dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 flex items-center justify-center p-0.5 shrink-0 shadow-xs">
+      <TechIcon name={opt.value} className="w-3.5 h-3.5" />
+    </div>
+  ),
 }));
 
 const TECH_SUGGESTIONS = [
@@ -185,7 +190,12 @@ export function SkillFormModal({
             label={sDict.fieldName}
             name="name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setName(val);
+              const matched = matchTechIcon(val);
+              if (matched) setSelectedIcon(matched);
+            }}
             leftIcon={<Layers className="w-4 h-4 text-purple-500" />}
             required
             placeholder={sDict.fieldNamePlaceholder}
@@ -199,10 +209,8 @@ export function SkillFormModal({
                 type="button"
                 onClick={() => {
                   setName(sug);
-                  const matched = TECH_ICON_SELECT_OPTIONS.find(
-                    (opt) => opt.label.toUpperCase() === sug
-                  );
-                  if (matched) setSelectedIcon(matched.value);
+                  const matched = matchTechIcon(sug);
+                  if (matched) setSelectedIcon(matched);
                 }}
                 className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 transition-colors"
               >
@@ -281,6 +289,8 @@ export function SkillFormModal({
                   options={iconOptions}
                   value={selectedIcon}
                   onChange={setSelectedIcon}
+                  searchable={true}
+                  searchPlaceholder="Cari brand logo..."
                 />
               </div>
             ) : (
@@ -290,10 +300,15 @@ export function SkillFormModal({
                 </label>
                 <Dropzone
                   uploadFolder="skills"
-                  accept="image/svg+xml,image/png,image/webp"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
                   maxSizeMB={5}
                   value={customImageUrl}
                   onChange={setCustomImageUrl}
+                  enableCropper={true}
+                  cropShape="rect"
+                  cropperTitle="Sesuaikan & Crop Logo Skill (1:1)"
+                  outputSize={256}
+                  aspectRatioPreview="square"
                   helperText={sDict.uploadLogoHelper}
                 />
               </div>

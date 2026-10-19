@@ -1,7 +1,7 @@
 "use client";
 
 import { Globe, ShieldCheck } from "lucide-react";
-import { AnalyticsTimeframeData } from "@/lib/analytics-service";
+import type { AnalyticsTimeframeData } from "@/lib/analytics-types";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 
 interface AdminCountryDistributionProps {

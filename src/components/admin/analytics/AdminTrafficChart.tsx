@@ -24,7 +24,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { TabSwitcher } from "@/components/ui/Tabs";
-import { AnalyticsTimeframeData } from "@/lib/analytics-service";
+import type { AnalyticsTimeframeData } from "@/lib/analytics-types";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 
 interface AdminTrafficChartProps {

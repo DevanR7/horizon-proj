@@ -17,6 +17,10 @@ import {
   Info,
   CheckCircle2,
   Eye,
+  Film,
+  Video,
+  Play,
+  Trash2,
 } from "lucide-react";
 import {
   Button,
@@ -49,6 +53,7 @@ export interface ProjectFormData {
   fullDesc: string | null;
   demoUrl: string | null;
   repoUrl: string | null;
+  videoUrl?: string | null;
   techStack: string;
   isFeatured: boolean;
   images?: { imageUrl: string }[];
@@ -78,6 +83,10 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
   const [techStack, setTechStack] = useState(initialProject?.techStack || "");
   const [demoUrl, setDemoUrl] = useState(initialProject?.demoUrl || "");
   const [repoUrl, setRepoUrl] = useState(initialProject?.repoUrl || "");
+  const [videoUrl, setVideoUrl] = useState(initialProject?.videoUrl || "");
+  const [showManualVideoUrl, setShowManualVideoUrl] = useState(
+    Boolean(initialProject?.videoUrl && !initialProject.videoUrl.startsWith("/uploads/"))
+  );
   const [isFeatured, setIsFeatured] = useState(
     initialProject?.isFeatured || false
   );
@@ -153,6 +162,7 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
       formData.set("demoUrl", demoUrl);
       formData.set("repoUrl", repoUrl);
       formData.set("imageUrl", projectImageUrl);
+      formData.set("videoUrl", videoUrl);
       if (isFeatured) {
         formData.set("isFeatured", "on");
       }
@@ -645,14 +655,15 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
                 <Dropzone
                   uploadFolder="projects"
                   accept="image/png,image/jpeg,image/webp,image/avif"
-                  maxSizeMB={15}
+                  maxSizeMB={20}
                   value={projectImageUrl}
                   onChange={setProjectImageUrl}
                   enableCropper={true}
                   cropShape="landscape"
                   cropperTitle={t.admin.projects.cropCoverTitle}
+                  outputSize={1920}
                   aspectRatioPreview="landscape"
-                  helperText={t.admin.projects.dropzoneHelper}
+                  helperText={language === "id" ? "Tarik & lepas screenshot proyek (16:9). Mendukung crop Full HD (1920×1080) atau opsi 'Gunakan Foto Asli' tanpa kompresi kanvas." : "Upload 16:9 screenshot. Supports Full HD crop (1920x1080) or 'Use Original' without canvas compression."}
                 />
               )}
             </div>
@@ -681,10 +692,16 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
                   )}
 
                   {/* Badges Overlays */}
-                  <div className="absolute top-2 left-2">
+                  <div className="absolute top-2 left-2 flex items-center gap-1.5">
                     <span className="px-2 py-0.5 rounded text-[9px] font-geist font-semibold uppercase bg-black/75 backdrop-blur-md text-white border border-white/10">
                       {category || (language === "id" ? "KATEGORI" : "CATEGORY")}
                     </span>
+                    {videoUrl && (
+                      <span className="px-2 py-0.5 rounded text-[9px] font-geist font-semibold bg-purple-500/80 backdrop-blur-md text-white border border-purple-400/30 flex items-center gap-1">
+                        <Play className="w-2.5 h-2.5 fill-white" />
+                        Video
+                      </span>
+                    )}
                   </div>
 
                   {metricHighlight && (
@@ -712,6 +729,106 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
                   </p>
                 </div>
               </div>
+            </div>
+          </ExpandableCard>
+
+          {/* Sidebar Card: Video Demo Proyek */}
+          <ExpandableCard
+            title={language === "id" ? "Video Demo Proyek (Opsional)" : "Project Demo Video (Optional)"}
+            description={language === "id" ? "Unggah rekaman MP4/WebM atau cantumkan tautan YouTube/Loom." : "Upload MP4/WebM recording or provide YouTube/Loom link."}
+            icon={<Film className="w-4 h-4 text-purple-400" />}
+            defaultExpanded={Boolean(videoUrl)}
+            headerActions={
+              <TabSwitcher<"upload" | "url">
+                tabs={[
+                  {
+                    id: "upload",
+                    label: "Upload",
+                    icon: <Upload className="w-3.5 h-3.5" />,
+                  },
+                  {
+                    id: "url",
+                    label: "URL",
+                    icon: <Globe className="w-3.5 h-3.5" />,
+                  },
+                ]}
+                activeTab={showManualVideoUrl ? "url" : "upload"}
+                onChange={(val) => setShowManualVideoUrl(val === "url")}
+                size="sm"
+              />
+            }
+          >
+            <div className="flex flex-col gap-2.5">
+              {showManualVideoUrl ? (
+                <Input
+                  placeholder="https://www.youtube.com/watch?v=... atau https://www.loom.com/share/..."
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  leftIcon={<Video className="w-4 h-4 text-purple-400" />}
+                  helperText={language === "id" ? "Mendukung tautan YouTube, Loom, Vimeo, atau MP4 direct streaming." : "Supports YouTube, Loom, Vimeo, or direct MP4 streams."}
+                />
+              ) : (
+                <Dropzone
+                  uploadFolder="videos"
+                  accept="video/mp4,video/webm,video/quicktime"
+                  maxSizeMB={100}
+                  value={videoUrl}
+                  onChange={setVideoUrl}
+                  enableCropper={false}
+                  aspectRatioPreview="landscape"
+                  helperText={language === "id" ? "Unggah file video MP4 atau WebM (Maksimal 100 MB). Cover statis di atas akan menjadi poster video." : "Upload MP4 or WebM video (Max 100 MB). Static cover above acts as poster."}
+                />
+              )}
+
+              {videoUrl && (
+                <div className="p-2.5 rounded-xl bg-black/40 border border-zinc-200 dark:border-zinc-800 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-semibold text-zinc-300 flex items-center gap-1">
+                      <Play className="w-3 h-3 text-purple-400" />
+                      Pratinjau Video
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setVideoUrl("")}
+                      className="text-[10px] text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Hapus
+                    </button>
+                  </div>
+                  <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-black border border-white/10">
+                    {videoUrl.includes("youtube.com/watch?v=") ? (
+                      <iframe
+                        src={`https://www.youtube.com/embed/${videoUrl.split("v=")[1]?.split("&")[0]}`}
+                        title="Video Preview"
+                        className="w-full h-full border-0"
+                        allowFullScreen
+                      />
+                    ) : videoUrl.includes("youtu.be/") ? (
+                      <iframe
+                        src={`https://www.youtube.com/embed/${videoUrl.split("youtu.be/")[1]?.split("?")[0]}`}
+                        title="Video Preview"
+                        className="w-full h-full border-0"
+                        allowFullScreen
+                      />
+                    ) : videoUrl.includes("loom.com/share/") ? (
+                      <iframe
+                        src={`https://www.loom.com/embed/${videoUrl.split("share/")[1]?.split("?")[0]}`}
+                        title="Video Preview"
+                        className="w-full h-full border-0"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <video
+                        src={videoUrl}
+                        poster={projectImageUrl || undefined}
+                        controls
+                        className="w-full h-full object-contain"
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </ExpandableCard>
 

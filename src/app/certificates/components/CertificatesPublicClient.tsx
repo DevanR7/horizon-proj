@@ -31,11 +31,9 @@ export function CertificatesPublicClient({
   const [previewCert, setPreviewCert] = useState<PublicCertificationItem | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Determine Spotlight Featured Certificate purely from DB
+  // Determine Spotlight Featured Certificate purely from DB (only if explicitly marked as featured)
   const spotlightCert = useMemo(() => {
-    if (certifications.length === 0) return null;
-    const featured = certifications.find((c) => c.isFeatured);
-    return featured || certifications[0];
+    return certifications.find((c) => c.isFeatured) || null;
   }, [certifications]);
 
   // Extract unique categories dynamically from DB items

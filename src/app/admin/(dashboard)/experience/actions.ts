@@ -1,14 +1,22 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { ExperienceType } from "@prisma/client";
+import { ExperienceType, EmploymentType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { parseDatePrecision } from "@/lib/date-utils";
 
 export async function saveExperienceAction(formData: FormData) {
   const idStr = formData.get("id") as string;
   const id = idStr ? parseInt(idStr, 10) : null;
   const typeStr = formData.get("type") as string;
   const type = (typeStr in ExperienceType ? typeStr : ExperienceType.WORK) as ExperienceType;
+  const employmentTypeStr = formData.get("employmentType") as string;
+  const employmentType =
+    type === ExperienceType.WORK
+      ? employmentTypeStr && employmentTypeStr in EmploymentType
+        ? (employmentTypeStr as EmploymentType)
+        : EmploymentType.FULL_TIME
+      : null;
   const position = (formData.get("position") as string)?.trim();
   const institution = (formData.get("institution") as string)?.trim();
   const location = (formData.get("location") as string)?.trim() || null;
@@ -21,8 +29,8 @@ export async function saveExperienceAction(formData: FormData) {
     return { success: false, error: "Posisi/Gelar, Institusi, dan Tanggal Mulai wajib diisi." };
   }
 
-  const startDate = new Date(startDateStr);
-  const endDate = isCurrent || !endDateStr ? null : new Date(endDateStr);
+  const startDate = parseDatePrecision(startDateStr) || new Date(startDateStr);
+  const endDate = isCurrent || !endDateStr ? null : (parseDatePrecision(endDateStr) || new Date(endDateStr));
 
   try {
     let saved;
@@ -31,6 +39,7 @@ export async function saveExperienceAction(formData: FormData) {
         where: { id },
         data: {
           type,
+          employmentType,
           position,
           institution,
           location,
@@ -44,6 +53,7 @@ export async function saveExperienceAction(formData: FormData) {
       saved = await prisma.experience.create({
         data: {
           type,
+          employmentType,
           position,
           institution,
           location,
@@ -112,6 +122,7 @@ export async function duplicateExperienceAction(id: number) {
     const duplicated = await prisma.experience.create({
       data: {
         type: original.type,
+        employmentType: original.employmentType,
         position: `${original.position} (Salinan)`,
         institution: original.institution,
         location: original.location,

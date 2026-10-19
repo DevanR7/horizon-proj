@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Badge, Button, Tooltip, toast } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 
 interface ProjectItem {
@@ -27,6 +28,7 @@ interface ProjectItem {
   fullDesc: string | null;
   demoUrl: string | null;
   repoUrl: string | null;
+  videoUrl?: string | null;
   techStack: string;
   isFeatured: boolean;
   images: { imageUrl: string }[];
@@ -257,18 +259,6 @@ export function ProjectCardView({
                   </Button>
                 </Tooltip>
 
-                <Tooltip content={t.admin.projects.duplicateTooltip} side="top">
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    onClick={() => onDuplicate(project)}
-                    disabled={isPending}
-                    className="p-1.5"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                  </Button>
-                </Tooltip>
-
                 <Tooltip content={t.admin.projects.editTooltip} side="top">
                   <Button
                     variant="secondary"
@@ -280,17 +270,34 @@ export function ProjectCardView({
                   </Button>
                 </Tooltip>
 
-                <Tooltip content={t.admin.projects.deleteTooltip} side="top">
-                  <Button
-                    variant="danger"
-                    size="xs"
-                    onClick={() => onDelete(project)}
-                    disabled={isPending}
-                    className="p-1.5"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                </Tooltip>
+                <AdminActionMenu
+                  mode="dots"
+                  size="xs"
+                  variant="ghost"
+                  align="end"
+                  ariaLabel={t.admin.projects.colActions || "Aksi Proyek"}
+                  items={[
+                    {
+                      label: t.admin.projects.duplicateTooltip,
+                      icon: <Copy className="w-4 h-4" />,
+                      onClick: () => onDuplicate(project),
+                      disabled: isPending,
+                    },
+                    {
+                      label: t.admin.projects.viewDetailTooltip,
+                      icon: <ExternalLink className="w-4 h-4" />,
+                      href: `/admin/projects/${project.id}`,
+                    },
+                    { separator: true },
+                    {
+                      label: t.admin.projects.deleteTooltip,
+                      icon: <Trash2 className="w-4 h-4" />,
+                      variant: "danger" as const,
+                      onClick: () => onDelete(project),
+                      disabled: isPending,
+                    },
+                  ]}
+                />
               </div>
             </div>
           </div>

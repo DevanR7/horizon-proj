@@ -22,6 +22,8 @@ import {
   ImageIcon,
   Code,
   Sliders,
+  Film,
+  Play,
 } from "lucide-react";
 import {
   Button,
@@ -30,7 +32,7 @@ import {
   ExpandableCard,
   toast,
 } from "@/components/ui";
-import { AdminFloatingActionButton, AdminBackButton } from "@/components/admin";
+import { AdminFloatingActionButton, AdminBackButton, AdminActionMenu } from "@/components/admin";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 import {
   deleteProjectAction,
@@ -48,6 +50,7 @@ interface ProjectDetailData {
   fullDesc: string | null;
   demoUrl: string | null;
   repoUrl: string | null;
+  videoUrl?: string | null;
   techStack: string;
   isFeatured: boolean;
   order: number;
@@ -172,24 +175,49 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <a
-            href="/projects"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
-          >
-            <span>{t.admin.projects.openPublicSite}</span>
-            <ExternalLink className="w-3.5 h-3.5 opacity-70" />
-          </a>
+          <Link href={`/admin/projects/${project.id}/edit`}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+            >
+              {t.admin.projects.editTitle}
+            </Button>
+          </Link>
 
-          <Button
-            variant="danger"
+          <AdminActionMenu
+            mode="button"
+            label={language === "en" ? "More Actions" : "Aksi Lainnya"}
             size="sm"
-            onClick={() => setDeleteDialogOpen(true)}
-            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-          >
-            {t.admin.projects.deleteBtn}
-          </Button>
+            items={[
+              {
+                label: t.admin.projects.openPublicSite,
+                icon: <ExternalLink className="w-4 h-4" />,
+                href: `/projects/${project.slug}`,
+                external: true,
+              },
+              {
+                label: isFeatured
+                  ? (language === "en" ? "Remove from Featured" : "Lepas dari Unggulan")
+                  : (language === "en" ? "Set as Featured" : "Jadikan Unggulan"),
+                icon: <Star className="w-4 h-4" />,
+                onClick: handleToggleFeatured,
+              },
+              {
+                label: t.admin.projects.duplicateTooltip,
+                icon: <Copy className="w-4 h-4" />,
+                onClick: handleDuplicate,
+                disabled: isPending,
+              },
+              { separator: true },
+              {
+                label: t.admin.projects.deleteBtn,
+                icon: <Trash2 className="w-4 h-4" />,
+                variant: "danger",
+                onClick: () => setDeleteDialogOpen(true),
+              },
+            ]}
+          />
         </div>
       </div>
 
@@ -391,6 +419,48 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
               )}
             </div>
           </ExpandableCard>
+
+          {/* Video Demo Card */}
+          {project.videoUrl && (
+            <ExpandableCard
+              title={language === "id" ? "Video Demo Proyek" : "Project Demo Video"}
+              description={language === "id" ? "Pemutar video demo interaktif proyek." : "Interactive project demo video player."}
+              icon={<Film className="w-4 h-4 text-purple-400" />}
+              defaultExpanded={true}
+            >
+              <div className="relative aspect-video w-full rounded-xl bg-black border border-zinc-200 dark:border-white/10 overflow-hidden shadow-xs">
+                {project.videoUrl.includes("youtube.com/watch?v=") ? (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${project.videoUrl.split("v=")[1]?.split("&")[0]}`}
+                    title={project.title}
+                    className="w-full h-full border-0"
+                    allowFullScreen
+                  />
+                ) : project.videoUrl.includes("youtu.be/") ? (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${project.videoUrl.split("youtu.be/")[1]?.split("?")[0]}`}
+                    title={project.title}
+                    className="w-full h-full border-0"
+                    allowFullScreen
+                  />
+                ) : project.videoUrl.includes("loom.com/share/") ? (
+                  <iframe
+                    src={`https://www.loom.com/embed/${project.videoUrl.split("share/")[1]?.split("?")[0]}`}
+                    title={project.title}
+                    className="w-full h-full border-0"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    src={project.videoUrl}
+                    poster={cover || undefined}
+                    controls
+                    className="w-full h-full object-contain"
+                  />
+                )}
+              </div>
+            </ExpandableCard>
+          )}
 
           {/* Quick Controls Card */}
           <ExpandableCard

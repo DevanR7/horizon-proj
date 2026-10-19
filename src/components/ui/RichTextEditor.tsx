@@ -143,6 +143,7 @@ export function RichTextEditor({
   expandLabel = "Expand Layar Penuh",
 }: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const modalEditorRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [activeFormats, setActiveFormats] = useState<Set<string>>(new Set());
   const [isExpanded, setIsExpanded] = useState(false);
@@ -151,6 +152,28 @@ export function RichTextEditor({
   const startDragYRef = useRef(0);
   const startDragHeightRef = useRef(minHeight);
   const isInitialMount = useRef(true);
+
+  const getActiveEditor = useCallback(() => {
+    if (isExpanded && modalEditorRef.current) {
+      return modalEditorRef.current;
+    }
+    return editorRef.current;
+  }, [isExpanded]);
+
+  const handleOpenExpand = useCallback(() => {
+    setIsExpanded(true);
+  }, []);
+
+  const handleCloseExpand = useCallback(() => {
+    if (modalEditorRef.current) {
+      const modalHtml = modalEditorRef.current.innerHTML;
+      if (editorRef.current) {
+        editorRef.current.innerHTML = modalHtml;
+      }
+      onChange?.(modalHtml);
+    }
+    setIsExpanded(false);
+  }, [onChange]);
 
   // Sync currentHeight if minHeight prop changes
   useEffect(() => {
@@ -231,9 +254,26 @@ export function RichTextEditor({
         (value === "" || normalizeHTML(value) !== normalizeHTML(currentHTML))
       ) {
         editorRef.current.innerHTML = value;
+        if (modalEditorRef.current && normalizeHTML(modalEditorRef.current.innerHTML) !== normalizeHTML(value)) {
+          modalEditorRef.current.innerHTML = value;
+        }
       }
     }
   }, [value]);
+
+  // Sync to modal when opened
+  useEffect(() => {
+    if (isExpanded) {
+      const timer = setTimeout(() => {
+        if (modalEditorRef.current) {
+          const content = editorRef.current ? editorRef.current.innerHTML : value;
+          modalEditorRef.current.innerHTML = content;
+          modalEditorRef.current.focus();
+        }
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [isExpanded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const normalizeHTML = (html: string) =>
     html.replace(/\s+/g, " ").replace(/<br\s*\/?>/gi, "").trim();
@@ -254,27 +294,54 @@ export function RichTextEditor({
     setActiveFormats(fmts);
   }, []);
 
-  const handleInput = useCallback(() => {
-    if (editorRef.current) {
-      const html = editorRef.current.innerHTML;
-      onChange?.(html);
-      updateActiveFormats();
-    }
-  }, [onChange, updateActiveFormats]);
+  const handleInput = useCallback(
+    (e?: React.FormEvent<HTMLDivElement>) => {
+      const activeEl = (e?.currentTarget as HTMLDivElement) || getActiveEditor();
+      if (activeEl) {
+        const html = activeEl.innerHTML;
+        onChange?.(html);
+        updateActiveFormats();
+
+        // Always keep both editors in sync in real-time
+        if (isExpanded) {
+          if (editorRef.current && editorRef.current !== activeEl) {
+            editorRef.current.innerHTML = html;
+          }
+        } else {
+          if (modalEditorRef.current && modalEditorRef.current !== activeEl) {
+            modalEditorRef.current.innerHTML = html;
+          }
+        }
+      }
+    },
+    [getActiveEditor, isExpanded, onChange, updateActiveFormats]
+  );
 
   const execCommand = useCallback(
     (cmd: string, val?: string) => {
+      const activeEl = getActiveEditor();
+      activeEl?.focus();
       document.execCommand(cmd, false, val);
-      handleInput();
-      editorRef.current?.focus();
+      if (activeEl) {
+        const html = activeEl.innerHTML;
+        onChange?.(html);
+        if (isExpanded && editorRef.current && editorRef.current !== activeEl) {
+          editorRef.current.innerHTML = html;
+        } else if (!isExpanded && modalEditorRef.current && modalEditorRef.current !== activeEl) {
+          modalEditorRef.current.innerHTML = html;
+        }
+      }
+      updateActiveFormats();
+      activeEl?.focus();
     },
-    [handleInput]
+    [getActiveEditor, isExpanded, onChange, updateActiveFormats]
   );
 
   // Insert an aligned sub-line without bullet (Shift + Enter inside <li>)
   const insertSubLine = useCallback(() => {
-    if (!editorRef.current) return;
-    editorRef.current.focus();
+    const activeEl = getActiveEditor();
+    if (!activeEl) return;
+    activeEl.focus();
 
     const selection = window.getSelection();
     if (!selection || !selection.rangeCount) {
@@ -321,13 +388,13 @@ export function RichTextEditor({
     // Default soft break
     document.execCommand("insertLineBreak");
     handleInput();
-  }, [handleInput]);
+  }, [getActiveEditor, handleInput]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       // Escape closes expanded mode
       if (e.key === "Escape" && isExpanded) {
-        setIsExpanded(false);
+        handleCloseExpand();
         return;
       }
 
@@ -377,7 +444,7 @@ export function RichTextEditor({
         }
       }
     },
-    [execCommand, insertSubLine, isExpanded]
+    [execCommand, handleCloseExpand, insertSubLine, isExpanded]
   );
 
   const handleSelectionChange = useCallback(() => {
@@ -569,7 +636,7 @@ export function RichTextEditor({
                 : "Perluas Editor ke Layar Penuh (Distraction-Free Mode)"
             }
             active={inModal}
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={inModal ? handleCloseExpand : handleOpenExpand}
             disabled={disabled}
           />
         </div>
@@ -588,7 +655,7 @@ export function RichTextEditor({
           {allowExpand && (
             <button
               type="button"
-              onClick={() => setIsExpanded(true)}
+              onClick={handleOpenExpand}
               className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <Maximize2 className="w-3 h-3" />
@@ -725,7 +792,7 @@ export function RichTextEditor({
 
                 <button
                   type="button"
-                  onClick={() => setIsExpanded(false)}
+                  onClick={handleCloseExpand}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 transition-colors shadow-xs cursor-pointer"
                 >
                   <Minimize2 className="w-3.5 h-3.5" />
@@ -746,12 +813,17 @@ export function RichTextEditor({
               )}
 
               <div
+                ref={modalEditorRef}
                 contentEditable={!disabled}
                 suppressContentEditableWarning
                 onInput={handleInput}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => {
+                  setIsFocused(false);
+                  updateActiveFormats();
+                }}
                 onKeyDown={handleKeyDown}
                 className="prose-editor w-full h-full min-h-[400px] text-sm sm:text-base text-zinc-900 dark:text-zinc-100 font-sans outline-none leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: value }}
               />
             </div>
 

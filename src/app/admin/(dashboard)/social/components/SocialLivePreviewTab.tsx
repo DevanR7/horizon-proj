@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { ExternalLink, Radio, Code2, Music, CheckCircle2, Share2, Layers } from "lucide-react";
-import { SocialIcon, Button, GithubIcon } from "@/components/ui";
+import { ExternalLink, Radio, Code2, Share2, Layers } from "lucide-react";
+import { SocialIcon, Button, Badge, GithubIcon, Tooltip } from "@/components/ui";
 import { SocialLinkItem } from "@/types/social";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
@@ -51,9 +51,9 @@ export function SocialLivePreviewTab({
             <span className="text-xs font-geist font-bold tracking-wider text-zinc-300">
               CONNECT & COLLABORATE
             </span>
-            <span className="text-[10px] font-mono text-zinc-500">
-              ({activeLinks.length} Active Channels)
-            </span>
+            <Badge variant="zinc" size="sm" className="font-mono">
+              {activeLinks.length} Active Channels
+            </Badge>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 justify-center">
@@ -119,7 +119,16 @@ export function SocialLivePreviewTab({
                   </span>
                 </div>
               </div>
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+              <Tooltip content={sDict.btnTestLink}>
+                <a
+                  href={item.url || "#"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-1 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              </Tooltip>
             </div>
           ))}
         </div>
@@ -149,9 +158,9 @@ export function SocialLivePreviewTab({
                   GitHub Contribution Activity
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+              <Badge variant="emerald" pulseDot size="sm">
                 Connected: @{githubUsername || "DevanR7"}
-              </span>
+              </Badge>
             </div>
 
             {/* Mock heatmap visual */}
@@ -195,9 +204,9 @@ export function SocialLivePreviewTab({
                   Lanyard Rich Presence
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">
-                Snowflake: {discordUserId ? `${discordUserId.slice(0, 6)}...` : "Not Configured"}
-              </span>
+              <Badge variant="purple" pulseDot={Boolean(discordUserId)} size="sm">
+                Snowflake: {discordUserId ? `${discordUserId.slice(0, 6)}...` : "Not Set"}
+              </Badge>
             </div>
 
             <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center gap-3">

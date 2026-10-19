@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnalyticsTimeframeData } from "@/lib/analytics-service";
+import type { AnalyticsTimeframeData } from "@/lib/analytics-types";
 import { AdminKpiCards } from "./AdminKpiCards";
 import { AdminTrafficChart } from "./AdminTrafficChart";
 import { AdminCountryDistribution } from "./AdminCountryDistribution";

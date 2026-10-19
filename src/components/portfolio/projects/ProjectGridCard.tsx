@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   GitBranch,
   Layers,
+  Play,
 } from "lucide-react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 import type { ProjectCardData } from "./types";
@@ -67,6 +68,14 @@ export function ProjectGridCard({
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             <span>{project.metric}</span>
           </div>
+
+          {/* Video Demo Badge (Bottom-Left) */}
+          {project.videoUrl && (
+            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-md text-[10px] font-geist font-medium text-purple-300 border border-purple-500/30 flex items-center gap-1.5 shadow-xs">
+              <Play className="w-2.5 h-2.5 fill-purple-300 text-purple-300" />
+              <span>Video Demo</span>
+            </div>
+          )}
 
           {/* Multiple Screens Indicator (Bottom-Right) */}
           {project.images && project.images.length > 1 && (

@@ -6,17 +6,12 @@ import {
   Flame,
   Key,
   ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
   ExternalLink,
   RefreshCw,
-  Sparkles,
-  Info,
   Code2,
   Music,
-  UserCheck,
 } from "lucide-react";
-import { Button, Input, toast, GithubIcon } from "@/components/ui";
+import { Button, Input, Badge, Alert, GithubIcon, toast } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface SocialPresenceTabProps {
@@ -170,13 +165,9 @@ export function SocialPresenceTab({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center gap-1.5 font-bold">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
+          <Badge variant="emerald" pulseDot size="sm">
             Real-time Telemetry
-          </span>
+          </Badge>
         </div>
       </div>
 
@@ -241,26 +232,14 @@ export function SocialPresenceTab({
             </div>
           </div>
 
-          {/* GitHub Live Test Diagnostic Box */}
+          {/* GitHub Live Diagnostic with local Alert component */}
           {githubResult && (
-            <div
-              className={`p-4 rounded-xl border flex flex-col gap-3 transition-all ${
-                githubResult.success
-                  ? "bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/30 text-emerald-950 dark:text-emerald-200"
-                  : "bg-rose-500/5 dark:bg-rose-500/10 border-rose-500/30 text-rose-950 dark:text-rose-200"
-              }`}
+            <Alert
+              type={githubResult.success ? "success" : "error"}
+              title={githubResult.message}
             >
-              <div className="flex items-center gap-2 font-semibold text-xs font-geist">
-                {githubResult.success ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                )}
-                <span>{githubResult.message}</span>
-              </div>
-
               {githubResult.success && githubResult.stats && (
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-emerald-500/20 text-center">
+                <div className="grid grid-cols-3 gap-2 pt-2.5 mt-2 border-t border-emerald-500/20 text-center">
                   <div className="p-2 rounded-lg bg-white/60 dark:bg-black/20">
                     <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">
                       {sDict.githubStatContributions}
@@ -287,7 +266,7 @@ export function SocialPresenceTab({
                   </div>
                 </div>
               )}
-            </div>
+            </Alert>
           )}
         </div>
 
@@ -348,111 +327,103 @@ export function SocialPresenceTab({
             </div>
           </div>
 
-          {/* Discord Live Test Diagnostic Box */}
+          {/* Discord Live Test Diagnostic Box with Alert and Badge */}
           {discordResult && (
-            <div
-              className={`p-4 rounded-xl border flex flex-col gap-3 transition-all ${
+            <Alert
+              type={discordResult.success && discordResult.connected ? "success" : "warning"}
+              title={
                 discordResult.success && discordResult.connected
-                  ? "bg-indigo-500/5 dark:bg-indigo-500/10 border-indigo-500/30 text-indigo-950 dark:text-indigo-200"
-                  : "bg-amber-500/5 dark:bg-amber-500/10 border-amber-500/30 text-amber-950 dark:text-amber-200"
-              }`}
+                  ? `Lanyard Terhubung (@${discordResult.user?.username || "Discord"})`
+                  : discordResult.message || sDict.discordFailed
+              }
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  {discordResult.user?.avatar ? (
-                    <img
-                      src={discordResult.user.avatar}
-                      alt="Discord Avatar"
-                      className="w-8 h-8 rounded-full border border-indigo-300 dark:border-indigo-600"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-xs">
-                      D
+              {discordResult.success && discordResult.connected && (
+                <div className="flex flex-col gap-3 mt-2 pt-2 border-t border-emerald-500/20">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      {discordResult.user?.avatar ? (
+                        <img
+                          src={discordResult.user.avatar}
+                          alt="Discord Avatar"
+                          className="w-8 h-8 rounded-full border border-indigo-300 dark:border-indigo-600"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-xs">
+                          D
+                        </div>
+                      )}
+                      <div>
+                        <span className="text-xs font-bold text-zinc-900 dark:text-white block font-geist">
+                          {discordResult.user?.username || "Discord"}
+                        </span>
+                        <span className="text-[10px] text-zinc-400 font-mono">
+                          ID: {discordResult.user?.id || discordUserId}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Standardized Badge with pulse dot */}
+                    <Badge
+                      variant={
+                        discordResult.status === "online"
+                          ? "emerald"
+                          : discordResult.status === "idle"
+                          ? "amber"
+                          : discordResult.status === "dnd"
+                          ? "rose"
+                          : "zinc"
+                      }
+                      pulseDot={discordResult.status === "online"}
+                      size="sm"
+                    >
+                      {discordResult.status || "offline"}
+                    </Badge>
+                  </div>
+
+                  {/* Coding Activity */}
+                  {discordResult.codingActivity && (
+                    <div className="p-2.5 rounded-lg bg-white/70 dark:bg-black/30 border border-indigo-500/20 flex items-center gap-2.5 text-xs">
+                      <Code2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <span className="font-semibold text-zinc-900 dark:text-white block truncate">
+                          {discordResult.codingActivity.name}
+                        </span>
+                        {discordResult.codingActivity.details && (
+                          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                            {discordResult.codingActivity.details}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
-                  <div>
-                    <span className="text-xs font-bold text-zinc-900 dark:text-white block font-geist">
-                      {discordResult.user?.username || "Discord"}
-                    </span>
-                    <span className="text-[10px] text-zinc-400 font-mono">
-                      ID: {discordResult.user?.id || discordUserId}
-                    </span>
-                  </div>
-                </div>
 
-                {/* Status Dot */}
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] text-[11px] font-mono font-bold capitalize">
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${
-                      discordResult.status === "online"
-                        ? "bg-emerald-500 animate-pulse"
-                        : discordResult.status === "idle"
-                        ? "bg-amber-500"
-                        : discordResult.status === "dnd"
-                        ? "bg-rose-500"
-                        : "bg-zinc-400"
-                    }`}
-                  />
-                  <span>{discordResult.status || "offline"}</span>
-                </div>
-              </div>
-
-              {/* Coding Activity */}
-              {discordResult.codingActivity && (
-                <div className="p-2.5 rounded-lg bg-white/70 dark:bg-black/30 border border-indigo-500/20 flex items-center gap-2.5 text-xs">
-                  <Code2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="font-semibold text-zinc-900 dark:text-white block truncate">
-                      {discordResult.codingActivity.name}
-                    </span>
-                    {discordResult.codingActivity.details && (
-                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                        {discordResult.codingActivity.details}
-                      </span>
-                    )}
-                  </div>
+                  {/* Spotify Activity */}
+                  {discordResult.spotify && (
+                    <div className="p-2.5 rounded-lg bg-white/70 dark:bg-black/30 border border-emerald-500/20 flex items-center gap-2.5 text-xs">
+                      <Music className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <span className="font-semibold text-zinc-900 dark:text-white block truncate">
+                          {discordResult.spotify.song}
+                        </span>
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                          {discordResult.spotify.artist}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
-
-              {/* Spotify Activity */}
-              {discordResult.spotify && (
-                <div className="p-2.5 rounded-lg bg-white/70 dark:bg-black/30 border border-emerald-500/20 flex items-center gap-2.5 text-xs">
-                  <Music className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="font-semibold text-zinc-900 dark:text-white block truncate">
-                      {discordResult.spotify.song}
-                    </span>
-                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                      {discordResult.spotify.artist}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {!discordResult.connected && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 leading-relaxed font-sans">
-                  {discordResult.message}
-                </p>
-              )}
-            </div>
+            </Alert>
           )}
 
-          {/* Discord Setup Guide */}
-          <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] text-xs text-zinc-600 dark:text-zinc-300 space-y-1.5">
-            <span className="font-bold text-zinc-900 dark:text-white flex items-center gap-1.5 font-geist">
-              <Info className="w-3.5 h-3.5 text-[#5865f2]" />
-              {sDict.discordGuideTitle}
-            </span>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-              {sDict.discordGuideStep1}
-            </p>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-              {sDict.discordGuideStep2}
-            </p>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-              {sDict.discordGuideStep3}
-            </p>
-          </div>
+          {/* Discord Setup Guide with local Alert component */}
+          <Alert type="info" title={sDict.discordGuideTitle}>
+            <div className="space-y-1 mt-1 text-[11px] opacity-90">
+              <p>{sDict.discordGuideStep1}</p>
+              <p>{sDict.discordGuideStep2}</p>
+              <p>{sDict.discordGuideStep3}</p>
+            </div>
+          </Alert>
         </div>
       </div>
 

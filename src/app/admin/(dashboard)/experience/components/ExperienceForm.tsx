@@ -35,10 +35,12 @@ import { AdminFloatingBar, AdminBackButton } from "@/components/admin";
 import { calculateDuration } from "../utils";
 import { saveExperienceAction } from "../actions";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatFormDateValue } from "@/lib/date-utils";
 
 export interface ExperienceFormData {
   id?: number;
   type: "WORK" | "EDUCATION" | "ORGANIZATION";
+  employmentType?: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "FREELANCE" | null;
   position: string;
   institution: string;
   location?: string | null;
@@ -89,9 +91,43 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
     [t]
   );
 
+  const employmentTypeOptions: SelectOption[] = React.useMemo(
+    () => [
+      {
+        value: "FULL_TIME",
+        label: t.admin.experience.empFullTime,
+        icon: <BriefcaseBusiness className="w-4 h-4 text-emerald-500" />,
+      },
+      {
+        value: "INTERNSHIP",
+        label: t.admin.experience.empInternship,
+        icon: <Sparkles className="w-4 h-4 text-amber-500" />,
+      },
+      {
+        value: "CONTRACT",
+        label: t.admin.experience.empContract,
+        icon: <Clock className="w-4 h-4 text-purple-500" />,
+      },
+      {
+        value: "FREELANCE",
+        label: t.admin.experience.empFreelance,
+        icon: <FileText className="w-4 h-4 text-sky-500" />,
+      },
+      {
+        value: "PART_TIME",
+        label: t.admin.experience.empPartTime,
+        icon: <Calendar className="w-4 h-4 text-blue-500" />,
+      },
+    ],
+    [t]
+  );
+
   // Form State
   const [selectedType, setSelectedType] = useState<string>(
     initialExperience?.type || "WORK"
+  );
+  const [selectedEmploymentType, setSelectedEmploymentType] = useState<string>(
+    initialExperience?.employmentType || "FULL_TIME"
   );
   const [position, setPosition] = useState(initialExperience?.position || "");
   const [institution, setInstitution] = useState(
@@ -100,12 +136,12 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
   const [location, setLocation] = useState(initialExperience?.location || "");
   const [startDate, setStartDate] = useState(
     initialExperience?.startDate
-      ? new Date(initialExperience.startDate).toISOString().split("T")[0]
+      ? formatFormDateValue(initialExperience.startDate)
       : ""
   );
   const [endDate, setEndDate] = useState(
     initialExperience?.endDate
-      ? new Date(initialExperience.endDate).toISOString().split("T")[0]
+      ? formatFormDateValue(initialExperience.endDate)
       : ""
   );
   const [isCurrent, setIsCurrent] = useState(
@@ -152,6 +188,9 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
         formData.set("id", String(initialExperience.id));
       }
       formData.set("type", selectedType);
+      if (selectedType === "WORK") {
+        formData.set("employmentType", selectedEmploymentType);
+      }
       formData.set("position", position.trim());
       formData.set("institution", institution.trim());
       formData.set("location", location.trim());
@@ -292,6 +331,31 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
               />
             </div>
 
+            {/* Employment Type (Only for WORK) */}
+            {selectedType === "WORK" && (
+              <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-rose-500/5 dark:bg-rose-500/[0.03] border border-rose-500/20">
+                <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+                    <span>{t.admin.experience.fieldEmploymentType}</span>
+                    <span className="text-rose-500">*</span>
+                  </span>
+                  <span className="text-[10px] text-zinc-400 font-mono">
+                    {selectedEmploymentType}
+                  </span>
+                </label>
+                <CustomSelect
+                  value={selectedEmploymentType}
+                  onChange={setSelectedEmploymentType}
+                  options={employmentTypeOptions}
+                  placeholder={t.admin.experience.fieldEmploymentType}
+                />
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {t.admin.experience.fieldEmploymentTypeHelper}
+                </p>
+              </div>
+            )}
+
             {/* Posisi & Institusi */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
@@ -402,26 +466,34 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
               <DatePicker
                 label={t.admin.experience.startDate}
                 name="startDate"
+                mode="month-year"
                 value={startDate}
                 onChange={setStartDate}
                 required
                 leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
-                placeholder={t.admin.experience.startDatePlaceholder}
-                helperText={t.admin.experience.startDateHelper}
+                placeholder="MM/YYYY (cth: 10/2025)"
+                helperText={
+                  language === "en"
+                    ? "Type MM/YYYY or select Month & Year from calendar."
+                    : "Ketik MM/YYYY atau pilih Bulan & Tahun dari kalender."
+                }
               />
 
               <DatePicker
                 label={t.admin.experience.endDate}
                 name="endDate"
+                mode="month-year"
                 value={isCurrent ? "" : endDate}
                 onChange={setEndDate}
                 disabled={isCurrent}
                 leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
-                placeholder={t.admin.experience.endDatePlaceholder}
+                placeholder="MM/YYYY (cth: 10/2025)"
                 helperText={
                   isCurrent
                     ? t.admin.experience.endDateDisabledHelper
-                    : t.admin.experience.endDateHelper
+                    : language === "en"
+                    ? "Leave blank if currently ongoing."
+                    : "Kosongkan jika masih berlangsung."
                 }
               />
             </div>
@@ -561,6 +633,19 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
                   <div>
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400 block font-mono">
                       {selectedType}
+                      {selectedType === "WORK" && (
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9px] bg-rose-500/10 text-rose-600 dark:text-rose-400 font-sans font-medium">
+                          {selectedEmploymentType === "INTERNSHIP"
+                            ? t.expPage.badgeInternship
+                            : selectedEmploymentType === "CONTRACT"
+                            ? t.expPage.badgeContract
+                            : selectedEmploymentType === "FREELANCE"
+                            ? t.expPage.badgeFreelance
+                            : selectedEmploymentType === "PART_TIME"
+                            ? t.expPage.badgePartTime
+                            : t.expPage.badgeFullTime}
+                        </span>
+                      )}
                     </span>
                     <h4 className="font-bold text-xs text-zinc-900 dark:text-white line-clamp-1">
                       {position || (language === "en" ? "Your Position / Degree" : "Posisi / Gelar Anda")}

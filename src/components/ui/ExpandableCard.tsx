@@ -50,9 +50,13 @@ export function ExpandableCard({
 
   const isControlled = controlledExpanded !== undefined;
   const isExpanded = isControlled ? controlledExpanded : internalExpanded;
+  const [isBodyOverflowVisible, setIsBodyOverflowVisible] = useState(defaultExpanded);
 
   const handleToggle = () => {
     const next = !isExpanded;
+    if (isExpanded) {
+      setIsBodyOverflowVisible(false);
+    }
     if (!isControlled) {
       setInternalExpanded(next);
     }
@@ -62,7 +66,8 @@ export function ExpandableCard({
   return (
     <div
       className={cn(
-        "rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/80 dark:border-white/10 shadow-sm transition-colors duration-200 overflow-hidden",
+        "rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/80 dark:border-white/10 shadow-sm transition-colors duration-200",
+        isBodyOverflowVisible ? "overflow-visible" : "overflow-hidden",
         className
       )}
     >
@@ -71,6 +76,7 @@ export function ExpandableCard({
         onClick={handleToggle}
         className={cn(
           "w-full px-5 py-4 flex items-center justify-between gap-3 text-left cursor-pointer select-none transition-colors hover:bg-zinc-50/80 dark:hover:bg-[#1f1f23]/60",
+          isExpanded ? "rounded-t-2xl" : "rounded-2xl",
           headerClassName
         )}
         role="button"
@@ -152,7 +158,15 @@ export function ExpandableCard({
                 opacity: { duration: 0.16, ease: "easeIn" },
               },
             }}
-            className="overflow-hidden border-t border-zinc-100 dark:border-white/5"
+            onAnimationComplete={() => {
+              if (isExpanded) {
+                setIsBodyOverflowVisible(true);
+              }
+            }}
+            className={cn(
+              "border-t border-zinc-100 dark:border-white/5",
+              isBodyOverflowVisible ? "overflow-visible" : "overflow-hidden"
+            )}
           >
             <div
               className={cn(

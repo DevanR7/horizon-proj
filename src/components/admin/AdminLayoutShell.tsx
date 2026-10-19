@@ -49,7 +49,7 @@ function AdminLayoutShellContent({
           unreadCount={unreadCount}
           recentNotifications={recentNotifications}
         />
-        <main className="pt-20 px-4 sm:px-6 lg:px-8 pb-12 w-full min-w-0 max-w-7xl mx-auto flex-1">
+        <main className="pt-20 px-4 sm:px-6 lg:px-8 pb-12 w-full min-w-0 flex-1">
           {children}
         </main>
         <AdminFooter

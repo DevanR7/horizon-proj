@@ -18,8 +18,9 @@ import {
   AdminEmptyState,
   PageHeaderCard,
   PageHeaderModal,
+  AdminActionMenu,
 } from "@/components/admin";
-import { PageHeaderItem } from "@/lib/page-headers";
+import { PageHeaderItem } from "@/lib/page-headers-types";
 import { useLanguage } from "@/context/LanguageContext";
 import { ProfileStatsCards } from "./components/ProfileStatsCards";
 import { ProfileHeroIdentityCard } from "./components/ProfileHeroIdentityCard";
@@ -68,7 +69,7 @@ export function ProfileOverviewClient({
   profile: ProfileData | null;
   initialContactHeader: PageHeaderItem;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const pDict = t.admin.profile;
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [contactHeader, setContactHeader] = useState(initialContactHeader);
@@ -136,36 +137,6 @@ export function ProfileOverviewClient({
         subtitle={pDict.pageSubtitle}
         actions={
           <div className="flex items-center gap-2.5 flex-wrap">
-            {profile.cvUrl && (
-              <a
-                href={profile.cvUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-                className="shrink-0"
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="whitespace-nowrap"
-                  leftIcon={<FileDown className="w-4 h-4 text-emerald-500" />}
-                >
-                  {pDict.btnDownloadCv}
-                </Button>
-              </a>
-            )}
-
-            <Link href="/about" target="_blank" className="shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                className="whitespace-nowrap"
-                leftIcon={<ExternalLink className="w-4 h-4 text-zinc-500" />}
-              >
-                {pDict.btnViewPublic}
-              </Button>
-            </Link>
-
             <Link href="/admin/profile/edit" className="shrink-0">
               <Button
                 variant="primary"
@@ -176,6 +147,31 @@ export function ProfileOverviewClient({
                 {pDict.btnEditProfile}
               </Button>
             </Link>
+
+            <AdminActionMenu
+              mode="button"
+              label={language === "en" ? "More Actions" : "Aksi Lainnya"}
+              size="sm"
+              variant="secondary"
+              items={[
+                {
+                  label: pDict.btnViewPublic,
+                  icon: <ExternalLink className="w-4 h-4" />,
+                  href: "/about",
+                  external: true,
+                },
+                ...(profile.cvUrl
+                  ? [
+                      {
+                        label: pDict.btnDownloadCv,
+                        icon: <FileDown className="w-4 h-4 text-emerald-500" />,
+                        href: profile.cvUrl,
+                        external: true,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </div>
         }
       />

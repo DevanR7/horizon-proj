@@ -42,17 +42,63 @@ export function calculateActivityDuration(
   }
 }
 
+import { isMonthOnlyDate } from "@/lib/date-utils";
+
 export function formatActivityDate(
   date: Date | string | null,
-  language: "en" | "id" = "id"
+  language: "en" | "id" = "id",
+  forceIncludeDay?: boolean
 ): string {
   if (!date) return "-";
   const d = new Date(date);
   if (isNaN(d.getTime())) return "-";
 
-  return d.toLocaleDateString(language === "en" ? "en-US" : "id-ID", {
+  const isEn = language === "en";
+  const isMonthOnly = isMonthOnlyDate(date);
+  const shouldShowDay = forceIncludeDay || !isMonthOnly;
+
+  if (shouldShowDay) {
+    return d.toLocaleDateString(isEn ? "en-US" : "id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  }
+
+  return d.toLocaleDateString(isEn ? "en-US" : "id-ID", {
     month: "long",
     year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+export function formatActivityDateCompact(
+  date: Date | string | null,
+  language: "en" | "id" = "id",
+  forceIncludeDay?: boolean
+): string {
+  if (!date) return "-";
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return "-";
+
+  const isEn = language === "en";
+  const isMonthOnly = isMonthOnlyDate(date);
+  const shouldShowDay = forceIncludeDay || !isMonthOnly;
+
+  if (shouldShowDay) {
+    return d.toLocaleDateString(isEn ? "en-US" : "id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  }
+
+  return d.toLocaleDateString(isEn ? "en-US" : "id-ID", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
   });
 }
 

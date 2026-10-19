@@ -7,7 +7,8 @@ import {
   Trophy,
   Layers,
 } from "lucide-react";
-import type { PageHeaderItem } from "@/lib/page-headers";
+import type { PageHeaderItem } from "@/lib/page-headers-types";
+import { isMonthOnlyDate } from "@/lib/date-utils";
 
 export interface PublicActivityItem {
   id: number;
@@ -159,10 +160,15 @@ export function formatDateRange(
 ): string {
   try {
     const startDate = new Date(startStr);
+    const isStartMonthOnly = isMonthOnlyDate(startStr);
+
     const startFormatted = startDate.toLocaleDateString(isId ? "id-ID" : "en-US", {
+      ...(!isStartMonthOnly ? { day: "numeric" } : {}),
       month: "short",
       year: "numeric",
+      timeZone: "UTC",
     });
+
     if (isCurrent) {
       return `${startFormatted} — ${isId ? "Sekarang" : "Present"}`;
     }
@@ -170,12 +176,18 @@ export function formatDateRange(
       return startFormatted;
     }
     const endDate = new Date(endStr);
+    const isEndMonthOnly = isMonthOnlyDate(endStr);
+
     const endFormatted = endDate.toLocaleDateString(isId ? "id-ID" : "en-US", {
+      ...(!isEndMonthOnly ? { day: "numeric" } : {}),
       month: "short",
       year: "numeric",
+      timeZone: "UTC",
     });
     return `${startFormatted} — ${endFormatted}`;
   } catch {
     return "-";
   }
 }
+
+export { stripHtml, isRichText } from "@/lib/utils";

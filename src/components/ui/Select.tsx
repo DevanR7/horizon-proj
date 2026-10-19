@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, ReactNode } from "react";
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown, Check, Search } from "lucide-react";
 
 export interface SelectOption {
   value: string;
@@ -20,6 +20,8 @@ interface CustomSelectProps {
   className?: string;
   size?: "sm" | "md";
   direction?: "up" | "down";
+  searchable?: boolean;
+  searchPlaceholder?: string;
 }
 
 export function CustomSelect({
@@ -32,11 +34,15 @@ export function CustomSelect({
   className = "",
   size = "md",
   direction = "down",
+  searchable,
+  searchPlaceholder,
 }: CustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
   const selectedOption = options.find((opt) => opt.value === value);
+  const isSearchable = searchable ?? options.length > 7;
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -71,7 +77,17 @@ export function CustomSelect({
   const handleSelect = (val: string) => {
     onChange(val);
     setIsOpen(false);
+    setSearchQuery("");
   };
+
+  const filteredOptions = searchQuery.trim()
+    ? options.filter(
+        (opt) =>
+          opt.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          opt.value.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          opt.description?.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : options;
 
   const isSmall = size === "sm";
 
@@ -84,7 +100,11 @@ export function CustomSelect({
       <button
         type="button"
         disabled={disabled}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          const next = !isOpen;
+          setIsOpen(next);
+          if (!next) setSearchQuery("");
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={`w-full ${
@@ -97,7 +117,7 @@ export function CustomSelect({
       >
         <div className="flex items-center gap-2 truncate">
           {selectedOption?.icon && (
-            <span className="text-[#800020] dark:text-[#ffb2b6] shrink-0">
+            <span className="shrink-0 flex items-center justify-center">
               {selectedOption.icon}
             </span>
           )}
@@ -117,47 +137,70 @@ export function CustomSelect({
       {isOpen && (
         <div
           role="listbox"
-          className={`absolute z-50 left-0 right-0 ${
+          className={`absolute z-[70] left-0 right-0 ${
             direction === "up" ? "bottom-full mb-1.5" : "top-full mt-1.5"
-          } p-1 rounded-xl bg-white dark:bg-[#1b1b1e] border border-zinc-200 dark:border-[#27272a] shadow-xl shadow-black/20 dark:shadow-black/50 overflow-hidden animate-fadeIn`}
+          } p-1.5 rounded-xl bg-white dark:bg-[#1b1b1e] border border-zinc-200 dark:border-[#27272a] shadow-xl shadow-black/20 dark:shadow-black/50 overflow-hidden animate-fadeIn`}
         >
+          {isSearchable && (
+            <div className="p-1 border-b border-zinc-100 dark:border-[#27272a] mb-1.5">
+              <div className="relative flex items-center">
+                <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute left-2.5 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={searchPlaceholder || "Cari opsi..."}
+                  className="w-full pl-8 pr-2.5 py-1 text-xs bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-[#27272a] rounded-lg text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-[#800020] dark:focus:border-[#ffb2b6]"
+                  onClick={(e) => e.stopPropagation()}
+                  autoFocus
+                />
+              </div>
+            </div>
+          )}
+
           <div className="max-h-60 overflow-y-auto flex flex-col gap-0.5">
-            {options.map((opt) => {
-              const isSelected = opt.value === value;
-              return (
-                <div
-                  key={opt.value}
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => handleSelect(opt.value)}
-                  className={`px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors flex items-center justify-between gap-2 ${
-                    isSelected
-                      ? "bg-[#6b081e]/10 dark:bg-[#6b081e]/30 text-[#800020] dark:text-[#ffb2b6] font-semibold"
-                      : "text-zinc-700 dark:text-[#a1a1aa] hover:bg-zinc-100 dark:hover:bg-[#1f1f22] hover:text-zinc-900 dark:hover:text-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {opt.icon && (
-                      <span className="text-zinc-400 dark:text-[#71717a] shrink-0">
-                        {opt.icon}
-                      </span>
-                    )}
-                    <div className="flex flex-col min-w-0">
-                      <span className="truncate">{opt.label}</span>
-                      {opt.description && (
-                        <span className="text-[10px] text-zinc-400 dark:text-[#71717a] font-normal truncate">
-                          {opt.description}
+            {filteredOptions.length === 0 ? (
+              <div className="px-3 py-4 text-center text-xs text-zinc-400 dark:text-zinc-500">
+                Tidak ada opsi ditemukan
+              </div>
+            ) : (
+              filteredOptions.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <div
+                    key={opt.value}
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelect(opt.value)}
+                    className={`px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors flex items-center justify-between gap-2 ${
+                      isSelected
+                        ? "bg-[#6b081e]/10 dark:bg-[#6b081e]/30 text-[#800020] dark:text-[#ffb2b6] font-semibold"
+                        : "text-zinc-700 dark:text-[#a1a1aa] hover:bg-zinc-100 dark:hover:bg-[#1f1f22] hover:text-zinc-900 dark:hover:text-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {opt.icon && (
+                        <span className="shrink-0 flex items-center justify-center">
+                          {opt.icon}
                         </span>
                       )}
+                      <div className="flex flex-col min-w-0">
+                        <span className="truncate">{opt.label}</span>
+                        {opt.description && (
+                          <span className="text-[10px] text-zinc-400 dark:text-[#71717a] font-normal truncate">
+                            {opt.description}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  {isSelected && (
-                    <Check className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6] shrink-0" />
-                  )}
-                </div>
-              );
-            })}
+                    {isSelected && (
+                      <Check className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6] shrink-0" />
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       )}

@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { parseDatePrecision } from "@/lib/date-utils";
 
 function safeRevalidate(paths: string[]) {
   for (const path of paths) {
@@ -36,8 +37,8 @@ export async function saveCertificationAction(formData: FormData) {
     };
   }
 
-  const issueDate = new Date(issueDateStr);
-  const expiryDate = doesNotExpire || !expiryDateStr ? null : new Date(expiryDateStr);
+  const issueDate = parseDatePrecision(issueDateStr) || new Date(issueDateStr);
+  const expiryDate = doesNotExpire || !expiryDateStr ? null : parseDatePrecision(expiryDateStr);
 
   try {
     if (id) {

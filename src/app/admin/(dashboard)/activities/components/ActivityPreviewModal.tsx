@@ -16,7 +16,9 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Modal, Button, Badge } from "@/components/ui";
+import { isRichText } from "@/lib/utils";
 import { ActivityItem, ACTIVITY_TYPE_LABELS } from "../types";
+import { formatActivityDate } from "../utils";
 
 interface ActivityPreviewModalProps {
   isOpen: boolean;
@@ -44,21 +46,12 @@ export function ActivityPreviewModal({
       activity.attachmentUrl.toLowerCase().endsWith(".jpeg") ||
       activity.attachmentUrl.toLowerCase().endsWith(".webp"));
 
-  const startDateFormatted = new Date(activity.startDate).toLocaleDateString(
-    "id-ID",
-    {
-      month: "long",
-      year: "numeric",
-    }
-  );
+  const startDateFormatted = formatActivityDate(activity.startDate, "id");
 
   const endDateFormatted = activity.isCurrent
     ? "Saat Ini (Aktif)"
     : activity.endDate
-    ? new Date(activity.endDate).toLocaleDateString("id-ID", {
-        month: "long",
-        year: "numeric",
-      })
+    ? formatActivityDate(activity.endDate, "id")
     : "Selesai";
 
   const skillsList = activity.skills
@@ -285,9 +278,16 @@ export function ActivityPreviewModal({
             <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
               Deskripsi Tanggung Jawab &amp; Capaian
             </h4>
-            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#151518] border border-zinc-200 dark:border-[#27272a] text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap">
-              {activity.description}
-            </div>
+            {isRichText(activity.description) ? (
+              <div
+                className="rich-text-content p-4 rounded-xl bg-zinc-50 dark:bg-[#151518] border border-zinc-200 dark:border-[#27272a] text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans space-y-2.5"
+                dangerouslySetInnerHTML={{ __html: activity.description }}
+              />
+            ) : (
+              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#151518] border border-zinc-200 dark:border-[#27272a] text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap">
+                {activity.description}
+              </div>
+            )}
           </div>
         )}
 

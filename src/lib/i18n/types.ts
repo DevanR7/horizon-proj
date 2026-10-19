@@ -137,6 +137,15 @@ export interface Translations {
     hideDetails: string;
     expandAll: string;
     collapseAll: string;
+    filterAllRoles: string;
+    filterFullTime: string;
+    filterInternship: string;
+    filterContractFreelance: string;
+    badgeFullTime: string;
+    badgeInternship: string;
+    badgeContract: string;
+    badgeFreelance: string;
+    badgePartTime: string;
   };
   contactPage: {
     badge: string;
@@ -692,6 +701,13 @@ export interface Translations {
       typeWork: string;
       typeEducation: string;
       typeOrganization: string;
+      fieldEmploymentType: string;
+      fieldEmploymentTypeHelper: string;
+      empFullTime: string;
+      empPartTime: string;
+      empContract: string;
+      empInternship: string;
+      empFreelance: string;
       fieldPosition: string;
       fieldPositionPlaceholderWork: string;
       fieldPositionPlaceholderEdu: string;
@@ -921,6 +937,11 @@ export interface Translations {
       sidebarDocumentDesc: string;
       dropzoneLabel: string;
       dropzoneHelper: string;
+      readerTitle: string;
+      readerSubtitle: string;
+      readerAutoReadToggle: string;
+      readerAutoReadToggleDesc: string;
+      readerScannedToast: string;
       sidebarChecklistTitle: string;
       sidebarChecklistDesc: string;
       checkNameFilled: string;
@@ -2170,6 +2191,9 @@ export interface Translations {
       previewTelemetryTitle: string;
       modalAddTitle: string;
       modalEditTitle: string;
+      btnDetail: string;
+      modalDetailTitle: string;
+      modalDetailDesc: string;
       deleteConfirmTitle: string;
       deleteConfirmDesc: string;
       deleteConfirmBtn: string;

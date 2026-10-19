@@ -21,6 +21,7 @@ import {
   Pagination,
   Tooltip,
 } from "@/components/ui";
+import { ProcessFilterToolbar } from "./ProcessFilterToolbar";
 
 const ConfirmDialog = dynamic(
   () => import("@/components/ui").then((mod) => mod.ConfirmDialog),
@@ -213,167 +214,146 @@ export function ProcessStepsTabSection({
         filteredCount={filteredSteps.length}
       />
 
-      {/* Toolbar: Search, Sort, View Toggle */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {/* Search Bar */}
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-            <Input
-              value={stepSearch}
-              onChange={(e) => setStepSearch(e.target.value)}
-              placeholder={sDict.searchProcessPlaceholder}
-              className="pl-9.5 pr-8 py-2 text-xs w-full bg-zinc-50 dark:bg-[#121215]"
-            />
-            {stepSearch && (
-              <Tooltip content={sDict.clearSearchTooltip} side="top">
-                <button
-                  type="button"
-                  onClick={() => setStepSearch("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer p-1 rounded"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </Tooltip>
+      {/* Toolbar, Table/Grid Content & Pagination */}
+      {stepViewMode === "table" ? (
+        <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden flex flex-col">
+          <ProcessFilterToolbar
+            search={stepSearch}
+            onSearchChange={setStepSearch}
+            sortBy={stepSortBy}
+            onSortByChange={setStepSortBy}
+            sortOptions={stepSortOptions}
+            viewMode={stepViewMode}
+            onViewModeChange={setStepViewMode}
+            filteredCount={filteredSteps.length}
+            totalCount={steps.length}
+            onResetSearch={() => setStepSearch("")}
+            integrated={true}
+          />
+          <div className="min-h-[340px] flex-1">
+            {filteredSteps.length === 0 ? (
+              <div className="p-8">
+                <AdminEmptyState
+                  icon={<Workflow className="w-8 h-8 text-zinc-400" />}
+                  title={sDict.emptyStepsTitle}
+                  description={
+                    stepSearch
+                      ? sDict.emptyStepsDescSearch
+                      : sDict.emptyStepsDescDefault
+                  }
+                  action={
+                    stepSearch ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setStepSearch("")}
+                      >
+                        {sDict.resetSearch}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={handleOpenAddStep}
+                      >
+                        {sDict.btnCreateFirstStep}
+                      </Button>
+                    )
+                  }
+                />
+              </div>
+            ) : (
+              <ProcessTableView
+                steps={paginatedSteps}
+                onEdit={handleOpenEditStep}
+                onDelete={setDeleteStepTarget}
+                onPreview={handleOpenPreviewStep}
+                onDuplicate={handleDuplicateStep}
+                onReorder={stepSortBy === "ORDER_ASC" ? handleReorderSteps : undefined}
+                isPending={isPending}
+              />
             )}
           </div>
-
-          {/* Sort & View Mode Controls */}
-          <div className="flex items-center gap-2.5">
-            <div className="w-full sm:w-56">
-              <CustomSelect
-                value={stepSortBy}
-                onChange={setStepSortBy}
-                options={stepSortOptions}
-                placeholder={sDict.sortPlaceholder}
-              />
-            </div>
-
-            {/* View Switcher (Grid vs Table) */}
-            <div className="flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-[#27272a] shrink-0">
-              <Tooltip content={sDict.gridViewTooltip} side="top">
-                <button
-                  type="button"
-                  onClick={() => setStepViewMode("grid")}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                    stepViewMode === "grid"
-                      ? "bg-white dark:bg-[#1f1f23] text-purple-700 dark:text-purple-300 shadow-sm border border-zinc-200/80 dark:border-white/10"
-                      : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-transparent"
-                  }`}
-                >
-                  <LayoutGrid className="w-4 h-4" />
-                </button>
-              </Tooltip>
-              <Tooltip content={sDict.tableViewTooltip} side="top">
-                <button
-                  type="button"
-                  onClick={() => setStepViewMode("table")}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                    stepViewMode === "table"
-                      ? "bg-white dark:bg-[#1f1f23] text-purple-700 dark:text-purple-300 shadow-sm border border-zinc-200/80 dark:border-white/10"
-                      : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-transparent"
-                  }`}
-                >
-                  <ListFilter className="w-4 h-4" />
-                </button>
-              </Tooltip>
-            </div>
-          </div>
-        </div>
-
-        {/* Results count strip */}
-        <div className="pt-2 border-t border-zinc-100 dark:border-[#27272a]/60 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-          <span className="inline-flex items-center gap-1.5 flex-wrap">
-            <span>{sDict.showingLabel}</span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
-              {filteredSteps.length}
-            </span>
-            <span>{sDict.ofLabel}</span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
-              {steps.length}
-            </span>
-            <span>{sDict.processUnit}</span>
-          </span>
-
-          {stepSearch && (
-            <button
-              type="button"
-              onClick={() => setStepSearch("")}
-              className="text-purple-600 dark:text-purple-400 hover:underline font-medium cursor-pointer text-[11px]"
-            >
-              {sDict.resetSearch}
-            </button>
+          {filteredSteps.length > 0 && (
+            <Pagination
+              currentPage={stepPage}
+              totalItems={filteredSteps.length}
+              pageSize={stepPageSize}
+              pageSizeOptions={[10, 20, 30, 50]}
+              onPageChange={setStepPage}
+              onPageSizeChange={setStepPageSize}
+              integrated={true}
+            />
           )}
         </div>
-      </div>
-
-      {/* Process Main Content */}
-      <div className="min-h-[340px] transition-opacity duration-150">
-        {filteredSteps.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden p-6">
-            <AdminEmptyState
-              icon={<Workflow className="w-8 h-8 text-zinc-400" />}
-              title={sDict.emptyStepsTitle}
-              description={
-                stepSearch
-                  ? sDict.emptyStepsDescSearch
-                  : sDict.emptyStepsDescDefault
-              }
-              action={
-                stepSearch ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setStepSearch("")}
-                  >
-                    {sDict.resetSearch}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={handleOpenAddStep}
-                  >
-                    {sDict.btnCreateFirstStep}
-                  </Button>
-                )
-              }
-            />
-          </div>
-        ) : stepViewMode === "grid" ? (
-          <ProcessCardView
-            steps={paginatedSteps}
-            onEdit={handleOpenEditStep}
-            onDelete={setDeleteStepTarget}
-            onPreview={handleOpenPreviewStep}
-            onDuplicate={handleDuplicateStep}
-            isPending={isPending}
+      ) : (
+        <>
+          <ProcessFilterToolbar
+            search={stepSearch}
+            onSearchChange={setStepSearch}
+            sortBy={stepSortBy}
+            onSortByChange={setStepSortBy}
+            sortOptions={stepSortOptions}
+            viewMode={stepViewMode}
+            onViewModeChange={setStepViewMode}
+            filteredCount={filteredSteps.length}
+            totalCount={steps.length}
+            onResetSearch={() => setStepSearch("")}
           />
-        ) : (
-          <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden">
-            <ProcessTableView
-              steps={paginatedSteps}
-              onEdit={handleOpenEditStep}
-              onDelete={setDeleteStepTarget}
-              onPreview={handleOpenPreviewStep}
-              onDuplicate={handleDuplicateStep}
-              onReorder={stepSortBy === "ORDER_ASC" ? handleReorderSteps : undefined}
-              isPending={isPending}
-            />
+          <div className="min-h-[340px] transition-opacity duration-150">
+            {filteredSteps.length === 0 ? (
+              <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden p-6">
+                <AdminEmptyState
+                  icon={<Workflow className="w-8 h-8 text-zinc-400" />}
+                  title={sDict.emptyStepsTitle}
+                  description={
+                    stepSearch
+                      ? sDict.emptyStepsDescSearch
+                      : sDict.emptyStepsDescDefault
+                  }
+                  action={
+                    stepSearch ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setStepSearch("")}
+                      >
+                        {sDict.resetSearch}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={handleOpenAddStep}
+                      >
+                        {sDict.btnCreateFirstStep}
+                      </Button>
+                    )
+                  }
+                />
+              </div>
+            ) : (
+              <ProcessCardView
+                steps={paginatedSteps}
+                onEdit={handleOpenEditStep}
+                onDelete={setDeleteStepTarget}
+                onPreview={handleOpenPreviewStep}
+                onDuplicate={handleDuplicateStep}
+                isPending={isPending}
+              />
+            )}
           </div>
-        )}
-      </div>
-
-      {/* Pagination Controls */}
-      {filteredSteps.length > 0 && (
-        <Pagination
-          currentPage={stepPage}
-          totalItems={filteredSteps.length}
-          pageSize={stepPageSize}
-          pageSizeOptions={[10, 20, 30, 50]}
-          onPageChange={setStepPage}
-          onPageSizeChange={setStepPageSize}
-        />
+          {filteredSteps.length > 0 && (
+            <Pagination
+              currentPage={stepPage}
+              totalItems={filteredSteps.length}
+              pageSize={stepPageSize}
+              pageSizeOptions={[10, 20, 30, 50]}
+              onPageChange={setStepPage}
+              onPageSizeChange={setStepPageSize}
+            />
+          )}
+        </>
       )}
 
       {/* Confirm Delete Step Dialog */}

@@ -80,6 +80,69 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     initialProfile?.socialProof || "Trusted by Tier-1 Orgs | $420M+ scale handled"
   );
 
+  // Save status state for feedback & floating bar animations
+  const [saveStatus, setSaveStatus] = useState<"idle" | "changed" | "saving" | "saved">("idle");
+
+  // Initial snapshot to accurately track dirty state
+  const initialData = useMemo(() => {
+    return {
+      linksJson: JSON.stringify(
+        parseSocialLinks(initialProfile?.socialLinks, {
+          githubUrl: initialProfile?.githubUrl,
+          githubUsername: initialProfile?.githubUsername,
+          linkedinUrl: initialProfile?.linkedinUrl,
+        })
+      ),
+      githubUsername: initialProfile?.githubUsername || "DevanR7",
+      discordUserId: initialProfile?.discordUserId || "",
+      wakatimeUser: initialProfile?.wakatimeUser || "",
+      matrixHandle: initialProfile?.matrixHandle || "",
+      pgpKey: initialProfile?.pgpKey || "",
+      availability:
+        initialProfile?.availability ||
+        "Available for high-impact advisory & development",
+      socialProof:
+        initialProfile?.socialProof ||
+        "Trusted by Tier-1 Orgs | $420M+ scale handled",
+    };
+  }, [initialProfile]);
+
+  // Determine if user has made unsaved edits
+  const isDirty = useMemo(() => {
+    if (JSON.stringify(socialLinks) !== initialData.linksJson) return true;
+    if (githubUsername !== initialData.githubUsername) return true;
+    if (discordUserId !== initialData.discordUserId) return true;
+    if (wakatimeUser !== initialData.wakatimeUser) return true;
+    if (matrixHandle !== initialData.matrixHandle) return true;
+    if (pgpKey !== initialData.pgpKey) return true;
+    if (availability !== initialData.availability) return true;
+    if (socialProof !== initialData.socialProof) return true;
+    return false;
+  }, [
+    socialLinks,
+    githubUsername,
+    discordUserId,
+    wakatimeUser,
+    matrixHandle,
+    pgpKey,
+    availability,
+    socialProof,
+    initialData,
+  ]);
+
+  // Reset unsaved changes to initial snapshot
+  const handleReset = () => {
+    setSocialLinks(JSON.parse(initialData.linksJson));
+    setGithubUsername(initialData.githubUsername);
+    setDiscordUserId(initialData.discordUserId);
+    setWakatimeUser(initialData.wakatimeUser);
+    setMatrixHandle(initialData.matrixHandle);
+    setPgpKey(initialData.pgpKey);
+    setAvailability(initialData.availability);
+    setSocialProof(initialData.socialProof);
+    toast.info("Perubahan pengaturan berhasil dibatalkan.");
+  };
+
   // Tabs definition
   const tabOptions = useMemo(
     () => [
@@ -109,6 +172,7 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
 
   // Save all settings handler
   const handleSaveAll = () => {
+    setSaveStatus("saving");
     const formData = new FormData();
     formData.set("githubUsername", githubUsername);
     formData.set("discordUserId", discordUserId);
@@ -121,9 +185,14 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     startTransition(async () => {
       const res = await saveAllSocialConfigAction(formData, socialLinks);
       if (res.success) {
+        setSaveStatus("saved");
         toast.success(sDict.toastSaved);
         router.refresh();
+        setTimeout(() => {
+          setSaveStatus("idle");
+        }, 2200);
       } else {
+        setSaveStatus("idle");
         toast.error(res.error || sDict.toastSaveFailed);
       }
     });
@@ -155,17 +224,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
                 {sDict.viewPublicContact}
               </Button>
             </Link>
-
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleSaveAll}
-              disabled={isPending}
-              leftIcon={<Save className="w-4 h-4" />}
-              className="shadow-sm"
-            >
-              {sDict.btnSaveAll}
-            </Button>
           </div>
         }
       />
@@ -238,13 +296,38 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
         )}
       </div>
 
-      {/* 5. Sticky Bottom Action Floating Bar */}
+      {/* 5. Pure Sticky Bottom Action Floating Bar (Floating Only) */}
       <AdminFloatingBar
+        show={true}
+        status={
+          isPending
+            ? "saving"
+            : saveStatus === "saved"
+            ? "saved"
+            : isDirty
+            ? "changed"
+            : "idle"
+        }
+        message={
+          isPending
+            ? "Menyimpan pengaturan..."
+            : saveStatus === "saved"
+            ? "Pengaturan sosial & telemetri tersimpan!"
+            : isDirty
+            ? "Ada perubahan formulir yang belum disimpan"
+            : "Pengaturan Sosial & Telemetri"
+        }
+        description={
+          isDirty
+            ? "Tekan Ctrl+S atau klik Simpan untuk memperbarui portofolio"
+            : "Seluruh konfigurasi tersinkronisasi"
+        }
         isLoading={isPending}
+        disabled={isPending}
         saveLabel={sDict.btnSaveAll}
-        cancelLabel={sDict.btnCancel}
+        cancelLabel={isDirty ? "Reset Perubahan" : undefined}
         onSave={handleSaveAll}
-        onCancel={() => router.refresh()}
+        onCancel={isDirty ? handleReset : undefined}
       />
     </div>
   );

@@ -12,7 +12,7 @@ import {
   PageHeaderModal,
   AdminFloatingActionButton,
 } from "@/components/admin";
-import { PageHeaderItem } from "@/lib/page-headers";
+import { PageHeaderItem } from "@/lib/page-headers-types";
 import {
   deleteProjectAction,
   toggleProjectFeaturedAction,
@@ -46,6 +46,7 @@ export interface ProjectItem {
   fullDesc: string | null;
   demoUrl: string | null;
   repoUrl: string | null;
+  videoUrl?: string | null;
   techStack: string;
   isFeatured: boolean;
   order?: number;

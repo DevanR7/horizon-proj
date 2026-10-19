@@ -13,7 +13,7 @@ import {
 } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem, StepItem } from "./types";
-import { PageHeaderItem } from "@/lib/page-headers";
+import { PageHeaderItem } from "@/lib/page-headers-types";
 import { PillarsTabSection } from "./components/PillarsTabSection";
 import { ProcessStepsTabSection } from "./components/ProcessStepsTabSection";
 

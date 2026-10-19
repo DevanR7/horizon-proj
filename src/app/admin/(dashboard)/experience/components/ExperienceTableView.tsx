@@ -15,12 +15,14 @@ import {
   GripVertical,
 } from "lucide-react";
 import { Badge, Button, Tooltip } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { calculateDuration, formatExperienceDate } from "../utils";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ExperienceItem {
   id: number;
   type: "WORK" | "EDUCATION" | "ORGANIZATION";
+  employmentType?: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "FREELANCE" | null;
   position: string;
   institution: string;
   location: string | null;
@@ -87,8 +89,8 @@ export function ExperienceTableView({
     setDraggedId(null);
     setDragOverId(null);
   };
-  const getTypeBadge = (type: string) => {
-    switch (type) {
+  const getTypeBadge = (item: ExperienceItem) => {
+    switch (item.type) {
       case "EDUCATION":
         return (
           <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
@@ -102,9 +104,37 @@ export function ExperienceTableView({
           </span>
         );
       default:
+        if (item.employmentType === "INTERNSHIP") {
+          return (
+            <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap">
+              MAGANG / PKL
+            </span>
+          );
+        }
+        if (item.employmentType === "CONTRACT") {
+          return (
+            <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 whitespace-nowrap">
+              CONTRACT
+            </span>
+          );
+        }
+        if (item.employmentType === "FREELANCE") {
+          return (
+            <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 whitespace-nowrap">
+              FREELANCE
+            </span>
+          );
+        }
+        if (item.employmentType === "PART_TIME") {
+          return (
+            <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 whitespace-nowrap">
+              PART-TIME
+            </span>
+          );
+        }
         return (
-          <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-            WORK
+          <span className="text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 whitespace-nowrap">
+            FULL-TIME
           </span>
         );
     }
@@ -196,7 +226,7 @@ export function ExperienceTableView({
                         </span>
                         {/* Mobile Type Badge (< sm) */}
                         <span className="sm:hidden">
-                          {getTypeBadge(item.type)}
+                          {getTypeBadge(item)}
                         </span>
                       </div>
 
@@ -228,7 +258,7 @@ export function ExperienceTableView({
 
                 {/* 2. Type */}
                 <td className="py-3.5 px-4 whitespace-nowrap hidden sm:table-cell w-28">
-                  {getTypeBadge(item.type)}
+                  {getTypeBadge(item)}
                 </td>
 
                 {/* 3. Period & Duration */}
@@ -289,7 +319,7 @@ export function ExperienceTableView({
                 </td>
 
                 {/* 6. Actions */}
-                <td className="py-3.5 px-4 text-right whitespace-nowrap w-36">
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
                   <div className="inline-flex items-center gap-1">
                     <Tooltip content={t.admin.experience.viewDetailTooltip} side="top">
                       <Button
@@ -299,18 +329,6 @@ export function ExperienceTableView({
                         className="p-1.5"
                       >
                         <Eye className="w-3.5 h-3.5" />
-                      </Button>
-                    </Tooltip>
-
-                    <Tooltip content={t.admin.experience.duplicateTooltip} side="top">
-                      <Button
-                        variant="secondary"
-                        size="xs"
-                        onClick={() => onDuplicate(item)}
-                        disabled={isPending}
-                        className="p-1.5"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
                       </Button>
                     </Tooltip>
 
@@ -325,17 +343,37 @@ export function ExperienceTableView({
                       </Button>
                     </Tooltip>
 
-                    <Tooltip content={t.admin.experience.deleteTooltip} side="top">
-                      <Button
-                        variant="danger"
-                        size="xs"
-                        onClick={() => onDelete(item)}
-                        disabled={isPending}
-                        className="p-1.5"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </Tooltip>
+                    <AdminActionMenu
+                      mode="dots"
+                      size="xs"
+                      variant="ghost"
+                      align="end"
+                      ariaLabel={t.admin.experience.colActions || "Aksi Pengalaman"}
+                      items={[
+                        {
+                          label: t.admin.experience.duplicateTooltip,
+                          icon: <Copy className="w-4 h-4" />,
+                          onClick: () => onDuplicate(item),
+                          disabled: isPending,
+                        },
+                        {
+                          label: item.isCurrent
+                            ? (language === "en" ? "Set as Completed" : "Tandai Selesai")
+                            : (language === "en" ? "Set as Active" : "Tandai Masih Aktif"),
+                          icon: <Calendar className="w-4 h-4" />,
+                          onClick: () => onToggleCurrent(item),
+                          disabled: isPending,
+                        },
+                        { separator: true },
+                        {
+                          label: t.admin.experience.deleteTooltip,
+                          icon: <Trash2 className="w-4 h-4" />,
+                          variant: "danger" as const,
+                          onClick: () => onDelete(item),
+                          disabled: isPending,
+                        },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>

@@ -12,6 +12,7 @@ import {
   type PublicActivityItem,
   formatDateRange,
   formatDuration,
+  isRichText,
 } from "../types";
 
 export interface ActivityDetailModalProps {
@@ -117,12 +118,19 @@ export function ActivityDetailModal({
             {/* Description */}
             {previewActivity.description && (
               <div className="my-5">
-                <h5 className="font-mono text-xs uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-1.5">
+                <h5 className="font-mono text-xs uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-1.5 font-semibold">
                   {isId ? "Deskripsi & Tanggung Jawab" : "Description & Responsibilities"}
                 </h5>
-                <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed whitespace-pre-line">
-                  {previewActivity.description}
-                </p>
+                {isRichText(previewActivity.description) ? (
+                  <div
+                    className="rich-text-content text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-sans space-y-2.5 bg-stone-100/60 dark:bg-[#1f1c1a]/60 p-4 rounded-2xl border border-stone-200/80 dark:border-[#2E2A27]"
+                    dangerouslySetInnerHTML={{ __html: previewActivity.description }}
+                  />
+                ) : (
+                  <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed whitespace-pre-line bg-stone-100/60 dark:bg-[#1f1c1a]/60 p-4 rounded-2xl border border-stone-200/80 dark:border-[#2E2A27]">
+                    {previewActivity.description}
+                  </p>
+                )}
               </div>
             )}
 

@@ -12,6 +12,7 @@ export interface ProjectCardData {
   images?: string[];
   demoUrl?: string | null;
   repoUrl?: string | null;
+  videoUrl?: string | null;
   isFeatured?: boolean;
 }
 

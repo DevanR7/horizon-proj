@@ -22,6 +22,7 @@ import {
   type ActivityTypeMeta,
   formatDateRange,
   formatDuration,
+  stripHtml,
 } from "../types";
 
 export interface PublicTimelineCardProps {
@@ -163,10 +164,10 @@ export function PublicTimelineCard({
               )}
             </div>
 
-            {/* Description */}
-            {item.description && (
+            {/* Description (clean plain text snippet without raw HTML tags) */}
+            {item.description && stripHtml(item.description) && (
               <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] mt-3 line-clamp-2 leading-relaxed font-light">
-                {item.description}
+                {stripHtml(item.description)}
               </p>
             )}
 

@@ -14,6 +14,7 @@ export * from "./SidebarContext";
 export * from "./PageHeaderModal";
 export * from "./PageHeaderCard";
 export * from "./AdminBackButton";
+export * from "./AdminActionMenu";
 
 // ============================================================================
 // ADMIN DATA & PRESENTATION UTILITIES

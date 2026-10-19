@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   UploadCloud,
   FileText,
@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   FileCheck,
   AlertCircle,
+  Film,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
@@ -31,7 +32,8 @@ export interface DropzoneProps {
     | "documents"
     | "media"
     | "certificates"
-    | "activities";
+    | "activities"
+    | "videos";
   accept?: string;
   maxSizeMB?: number;
   disabled?: boolean;
@@ -39,6 +41,7 @@ export interface DropzoneProps {
   enableCropper?: boolean;
   cropShape?: CropShape;
   cropperTitle?: string;
+  outputSize?: number;
   className?: string;
   aspectRatioPreview?: "square" | "landscape" | "portrait" | "auto";
 }
@@ -58,6 +61,7 @@ export function Dropzone({
   enableCropper = false,
   cropShape = "rect",
   cropperTitle = "Sesuaikan & Crop Gambar",
+  outputSize,
   className,
   aspectRatioPreview = "auto",
 }: DropzoneProps) {
@@ -67,6 +71,11 @@ export function Dropzone({
   const [previewUrl, setPreviewUrl] = useState<string | null>(value || null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileSize, setFileSize] = useState<string | null>(null);
+
+  // Sync external value changes into preview
+  useEffect(() => {
+    setPreviewUrl(value || null);
+  }, [value]);
 
   // Cropper states
   const [isCropperOpen, setIsCropperOpen] = useState(false);
@@ -203,6 +212,21 @@ export function Dropzone({
     if (uploadFolder) {
       await uploadToServer(blob, fileObj.name);
     }
+    setIsCropperOpen(false);
+  };
+
+  // Handle use original without crop (preserving 100% full original resolution)
+  const handleUseOriginal = async () => {
+    if (!pendingFileRef.current) return;
+    const file = pendingFileRef.current;
+    const localUrl = URL.createObjectURL(file);
+    setPreviewUrl(localUrl);
+    onFileSelect?.(file);
+
+    if (uploadFolder) {
+      await uploadToServer(file, file.name);
+    }
+    setIsCropperOpen(false);
   };
 
   // Clear file
@@ -225,22 +249,47 @@ export function Dropzone({
     }
   };
 
+  const isPdfFile = (urlOrName: string | null) => {
+    if (!urlOrName) return false;
+    const clean = urlOrName.split("?")[0].split("#")[0].toLowerCase();
+    if (clean.endsWith(".pdf") || urlOrName.toLowerCase().includes(".pdf")) return true;
+    if (pendingFileRef.current?.type === "application/pdf") return true;
+    return false;
+  };
+
   const isImageFile = (urlOrName: string | null) => {
     if (!urlOrName) return false;
-    const lower = urlOrName.toLowerCase();
+    if (isPdfFile(urlOrName)) return false;
+    const clean = urlOrName.split("?")[0].split("#")[0].toLowerCase();
     return (
-      lower.endsWith(".png") ||
-      lower.endsWith(".jpg") ||
-      lower.endsWith(".jpeg") ||
-      lower.endsWith(".webp") ||
-      lower.endsWith(".svg") ||
-      lower.endsWith(".gif") ||
-      lower.startsWith("blob:") ||
-      lower.startsWith("data:image/")
+      clean.endsWith(".png") ||
+      clean.endsWith(".jpg") ||
+      clean.endsWith(".jpeg") ||
+      clean.endsWith(".webp") ||
+      clean.endsWith(".svg") ||
+      clean.endsWith(".gif") ||
+      (urlOrName.startsWith("blob:") && Boolean(pendingFileRef.current?.type.startsWith("image/"))) ||
+      urlOrName.startsWith("data:image/")
     );
   };
 
+  const isVideoFile = (urlOrName: string | null) => {
+    if (!urlOrName) return false;
+    const clean = urlOrName.split("?")[0].split("#")[0].toLowerCase();
+    return (
+      clean.endsWith(".mp4") ||
+      clean.endsWith(".webm") ||
+      clean.endsWith(".mov") ||
+      clean.endsWith(".ogv") ||
+      (urlOrName.startsWith("blob:") && Boolean(pendingFileRef.current?.type.startsWith("video/"))) ||
+      urlOrName.startsWith("data:video/")
+    );
+  };
+
+  const currentIsPdf = isPdfFile(previewUrl || fileName);
   const currentIsImage = isImageFile(previewUrl || fileName);
+  const currentIsVideo = isVideoFile(previewUrl || fileName);
+
 
   return (
     <div className={cn("flex flex-col gap-1.5 w-full", className)}>
@@ -350,20 +399,86 @@ export function Dropzone({
                     "relative rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800/80 shadow-md flex items-center justify-center bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#27272a_1px,transparent_1px)] bg-[size:10px_10px]",
                     aspectRatioPreview === "landscape" && "w-full max-w-xs h-36",
                     aspectRatioPreview === "portrait" && "w-32 h-44",
-                    aspectRatioPreview === "square" && "w-28 h-28",
+                    aspectRatioPreview === "square" && "w-28 h-28 p-2",
                     aspectRatioPreview === "auto" && "max-h-40 w-auto p-2"
                   )}
                 >
                   <img
                     src={previewUrl}
                     alt="Preview File"
-                    className="max-h-full max-w-full object-contain filter drop-shadow-sm"
+                    className="max-h-full max-w-full object-contain aspect-square filter drop-shadow-sm select-none"
                   />
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <span className="text-[11px] font-medium text-white px-2 py-1 rounded bg-black/60 backdrop-blur-xs">
                       Klik untuk Ganti
                     </span>
                   </div>
+                </div>
+              ) : currentIsVideo ? (
+                <div
+                  className="relative rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800/80 shadow-md flex flex-col items-center justify-center bg-black w-full max-w-sm"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <video
+                    src={previewUrl}
+                    controls
+                    className="w-full max-h-44 object-contain rounded-lg"
+                  />
+                  <div className="w-full py-1.5 px-3 bg-zinc-900/90 text-[11px] text-zinc-300 flex items-center justify-between border-t border-zinc-800">
+                    <span className="truncate max-w-[200px] flex items-center gap-1.5">
+                      <Film className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      {fileName || "Video Demo"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={triggerPick}
+                      className="text-purple-400 hover:text-purple-300 font-medium underline"
+                    >
+                      Ganti Video
+                    </button>
+                  </div>
+                </div>
+              ) : currentIsPdf ? (
+                <div
+                  className="flex items-center gap-3.5 px-4 py-3.5 rounded-xl bg-white dark:bg-[#16171b] border border-rose-200/80 dark:border-rose-900/40 shadow-sm w-full max-w-md"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="w-11 h-11 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center shrink-0">
+                    <FileText className="w-6 h-6" />
+                  </div>
+                  <div className="text-left min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                        PDF
+                      </span>
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
+                        {fileName || (previewUrl ? previewUrl.split("/").pop()?.split("?")[0] : "Dokumen PDF")}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-zinc-500">
+                      {fileSize && <span>{fileSize}</span>}
+                      {previewUrl && (
+                        <>
+                          {fileSize && <span>•</span>}
+                          <a
+                            href={previewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-purple-600 dark:text-purple-400 hover:underline font-medium"
+                          >
+                            Buka / Pratinjau
+                          </a>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={triggerPick}
+                    className="text-xs px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium shrink-0 cursor-pointer"
+                  >
+                    Ganti
+                  </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white dark:bg-[#16171b] border border-zinc-200 dark:border-zinc-800 shadow-sm">
@@ -390,10 +505,29 @@ export function Dropzone({
                 <button
                   type="button"
                   onClick={triggerPick}
-                  className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline font-medium"
+                  className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline font-medium cursor-pointer"
                 >
                   Ganti
                 </button>
+                {enableCropper && currentIsImage && (!previewUrl || !previewUrl.toLowerCase().includes(".svg")) && (
+                  <>
+                    <span className="text-zinc-400">•</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (previewUrl) {
+                          setCropperRawSrc(previewUrl);
+                          setIsCropperOpen(true);
+                        }
+                      }}
+                      className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                    >
+                      <Crop className="w-3 h-3" />
+                      Sesuaikan / Crop Ulang
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ) : (
@@ -411,7 +545,7 @@ export function Dropzone({
                   </span>
                 </p>
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Format: {accept.replace(/image\//g, "").toUpperCase()} (Maks. {maxSizeMB} MB)
+                  Format: {accept.replace(/image\//g, "").replace(/video\//g, "").toUpperCase()} (Maks. {maxSizeMB} MB)
                 </p>
               </div>
             </div>
@@ -438,8 +572,10 @@ export function Dropzone({
           imageSrc={cropperRawSrc}
           onClose={() => setIsCropperOpen(false)}
           onCropComplete={handleCropComplete}
+          onUseOriginal={handleUseOriginal}
           cropShape={cropShape}
           title={cropperTitle}
+          outputSize={outputSize}
         />
       )}
     </div>

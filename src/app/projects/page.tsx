@@ -42,6 +42,7 @@ export default async function ProjectsPage() {
         : [],
     demoUrl: p.demoUrl,
     repoUrl: p.repoUrl,
+    videoUrl: p.videoUrl,
     isFeatured: p.isFeatured,
   }));
 

@@ -29,9 +29,18 @@ import {
   ExpandableCard,
   toast,
 } from "@/components/ui";
-import { AdminFloatingActionButton, AdminBackButton } from "@/components/admin";
+import {
+  AdminFloatingActionButton,
+  AdminBackButton,
+  AdminActionMenu,
+} from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
-import { deleteCertificationAction, toggleCertificationFeaturedAction } from "../actions";
+import {
+  deleteCertificationAction,
+  toggleCertificationFeaturedAction,
+  duplicateCertificationAction,
+} from "../actions";
+import { formatSmartDateHuman } from "@/lib/date-utils";
 
 interface CertificationDetailData {
   id: number;
@@ -105,6 +114,24 @@ export function CertificationDetailClient({
     });
   };
 
+  const handleDuplicate = () => {
+    startTransition(async () => {
+      const res = await duplicateCertificationAction(certification.id);
+      if (res.success && res.certification) {
+        toast.success(
+          (cT.toastDuplicated || "Sertifikasi berhasil diduplikasi: {name}").replace(
+            "{name}",
+            certification.name
+          )
+        );
+        router.push(`/admin/certifications/${res.certification.id}`);
+        router.refresh();
+      } else {
+        toast.error(res.error || cT.toastDuplicateFailed || "Gagal menduplikasi sertifikasi.");
+      }
+    });
+  };
+
   const parsedSkills = certification.skills
     ? certification.skills
         .split(",")
@@ -112,22 +139,15 @@ export function CertificationDetailClient({
         .filter(Boolean)
     : [];
 
-  const issueDateFormatted = new Date(certification.issueDate).toLocaleDateString(
-    language === "en" ? "en-US" : "id-ID",
-    { day: "numeric", month: "long", year: "numeric" }
+  const issueDateFormatted = formatSmartDateHuman(
+    certification.issueDate,
+    language
   );
 
   const expiryDateFormatted = certification.doesNotExpire
     ? cT.lifetimeLabel
     : certification.expiryDate
-    ? new Date(certification.expiryDate).toLocaleDateString(
-        language === "en" ? "en-US" : "id-ID",
-        {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        }
-      )
+    ? formatSmartDateHuman(certification.expiryDate, language)
     : cT.notSpecified;
 
   return (
@@ -183,40 +203,66 @@ export function CertificationDetailClient({
           </div>
         </div>
 
-        {/* Action Buttons: Clean header without duplicate Edit button */}
+        {/* Action Buttons */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          {certification.credentialUrl && (
-            <a
-              href={certification.credentialUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-white bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/30 dark:hover:bg-purple-900/40 border border-purple-200 dark:border-purple-800/40 transition-colors"
+          <Link href={`/admin/certifications/${certification.id}/edit`}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Edit2 className="w-3.5 h-3.5" />}
             >
-              <span>{cT.btnVerifyOnline}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
-            </a>
-          )}
+              {cT.btnEdit}
+            </Button>
+          </Link>
 
-          {certification.fileUrl && (
-            <a
-              href={certification.fileUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>{cT.btnDownloadDoc}</span>
-            </a>
-          )}
-
-          <Button
-            variant="danger"
+          <AdminActionMenu
+            mode="button"
+            label={language === "en" ? "More Actions" : "Aksi Lainnya"}
             size="sm"
-            onClick={() => setDeleteDialogOpen(true)}
-            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-          >
-            {cT.btnDelete}
-          </Button>
+            items={[
+              {
+                label: cT.duplicateActionTooltip || "Duplikat",
+                icon: <Copy className="w-4 h-4" />,
+                onClick: handleDuplicate,
+                disabled: isPending,
+              },
+              {
+                label: certification.isFeatured
+                  ? cT.unmarkFeaturedTooltip
+                  : cT.markFeaturedTooltip,
+                icon: <Sparkles className="w-4 h-4" />,
+                onClick: handleToggleFeatured,
+                disabled: isPending,
+              },
+              ...(certification.credentialUrl
+                ? [
+                    {
+                      label: cT.btnVerifyOnline,
+                      icon: <ExternalLink className="w-4 h-4" />,
+                      href: certification.credentialUrl,
+                      external: true,
+                    },
+                  ]
+                : []),
+              ...(certification.fileUrl
+                ? [
+                    {
+                      label: cT.btnDownloadDoc,
+                      icon: <Download className="w-4 h-4" />,
+                      href: certification.fileUrl,
+                      external: true,
+                    },
+                  ]
+                : []),
+              { separator: true },
+              {
+                label: cT.btnDelete,
+                icon: <Trash2 className="w-4 h-4" />,
+                variant: "danger",
+                onClick: () => setDeleteDialogOpen(true),
+              },
+            ]}
+          />
         </div>
       </div>
 
@@ -335,27 +381,56 @@ export function CertificationDetailClient({
           >
             {certification.fileUrl ? (
               <div className="flex flex-col gap-3">
-                {/\.(png|jpe?g|webp)$/i.test(certification.fileUrl) ? (
-                  <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-white/10 max-h-56 bg-zinc-100 dark:bg-zinc-800">
-                    <img
-                      src={certification.fileUrl}
-                      alt={certification.name}
-                      className="w-full h-auto object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-white/10 flex items-center gap-3">
-                    <FileText className="w-8 h-8 text-rose-500 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <span className="text-xs font-semibold text-zinc-900 dark:text-white block truncate">
-                        {cT.docProofTitle}
-                      </span>
-                      <span className="text-[10px] text-zinc-400 font-mono">
-                        {cT.docProofSub}
-                      </span>
+                {(() => {
+                  const clean = certification.fileUrl.split("?")[0].split("#")[0].toLowerCase();
+                  const isPdf = clean.endsWith(".pdf") || certification.fileUrl.toLowerCase().includes(".pdf");
+                  const isImage = /\.(png|jpe?g|webp|svg|gif)$/i.test(clean) || certification.fileUrl.startsWith("data:image/");
+
+                  if (isImage) {
+                    return (
+                      <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-white/10 max-h-72 bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center p-2">
+                        <img
+                          src={certification.fileUrl}
+                          alt={certification.name}
+                          className="max-h-64 w-auto object-contain rounded-lg"
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (isPdf) {
+                    return (
+                      <div className="flex flex-col gap-2">
+                        <div className="w-full h-80 rounded-xl overflow-hidden border border-zinc-200 dark:border-white/10 bg-zinc-900 shadow-inner">
+                          <iframe
+                            src={`${certification.fileUrl}#toolbar=0&navpanes=0`}
+                            title={certification.name}
+                            className="w-full h-full border-none"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-zinc-500 font-mono px-1">
+                          <span className="flex items-center gap-1 text-rose-500 font-medium">
+                            <FileText className="w-3.5 h-3.5" /> Dokumen PDF Tersemat
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-white/10 flex items-center gap-3">
+                      <FileText className="w-8 h-8 text-rose-500 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <span className="text-xs font-semibold text-zinc-900 dark:text-white block truncate">
+                          {cT.docProofTitle}
+                        </span>
+                        <span className="text-[10px] text-zinc-400 font-mono">
+                          {cT.docProofSub}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 <a
                   href={certification.fileUrl}
@@ -368,6 +443,7 @@ export function CertificationDetailClient({
                 </a>
               </div>
             ) : (
+
               <p className="text-xs text-zinc-400 italic">
                 {cT.noDocumentUploaded}
               </p>

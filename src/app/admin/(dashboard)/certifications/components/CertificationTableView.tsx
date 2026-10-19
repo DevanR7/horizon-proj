@@ -19,9 +19,11 @@ import {
   GripVertical,
 } from "lucide-react";
 import { Badge, Tooltip } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { toast } from "@/components/ui/Toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { CertificationItem } from "../types";
+import { formatSmartDateHuman } from "@/lib/date-utils";
 
 interface CertificationTableViewProps {
   certifications: CertificationItem[];
@@ -113,18 +115,7 @@ export function CertificationTableView({
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]">
           {certifications.map((cert) => {
-            let issueDateStr = "-";
-            try {
-              issueDateStr = new Date(cert.issueDate).toLocaleDateString(
-                language === "en" ? "en-US" : "id-ID",
-                {
-                  month: "short",
-                  year: "numeric",
-                }
-              );
-            } catch {
-              issueDateStr = "-";
-            }
+            const issueDateStr = formatSmartDateHuman(cert.issueDate, language);
 
             const isDragging = draggedId === cert.id;
             const isOver = dragOverId === cert.id;
@@ -330,26 +321,45 @@ export function CertificationTableView({
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                     </Tooltip>
-                    <Tooltip content={cT.duplicateActionTooltip} side="top">
-                      <button
-                        type="button"
-                        onClick={() => onDuplicate(cert)}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors"
-                        aria-label={cT.duplicateActionTooltip}
-                      >
-                        <CopyCheck className="w-3.5 h-3.5" />
-                      </button>
-                    </Tooltip>
-                    <Tooltip content={cT.deleteActionTooltip} side="top">
-                      <button
-                        type="button"
-                        onClick={() => onDelete(cert)}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
-                        aria-label={cT.deleteActionTooltip}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </Tooltip>
+
+                    <AdminActionMenu
+                      mode="dots"
+                      size="xs"
+                      variant="ghost"
+                      align="end"
+                      ariaLabel={cT.colActions || "Aksi"}
+                      items={[
+                        {
+                          label: cT.duplicateActionTooltip,
+                          icon: <CopyCheck className="w-4 h-4" />,
+                          onClick: () => onDuplicate(cert),
+                        },
+                        {
+                          label: cert.isFeatured
+                            ? cT.unmarkFeaturedTooltip
+                            : cT.markFeaturedTooltip,
+                          icon: <Sparkles className="w-4 h-4" />,
+                          onClick: () => onToggleFeatured(cert),
+                        },
+                        ...(cert.credentialUrl
+                          ? [
+                              {
+                                label: cT.verifyOnlineTooltip,
+                                icon: <ExternalLink className="w-4 h-4" />,
+                                href: cert.credentialUrl,
+                                external: true,
+                              },
+                            ]
+                          : []),
+                        { separator: true },
+                        {
+                          label: cT.deleteActionTooltip,
+                          icon: <Trash2 className="w-4 h-4" />,
+                          variant: "danger" as const,
+                          onClick: () => onDelete(cert),
+                        },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>

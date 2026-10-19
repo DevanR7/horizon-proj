@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useTransition } from "react";
 import { Sliders, Languages, RefreshCw, Eye, Sparkles } from "lucide-react";
 import { Modal, Button, Input, Textarea, toast } from "@/components/ui";
-import { PageHeaderItem, DEFAULT_PAGE_HEADERS } from "@/lib/page-headers";
+import { PageHeaderItem, DEFAULT_PAGE_HEADERS } from "@/lib/page-headers-types";
 import { updatePageHeaderAction } from "@/app/admin/(dashboard)/actions/pageHeadersActions";
 
 interface PageHeaderModalProps {

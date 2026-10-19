@@ -13,6 +13,14 @@ enum ExperienceType {
   ORGANIZATION
 }
 
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+
 // 1. Akun Admin untuk Login Dashboard
 model User {
   id        Int      @id @default(autoincrement())
@@ -62,7 +70,8 @@ model Profile {
 // 3. Riwayat Pengalaman Kerja, Pendidikan, & Organisasi
 model Experience {
   id          Int            @id @default(autoincrement())
-  type        ExperienceType @default(WORK)
+  type           ExperienceType  @default(WORK)
+  employmentType EmploymentType? @default(FULL_TIME)
   position    String         // Posisi / Jurusan / Peran
   institution String         // Perusahaan / Universitas / Organisasi
   location    String?
@@ -86,6 +95,7 @@ model Project {
   fullDesc        String?        @db.Text
   demoUrl         String?        // URL Live Demo eksternal (misal aplikasi Laravel)
   repoUrl         String?        // URL GitHub Repository
+  videoUrl        String?        // URL Video Demo (MP4/WebM atau embed YouTube/Loom)
   techStack       String         // e.g. "Laravel, Vue, Inertia, Tailwind"
   isFeatured      Boolean        @default(false)
   order           Int            @default(0)

@@ -29,7 +29,7 @@ import {
   ExpandableCard,
   toast,
 } from "@/components/ui";
-import { AdminFloatingActionButton, AdminBackButton } from "@/components/admin";
+import { AdminFloatingActionButton, AdminBackButton, AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { deleteActivityAction, toggleActivityFeaturedAction } from "../actions";
 import { getActivityTypeLabels } from "../types";
@@ -202,40 +202,53 @@ export function ActivityDetailClient({
           </div>
         </div>
 
-        {/* Action Buttons: Clean header without duplicate Edit button */}
+        {/* Action Buttons */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          {activity.linkUrl && (
-            <a
-              href={activity.linkUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/30 dark:hover:bg-sky-900/40 border border-sky-200 dark:border-sky-800/40 transition-colors"
+          <Link href={`/admin/activities/${activity.id}/edit`}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Edit2 className="w-3.5 h-3.5" />}
             >
-              <span>{actDict.btnPubCoverage}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
-            </a>
-          )}
+              {actDict.btnEdit}
+            </Button>
+          </Link>
 
-          {activity.attachmentUrl && (
-            <a
-              href={activity.attachmentUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>{actDict.btnDownloadFile}</span>
-            </a>
-          )}
-
-          <Button
-            variant="danger"
+          <AdminActionMenu
+            mode="button"
+            label={language === "en" ? "More Actions" : "Aksi Lainnya"}
             size="sm"
-            onClick={() => setDeleteDialogOpen(true)}
-            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-          >
-            {actDict.btnDelete}
-          </Button>
+            items={[
+              {
+                label: activity.isFeatured
+                  ? (language === "en" ? "Remove from Featured" : "Hapus dari Unggulan")
+                  : (language === "en" ? "Set as Featured" : "Jadikan Unggulan"),
+                icon: <Sparkles className="w-4 h-4" />,
+                onClick: handleToggleFeatured,
+              },
+              {
+                label: actDict.btnPubCoverage,
+                icon: <ExternalLink className="w-4 h-4" />,
+                href: activity.linkUrl || undefined,
+                external: true,
+                hidden: !activity.linkUrl,
+              },
+              {
+                label: actDict.btnDownloadFile,
+                icon: <Download className="w-4 h-4" />,
+                href: activity.attachmentUrl || undefined,
+                external: true,
+                hidden: !activity.attachmentUrl,
+              },
+              { separator: true },
+              {
+                label: actDict.btnDelete,
+                icon: <Trash2 className="w-4 h-4" />,
+                variant: "danger",
+                onClick: () => setDeleteDialogOpen(true),
+              },
+            ]}
+          />
         </div>
       </div>
 

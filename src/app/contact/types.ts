@@ -1,4 +1,4 @@
-import type { PageHeaderItem } from "@/lib/page-headers";
+import type { PageHeaderItem } from "@/lib/page-headers-types";
 import type { SocialLinkItem } from "@/types/social";
 
 export interface ContactSectionProps {

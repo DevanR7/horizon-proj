@@ -24,6 +24,7 @@ import {
   DatePicker,
 } from "@/components/ui";
 import { ActivityItem, ACTIVITY_TYPE_OPTIONS } from "../types";
+import { formatFormDateValue } from "@/lib/date-utils";
 
 interface ActivityFormModalProps {
   isOpen: boolean;
@@ -92,12 +93,12 @@ export function ActivityFormModal({
       setLocation(editingActivity.location || "");
       setStartDate(
         editingActivity.startDate
-          ? new Date(editingActivity.startDate).toISOString().split("T")[0]
+          ? formatFormDateValue(editingActivity.startDate)
           : ""
       );
       setEndDate(
         editingActivity.endDate
-          ? new Date(editingActivity.endDate).toISOString().split("T")[0]
+          ? formatFormDateValue(editingActivity.endDate)
           : ""
       );
       setIsCurrent(editingActivity.isCurrent ?? false);
@@ -113,7 +114,7 @@ export function ActivityFormModal({
       setOrganization("");
       setRole("");
       setLocation("");
-      setStartDate(new Date().toISOString().split("T")[0]);
+      setStartDate(formatFormDateValue(new Date()));
       setEndDate("");
       setIsCurrent(false);
       setDescription("");
@@ -319,7 +320,8 @@ export function ActivityFormModal({
                 onChange={setStartDate}
                 required
                 leftIcon={<Calendar className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
-                placeholder="Pilih tanggal mulai..."
+                placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
+                helperText="Ketik manual atau pilih dari kalender. Bisa Bulan-Tahun saja."
               />
             </div>
 
@@ -345,7 +347,8 @@ export function ActivityFormModal({
                   value={endDate}
                   onChange={setEndDate}
                   leftIcon={<Calendar className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
-                  placeholder="Pilih tanggal selesai..."
+                  placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
+                  helperText="Kosongkan jika masih berlangsung."
                 />
               ) : (
                 <div className="h-10 px-3 rounded-xl bg-emerald-50/60 dark:bg-[#082015] border border-dashed border-emerald-300 dark:border-emerald-800/50 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">

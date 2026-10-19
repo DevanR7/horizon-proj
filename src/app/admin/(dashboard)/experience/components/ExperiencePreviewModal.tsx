@@ -18,6 +18,7 @@ import { calculateDuration, formatExperienceDate } from "../utils";
 interface ExperienceItem {
   id: number;
   type: "WORK" | "EDUCATION" | "ORGANIZATION";
+  employmentType?: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "FREELANCE" | null;
   position: string;
   institution: string;
   location: string | null;
@@ -59,8 +60,8 @@ export function ExperiencePreviewModal({
     }
   };
 
-  const getTypeBadge = (type: string) => {
-    switch (type) {
+  const getTypeBadge = (item: ExperienceItem) => {
+    switch (item.type) {
       case "EDUCATION":
         return (
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-geist font-semibold bg-sky-500/10 text-sky-500 border border-sky-500/20">
@@ -74,9 +75,37 @@ export function ExperiencePreviewModal({
           </span>
         );
       default:
+        if (item.employmentType === "INTERNSHIP") {
+          return (
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-geist font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+              MAGANG / PKL (INTERNSHIP)
+            </span>
+          );
+        }
+        if (item.employmentType === "CONTRACT") {
+          return (
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-geist font-semibold bg-purple-500/10 text-purple-500 border border-purple-500/20">
+              KONTRAK (CONTRACT)
+            </span>
+          );
+        }
+        if (item.employmentType === "FREELANCE") {
+          return (
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-geist font-semibold bg-teal-500/10 text-teal-500 border border-teal-500/20">
+              FREELANCE / PROYEK
+            </span>
+          );
+        }
+        if (item.employmentType === "PART_TIME") {
+          return (
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-geist font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
+              PARUH WAKTU (PART-TIME)
+            </span>
+          );
+        }
         return (
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-geist font-semibold bg-rose-500/10 text-rose-500 border border-rose-500/20">
-            PEKERJAAN / KARIR
+            PEKERJAAN (FULL-TIME)
           </span>
         );
     }
@@ -143,7 +172,7 @@ export function ExperiencePreviewModal({
         {/* Info Header Card */}
         <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            {getTypeBadge(experience.type)}
+            {getTypeBadge(experience)}
             {duration && (
               <span className="inline-flex items-center gap-1 text-[11px] font-sans px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-medium">
                 <Clock className="w-3 h-3" />

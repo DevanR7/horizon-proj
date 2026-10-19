@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { CertificationForm } from "../../components/CertificationForm";
 
 export async function generateMetadata({
@@ -8,21 +8,28 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const { id } = await params;
-  const numId = parseInt(id, 10);
-  if (isNaN(numId)) return { title: "Edit Sertifikasi | Horizon Admin" };
+  try {
+    const { id } = await params;
+    const numId = parseInt(id, 10);
+    if (isNaN(numId)) return { title: "Edit Sertifikasi | Horizon Admin" };
 
-  const cert = await prisma.certification.findUnique({
-    where: { id: numId },
-    select: { name: true, issuer: true },
-  });
+    const cert = await withPrismaRetry(() =>
+      prisma.certification.findUnique({
+        where: { id: numId },
+        select: { name: true, issuer: true },
+      })
+    );
 
-  return {
-    title: cert
-      ? `Edit: ${cert.name} | Horizon Admin`
-      : "Edit Sertifikasi | Horizon Admin",
-    description: "Perbarui informasi kredensial sertifikasi dan lisensi profesional.",
-  };
+    return {
+      title: cert
+        ? `Edit: ${cert.name} | Horizon Admin`
+        : "Edit Sertifikasi | Horizon Admin",
+      description: "Perbarui informasi kredensial sertifikasi dan lisensi profesional.",
+    };
+  } catch (error) {
+    console.error("Failed to generate metadata for cert edit:", error);
+    return { title: "Edit Sertifikasi | Horizon Admin" };
+  }
 }
 
 export default async function EditCertificationPage({
@@ -37,9 +44,11 @@ export default async function EditCertificationPage({
     notFound();
   }
 
-  const cert = await prisma.certification.findUnique({
-    where: { id: numId },
-  });
+  const cert = await withPrismaRetry(() =>
+    prisma.certification.findUnique({
+      where: { id: numId },
+    })
+  );
 
   if (!cert) {
     notFound();
@@ -51,3 +60,4 @@ export default async function EditCertificationPage({
     </div>
   );
 }
+

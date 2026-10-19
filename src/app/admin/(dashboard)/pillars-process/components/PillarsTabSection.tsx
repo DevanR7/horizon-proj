@@ -21,6 +21,7 @@ import {
   Pagination,
   Tooltip,
 } from "@/components/ui";
+import { PillarFilterToolbar } from "./PillarFilterToolbar";
 
 const ConfirmDialog = dynamic(
   () => import("@/components/ui").then((mod) => mod.ConfirmDialog),
@@ -211,167 +212,146 @@ export function PillarsTabSection({
         filteredCount={filteredPillars.length}
       />
 
-      {/* Toolbar: Search, Sort, View Toggle */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {/* Search Bar */}
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-            <Input
-              value={pillarSearch}
-              onChange={(e) => setPillarSearch(e.target.value)}
-              placeholder={sDict.searchPillarsPlaceholder}
-              className="pl-9.5 pr-8 py-2 text-xs w-full bg-zinc-50 dark:bg-[#121215]"
-            />
-            {pillarSearch && (
-              <Tooltip content={sDict.clearSearchTooltip} side="top">
-                <button
-                  type="button"
-                  onClick={() => setPillarSearch("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer p-1 rounded"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </Tooltip>
+      {/* Toolbar, Table/Grid Content & Pagination */}
+      {pillarViewMode === "table" ? (
+        <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden flex flex-col">
+          <PillarFilterToolbar
+            search={pillarSearch}
+            onSearchChange={setPillarSearch}
+            sortBy={pillarSortBy}
+            onSortByChange={setPillarSortBy}
+            sortOptions={pillarSortOptions}
+            viewMode={pillarViewMode}
+            onViewModeChange={setPillarViewMode}
+            filteredCount={filteredPillars.length}
+            totalCount={pillars.length}
+            onResetSearch={() => setPillarSearch("")}
+            integrated={true}
+          />
+          <div className="min-h-[340px] flex-1">
+            {filteredPillars.length === 0 ? (
+              <div className="p-8">
+                <AdminEmptyState
+                  icon={<Cpu className="w-8 h-8 text-zinc-400" />}
+                  title={sDict.emptyPillarsTitle}
+                  description={
+                    pillarSearch
+                      ? sDict.emptyPillarsDescSearch
+                      : sDict.emptyPillarsDescDefault
+                  }
+                  action={
+                    pillarSearch ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setPillarSearch("")}
+                      >
+                        {sDict.resetSearch}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={handleOpenAddPillar}
+                      >
+                        {sDict.btnCreateFirstPillar}
+                      </Button>
+                    )
+                  }
+                />
+              </div>
+            ) : (
+              <PillarTableView
+                pillars={paginatedPillars}
+                onEdit={handleOpenEditPillar}
+                onDelete={setDeletePillarTarget}
+                onPreview={handleOpenPreviewPillar}
+                onDuplicate={handleDuplicatePillar}
+                onReorder={pillarSortBy === "ORDER_ASC" ? handleReorderPillars : undefined}
+                isPending={isPending}
+              />
             )}
           </div>
-
-          {/* Sort & View Mode Controls */}
-          <div className="flex items-center gap-2.5">
-            <div className="w-full sm:w-56">
-              <CustomSelect
-                value={pillarSortBy}
-                onChange={setPillarSortBy}
-                options={pillarSortOptions}
-                placeholder={sDict.sortPlaceholder}
-              />
-            </div>
-
-            {/* View Switcher (Grid vs Table) */}
-            <div className="flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-[#121215] border border-zinc-200 dark:border-[#27272a] shrink-0">
-              <Tooltip content={sDict.gridViewTooltip} side="top">
-                <button
-                  type="button"
-                  onClick={() => setPillarViewMode("grid")}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                    pillarViewMode === "grid"
-                      ? "bg-white dark:bg-[#1f1f23] text-purple-700 dark:text-purple-300 shadow-sm border border-zinc-200/80 dark:border-white/10"
-                      : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-transparent"
-                  }`}
-                >
-                  <LayoutGrid className="w-4 h-4" />
-                </button>
-              </Tooltip>
-              <Tooltip content={sDict.tableViewTooltip} side="top">
-                <button
-                  type="button"
-                  onClick={() => setPillarViewMode("table")}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                    pillarViewMode === "table"
-                      ? "bg-white dark:bg-[#1f1f23] text-purple-700 dark:text-purple-300 shadow-sm border border-zinc-200/80 dark:border-white/10"
-                      : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-transparent"
-                  }`}
-                >
-                  <ListFilter className="w-4 h-4" />
-                </button>
-              </Tooltip>
-            </div>
-          </div>
-        </div>
-
-        {/* Results count strip */}
-        <div className="pt-2 border-t border-zinc-100 dark:border-[#27272a]/60 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-          <span className="inline-flex items-center gap-1.5 flex-wrap">
-            <span>{sDict.showingLabel}</span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
-              {filteredPillars.length}
-            </span>
-            <span>{sDict.ofLabel}</span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
-              {pillars.length}
-            </span>
-            <span>{sDict.pillarsUnit}</span>
-          </span>
-
-          {pillarSearch && (
-            <button
-              type="button"
-              onClick={() => setPillarSearch("")}
-              className="text-purple-600 dark:text-purple-400 hover:underline font-medium cursor-pointer text-[11px]"
-            >
-              {sDict.resetSearch}
-            </button>
+          {filteredPillars.length > 0 && (
+            <Pagination
+              currentPage={pillarPage}
+              totalItems={filteredPillars.length}
+              pageSize={pillarPageSize}
+              pageSizeOptions={[10, 20, 30, 50]}
+              onPageChange={setPillarPage}
+              onPageSizeChange={setPillarPageSize}
+              integrated={true}
+            />
           )}
         </div>
-      </div>
-
-      {/* Pillars Main Content */}
-      <div className="min-h-[340px] transition-opacity duration-150">
-        {filteredPillars.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden p-6">
-            <AdminEmptyState
-              icon={<Cpu className="w-8 h-8 text-zinc-400" />}
-              title={sDict.emptyPillarsTitle}
-              description={
-                pillarSearch
-                  ? sDict.emptyPillarsDescSearch
-                  : sDict.emptyPillarsDescDefault
-              }
-              action={
-                pillarSearch ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setPillarSearch("")}
-                  >
-                    {sDict.resetSearch}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={handleOpenAddPillar}
-                  >
-                    {sDict.btnCreateFirstPillar}
-                  </Button>
-                )
-              }
-            />
-          </div>
-        ) : pillarViewMode === "grid" ? (
-          <PillarCardView
-            pillars={paginatedPillars}
-            onEdit={handleOpenEditPillar}
-            onDelete={setDeletePillarTarget}
-            onPreview={handleOpenPreviewPillar}
-            onDuplicate={handleDuplicatePillar}
-            isPending={isPending}
+      ) : (
+        <>
+          <PillarFilterToolbar
+            search={pillarSearch}
+            onSearchChange={setPillarSearch}
+            sortBy={pillarSortBy}
+            onSortByChange={setPillarSortBy}
+            sortOptions={pillarSortOptions}
+            viewMode={pillarViewMode}
+            onViewModeChange={setPillarViewMode}
+            filteredCount={filteredPillars.length}
+            totalCount={pillars.length}
+            onResetSearch={() => setPillarSearch("")}
           />
-        ) : (
-          <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden">
-            <PillarTableView
-              pillars={paginatedPillars}
-              onEdit={handleOpenEditPillar}
-              onDelete={setDeletePillarTarget}
-              onPreview={handleOpenPreviewPillar}
-              onDuplicate={handleDuplicatePillar}
-              onReorder={pillarSortBy === "ORDER_ASC" ? handleReorderPillars : undefined}
-              isPending={isPending}
-            />
+          <div className="min-h-[340px] transition-opacity duration-150">
+            {filteredPillars.length === 0 ? (
+              <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden p-6">
+                <AdminEmptyState
+                  icon={<Cpu className="w-8 h-8 text-zinc-400" />}
+                  title={sDict.emptyPillarsTitle}
+                  description={
+                    pillarSearch
+                      ? sDict.emptyPillarsDescSearch
+                      : sDict.emptyPillarsDescDefault
+                  }
+                  action={
+                    pillarSearch ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setPillarSearch("")}
+                      >
+                        {sDict.resetSearch}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={handleOpenAddPillar}
+                      >
+                        {sDict.btnCreateFirstPillar}
+                      </Button>
+                    )
+                  }
+                />
+              </div>
+            ) : (
+              <PillarCardView
+                pillars={paginatedPillars}
+                onEdit={handleOpenEditPillar}
+                onDelete={setDeletePillarTarget}
+                onPreview={handleOpenPreviewPillar}
+                onDuplicate={handleDuplicatePillar}
+                isPending={isPending}
+              />
+            )}
           </div>
-        )}
-      </div>
-
-      {/* Pagination Controls */}
-      {filteredPillars.length > 0 && (
-        <Pagination
-          currentPage={pillarPage}
-          totalItems={filteredPillars.length}
-          pageSize={pillarPageSize}
-          pageSizeOptions={[10, 20, 30, 50]}
-          onPageChange={setPillarPage}
-          onPageSizeChange={setPillarPageSize}
-        />
+          {filteredPillars.length > 0 && (
+            <Pagination
+              currentPage={pillarPage}
+              totalItems={filteredPillars.length}
+              pageSize={pillarPageSize}
+              pageSizeOptions={[10, 20, 30, 50]}
+              onPageChange={setPillarPage}
+              onPageSizeChange={setPillarPageSize}
+            />
+          )}
+        </>
       )}
 
       {/* Confirm Delete Pillar Dialog */}

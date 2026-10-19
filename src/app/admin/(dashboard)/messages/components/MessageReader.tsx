@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { MessageItem } from "../types";
 import { QuickReplySection } from "./QuickReplySection";
 import { useLanguage } from "@/context/LanguageContext";
@@ -127,8 +128,8 @@ export function MessageReader({
             </div>
           </div>
 
-          {/* Quick Header Actions: Toggle Read / Delete */}
-          <div className="flex items-center gap-2.5 shrink-0 self-start">
+          {/* Quick Header Actions: Toggle Read + Action Menu */}
+          <div className="flex items-center gap-2 shrink-0 self-start">
             <Button
               variant="outline"
               size="xs"
@@ -145,15 +146,33 @@ export function MessageReader({
               {message.isRead ? mDict.btnToggleMarkUnread : mDict.btnToggleMarkRead}
             </Button>
 
-            <Button
-              variant="danger"
-              size="xs"
-              onClick={() => onDelete(message)}
+            <AdminActionMenu
+              size="sm"
+              mode="dots"
               disabled={isPending}
-              leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-            >
-              {mDict.btnDelete}
-            </Button>
+              items={[
+                {
+                  label: language === "id" ? "Kirim Email Langsung" : "Open Mail Client",
+                  icon: <Mail className="w-4 h-4" />,
+                  href: `mailto:${message.email}?subject=Re:%20${encodeURIComponent(message.subject || "Message")}`,
+                  external: true,
+                },
+                {
+                  label: copiedEmail
+                    ? (language === "id" ? "Email Tersalin!" : "Email Copied!")
+                    : (language === "id" ? "Salin Alamat Email" : "Copy Email"),
+                  icon: copiedEmail ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />,
+                  onClick: handleCopyEmail,
+                },
+                { separator: true },
+                {
+                  label: mDict.btnDelete,
+                  icon: <Trash2 className="w-4 h-4" />,
+                  variant: "danger",
+                  onClick: () => onDelete(message),
+                },
+              ]}
+            />
           </div>
         </div>
 

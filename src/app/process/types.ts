@@ -1,4 +1,4 @@
-import type { PageHeaderItem } from "@/lib/page-headers";
+import type { PageHeaderItem } from "@/lib/page-headers-types";
 
 export interface ProcessFlowStep {
   id?: number;

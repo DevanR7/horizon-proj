@@ -22,15 +22,35 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [session, unreadMessagesCount, profile, recentMessages] = await Promise.all([
-    getSession(),
-    prisma.message.count({ where: { isRead: false } }),
-    prisma.profile.findFirst(),
-    prisma.message.findMany({
-      take: 5,
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  let session = null;
+  let unreadMessagesCount = 0;
+  let profile: any = null;
+  let recentMessages: any[] = [];
+
+  try {
+    session = await getSession();
+  } catch (err) {
+    console.warn("[AdminDashboardLayout] Failed to read admin session:", err);
+  }
+
+  try {
+    const [unread, prof, messages] = await Promise.all([
+      prisma.message.count({ where: { isRead: false } }),
+      prisma.profile.findFirst(),
+      prisma.message.findMany({
+        take: 5,
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+    unreadMessagesCount = unread;
+    profile = prof;
+    recentMessages = messages;
+  } catch (dbErr) {
+    console.warn(
+      "[AdminDashboardLayout] Transient DB connection issue, using default profile info:",
+      dbErr
+    );
+  }
 
   return (
     <AdminLayoutShell

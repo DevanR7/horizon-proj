@@ -20,6 +20,7 @@ import {
   Star,
   Copy,
   Check,
+  RefreshCw,
 } from "lucide-react";
 import {
   Button,
@@ -34,8 +35,12 @@ import {
 } from "@/components/ui";
 import { AdminFloatingBar, AdminBackButton } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatFormDateValue } from "@/lib/date-utils";
 import { saveCertificationAction } from "../actions";
 import { CertificationItem } from "../types";
+import { SmartCertificateReaderBanner } from "./SmartCertificateReaderBanner";
+import { useCertificateReader } from "@/lib/certificate-reader/useCertificateReader";
+import { ExtractedCertificateData } from "@/lib/certificate-reader/types";
 
 export const CERT_CATEGORY_SUGGESTIONS = [
   "Web Development",
@@ -46,6 +51,7 @@ export const CERT_CATEGORY_SUGGESTIONS = [
   "Mobile Development",
   "Database Engineering",
   "Professional Accreditation",
+  "Language Proficiency",
   "Academic & Honors",
   "UI/UX Design",
 ];
@@ -55,6 +61,7 @@ export const CERT_ISSUER_SUGGESTIONS = [
   "Google Cloud Platform (GCP)",
   "Microsoft Azure",
   "Dicoding Indonesia",
+  "Educational Testing Service (ETS)",
   "Badan Nasional Sertifikasi Profesi (BNSP)",
   "Coursera / Meta",
   "freeCodeCamp",
@@ -105,16 +112,12 @@ export function CertificationForm({
   );
   const [issueDate, setIssueDate] = useState(
     initialCertification?.issueDate
-      ? typeof initialCertification.issueDate === "string"
-        ? initialCertification.issueDate.split("T")[0]
-        : new Date(initialCertification.issueDate).toISOString().split("T")[0]
-      : new Date().toISOString().split("T")[0]
+      ? formatFormDateValue(initialCertification.issueDate)
+      : formatFormDateValue(new Date())
   );
   const [expiryDate, setExpiryDate] = useState(
     initialCertification?.expiryDate
-      ? typeof initialCertification.expiryDate === "string"
-        ? initialCertification.expiryDate.split("T")[0]
-        : new Date(initialCertification.expiryDate).toISOString().split("T")[0]
+      ? formatFormDateValue(initialCertification.expiryDate)
       : ""
   );
   const [doesNotExpire, setDoesNotExpire] = useState(
@@ -135,6 +138,56 @@ export function CertificationForm({
     initialCertification?.isFeatured || false
   );
   const [copiedId, setCopiedId] = useState(false);
+
+  // Auto-Fill Smart Certificate Reader state
+  const [autoReadOnUpload, setAutoReadOnUpload] = useState(true);
+  const [highlightedFields, setHighlightedFields] = useState<string[]>([]);
+  const {
+    readDocument,
+    isReading: isSidebarReading,
+    progress: sidebarProgress,
+  } = useCertificateReader();
+
+  const handleApplyExtractedData = (
+    data: ExtractedCertificateData,
+    uploadedUrl?: string
+  ) => {
+    if (data.name) setName(data.name);
+    if (data.issuer) setIssuer(data.issuer);
+    if (data.category) setCategory(data.category);
+    if (data.issueDate) setIssueDate(data.issueDate);
+    if (data.expiryDate) {
+      setExpiryDate(data.expiryDate);
+      setDoesNotExpire(false);
+    } else if (data.doesNotExpire) {
+      setExpiryDate("");
+      setDoesNotExpire(true);
+    }
+    if (data.credentialId) setCredentialId(data.credentialId);
+    if (data.credentialUrl) setCredentialUrl(data.credentialUrl);
+    if (data.skills) setSkills(data.skills);
+    if (data.description) setDescription(data.description);
+    if (uploadedUrl || data.fileUrl) {
+      setFileUrl(uploadedUrl || data.fileUrl || "");
+    }
+
+    setHighlightedFields(data.detectedFields || []);
+    setTimeout(() => {
+      setHighlightedFields([]);
+    }, 6000);
+  };
+
+  const handleSidebarFileSelect = async (file: File | null) => {
+    if (!file || !autoReadOnUpload) return;
+    const extracted = await readDocument(file);
+    if (extracted) {
+      handleApplyExtractedData(extracted);
+      toast.success(
+        "✨ Berkas sertifikat berhasil dibaca! Formulir telah terisi otomatis (belum tersimpan).",
+        { duration: 5000 }
+      );
+    }
+  };
 
   // Skill tags parsing
   const parsedSkills = skills
@@ -270,6 +323,12 @@ export function CertificationForm({
         )}
       </div>
 
+      {/* Smart Certificate Reader Hero Banner */}
+      <SmartCertificateReaderBanner
+        onDataExtracted={handleApplyExtractedData}
+        currentFileUrl={fileUrl}
+      />
+
       {/* 2. Main Two-Column Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* === LEFT COLUMN: Form Fields (8 Cols) === */}
@@ -386,7 +445,7 @@ export function CertificationForm({
                 onChange={setIssueDate}
                 required
                 leftIcon={<Calendar className="w-4 h-4 text-sky-500" />}
-                placeholder={cT.fieldIssueDatePlaceholder}
+                placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
                 helperText={cT.fieldIssueDateHelper}
               />
 
@@ -397,7 +456,7 @@ export function CertificationForm({
                 onChange={setExpiryDate}
                 disabled={doesNotExpire}
                 leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
-                placeholder={cT.fieldExpiryDatePlaceholder}
+                placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
                 helperText={
                   doesNotExpire
                     ? cT.fieldExpiryDateHelperLifetime
@@ -608,16 +667,42 @@ export function CertificationForm({
             icon={<FileText className="w-4 h-4 text-amber-500" />}
             defaultExpanded={true}
           >
+            {/* Auto-read toggle */}
+            <div className="p-2.5 rounded-xl bg-purple-500/5 border border-purple-500/20 mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                  {cT.readerAutoReadToggle}
+                </span>
+              </div>
+              <Switch
+                checked={autoReadOnUpload}
+                onChange={setAutoReadOnUpload}
+                color="purple"
+                size="sm"
+              />
+            </div>
+
             <Dropzone
               label={cT.dropzoneLabel}
               helperText={cT.dropzoneHelper}
               value={fileUrl}
               onChange={(url) => setFileUrl(url || "")}
+              onFileSelect={handleSidebarFileSelect}
               uploadFolder="certificates"
               accept="application/pdf,image/png,image/jpeg,image/webp"
               maxSizeMB={25}
               variant="dropzone"
             />
+
+            {isSidebarReading && (
+              <div className="mt-2.5 p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs flex items-center gap-2 text-purple-700 dark:text-purple-300 animate-pulse">
+                <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                <span className="font-medium">
+                  {sidebarProgress.message || "Memindai dokumen & membaca kredensial..."}
+                </span>
+              </div>
+            )}
           </ExpandableCard>
 
           {/* Sidebar Card 3: Quality Checklist */}

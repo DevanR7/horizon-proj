@@ -9,7 +9,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { type PublicActivityItem, formatDateRange } from "../types";
+import { type PublicActivityItem, formatDateRange, stripHtml } from "../types";
 
 export interface ActivitiesSpotlightProps {
   spotlightActivity: PublicActivityItem;
@@ -84,9 +84,9 @@ export function ActivitiesSpotlight({
                 )}
               </div>
 
-              {spotlightActivity.description && (
-                <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light mt-1">
-                  {spotlightActivity.description}
+              {spotlightActivity.description && stripHtml(spotlightActivity.description) && (
+                <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light mt-1 line-clamp-3">
+                  {stripHtml(spotlightActivity.description)}
                 </p>
               )}
             </div>

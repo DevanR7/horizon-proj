@@ -16,6 +16,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import { Badge, Button, Tooltip, toast } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 
 interface ProjectItem {
@@ -28,6 +29,7 @@ interface ProjectItem {
   fullDesc: string | null;
   demoUrl: string | null;
   repoUrl: string | null;
+  videoUrl?: string | null;
   techStack: string;
   isFeatured: boolean;
   images: { imageUrl: string }[];
@@ -369,18 +371,6 @@ export function ProjectTableView({
                       </Button>
                     </Tooltip>
 
-                    <Tooltip content={t.admin.projects.duplicateTooltip} side="top">
-                      <Button
-                        variant="secondary"
-                        size="xs"
-                        onClick={() => onDuplicate(p)}
-                        disabled={isPending}
-                        className="p-1.5"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </Button>
-                    </Tooltip>
-
                     <Tooltip content={t.admin.projects.editTooltip} side="top">
                       <Button
                         variant="secondary"
@@ -392,17 +382,56 @@ export function ProjectTableView({
                       </Button>
                     </Tooltip>
 
-                    <Tooltip content={t.admin.projects.deleteTooltip} side="top">
-                      <Button
-                        variant="danger"
-                        size="xs"
-                        onClick={() => onDelete(p)}
-                        disabled={isPending}
-                        className="p-1.5"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </Tooltip>
+                    <AdminActionMenu
+                      mode="dots"
+                      size="xs"
+                      variant="ghost"
+                      align="end"
+                      ariaLabel={t.admin.projects.colActions || "Aksi Proyek"}
+                      items={[
+                        {
+                          label: t.admin.projects.duplicateTooltip,
+                          icon: <Copy className="w-4 h-4" />,
+                          onClick: () => onDuplicate(p),
+                          disabled: isPending,
+                        },
+                        {
+                          label: p.isFeatured
+                            ? t.admin.projects.featuredToggleActive
+                            : t.admin.projects.featuredToggleInactive,
+                          icon: <Star className="w-4 h-4" />,
+                          onClick: () => onToggleFeatured(p),
+                        },
+                        ...(p.demoUrl
+                          ? [
+                              {
+                                label: t.admin.projects.openLiveTooltip,
+                                icon: <Globe className="w-4 h-4" />,
+                                href: p.demoUrl,
+                                external: true,
+                              },
+                            ]
+                          : []),
+                        ...(p.repoUrl
+                          ? [
+                              {
+                                label: t.admin.projects.openRepoTooltip,
+                                icon: <GitBranch className="w-4 h-4" />,
+                                href: p.repoUrl,
+                                external: true,
+                              },
+                            ]
+                          : []),
+                        { separator: true },
+                        {
+                          label: t.admin.projects.deleteTooltip,
+                          icon: <Trash2 className="w-4 h-4" />,
+                          variant: "danger" as const,
+                          onClick: () => onDelete(p),
+                          disabled: isPending,
+                        },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>

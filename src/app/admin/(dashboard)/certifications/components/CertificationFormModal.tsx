@@ -20,6 +20,7 @@ import {
   Modal,
   Button,
   Input,
+  DatePicker,
   Textarea,
   CustomSelect,
   SelectOption,
@@ -27,6 +28,7 @@ import {
   Dropzone,
 } from "@/components/ui";
 import { CertificationItem } from "../types";
+import { formatFormDateValue } from "@/lib/date-utils";
 
 interface CertificationFormModalProps {
   isOpen: boolean;
@@ -89,12 +91,12 @@ export function CertificationFormModal({
       setCategory(editingCert.category || "Web Development");
       setIssueDate(
         editingCert.issueDate
-          ? new Date(editingCert.issueDate).toISOString().split("T")[0]
+          ? formatFormDateValue(editingCert.issueDate)
           : ""
       );
       setExpiryDate(
         editingCert.expiryDate
-          ? new Date(editingCert.expiryDate).toISOString().split("T")[0]
+          ? formatFormDateValue(editingCert.expiryDate)
           : ""
       );
       setDoesNotExpire(editingCert.doesNotExpire ?? true);
@@ -109,7 +111,7 @@ export function CertificationFormModal({
       setName("");
       setIssuer("");
       setCategory("Web Development");
-      setIssueDate(new Date().toISOString().split("T")[0]);
+      setIssueDate(formatFormDateValue(new Date()));
       setExpiryDate("");
       setDoesNotExpire(true);
       setCredentialId("");
@@ -296,14 +298,13 @@ export function CertificationFormModal({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                Tanggal Terbit <span className="text-rose-500">*</span>
-              </label>
-              <Input
-                type="date"
+              <DatePicker
+                label="Tanggal Terbit"
                 value={issueDate}
-                onChange={(e) => setIssueDate(e.target.value)}
+                onChange={setIssueDate}
                 required
+                leftIcon={<Calendar className="w-4 h-4 text-sky-500" />}
+                placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
               />
             </div>
 
@@ -324,12 +325,12 @@ export function CertificationFormModal({
               </div>
 
               {!doesNotExpire ? (
-                <Input
-                  type="date"
+                <DatePicker
                   value={expiryDate}
-                  onChange={(e) => setExpiryDate(e.target.value)}
-                  placeholder="Tanggal Kedaluwarsa"
+                  onChange={setExpiryDate}
+                  placeholder="DD/MM/YYYY atau MM/YYYY"
                   required={!doesNotExpire}
+                  leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
                 />
               ) : (
                 <div className="h-10 px-3 rounded-xl bg-emerald-50/60 dark:bg-[#082015] border border-dashed border-emerald-300 dark:border-emerald-800/50 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">

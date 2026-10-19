@@ -8,12 +8,15 @@ import {
   Copy,
   ExternalLink,
   Eye,
+  FileText,
 } from "lucide-react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import {
   type PublicCertificationItem,
   formatYear,
   formatDateHuman,
+  getCertificationFileType,
+  isRichText,
 } from "../types";
 
 export interface CertificatesSpotlightProps {
@@ -31,6 +34,9 @@ export function CertificatesSpotlight({
   handleCopy,
   onPreview,
 }: CertificatesSpotlightProps) {
+  const fileType = getCertificationFileType(spotlightCert.fileUrl);
+  const hasRichDescription = isRichText(spotlightCert.description);
+
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-6 sm:py-10 bg-stone-100/50 dark:bg-[#100e0c]/60 border-y border-stone-200/70 dark:border-[#2E2A27]">
       <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto">
@@ -42,12 +48,24 @@ export function CertificatesSpotlight({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
               {/* Spotlight Certificate Plate representation */}
               <div className="lg:col-span-5 relative group">
-                <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-br from-[#1C1917] to-[#100e0c] border border-stone-200/60 dark:border-[#2E2A27] shadow-2xl p-6 flex flex-col justify-between">
-                  {spotlightCert.fileUrl ? (
+                <div
+                  onClick={() => onPreview(spotlightCert)}
+                  className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-br from-[#1C1917] to-[#100e0c] border border-stone-200/60 dark:border-[#2E2A27] shadow-2xl p-6 flex flex-col justify-between cursor-pointer"
+                >
+                  {fileType === "image" ? (
                     <img
-                      src={spotlightCert.fileUrl}
+                      src={spotlightCert.fileUrl!}
                       alt={spotlightCert.name}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : fileType === "pdf" ? (
+                    <div
+                      className="absolute inset-0 opacity-20 pointer-events-none"
+                      style={{
+                        backgroundImage:
+                          "radial-gradient(circle at 1px 1px, rgba(239, 68, 68, 0.4) 1px, transparent 0)",
+                        backgroundSize: "20px 20px",
+                      }}
                     />
                   ) : (
                     <div
@@ -108,13 +126,7 @@ export function CertificatesSpotlight({
               <div className="lg:col-span-7 flex flex-col gap-5">
                 <div className="flex items-center gap-2.5 text-xs text-stone-500 dark:text-[#A8A29E]">
                   <span className="font-mono uppercase tracking-widest text-[#8f663c] dark:text-[#e9bf93] font-semibold">
-                    {spotlightCert.isFeatured
-                      ? isId
-                        ? "Kredensial Unggulan"
-                        : "Featured Credential"
-                      : isId
-                      ? "Kredensial Terverifikasi"
-                      : "Verified Credential"}
+                    {isId ? "Kredensial Unggulan" : "Featured Credential"}
                   </span>
                   <span className="w-1 h-1 rounded-full bg-stone-400" />
                   <span className="font-mono uppercase tracking-wider">
@@ -132,10 +144,18 @@ export function CertificatesSpotlight({
                 </div>
 
                 {spotlightCert.description && (
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light">
-                    {spotlightCert.description}
-                  </p>
+                  hasRichDescription ? (
+                    <div
+                      className="rich-text-content text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light space-y-2"
+                      dangerouslySetInnerHTML={{ __html: spotlightCert.description }}
+                    />
+                  ) : (
+                    <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light whitespace-pre-wrap">
+                      {spotlightCert.description}
+                    </p>
+                  )
                 )}
+
 
                 {/* Verification Metadata Deck */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 py-4 my-1 border-y border-stone-200/80 dark:border-[#2E2A27]">

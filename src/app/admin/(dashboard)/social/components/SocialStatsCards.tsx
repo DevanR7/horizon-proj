@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Share2, Radio, ShieldCheck, CheckCircle2, AlertCircle } from "lucide-react";
-import { GithubIcon } from "@/components/ui";
+import { Share2, Radio, ShieldCheck } from "lucide-react";
+import { Badge, GithubIcon } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 import { SocialLinkItem } from "@/types/social";
 
@@ -40,9 +40,9 @@ export function SocialStatsCards({
           <div className="w-9 h-9 rounded-xl bg-[#800020]/10 dark:bg-[#ffb2b6]/10 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center border border-[#800020]/20">
             <Share2 className="w-4 h-4" />
           </div>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold">
+          <Badge variant="emerald" size="sm" pulseDot={activeLinks > 0}>
             {activeRate}% {sDict.kpiActive}
-          </span>
+          </Badge>
         </div>
         <div>
           <span className="text-[11px] text-zinc-500 dark:text-[#a1a1aa] font-medium block">
@@ -65,15 +65,13 @@ export function SocialStatsCards({
           <div className="w-9 h-9 rounded-xl bg-zinc-900/10 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center border border-zinc-300 dark:border-white/15">
             <GithubIcon className="w-4 h-4" />
           </div>
-          <span
-            className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold flex items-center gap-1 ${
-              isGithubConnected
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-            }`}
+          <Badge
+            variant={isGithubConnected ? "emerald" : "amber"}
+            pulseDot={isGithubConnected}
+            size="sm"
           >
             {isGithubConnected ? sDict.kpiConnected : sDict.kpiNotSet}
-          </span>
+          </Badge>
         </div>
         <div>
           <span className="text-[11px] text-zinc-500 dark:text-[#a1a1aa] font-medium block">
@@ -93,15 +91,13 @@ export function SocialStatsCards({
           <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20">
             <Radio className="w-4 h-4" />
           </div>
-          <span
-            className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold flex items-center gap-1 ${
-              isDiscordConnected
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
-            }`}
+          <Badge
+            variant={isDiscordConnected ? "purple" : "zinc"}
+            pulseDot={isDiscordConnected}
+            size="sm"
           >
             {isDiscordConnected ? "Lanyard Live" : sDict.kpiNotSet}
-          </span>
+          </Badge>
         </div>
         <div>
           <span className="text-[11px] text-zinc-500 dark:text-[#a1a1aa] font-medium block">
@@ -121,15 +117,12 @@ export function SocialStatsCards({
           <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
             <ShieldCheck className="w-4 h-4" />
           </div>
-          <span
-            className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
-              hasSecurityEnclave
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500"
-            }`}
+          <Badge
+            variant={hasSecurityEnclave ? "emerald" : "zinc"}
+            size="sm"
           >
             {hasSecurityEnclave ? "Enclave Ready" : sDict.kpiNotSet}
-          </span>
+          </Badge>
         </div>
         <div>
           <span className="text-[11px] text-zinc-500 dark:text-[#a1a1aa] font-medium block">

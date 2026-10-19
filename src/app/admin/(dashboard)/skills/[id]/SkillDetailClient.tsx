@@ -16,6 +16,7 @@ import {
   FileText,
   Star,
   Gauge,
+  Copy,
 } from "lucide-react";
 import {
   Button,
@@ -25,9 +26,17 @@ import {
   TechIcon,
   toast,
 } from "@/components/ui";
-import { AdminFloatingActionButton, AdminBackButton } from "@/components/admin";
+import {
+  AdminFloatingActionButton,
+  AdminBackButton,
+  AdminActionMenu,
+} from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
-import { deleteSkillAction } from "../actions";
+import {
+  deleteSkillAction,
+  toggleSkillFeaturedAction,
+  duplicateSkillAction,
+} from "../actions";
 
 export interface SkillDetailData {
   id: number;
@@ -49,6 +58,40 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
   const sDict = t.admin.skills;
   const [isPending, startTransition] = useTransition();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isFeatured, setIsFeatured] = useState(Boolean(skill.isFeatured));
+
+  const handleToggleFeatured = () => {
+    startTransition(async () => {
+      const nextFeatured = !isFeatured;
+      const res = await toggleSkillFeaturedAction(skill.id, nextFeatured);
+      if (res.success) {
+        setIsFeatured(nextFeatured);
+        toast.success(
+          nextFeatured
+            ? (language === "en" ? "Skill set as featured" : "Keahlian dijadikan unggulan")
+            : (language === "en" ? "Skill removed from featured" : "Keahlian dihapus dari unggulan")
+        );
+        router.refresh();
+      } else {
+        toast.error(
+          res.error || (language === "en" ? "Failed to update skill" : "Gagal memperbarui keahlian")
+        );
+      }
+    });
+  };
+
+  const handleDuplicate = () => {
+    startTransition(async () => {
+      const res = await duplicateSkillAction(skill.id);
+      if (res.success && res.skill) {
+        toast.success(sDict.toastDuplicated.replace("{name}", skill.name));
+        router.push(`/admin/skills/${res.skill.id}`);
+        router.refresh();
+      } else {
+        toast.error(res.error || sDict.toastDuplicateFailed);
+      }
+    });
+  };
 
   const handleDelete = () => {
     startTransition(async () => {
@@ -122,16 +165,46 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
           </div>
         </div>
 
-        {/* Action Buttons: Clean header without duplicate Edit button */}
+        {/* Action Buttons */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <Button
-            variant="danger"
+          <Link href={`/admin/skills/${skill.id}/edit`}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+            >
+              {sDict.btnEdit}
+            </Button>
+          </Link>
+
+          <AdminActionMenu
+            mode="button"
+            label={language === "en" ? "More Actions" : "Aksi Lainnya"}
             size="sm"
-            onClick={() => setDeleteDialogOpen(true)}
-            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-          >
-            {sDict.btnDelete}
-          </Button>
+            items={[
+              {
+                label: sDict.duplicateTooltip || "Duplikat",
+                icon: <Copy className="w-4 h-4" />,
+                onClick: handleDuplicate,
+                disabled: isPending,
+              },
+              {
+                label: isFeatured
+                  ? (sDict.starUnfeaturedTooltip || "Hapus dari Unggulan")
+                  : (sDict.starFeaturedTooltip || "Jadikan Unggulan"),
+                icon: <Star className="w-4 h-4" />,
+                onClick: handleToggleFeatured,
+                disabled: isPending,
+              },
+              { separator: true },
+              {
+                label: sDict.btnDelete,
+                icon: <Trash2 className="w-4 h-4" />,
+                variant: "danger",
+                onClick: () => setDeleteDialogOpen(true),
+              },
+            ]}
+          />
         </div>
       </div>
 

@@ -12,7 +12,7 @@ import {
   PageHeaderModal,
   AdminFloatingActionButton,
 } from "@/components/admin";
-import { PageHeaderItem } from "@/lib/page-headers";
+import { PageHeaderItem } from "@/lib/page-headers-types";
 import {
   saveExperienceAction,
   deleteExperienceAction,
@@ -42,6 +42,7 @@ const ConfirmDialog = dynamic(
 export interface ExperienceItem {
   id: number;
   type: "WORK" | "EDUCATION" | "ORGANIZATION";
+  employmentType?: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "FREELANCE" | null;
   position: string;
   institution: string;
   location: string | null;

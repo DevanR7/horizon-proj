@@ -24,7 +24,7 @@ export function AdminFooter({
 
   return (
     <footer className="w-full border-t border-zinc-200 dark:border-[#27272a] bg-white/60 dark:bg-[#121215]/60 backdrop-blur-md transition-colors mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-5">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Left Side: Dynamic Copyright & Architect Attribution */}
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-xs text-zinc-500 dark:text-[#a1a1aa] text-center sm:text-left">

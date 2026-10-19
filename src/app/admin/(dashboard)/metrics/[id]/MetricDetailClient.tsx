@@ -15,6 +15,7 @@ import {
   Activity,
   Calculator,
   ExternalLink,
+  Copy,
 } from "lucide-react";
 import {
   Button,
@@ -23,9 +24,17 @@ import {
   ExpandableCard,
   toast,
 } from "@/components/ui";
-import { AdminFloatingActionButton, AdminBackButton } from "@/components/admin";
+import {
+  AdminFloatingActionButton,
+  AdminBackButton,
+  AdminActionMenu,
+} from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
-import { deleteMetricAction } from "../actions";
+import {
+  deleteMetricAction,
+  toggleMetricFeaturedAction,
+  duplicateMetricAction,
+} from "../actions";
 import { MetricItem } from "../components/MetricsStatsCards";
 
 export function MetricDetailClient({ metric }: { metric: MetricItem }) {
@@ -34,6 +43,42 @@ export function MetricDetailClient({ metric }: { metric: MetricItem }) {
   const sDict = t.admin.metrics;
   const [isPending, startTransition] = useTransition();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isFeatured, setIsFeatured] = useState(Boolean(metric.isFeatured));
+
+  const handleToggleFeatured = () => {
+    startTransition(async () => {
+      const nextFeatured = !isFeatured;
+      const res = await toggleMetricFeaturedAction(metric.id, nextFeatured);
+      if (res.success) {
+        setIsFeatured(nextFeatured);
+        toast.success(
+          nextFeatured
+            ? (language === "en" ? "Metric showcased" : "Metrik berhasil ditampilkan")
+            : (language === "en" ? "Metric hidden from showcase" : "Metrik berhasil disembunyikan")
+        );
+        router.refresh();
+      } else {
+        toast.error(
+          res.error || (language === "en" ? "Failed to update metric" : "Gagal memperbarui metrik")
+        );
+      }
+    });
+  };
+
+  const handleDuplicate = () => {
+    startTransition(async () => {
+      const res = await duplicateMetricAction(metric.id);
+      if (res.success && res.metric) {
+        toast.success(
+          sDict.toastDuplicated.replace("{label}", metric.label)
+        );
+        router.push(`/admin/metrics/${res.metric.id}`);
+        router.refresh();
+      } else {
+        toast.error(res.error || sDict.toastDuplicateFailed);
+      }
+    });
+  };
 
   const handleDelete = () => {
     startTransition(async () => {
@@ -102,14 +147,44 @@ export function MetricDetailClient({ metric }: { metric: MetricItem }) {
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <Button
-            variant="danger"
+          <Link href={`/admin/metrics/${metric.id}/edit`}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+            >
+              {sDict.btnEdit}
+            </Button>
+          </Link>
+
+          <AdminActionMenu
+            mode="button"
+            label={language === "en" ? "More Actions" : "Aksi Lainnya"}
             size="sm"
-            onClick={() => setDeleteDialogOpen(true)}
-            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-          >
-            {sDict.btnDelete}
-          </Button>
+            items={[
+              {
+                label: sDict.duplicateTooltip || "Duplikat",
+                icon: <Copy className="w-4 h-4" />,
+                onClick: handleDuplicate,
+                disabled: isPending,
+              },
+              {
+                label: isFeatured
+                  ? (sDict.statusHiddenBadge || "Sembunyikan")
+                  : (sDict.statusActiveBadge || "Tampilkan di Beranda"),
+                icon: <CheckCircle2 className="w-4 h-4" />,
+                onClick: handleToggleFeatured,
+                disabled: isPending,
+              },
+              { separator: true },
+              {
+                label: sDict.btnDelete,
+                icon: <Trash2 className="w-4 h-4" />,
+                variant: "danger",
+                onClick: () => setDeleteDialogOpen(true),
+              },
+            ]}
+          />
         </div>
       </div>
 

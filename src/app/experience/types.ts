@@ -1,8 +1,9 @@
-import type { PageHeaderItem } from "@/lib/page-headers";
+import type { PageHeaderItem } from "@/lib/page-headers-types";
 
 export interface ExperienceItemDTO {
   id: number;
   type: "WORK" | "EDUCATION" | "ORGANIZATION";
+  employmentType?: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "FREELANCE" | null;
   position: string;
   institution: string;
   location: string | null;
@@ -45,7 +46,7 @@ export function formatExperiencePeriod(
   const locale = lang === "id" ? "id-ID" : "en-US";
 
   const startFormatted = !isNaN(start.getTime())
-    ? start.toLocaleDateString(locale, { month: "short", year: "numeric" })
+    ? start.toLocaleDateString(locale, { month: "short", year: "numeric", timeZone: "UTC" })
     : "";
 
   let endFormatted = "";
@@ -56,7 +57,7 @@ export function formatExperiencePeriod(
       endFormatted = lang === "id" ? "Sekarang" : "Present";
     }
   } else if (end && !isNaN(end.getTime())) {
-    endFormatted = end.toLocaleDateString(locale, { month: "short", year: "numeric" });
+    endFormatted = end.toLocaleDateString(locale, { month: "short", year: "numeric", timeZone: "UTC" });
   }
 
   return { startFormatted, endFormatted };

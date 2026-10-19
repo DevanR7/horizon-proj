@@ -284,84 +284,149 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
       {/* 2. Stats Cards */}
       <ActivityStatsCards activities={activities} />
 
-      {/* 3. Filter & Search Toolbar */}
-      <ActivityFilterToolbar
-        search={search}
-        onSearchChange={setSearch}
-        selectedType={selectedType}
-        onTypeChange={setSelectedType}
-        statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
-        sortBy={sortBy}
-        onSortByChange={setSortBy}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        hasActiveFilters={hasActiveFilters}
-        onResetFilters={handleResetFilters}
-        filteredCount={filteredActivities.length}
-        totalCount={activities.length}
-        activities={activities}
-      />
-
-      {/* 4. Content Area: Timeline or Table */}
-      {filteredActivities.length === 0 ? (
-        <AdminEmptyState
-          icon={<Users2 className="w-6 h-6 text-[#800020] dark:text-[#ffb2b6]" />}
-          title={
-            hasActiveFilters
-              ? t.admin.activities.emptyFilteredTitle
-              : t.admin.activities.emptyInitialTitle
-          }
-          description={
-            hasActiveFilters
-              ? t.admin.activities.emptyFilteredDesc
-              : t.admin.activities.emptyInitialDesc
-          }
-          action={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={hasActiveFilters ? handleResetFilters : handleOpenAdd}
-            >
-              {hasActiveFilters ? t.admin.activities.resetFilters : t.admin.activities.createFirstActivity}
-            </Button>
-          }
-        />
-      ) : viewMode === "timeline" ? (
-        <ActivityTimelineView
-          activities={paginatedActivities}
-          onPreview={handleOpenPreview}
-          onEdit={handleOpenEdit}
-          onDuplicate={handleDuplicate}
-          onDelete={(act) => setDeleteTarget(act)}
-          onToggleCurrent={handleToggleCurrent}
-          onToggleFeatured={handleToggleFeatured}
-          onAddWithCategory={handleOpenAddWithCategory}
-        />
+      {/* 3, 4, 5. Main Activities Display & Toolbar */}
+      {viewMode === "table" ? (
+        <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden flex flex-col">
+          <ActivityFilterToolbar
+            search={search}
+            onSearchChange={setSearch}
+            selectedType={selectedType}
+            onTypeChange={setSelectedType}
+            statusFilter={statusFilter}
+            onStatusFilterChange={setStatusFilter}
+            sortBy={sortBy}
+            onSortByChange={setSortBy}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={handleResetFilters}
+            filteredCount={filteredActivities.length}
+            totalCount={activities.length}
+            activities={activities}
+            integrated={true}
+          />
+          <div className="min-h-[340px] flex-1">
+            {filteredActivities.length === 0 ? (
+              <div className="p-8">
+                <AdminEmptyState
+                  icon={<Users2 className="w-6 h-6 text-[#800020] dark:text-[#ffb2b6]" />}
+                  title={
+                    hasActiveFilters
+                      ? t.admin.activities.emptyFilteredTitle
+                      : t.admin.activities.emptyInitialTitle
+                  }
+                  description={
+                    hasActiveFilters
+                      ? t.admin.activities.emptyFilteredDesc
+                      : t.admin.activities.emptyInitialDesc
+                  }
+                  action={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={hasActiveFilters ? handleResetFilters : handleOpenAdd}
+                    >
+                      {hasActiveFilters ? t.admin.activities.resetFilters : t.admin.activities.createFirstActivity}
+                    </Button>
+                  }
+                />
+              </div>
+            ) : (
+              <ActivityTableView
+                activities={paginatedActivities}
+                onPreview={handleOpenPreview}
+                onEdit={handleOpenEdit}
+                onDuplicate={handleDuplicate}
+                onDelete={(act) => setDeleteTarget(act)}
+                onToggleCurrent={handleToggleCurrent}
+                onToggleFeatured={handleToggleFeatured}
+                onAddWithCategory={handleOpenAddWithCategory}
+                onReorder={sortBy === "ORDER_ASC" ? handleReorder : undefined}
+                integrated={true}
+              />
+            )}
+          </div>
+          {filteredActivities.length > 0 && (
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filteredActivities.length}
+              pageSize={pageSize}
+              pageSizeOptions={[10, 20, 30, 50]}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              integrated={true}
+            />
+          )}
+        </div>
       ) : (
-        <ActivityTableView
-          activities={paginatedActivities}
-          onPreview={handleOpenPreview}
-          onEdit={handleOpenEdit}
-          onDuplicate={handleDuplicate}
-          onDelete={(act) => setDeleteTarget(act)}
-          onToggleCurrent={handleToggleCurrent}
-          onToggleFeatured={handleToggleFeatured}
-          onAddWithCategory={handleOpenAddWithCategory}
-          onReorder={handleReorder}
-        />
-      )}
-
-      {/* 5. Pagination */}
-      {filteredActivities.length > 0 && (
-        <Pagination
-          currentPage={currentPage}
-          totalItems={filteredActivities.length}
-          pageSize={pageSize}
-          pageSizeOptions={[10, 20, 30, 50]}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-        />
+        <>
+          <ActivityFilterToolbar
+            search={search}
+            onSearchChange={setSearch}
+            selectedType={selectedType}
+            onTypeChange={setSelectedType}
+            statusFilter={statusFilter}
+            onStatusFilterChange={setStatusFilter}
+            sortBy={sortBy}
+            onSortByChange={setSortBy}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={handleResetFilters}
+            filteredCount={filteredActivities.length}
+            totalCount={activities.length}
+            activities={activities}
+          />
+          <div className="min-h-[340px] transition-opacity duration-150">
+            {filteredActivities.length === 0 ? (
+              <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden p-6">
+                <AdminEmptyState
+                  icon={<Users2 className="w-6 h-6 text-[#800020] dark:text-[#ffb2b6]" />}
+                  title={
+                    hasActiveFilters
+                      ? t.admin.activities.emptyFilteredTitle
+                      : t.admin.activities.emptyInitialTitle
+                  }
+                  description={
+                    hasActiveFilters
+                      ? t.admin.activities.emptyFilteredDesc
+                      : t.admin.activities.emptyInitialDesc
+                  }
+                  action={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={hasActiveFilters ? handleResetFilters : handleOpenAdd}
+                    >
+                      {hasActiveFilters ? t.admin.activities.resetFilters : t.admin.activities.createFirstActivity}
+                    </Button>
+                  }
+                />
+              </div>
+            ) : (
+              <ActivityTimelineView
+                activities={paginatedActivities}
+                onPreview={handleOpenPreview}
+                onEdit={handleOpenEdit}
+                onDuplicate={handleDuplicate}
+                onDelete={(act) => setDeleteTarget(act)}
+                onToggleCurrent={handleToggleCurrent}
+                onToggleFeatured={handleToggleFeatured}
+                onAddWithCategory={handleOpenAddWithCategory}
+              />
+            )}
+          </div>
+          {filteredActivities.length > 0 && (
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filteredActivities.length}
+              pageSize={pageSize}
+              pageSizeOptions={[10, 20, 30, 50]}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+            />
+          )}
+        </>
       )}
 
       {/* 6. Delete Confirm Dialog */}

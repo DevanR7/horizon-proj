@@ -3,7 +3,7 @@
 import React from "react";
 import { Sliders, Sparkles, Languages, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui";
-import { PageHeaderItem, DEFAULT_PAGE_HEADERS } from "@/lib/page-headers";
+import { PageHeaderItem, DEFAULT_PAGE_HEADERS } from "@/lib/page-headers-types";
 import Link from "next/link";
 
 interface PageHeaderCardProps {

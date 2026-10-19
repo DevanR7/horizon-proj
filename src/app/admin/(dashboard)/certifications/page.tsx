@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { CertificationsClient } from "./CertificationsClient";
 
 export const dynamic = "force-dynamic";
@@ -10,9 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminCertificationsPage() {
-  const certifications = await prisma.certification.findMany({
-    orderBy: [{ order: "asc" }, { issueDate: "desc" }],
-  });
+  const certifications = await withPrismaRetry(() =>
+    prisma.certification.findMany({
+      orderBy: [{ order: "asc" }, { issueDate: "desc" }],
+    })
+  );
 
   return (
     <CertificationsClient
@@ -26,3 +28,4 @@ export default async function AdminCertificationsPage() {
     />
   );
 }
+

@@ -11,9 +11,33 @@ import {
   ChevronLeft,
   ChevronRight,
   Layers,
+  Play,
+  Film,
+  Image as ImageIcon,
 } from "lucide-react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 import type { ProjectCardData } from "./types";
+
+function getEmbedUrl(url: string) {
+  if (!url) return "";
+  if (url.includes("youtube.com/watch?v=")) {
+    const id = url.split("v=")[1]?.split("&")[0];
+    return `https://www.youtube.com/embed/${id}?autoplay=0`;
+  }
+  if (url.includes("youtu.be/")) {
+    const id = url.split("youtu.be/")[1]?.split("?")[0];
+    return `https://www.youtube.com/embed/${id}?autoplay=0`;
+  }
+  if (url.includes("loom.com/share/")) {
+    const id = url.split("share/")[1]?.split("?")[0];
+    return `https://www.loom.com/embed/${id}`;
+  }
+  if (url.includes("vimeo.com/")) {
+    const id = url.split("vimeo.com/")[1]?.split("?")[0];
+    return `https://player.vimeo.com/video/${id}`;
+  }
+  return "";
+}
 
 export interface ProjectDetailModalProps {
   project: ProjectCardData | null;
@@ -37,8 +61,19 @@ export function ProjectDetailModal({
   const { t, language } = useLanguage();
   const isId = language === "id";
 
+  const [activeMediaTab, setActiveMediaTab] = React.useState<"video" | "gallery">("gallery");
+
+  React.useEffect(() => {
+    if (project?.videoUrl) {
+      setActiveMediaTab("video");
+    } else {
+      setActiveMediaTab("gallery");
+    }
+  }, [project?.id, isOpen]);
+
   if (!project) return null;
 
+  const embedUrl = project.videoUrl ? getEmbedUrl(project.videoUrl) : "";
   const currentImg =
     project.images && project.images.length > 0
       ? project.images[activeImageIdx] || project.image
@@ -126,10 +161,62 @@ export function ProjectDetailModal({
           {project.title}
         </h2>
 
-        {/* Gallery Preview Box */}
+        {/* Media Type Switcher Tabs if Video is available */}
+        {project.videoUrl && (
+          <div className="flex items-center gap-2 mb-3">
+            <button
+              type="button"
+              onClick={() => setActiveMediaTab("video")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                activeMediaTab === "video"
+                  ? "bg-[#C29B72] text-[#141211] font-semibold shadow-md shadow-[#C29B72]/20"
+                  : "bg-stone-100 dark:bg-stone-900/90 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white border border-stone-200 dark:border-stone-800"
+              }`}
+            >
+              <Play className="w-3 h-3 fill-current" />
+              <span>Video Demo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveMediaTab("gallery")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                activeMediaTab === "gallery"
+                  ? "bg-[#C29B72] text-[#141211] font-semibold shadow-md shadow-[#C29B72]/20"
+                  : "bg-stone-100 dark:bg-stone-900/90 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white border border-stone-200 dark:border-stone-800"
+              }`}
+            >
+              <ImageIcon className="w-3 h-3" />
+              <span>
+                {isId ? "Galeri Gambar" : "Screenshot Gallery"}
+                {project.images && project.images.length > 0 ? ` (${project.images.length})` : ""}
+              </span>
+            </button>
+          </div>
+        )}
+
+        {/* Gallery / Video Preview Box */}
         <div className="mb-6 space-y-3">
           <div className="rounded-2xl overflow-hidden aspect-video bg-stone-950 border border-stone-200 dark:border-[#2E2A27] shadow-sm relative group/img">
-            {currentImg ? (
+            {activeMediaTab === "video" && project.videoUrl ? (
+              <div className="w-full h-full bg-black flex items-center justify-center">
+                {embedUrl ? (
+                  <iframe
+                    src={embedUrl}
+                    title={project.title}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    src={project.videoUrl}
+                    poster={currentImg || project.image}
+                    controls
+                    className="w-full h-full object-contain"
+                  />
+                )}
+              </div>
+            ) : currentImg ? (
               <img
                 src={currentImg}
                 alt={project.title}
@@ -146,8 +233,8 @@ export function ProjectDetailModal({
               </div>
             )}
 
-            {/* Left/Right Nav Arrows if multiple images */}
-            {project.images && project.images.length > 1 && (
+            {/* Left/Right Nav Arrows if multiple images and viewing gallery */}
+            {activeMediaTab === "gallery" && project.images && project.images.length > 1 && (
               <div className="absolute inset-y-0 inset-x-2 flex items-center justify-between pointer-events-none">
                 <button
                   type="button"
@@ -175,8 +262,8 @@ export function ProjectDetailModal({
             )}
           </div>
 
-          {/* Thumbnails row if multiple images */}
-          {project.images && project.images.length > 1 && (
+          {/* Thumbnails row if multiple images and in gallery mode */}
+          {activeMediaTab === "gallery" && project.images && project.images.length > 1 && (
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               {project.images.map((img, idx) => (
                 <button

@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { parseDatePrecision } from "@/lib/date-utils";
 
 function safeRevalidate(paths: string[]) {
   for (const path of paths) {
@@ -38,8 +39,8 @@ export async function saveActivityAction(formData: FormData) {
     };
   }
 
-  const startDate = new Date(startDateStr);
-  const endDate = isCurrent || !endDateStr ? null : new Date(endDateStr);
+  const startDate = parseDatePrecision(startDateStr) || new Date(startDateStr);
+  const endDate = isCurrent || !endDateStr ? null : (parseDatePrecision(endDateStr) || new Date(endDateStr));
 
   try {
     if (id) {

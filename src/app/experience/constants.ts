@@ -4,6 +4,7 @@ export const FALLBACK_WORKS: ExperienceItemDTO[] = [
   {
     id: 101,
     type: "WORK",
+    employmentType: "FULL_TIME",
     position: "Lead Distributed Systems Architect",
     institution: "Aether Financial Infrastructure",
     location: "San Francisco, CA / Remote",
@@ -17,6 +18,7 @@ export const FALLBACK_WORKS: ExperienceItemDTO[] = [
   {
     id: 102,
     type: "WORK",
+    employmentType: "FULL_TIME",
     position: "Staff Cloud Engineer",
     institution: "Vanguard Cloud Platforms",
     location: "New York, NY",

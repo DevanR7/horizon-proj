@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Edit2, Trash2, Copy, Eye, CheckCircle2, GripVertical } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { StepItem } from "../types";
 import { renderPillarOrStepIcon } from "./iconMap";
@@ -249,18 +250,6 @@ export function ProcessTableView({
                     </Button>
                   </Tooltip>
 
-                  <Tooltip content={sDict.duplicateTooltip} side="top">
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      onClick={() => onDuplicate(s)}
-                      disabled={isPending}
-                      className="p-1.5"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </Button>
-                  </Tooltip>
-
                   <Tooltip content={sDict.editTooltip} side="top">
                     <Button
                       variant="secondary"
@@ -272,17 +261,29 @@ export function ProcessTableView({
                     </Button>
                   </Tooltip>
 
-                  <Tooltip content={sDict.deleteTooltip} side="top">
-                    <Button
-                      variant="danger"
-                      size="xs"
-                      onClick={() => onDelete(s)}
-                      disabled={isPending}
-                      className="p-1.5"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
-                  </Tooltip>
+                  <AdminActionMenu
+                    mode="dots"
+                    size="xs"
+                    variant="ghost"
+                    align="end"
+                    ariaLabel={sDict.colActions || "Aksi Langkah"}
+                    items={[
+                      {
+                        label: sDict.duplicateTooltip,
+                        icon: <Copy className="w-4 h-4" />,
+                        onClick: () => onDuplicate(s),
+                        disabled: isPending,
+                      },
+                      { separator: true },
+                      {
+                        label: sDict.deleteTooltip,
+                        icon: <Trash2 className="w-4 h-4" />,
+                        variant: "danger" as const,
+                        onClick: () => onDelete(s),
+                        disabled: isPending,
+                      },
+                    ]}
+                  />
                 </div>
               </td>
             </tr>

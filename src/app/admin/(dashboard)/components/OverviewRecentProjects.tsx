@@ -58,10 +58,10 @@ export function OverviewRecentProjects({
                 <th className="pb-3 font-semibold">
                   <Trans>{t.admin.overview.colProjectTitle}</Trans>
                 </th>
-                <th className="pb-3 font-semibold">
+                <th className="pb-3 font-semibold hidden sm:table-cell">
                   <Trans>{t.admin.overview.colTechStack}</Trans>
                 </th>
-                <th className="pb-3 font-semibold">
+                <th className="pb-3 font-semibold hidden md:table-cell">
                   <Trans>{t.admin.overview.colDemo}</Trans>
                 </th>
                 <th className="pb-3 font-semibold text-right">
@@ -84,11 +84,14 @@ export function OverviewRecentProjects({
                     <div className="text-[11px] text-zinc-500 dark:text-[#71717a] truncate max-w-xs mt-0.5 font-sans">
                       {p.shortDesc}
                     </div>
+                    <div className="text-[10px] text-zinc-400 dark:text-zinc-500 sm:hidden mt-0.5 font-mono truncate">
+                      {p.techStack}
+                    </div>
                   </td>
-                  <td className="py-3 pr-4 font-sans text-[11px] text-zinc-600 dark:text-[#a1a1aa]">
+                  <td className="py-3 pr-4 font-sans text-[11px] text-zinc-600 dark:text-[#a1a1aa] hidden sm:table-cell">
                     {p.techStack}
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pr-4 hidden md:table-cell">
                     {p.demoUrl ? (
                       <a
                         href={p.demoUrl}

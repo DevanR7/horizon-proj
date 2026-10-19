@@ -17,6 +17,7 @@ export async function saveProjectAction(formData: FormData) {
   const techStack = (formData.get("techStack") as string)?.trim() || "";
   const demoUrl = (formData.get("demoUrl") as string)?.trim() || null;
   const repoUrl = (formData.get("repoUrl") as string)?.trim() || null;
+  const videoUrl = (formData.get("videoUrl") as string)?.trim() || null;
   const isFeatured = formData.get("isFeatured") === "on";
   const imageUrl = (formData.get("imageUrl") as string)?.trim() || null;
 
@@ -48,6 +49,7 @@ export async function saveProjectAction(formData: FormData) {
           techStack,
           demoUrl,
           repoUrl,
+          videoUrl,
           isFeatured,
         },
       });
@@ -84,6 +86,7 @@ export async function saveProjectAction(formData: FormData) {
           techStack,
           demoUrl,
           repoUrl,
+          videoUrl,
           isFeatured,
         },
       });
@@ -140,6 +143,18 @@ export async function deleteProjectAction(id: number) {
       }
     }
 
+    // Clean up uploaded demo video if stored locally
+    if (project?.videoUrl && project.videoUrl.startsWith("/uploads/")) {
+      const videoFilePath = path.join(process.cwd(), "public", project.videoUrl.replace(/^\//, ""));
+      try {
+        if (fs.existsSync(videoFilePath)) {
+          fs.unlinkSync(videoFilePath);
+        }
+      } catch (err) {
+        console.error("Failed to delete project video file:", videoFilePath, err);
+      }
+    }
+
     await prisma.project.delete({
       where: { id },
     });
@@ -191,6 +206,7 @@ export async function duplicateProjectAction(id: number) {
         techStack: original.techStack,
         demoUrl: original.demoUrl,
         repoUrl: original.repoUrl,
+        videoUrl: original.videoUrl,
         isFeatured: false, // Default unfeatured
         order: original.order + 1,
       },

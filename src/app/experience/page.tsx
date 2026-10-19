@@ -45,6 +45,7 @@ export default async function ExperiencePage() {
   const serializeItem = (item: any): ExperienceItemDTO => ({
     id: item.id,
     type: item.type,
+    employmentType: item.employmentType ?? (item.type === "WORK" ? "FULL_TIME" : null),
     position: item.position,
     institution: item.institution,
     location: item.location,

@@ -1,4 +1,4 @@
-import { PrismaClient, ExperienceType } from "@prisma/client";
+import { PrismaClient, ExperienceType, EmploymentType } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -45,6 +45,7 @@ async function main() {
       data: [
         {
           type: ExperienceType.WORK,
+          employmentType: EmploymentType.FULL_TIME,
           position: "Full-Stack Developer",
           institution: "UD. Trois Dinamika",
           location: "Indonesia",

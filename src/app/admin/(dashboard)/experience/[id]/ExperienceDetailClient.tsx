@@ -30,7 +30,7 @@ import {
   ExpandableCard,
   toast,
 } from "@/components/ui";
-import { AdminFloatingActionButton, AdminBackButton } from "@/components/admin";
+import { AdminFloatingActionButton, AdminBackButton, AdminActionMenu } from "@/components/admin";
 import { calculateDuration, formatExperienceDate } from "../utils";
 import {
   deleteExperienceAction,
@@ -42,6 +42,7 @@ import { useLanguage } from "@/context/LanguageContext";
 interface ExperienceDetailData {
   id: number;
   type: "WORK" | "EDUCATION" | "ORGANIZATION";
+  employmentType?: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "FREELANCE" | null;
   position: string;
   institution: string;
   location: string | null;
@@ -201,24 +202,49 @@ export function ExperienceDetailClient({
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <a
-            href="/experience"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
-          >
-            <span>{t.admin.experience.viewPublic}</span>
-            <ExternalLink className="w-3.5 h-3.5 opacity-70" />
-          </a>
+          <Link href={`/admin/experience/${experience.id}/edit`}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+            >
+              {language === "en" ? "Edit Experience" : "Edit Pengalaman"}
+            </Button>
+          </Link>
 
-          <Button
-            variant="danger"
+          <AdminActionMenu
+            mode="button"
+            label={language === "en" ? "More Actions" : "Aksi Lainnya"}
             size="sm"
-            onClick={() => setDeleteDialogOpen(true)}
-            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-          >
-            {language === "en" ? "Delete" : "Hapus"}
-          </Button>
+            items={[
+              {
+                label: t.admin.experience.viewPublic,
+                icon: <ExternalLink className="w-4 h-4" />,
+                href: "/experience",
+                external: true,
+              },
+              {
+                label: experience.isCurrent
+                  ? (language === "en" ? "Set as Completed" : "Tandai Telah Selesai")
+                  : (language === "en" ? "Set as Still Active" : "Tandai Masih Aktif"),
+                icon: <Sparkles className="w-4 h-4" />,
+                onClick: handleToggleCurrent,
+              },
+              {
+                label: language === "en" ? "Duplicate Entry" : "Duplikasi Entri",
+                icon: <Copy className="w-4 h-4" />,
+                onClick: handleDuplicate,
+                disabled: isPending,
+              },
+              { separator: true },
+              {
+                label: language === "en" ? "Delete Experience" : "Hapus Pengalaman",
+                icon: <Trash2 className="w-4 h-4" />,
+                variant: "danger",
+                onClick: () => setDeleteDialogOpen(true),
+              },
+            ]}
+          />
         </div>
       </div>
 
@@ -276,6 +302,44 @@ export function ExperienceDetailClient({
                   {theme.title}
                 </span>
               </div>
+
+              {experience.type === "WORK" && (
+                <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-white/10 sm:col-span-2">
+                  <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider block mb-1">
+                    {t.admin.experience.fieldEmploymentType}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-lg border ${
+                        experience.employmentType === "INTERNSHIP"
+                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                          : experience.employmentType === "CONTRACT"
+                          ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+                          : experience.employmentType === "FREELANCE"
+                          ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20"
+                          : experience.employmentType === "PART_TIME"
+                          ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                      }`}
+                    >
+                      {experience.employmentType === "INTERNSHIP"
+                        ? t.expPage.badgeInternship
+                        : experience.employmentType === "CONTRACT"
+                        ? t.expPage.badgeContract
+                        : experience.employmentType === "FREELANCE"
+                        ? t.expPage.badgeFreelance
+                        : experience.employmentType === "PART_TIME"
+                        ? t.expPage.badgePartTime
+                        : t.expPage.badgeFullTime}
+                    </span>
+                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                      {experience.employmentType === "INTERNSHIP"
+                        ? (language === "en" ? "Industrial Internship / Practical Field Work" : "Magang Industri / Praktek Kerja Lapangan")
+                        : (language === "en" ? "Corporate Employment" : "Pekerjaan Profesional Perusahaan")}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
           </ExpandableCard>
 
@@ -363,25 +427,99 @@ export function ExperienceDetailClient({
             icon={<Sparkles className="w-4 h-4 text-purple-500" />}
             defaultExpanded={true}
           >
-            <div className="relative pl-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-purple-500/20">
-              <div className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-purple-600 border-2 border-white dark:border-[#18181b] shadow-xs" />
-              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-white/10 flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-zinc-900 dark:text-white">
-                    {experience.position}
-                  </span>
+            <div className="relative pl-12 sm:pl-14 py-2">
+              {/* Continuous Vertical Timeline Track (Mathematically centered on X axis at left-5 / sm:left-6) */}
+              <div
+                className="absolute left-5 sm:left-6 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-purple-500/20 via-purple-500/40 to-purple-500/10 dark:from-purple-500/10 dark:via-purple-500/30 dark:to-purple-500/5 pointer-events-none"
+                aria-hidden="true"
+              />
+
+              {/* Timeline Dot Node (Mathematically Centered horizontally at left-5 / sm:left-6 and vertically aligned with the title) */}
+              <div
+                className="absolute left-5 sm:left-6 -translate-x-1/2 top-7 -translate-y-1/2 w-6 h-6 flex items-center justify-center pointer-events-none z-10"
+                aria-hidden="true"
+              >
+                <div
+                  className={`w-3.5 h-3.5 rounded-full bg-white dark:bg-[#121217] border-2 shadow-sm ${
+                    experience.type === "EDUCATION"
+                      ? "border-sky-500 shadow-sky-500/25 ring-4 ring-sky-500/10"
+                      : experience.type === "ORGANIZATION"
+                      ? "border-amber-500 shadow-amber-500/25 ring-4 ring-amber-500/10"
+                      : "border-rose-500 shadow-rose-500/25 ring-4 ring-rose-500/10"
+                  }`}
+                />
+              </div>
+
+              {/* Card Container */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/90 dark:border-white/10 hover:border-purple-500/30 transition-all shadow-xs flex flex-col gap-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
+                      {experience.position}
+                    </span>
+                    {experience.type === "WORK" && (
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${
+                          experience.employmentType === "INTERNSHIP"
+                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                            : experience.employmentType === "CONTRACT"
+                            ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+                            : experience.employmentType === "FREELANCE"
+                            ? "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20"
+                            : experience.employmentType === "PART_TIME"
+                            ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20"
+                            : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                        }`}
+                      >
+                        {experience.employmentType === "INTERNSHIP"
+                          ? t.expPage.badgeInternship
+                          : experience.employmentType === "CONTRACT"
+                          ? t.expPage.badgeContract
+                          : experience.employmentType === "FREELANCE"
+                          ? t.expPage.badgeFreelance
+                          : experience.employmentType === "PART_TIME"
+                          ? t.expPage.badgePartTime
+                          : t.expPage.badgeFullTime}
+                      </span>
+                    )}
+                  </div>
                   {experience.isCurrent && (
                     <Badge variant="emerald" size="sm" pulseDot>
                       {t.admin.experience.activeStatus}
                     </Badge>
                   )}
                 </div>
-                <span className="text-xs font-semibold text-[#800020] dark:text-[#ffb2b6]">
-                  {experience.institution}
-                </span>
-                <div className="text-[11px] text-zinc-400 font-mono">
-                  {startFormatted} &mdash; {endFormatted} ({duration})
+
+                <div className="text-xs font-semibold text-[#800020] dark:text-[#ffb2b6] flex items-center gap-1.5">
+                  <Building className="w-3.5 h-3.5 opacity-80" />
+                  <span>{experience.institution}</span>
                 </div>
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono pt-0.5">
+                  <span className="flex items-center gap-1 text-zinc-700 dark:text-zinc-300">
+                    <Calendar className="w-3 h-3 text-purple-500" />
+                    {startFormatted} &mdash; {endFormatted}
+                  </span>
+                  {duration && (
+                    <span className="flex items-center gap-1 text-zinc-400 font-sans">
+                      <Clock className="w-3 h-3" />
+                      {duration}
+                    </span>
+                  )}
+                  {experience.location && (
+                    <span className="flex items-center gap-1 text-zinc-400 font-sans">
+                      <MapPin className="w-3 h-3 text-emerald-500" />
+                      {experience.location}
+                    </span>
+                  )}
+                </div>
+
+                {experience.description && (
+                  <div
+                    className="prose dark:prose-invert max-w-none text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans pt-2 border-t border-zinc-200/60 dark:border-white/5 line-clamp-2"
+                    dangerouslySetInnerHTML={{ __html: experience.description }}
+                  />
+                )}
               </div>
             </div>
           </ExpandableCard>

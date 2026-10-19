@@ -22,6 +22,7 @@ import {
   AdminFloatingActionButton,
   TabSwitcher,
   AdminBackButton,
+  AdminActionMenu,
 } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { StepItem } from "../types";
@@ -108,26 +109,6 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
           subtitle={sDict.stepDetailSubtitle}
           actions={
             <div className="flex items-center gap-2.5">
-              <Link href="/process" target="_blank">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  leftIcon={<ExternalLink className="w-3.5 h-3.5" />}
-                >
-                  {sDict.viewProcess}
-                </Button>
-              </Link>
-
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleDuplicate}
-                disabled={isPending}
-                leftIcon={<Copy className="w-3.5 h-3.5" />}
-              >
-                {sDict.duplicateTooltip}
-              </Button>
-
               <Link href={`/admin/pillars-process/process/${step.id}/edit`}>
                 <Button
                   variant="primary"
@@ -137,6 +118,33 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
                   {sDict.btnEditStep}
                 </Button>
               </Link>
+
+              <AdminActionMenu
+                mode="button"
+                label="Aksi Lainnya"
+                size="sm"
+                items={[
+                  {
+                    label: sDict.viewProcess,
+                    icon: <ExternalLink className="w-4 h-4" />,
+                    href: "/process",
+                    external: true,
+                  },
+                  {
+                    label: sDict.duplicateTooltip,
+                    icon: <Copy className="w-4 h-4" />,
+                    onClick: handleDuplicate,
+                    disabled: isPending,
+                  },
+                  { separator: true },
+                  {
+                    label: sDict.deleteStepConfirmBtn || "Hapus",
+                    icon: <Trash2 className="w-4 h-4" />,
+                    variant: "danger",
+                    onClick: () => setIsDeleteOpen(true),
+                  },
+                ]}
+              />
             </div>
           }
         />

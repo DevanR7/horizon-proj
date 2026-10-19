@@ -28,9 +28,12 @@ import {
   TimelineContent,
   Button,
 } from "@/components/ui";
+import { AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { Translations } from "@/lib/i18n/types";
+import { stripHtml } from "@/lib/utils";
 import { ActivityItem, ACTIVITY_TYPE_LABELS } from "../types";
+import { formatActivityDateCompact } from "../utils";
 
 export interface ActivityTimelineViewProps {
   activities: ActivityItem[];
@@ -296,15 +299,9 @@ function ActivityTimelineCard({
   let startDateStr = "-";
   let endDateStr = item.isCurrent ? t.admin.activities.present : t.admin.activities.completed;
   try {
-    startDateStr = new Date(item.startDate).toLocaleDateString(language === "en" ? "en-US" : "id-ID", {
-      month: "short",
-      year: "numeric",
-    });
+    startDateStr = formatActivityDateCompact(item.startDate, language);
     if (!item.isCurrent && item.endDate) {
-      endDateStr = new Date(item.endDate).toLocaleDateString(language === "en" ? "en-US" : "id-ID", {
-        month: "short",
-        year: "numeric",
-      });
+      endDateStr = formatActivityDateCompact(item.endDate, language);
     }
   } catch {
     startDateStr = "-";
@@ -419,9 +416,9 @@ function ActivityTimelineCard({
             </div>
 
             {/* Description snippet */}
-            {item.description && (
+            {item.description && stripHtml(item.description) && (
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-3 line-clamp-2 leading-relaxed">
-                {item.description}
+                {stripHtml(item.description)}
               </p>
             )}
 
@@ -504,36 +501,66 @@ function ActivityTimelineCard({
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => onPreview(item)}
-                title={t.admin.activities.viewDetailTooltip}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors cursor-pointer"
-              >
-                <Eye className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
                 onClick={() => onEdit(item)}
                 title={t.admin.activities.editTooltip}
                 className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors cursor-pointer"
               >
                 <Edit2 className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => onDuplicate(item)}
-                title={t.admin.activities.duplicateTooltip}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors cursor-pointer"
-              >
-                <CopyCheck className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete(item)}
-                title={t.admin.activities.deleteTooltip}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+
+              <AdminActionMenu
+                mode="dots"
+                size="sm"
+                variant="ghost"
+                align="end"
+                ariaLabel={t.admin.activities.colActions || "Aksi Aktivitas"}
+                items={[
+                  {
+                    label: t.admin.activities.viewDetailTooltip,
+                    icon: <Eye className="w-4 h-4" />,
+                    onClick: () => onPreview(item),
+                  },
+                  {
+                    label: t.admin.activities.duplicateTooltip,
+                    icon: <CopyCheck className="w-4 h-4" />,
+                    onClick: () => onDuplicate(item),
+                  },
+                  {
+                    label: item.isFeatured
+                      ? t.admin.activities.removeFromFeatured
+                      : t.admin.activities.addToFeatured,
+                    icon: <Sparkles className="w-4 h-4" />,
+                    onClick: () => onToggleFeatured(item),
+                  },
+                  ...(item.attachmentUrl
+                    ? [
+                        {
+                          label: t.admin.activities.openProofTooltip,
+                          icon: <FileText className="w-4 h-4" />,
+                          href: item.attachmentUrl,
+                          external: true,
+                        },
+                      ]
+                    : []),
+                  ...(item.linkUrl
+                    ? [
+                        {
+                          label: t.admin.activities.openDocLinkTooltip,
+                          icon: <ExternalLink className="w-4 h-4" />,
+                          href: item.linkUrl,
+                          external: true,
+                        },
+                      ]
+                    : []),
+                  { separator: true },
+                  {
+                    label: t.admin.activities.deleteTooltip,
+                    icon: <Trash2 className="w-4 h-4" />,
+                    variant: "danger" as const,
+                    onClick: () => onDelete(item),
+                  },
+                ]}
+              />
             </div>
           </div>
         </div>

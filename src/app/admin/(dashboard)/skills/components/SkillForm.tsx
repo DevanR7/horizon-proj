@@ -22,6 +22,7 @@ import {
   SelectOption,
   TechIcon,
   TECH_ICON_SELECT_OPTIONS,
+  matchTechIcon,
   Dropzone,
   TabSwitcher,
   TabPanel,
@@ -55,7 +56,11 @@ interface SkillFormProps {
 const iconOptions: SelectOption[] = TECH_ICON_SELECT_OPTIONS.map((opt) => ({
   value: opt.value,
   label: opt.label,
-  icon: <TechIcon name={opt.value} className="w-4 h-4" />,
+  icon: (
+    <div className="w-5 h-5 rounded-md bg-zinc-100 dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 flex items-center justify-center p-0.5 shrink-0 shadow-xs">
+      <TechIcon name={opt.value} className="w-3.5 h-3.5" />
+    </div>
+  ),
 }));
 
 export const TECH_SUGGESTIONS = [
@@ -64,13 +69,16 @@ export const TECH_SUGGESTIONS = [
   "TYPESCRIPT",
   "VUE.JS",
   "LARAVEL",
+  "PHP",
+  "PYTHON",
+  "GO",
+  "FLUTTER",
   "TAILWIND CSS",
   "POSTGRESQL",
   "MYSQL",
   "DOCKER",
   "REDIS",
-  "GO",
-  "PYTHON",
+  "MONGODB",
   "PRISMA",
 ];
 
@@ -114,11 +122,9 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
 
   const handleSelectTech = (sug: string) => {
     setName(sug);
-    const matched = TECH_ICON_SELECT_OPTIONS.find(
-      (opt) => opt.label.toUpperCase() === sug.toUpperCase()
-    );
+    const matched = matchTechIcon(sug);
     if (matched) {
-      setSelectedIcon(matched.value);
+      setSelectedIcon(matched);
     }
   };
 
@@ -226,7 +232,14 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
               </label>
               <Input
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setName(val);
+                  const matched = matchTechIcon(val);
+                  if (matched) {
+                    setSelectedIcon(matched);
+                  }
+                }}
                 placeholder={sDict.fieldNamePlaceholder}
                 leftIcon={<Layers className="w-4 h-4 text-purple-500" />}
                 required
@@ -342,6 +355,7 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
             description={sDict.tabVisualDesc}
             icon={<Sparkles className="w-4 h-4 text-amber-500" />}
             defaultExpanded={true}
+            className="relative z-20"
           >
             <div className="flex flex-col gap-3">
               {/* Mode Switcher Tabs */}
@@ -370,6 +384,8 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
                       options={iconOptions}
                       value={selectedIcon}
                       onChange={setSelectedIcon}
+                      searchable={true}
+                      searchPlaceholder="Cari brand logo (Next.js, Laravel, TypeScript...)"
                     />
                     <p className="text-[11px] text-zinc-400">
                       {sDict.brandIconNotice}
@@ -380,10 +396,15 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
                     <Dropzone
                       label={sDict.uploadLogoLabel}
                       uploadFolder="skills"
-                      accept="image/svg+xml,image/png,image/webp"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
                       maxSizeMB={5}
                       value={customImageUrl}
                       onChange={(url) => setCustomImageUrl(url || "")}
+                      enableCropper={true}
+                      cropShape="rect"
+                      cropperTitle="Sesuaikan & Crop Logo Skill (1:1)"
+                      outputSize={256}
+                      aspectRatioPreview="square"
                       helperText={sDict.uploadLogoHelper}
                     />
                   </div>
@@ -398,6 +419,7 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
             description={sDict.tabNotesDesc}
             icon={<FileText className="w-4 h-4 text-indigo-500" />}
             defaultExpanded={true}
+            className="relative z-10"
           >
             <div className="flex flex-col gap-2">
               <RichTextEditor

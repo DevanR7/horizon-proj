@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { CertificationDetailClient } from "./CertificationDetailClient";
 
 export async function generateMetadata({
@@ -8,21 +8,28 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const { id } = await params;
-  const numId = parseInt(id, 10);
-  if (isNaN(numId)) return { title: "Detail Sertifikasi | Horizon Admin" };
+  try {
+    const { id } = await params;
+    const numId = parseInt(id, 10);
+    if (isNaN(numId)) return { title: "Detail Sertifikasi | Horizon Admin" };
 
-  const cert = await prisma.certification.findUnique({
-    where: { id: numId },
-    select: { name: true, issuer: true },
-  });
+    const cert = await withPrismaRetry(() =>
+      prisma.certification.findUnique({
+        where: { id: numId },
+        select: { name: true, issuer: true },
+      })
+    );
 
-  return {
-    title: cert
-      ? `${cert.name} | Horizon Admin`
-      : "Detail Sertifikasi | Horizon Admin",
-    description: "Detail kredensial lisensi dan sertifikasi profesional.",
-  };
+    return {
+      title: cert
+        ? `${cert.name} | Horizon Admin`
+        : "Detail Sertifikasi | Horizon Admin",
+      description: "Detail kredensial lisensi dan sertifikasi profesional.",
+    };
+  } catch (error) {
+    console.error("Failed to generate metadata for cert detail:", error);
+    return { title: "Detail Sertifikasi | Horizon Admin" };
+  }
 }
 
 export default async function CertificationDetailPage({
@@ -37,9 +44,11 @@ export default async function CertificationDetailPage({
     notFound();
   }
 
-  const cert = await prisma.certification.findUnique({
-    where: { id: numId },
-  });
+  const cert = await withPrismaRetry(() =>
+    prisma.certification.findUnique({
+      where: { id: numId },
+    })
+  );
 
   if (!cert) {
     notFound();
@@ -51,3 +60,4 @@ export default async function CertificationDetailPage({
     </div>
   );
 }
+

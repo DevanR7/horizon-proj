@@ -29,6 +29,7 @@ export interface ProjectItem {
   fullDesc: string | null;
   demoUrl: string | null;
   repoUrl: string | null;
+  videoUrl?: string | null;
   techStack: string;
   isFeatured: boolean;
   images: { imageUrl: string }[];
@@ -62,6 +63,7 @@ export function ProjectFormModal({
   const [techStack, setTechStack] = useState("");
   const [demoUrl, setDemoUrl] = useState("");
   const [repoUrl, setRepoUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [projectImageUrl, setProjectImageUrl] = useState("");
   const [showManualUrl, setShowManualUrl] = useState(false);
@@ -77,6 +79,7 @@ export function ProjectFormModal({
       setTechStack(editingProject.techStack || "");
       setDemoUrl(editingProject.demoUrl || "");
       setRepoUrl(editingProject.repoUrl || "");
+      setVideoUrl(editingProject.videoUrl || "");
       setIsFeatured(editingProject.isFeatured || false);
       setProjectImageUrl(editingProject.images?.[0]?.imageUrl || "");
     } else {
@@ -89,6 +92,7 @@ export function ProjectFormModal({
       setTechStack("");
       setDemoUrl("");
       setRepoUrl("");
+      setVideoUrl("");
       setIsFeatured(false);
       setProjectImageUrl("");
     }
@@ -293,6 +297,8 @@ export function ProjectFormModal({
               setProjectImageUrl={setProjectImageUrl}
               showManualUrl={showManualUrl}
               setShowManualUrl={setShowManualUrl}
+              videoUrl={videoUrl}
+              setVideoUrl={setVideoUrl}
               isFeatured={isFeatured}
               setIsFeatured={setIsFeatured}
               title={title}
