@@ -274,11 +274,11 @@ export function ExperienceFilterToolbar({
         <div className="flex items-center gap-2 self-start sm:self-center text-xs">
           <span className="text-zinc-500 dark:text-zinc-400 inline-flex items-center gap-1.5 flex-wrap">
             <span>{language === "en" ? "Showing" : "Menampilkan"}</span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
+            <span className="font-semibold text-zinc-900 dark:text-white">
               {filteredCount}
             </span>
             <span>{language === "en" ? "of" : "dari"}</span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
+            <span className="font-semibold text-zinc-900 dark:text-white">
               {experiences.length}
             </span>
             <span>{language === "en" ? "records" : "riwayat"}</span>

@@ -245,15 +245,15 @@ export function ActivityFilterToolbar({
       {/* Info bar & Reset */}
       <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 pt-2 border-t border-zinc-100 dark:border-[#222225]">
         <div className="inline-flex items-center gap-1.5 flex-wrap">
-          <span>{t.admin.activities.showingActivities.split("{count}")[0]}</span>
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
+          <span>{t.admin.activities.showingActivities.split("{count}")[0].trim()}</span>
+          <span className="font-semibold text-zinc-900 dark:text-white">
             {filteredCount}
           </span>
-          <span>{t.admin.activities.showingActivities.split("{count}")[1]?.split("{total}")[0]}</span>
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
+          <span>{t.admin.activities.showingActivities.split("{count}")[1]?.split("{total}")[0].trim()}</span>
+          <span className="font-semibold text-zinc-900 dark:text-white">
             {totalCount}
           </span>
-          <span>{t.admin.activities.showingActivities.split("{total}")[1]}</span>
+          <span>{t.admin.activities.showingActivities.split("{total}")[1]?.trim()}</span>
         </div>
 
         {hasActiveFilters && (

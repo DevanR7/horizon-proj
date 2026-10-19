@@ -163,11 +163,11 @@ export function MetricsFilterToolbar({
       <div className="pt-2 border-t border-zinc-100 dark:border-[#27272a]/60 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
         <span className="inline-flex items-center gap-1.5 flex-wrap">
           <span>{sDict.showingMetrics}</span>
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
+          <span className="font-semibold text-zinc-900 dark:text-white">
             {filteredCount}
           </span>
           <span>{sDict.ofMetrics}</span>
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 font-mono font-semibold text-zinc-900 dark:text-white text-[11px] leading-none">
+          <span className="font-semibold text-zinc-900 dark:text-white">
             {totalCount}
           </span>
           <span>{sDict.metricsUnit} &bull; {sDict.topFourPrioritized}</span>
