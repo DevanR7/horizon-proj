@@ -10,15 +10,15 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminProfilePage() {
-  const [profile, contactHeader] = await Promise.all([
+  const [profile, aboutHeader] = await Promise.all([
     prisma.profile.findFirst(),
-    getPageHeader("contact"),
+    getPageHeader("about"),
   ]);
 
   return (
     <ProfileOverviewClient
       profile={profile}
-      initialContactHeader={contactHeader}
+      initialAboutHeader={aboutHeader}
     />
   );
 }

@@ -4,6 +4,7 @@ import React from "react";
 import { Workflow, Terminal } from "lucide-react";
 import { Input, Textarea } from "@/components/ui";
 import { parsePracticesData } from "./presets";
+import { FieldTranslateButton } from "./FieldTranslateButton";
 
 interface PracticesWorkflowEditorProps {
   langTab: "en" | "id";
@@ -23,6 +24,9 @@ interface PracticesWorkflowEditorProps {
   setMilestoneId: (v: string) => void;
   previewData: string;
   setPreviewData: (v: string) => void;
+  onTranslateField?: (fieldKey: string, text: string, sourceLang: "en" | "id") => void;
+  isTranslatingField?: (fieldKey: string) => boolean;
+  onDebouncedTranslate?: (fieldKey: string, text: string, sourceLang: "en" | "id") => void;
 }
 
 export function PracticesWorkflowEditor({
@@ -43,6 +47,9 @@ export function PracticesWorkflowEditor({
   setMilestoneId,
   previewData,
   setPreviewData,
+  onTranslateField,
+  isTranslatingField,
+  onDebouncedTranslate,
 }: PracticesWorkflowEditorProps) {
   const handleToggleMode = () => {
     if (!isRawJsonMode) {
@@ -79,6 +86,36 @@ export function PracticesWorkflowEditor({
     setIsRawJsonMode(!isRawJsonMode);
   };
 
+  const handleCategoryChange = (val: string) => {
+    if (langTab === "id") {
+      setPracticeCategoryId(val);
+      onDebouncedTranslate?.("practiceCategory", val, "id");
+    } else {
+      setPracticeCategory(val);
+      onDebouncedTranslate?.("practiceCategory", val, "en");
+    }
+  };
+
+  const handleMilestoneChange = (val: string) => {
+    if (langTab === "id") {
+      setMilestoneId(val);
+      onDebouncedTranslate?.("milestone", val, "id");
+    } else {
+      setMilestone(val);
+      onDebouncedTranslate?.("milestone", val, "en");
+    }
+  };
+
+  const handlePracticesTextChange = (val: string) => {
+    if (langTab === "id") {
+      setPracticesTextId(val);
+      onDebouncedTranslate?.("practicesText", val, "id");
+    } else {
+      setPracticesText(val);
+      onDebouncedTranslate?.("practicesText", val, "en");
+    }
+  };
+
   return (
     <div className="p-4 rounded-2xl bg-purple-500/[0.04] border border-purple-500/20 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-purple-500/15">
@@ -108,15 +145,27 @@ export function PracticesWorkflowEditor({
           {/* Category & Milestone Inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-zinc-700 dark:text-zinc-300 font-medium text-xs mb-1">
-                {langTab === "id" ? "Kategori Alur Rekayasa (ID)" : "Workflow Category (EN)"}
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-zinc-700 dark:text-zinc-300 font-medium text-xs">
+                  {langTab === "id" ? "Kategori Alur Rekayasa (ID)" : "Workflow Category (EN)"}
+                </label>
+                {onTranslateField && (
+                  <FieldTranslateButton
+                    sourceLang={langTab}
+                    isLoading={isTranslatingField?.("practiceCategory")}
+                    onClick={() =>
+                      onTranslateField(
+                        "practiceCategory",
+                        langTab === "id" ? practiceCategoryId : practiceCategory,
+                        langTab
+                      )
+                    }
+                  />
+                )}
+              </div>
               <Input
                 value={langTab === "id" ? practiceCategoryId : practiceCategory}
-                onChange={(e) => {
-                  if (langTab === "id") setPracticeCategoryId(e.target.value);
-                  else setPracticeCategory(e.target.value);
-                }}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 placeholder={
                   langTab === "id"
                     ? "Contoh: Arsitektur & Pemodelan Sistem"
@@ -126,15 +175,27 @@ export function PracticesWorkflowEditor({
             </div>
 
             <div>
-              <label className="block text-zinc-700 dark:text-zinc-300 font-medium text-xs mb-1">
-                {langTab === "id" ? "Milestone Terverifikasi (ID)" : "Verified Milestone (EN)"}
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-zinc-700 dark:text-zinc-300 font-medium text-xs">
+                  {langTab === "id" ? "Milestone Terverifikasi (ID)" : "Verified Milestone (EN)"}
+                </label>
+                {onTranslateField && (
+                  <FieldTranslateButton
+                    sourceLang={langTab}
+                    isLoading={isTranslatingField?.("milestone")}
+                    onClick={() =>
+                      onTranslateField(
+                        "milestone",
+                        langTab === "id" ? milestoneId : milestone,
+                        langTab
+                      )
+                    }
+                  />
+                )}
+              </div>
               <Input
                 value={langTab === "id" ? milestoneId : milestone}
-                onChange={(e) => {
-                  if (langTab === "id") setMilestoneId(e.target.value);
-                  else setMilestone(e.target.value);
-                }}
+                onChange={(e) => handleMilestoneChange(e.target.value)}
                 placeholder={
                   langTab === "id"
                     ? "Contoh: Cetak Biru Arsitektur & Verifikasi Invarian"
@@ -147,11 +208,26 @@ export function PracticesWorkflowEditor({
           {/* Practices Lines Textarea with Live Counter */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="block text-zinc-700 dark:text-zinc-300 font-medium text-xs">
-                {langTab === "id"
-                  ? "Daftar Praktik Rekayasa (ID) — 1 Baris per Poin"
-                  : "Engineering Practices List (EN) — 1 Line per Item"}
-              </label>
+              <div className="flex items-center gap-2">
+                <label className="block text-zinc-700 dark:text-zinc-300 font-medium text-xs">
+                  {langTab === "id"
+                    ? "Daftar Praktik Rekayasa (ID) — 1 Baris per Poin"
+                    : "Engineering Practices List (EN) — 1 Line per Item"}
+                </label>
+                {onTranslateField && (
+                  <FieldTranslateButton
+                    sourceLang={langTab}
+                    isLoading={isTranslatingField?.("practicesText")}
+                    onClick={() =>
+                      onTranslateField(
+                        "practicesText",
+                        langTab === "id" ? practicesTextId : practicesText,
+                        langTab
+                      )
+                    }
+                  />
+                )}
+              </div>
               <span className="text-[10px] font-mono text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full">
                 {(langTab === "id" ? practicesTextId : practicesText)
                   .split("\n")
@@ -162,10 +238,7 @@ export function PracticesWorkflowEditor({
 
             <Textarea
               value={langTab === "id" ? practicesTextId : practicesText}
-              onChange={(e) => {
-                if (langTab === "id") setPracticesTextId(e.target.value);
-                else setPracticesText(e.target.value);
-              }}
+              onChange={(e) => handlePracticesTextChange(e.target.value)}
               rows={4}
               placeholder={
                 langTab === "id"

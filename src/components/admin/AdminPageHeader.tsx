@@ -30,13 +30,13 @@ export function AdminPageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1",
+        "flex flex-col sm:flex-row sm:items-start justify-between gap-6 sm:gap-8 lg:gap-12 pb-2",
         className
       )}
     >
-      <div className="flex flex-col gap-1.5 max-w-3xl">
+      <div className="flex flex-col gap-1.5 flex-1 min-w-0 max-w-3xl sm:max-w-4xl">
         {backHref && (
-          <div className="pb-0.5">
+          <div className="pb-1">
             <AdminBackButton href={backHref} label={backLabel} />
           </div>
         )}
@@ -50,7 +50,7 @@ export function AdminPageHeader({
           )}
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist">
+        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
           <Trans>{title}</Trans>
         </h1>
 
@@ -62,7 +62,7 @@ export function AdminPageHeader({
       </div>
 
       {actions && (
-        <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+        <div className="flex items-center gap-2.5 shrink-0 self-start sm:pt-1 flex-wrap">
           {actions}
         </div>
       )}

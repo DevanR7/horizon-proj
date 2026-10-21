@@ -59,13 +59,13 @@ export function ProjectGridCard({
           )}
 
           {/* Category Tag (Top-Left) */}
-          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-stone-900/85 backdrop-blur-md text-[10px] font-geist font-semibold text-[#e9bf93] border border-[#C29B72]/20 shadow-xs">
+          <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-stone-900/85 backdrop-blur-md text-[10px] font-geist font-semibold text-[#e9bf93] border border-[#C29B72]/20 shadow-xs">
             {project.category}
           </div>
 
           {/* Metric Highlight (Top-Right) */}
-          <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md text-[10px] font-geist font-medium text-emerald-400 border border-emerald-500/25 flex items-center gap-1.5 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-geist font-medium text-emerald-400 border border-emerald-500/25 flex items-center gap-1.5 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span>{project.metric}</span>
           </div>
 
@@ -107,7 +107,7 @@ export function ProjectGridCard({
             return (
               <span
                 key={tIdx}
-                className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono tracking-wide transition-colors ${
+                className={`px-3 py-1 rounded-full text-[10px] font-mono tracking-wide transition-colors ${
                   isMatched
                     ? "bg-[#C29B72]/20 text-[#8f663c] dark:text-[#e9bf93] border border-[#C29B72]/50 font-semibold"
                     : "bg-stone-100 dark:bg-[#141211] text-stone-700 dark:text-stone-300 border border-stone-200/60 dark:border-[#2E2A27]"

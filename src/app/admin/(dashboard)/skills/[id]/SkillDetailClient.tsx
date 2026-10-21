@@ -109,8 +109,8 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
   return (
     <div className="flex flex-col gap-6 max-w-7xl mx-auto pb-16 font-sans">
       {/* 1. Header & Breadcrumb (Clean header without duplicate Edit button) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-8 lg:gap-12 pb-5 sm:pb-6 border-b border-zinc-200 dark:border-white/10">
+        <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-3xl sm:max-w-4xl">
           {/* Breadcrumb Navigation */}
           <AdminBackButton
             href="/admin/skills"
@@ -118,55 +118,17 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
             current={sDict.breadcrumbDetail.replace("{id}", String(skill.id))}
           />
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
-            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                <TechIcon
-                  name={skill.iconName}
-                  imageUrl={skill.imageUrl}
-                  className="w-6 h-6"
-                />
-              </div>
-              <span>{skill.name}</span>
-            </h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
+            {skill.name}
+          </h1>
 
-            {skill.category && (
-              <Badge variant="purple" size="sm">
-                {skill.category}
-              </Badge>
-            )}
-
-            <Badge variant="zinc" size="sm">
-              {sDict.orderPos.replace("{order}", String(skill.order))}
-            </Badge>
-
-            {skill.isFeatured && (
-              <Badge variant="amber" size="sm">
-                <Star className="w-3 h-3 mr-1 fill-current" />
-                {sDict.featuredBadge}
-              </Badge>
-            )}
-
-            <Badge variant="purple" size="sm">
-              <Gauge className="w-3 h-3 mr-1" />
-              {skill.proficiency ?? 85}% {sDict.colProficiency}
-            </Badge>
-
-            {skill.imageUrl ? (
-              <Badge variant="purple" size="sm">
-                <Sparkles className="w-3 h-3 mr-1" />
-                {sDict.customLogoBadge}
-              </Badge>
-            ) : (
-              <Badge variant="emerald" size="sm">
-                {sDict.officialSvgBadge}
-              </Badge>
-            )}
-          </div>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            {skill.category || sDict.categoryGeneral} • {skill.proficiency ?? 85}% {sDict.colProficiency}
+          </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap md:self-start md:pt-1">
           <Link href={`/admin/skills/${skill.id}/edit`}>
             <Button
               variant="primary"
@@ -219,7 +181,7 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
             icon={<Layers className="w-4 h-4 text-purple-500" />}
             defaultExpanded={true}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-1">
                 <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
                   {sDict.labelOfficialName}
@@ -256,6 +218,31 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
                   {skill.proficiency ?? 85}%
                 </span>
               </div>
+            </div>
+
+            {/* Extra status badges inside card */}
+            <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center gap-2">
+              <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Status & Format:</span>
+              {skill.isFeatured ? (
+                <Badge variant="amber" size="sm">
+                  <Star className="w-3 h-3 mr-1 fill-current" />
+                  {sDict.featuredBadge}
+                </Badge>
+              ) : (
+                <Badge variant="zinc" size="sm">
+                  Standar
+                </Badge>
+              )}
+              {skill.imageUrl ? (
+                <Badge variant="purple" size="sm">
+                  <Sparkles className="w-3 h-3 mr-1" />
+                  {sDict.customLogoBadge}
+                </Badge>
+              ) : (
+                <Badge variant="emerald" size="sm">
+                  {sDict.officialSvgBadge}
+                </Badge>
+              )}
             </div>
 
             {/* Proficiency visual bar */}

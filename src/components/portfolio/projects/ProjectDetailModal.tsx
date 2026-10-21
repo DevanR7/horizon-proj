@@ -93,8 +93,8 @@ export function ProjectDetailModal({
           <span className="px-3 py-1 rounded-md bg-[#C29B72]/10 text-[#8f663c] dark:text-[#e9bf93] font-geist text-xs uppercase font-bold border border-[#C29B72]/20 truncate">
             {project.category}
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-geist font-medium text-xs border border-emerald-500/20 flex items-center gap-1.5 shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-geist font-medium text-xs border border-emerald-500/20 flex items-center gap-1.5 shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>{project.metric}</span>
           </span>
         </div>

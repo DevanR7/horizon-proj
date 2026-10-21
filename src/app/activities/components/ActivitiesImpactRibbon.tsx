@@ -55,7 +55,7 @@ export function ActivitiesImpactRibbon({
             <div className="font-geist text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight flex items-center gap-2">
               <span>{metrics.activeCount}</span>
               {metrics.activeCount > 0 && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
               )}
             </div>
             <span className="text-[11px] text-stone-500 dark:text-[#A8A29E] font-light">

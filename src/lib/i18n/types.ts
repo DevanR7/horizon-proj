@@ -220,6 +220,7 @@ export interface Translations {
       skills: string;
       metrics: string;
       pillars: string;
+      clients: string;
       social: string;
       profile: string;
       messages: string;

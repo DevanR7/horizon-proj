@@ -36,7 +36,7 @@ import {
   Chip,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton } from "@/components/admin";
+import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatFormDateValue } from "@/lib/date-utils";
 import { saveCertificationAction } from "../actions";
@@ -289,8 +289,8 @@ export function CertificationForm({
       className="flex flex-col gap-6 max-w-7xl mx-auto pb-16 font-sans"
     >
       {/* 1. Header & Navigation Breadcrumb */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-8 lg:gap-12 pb-5 sm:pb-6 border-b border-zinc-200 dark:border-white/10">
+        <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-3xl sm:max-w-4xl">
           {/* Breadcrumb Navigation */}
           <AdminBackButton
             href="/admin/certifications"
@@ -302,15 +302,10 @@ export function CertificationForm({
             }
           />
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist flex items-center gap-3">
-            <span className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-              <Award className="w-6 h-6" />
-            </span>
-            <span>
-              {mode === "create"
-                ? cT.createTitle
-                : cT.editTitle.replace("{name}", initialCertification?.name || name)}
-            </span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
+            {mode === "create"
+              ? cT.createTitle
+              : cT.editTitle.replace("{name}", initialCertification?.name || name)}
           </h1>
 
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -322,7 +317,7 @@ export function CertificationForm({
 
         {/* Quick Top Actions: Clean, only show View Details if in edit mode */}
         {mode === "edit" && initialCertification?.id && (
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap md:self-start md:pt-1">
             <Link href={`/admin/certifications/${initialCertification.id}`}>
               <Button
                 type="button"
@@ -667,9 +662,16 @@ export function CertificationForm({
 
             {/* RichTextEditor for Description / Syllabus */}
             <div className="flex flex-col gap-2 pt-2 border-t border-zinc-100 dark:border-white/5">
-              <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                {cT.fieldDescription}
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                  {cT.fieldDescription}
+                </label>
+                <InlineAITranslateAssist
+                  value={description}
+                  onApply={setDescription}
+                  fieldType="description"
+                />
+              </div>
               <RichTextEditor
                 value={description}
                 onChange={setDescription}
@@ -677,6 +679,13 @@ export function CertificationForm({
                 minHeight={180}
                 maxHeight={400}
                 allowDragResize={true}
+                headerAction={
+                  <InlineAITranslateAssist
+                    value={description}
+                    onApply={setDescription}
+                    fieldType="description"
+                  />
+                }
                 helperText={cT.fieldDescriptionHelper}
               />
             </div>

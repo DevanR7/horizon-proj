@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sliders, RefreshCw, Eye, ExternalLink } from "lucide-react";
-import { Input, Button, toast } from "@/components/ui";
+import { Sliders, RefreshCw, Eye, ExternalLink, Sparkles } from "lucide-react";
+import { Input, Button, toast, Switch } from "@/components/ui";
 import { ProfileData } from "../types";
 import { useLanguage } from "@/context/LanguageContext";
+import { useSmartTranslate } from "@/app/admin/(dashboard)/pillars-process/hooks/useSmartTranslate";
+import { FieldTranslateButton } from "@/app/admin/(dashboard)/pillars-process/components/FieldTranslateButton";
 
 const DEFAULT_EN_HEADING = "Production engineering & academic foundations built with discipline.";
 const DEFAULT_EN_DESC =
@@ -30,6 +32,19 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
   const [descEn, setDescEn] = useState(profile?.experienceDesc || "");
   const [descId, setDescId] = useState(profile?.experienceDescId || "");
 
+  // Smart Translation Hook
+  const {
+    autoTranslate,
+    setAutoTranslate,
+    isTranslating,
+    activeTranslatingField,
+    lastSyncedAt,
+    sourceEngine,
+    translateSingleField,
+    debouncedTranslateField,
+    translateAllFields,
+  } = useSmartTranslate();
+
   const handleResetDefaults = () => {
     if (langTab === "id") {
       setHeadingId(DEFAULT_ID_HEADING);
@@ -53,7 +68,7 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
       : descEn || DEFAULT_EN_DESC;
 
   return (
-    <div className="flex flex-col gap-6 animate-fadeIn">
+    <div className="flex flex-col gap-6 animate-fadeIn font-sans">
       {/* Hidden input fields that sync with the parent form */}
       <input type="hidden" name="experienceHeading" value={headingEn} />
       <input type="hidden" name="experienceHeadingId" value={headingId} />
@@ -76,7 +91,7 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
       </div>
 
       {/* Language Switcher & Default Reset */}
-      <div className="flex items-center justify-between border-b border-zinc-200/90 dark:border-[#27272a] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/90 dark:border-[#27272a] pb-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -112,16 +127,112 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
         </button>
       </div>
 
+      {/* Smart Real-time Translation Toolbar */}
+      <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-500/[0.08] via-indigo-500/[0.04] to-emerald-500/[0.06] border border-purple-500/25 dark:border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+            <Sparkles className="w-3.5 h-3.5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold text-zinc-900 dark:text-white">
+                Penerjemah Cerdas Real-time
+              </span>
+              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/20">
+                EYD & KBBI
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight">
+              {isTranslating
+                ? "Menyelaraskan teks secara cerdas..."
+                : lastSyncedAt
+                ? `Tersinkronisasi (${sourceEngine === "gemini" ? "Gemini AI" : "Neural EYD"})`
+                : autoTranslate
+                ? "Otomatis menerjemahkan bahasa lawan saat Anda mengetik"
+                : "Mode manual via tombol terjemahan per kolom"}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/70 dark:bg-zinc-900/60 border border-zinc-200/70 dark:border-white/10">
+            <label htmlFor="exp-auto-sync" className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
+              Auto-Sync
+            </label>
+            <Switch
+              id="exp-auto-sync"
+              checked={autoTranslate}
+              onChange={setAutoTranslate}
+              size="sm"
+              color="purple"
+            />
+          </div>
+
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={isTranslating}
+            onClick={() => {
+              if (langTab === "id") {
+                translateAllFields(
+                  [
+                    { key: "heading", text: headingId, fieldType: "heading" },
+                    { key: "desc", text: descId, fieldType: "subheading" },
+                  ],
+                  "id",
+                  (map) => {
+                    if (map.heading !== undefined) setHeadingEn(map.heading);
+                    if (map.desc !== undefined) setDescEn(map.desc);
+                  }
+                );
+              } else {
+                translateAllFields(
+                  [
+                    { key: "heading", text: headingEn, fieldType: "heading" },
+                    { key: "desc", text: descEn, fieldType: "subheading" },
+                  ],
+                  "en",
+                  (map) => {
+                    if (map.heading !== undefined) setHeadingId(map.heading);
+                    if (map.desc !== undefined) setDescId(map.desc);
+                  }
+                );
+              }
+            }}
+            className="text-xs h-7.5 px-2.5 gap-1.5 border-purple-500/20 text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 rounded-lg cursor-pointer"
+          >
+            <Sparkles className="w-3 h-3 text-purple-500" />
+            <span>
+              {langTab === "id" ? "Translate ID ➜ EN" : "Translate EN ➜ ID"}
+            </span>
+          </Button>
+        </div>
+      </div>
+
       {/* Inputs Form */}
       {langTab === "id" ? (
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-              {pDict.labelExpHeadingId}
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                {pDict.labelExpHeadingId}
+              </label>
+              <FieldTranslateButton
+                sourceLang="id"
+                isLoading={activeTranslatingField === "heading"}
+                onClick={() =>
+                  translateSingleField("heading", headingId, "id", setHeadingEn, "heading")
+                }
+              />
+            </div>
             <Input
               value={headingId}
-              onChange={(e) => setHeadingId(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setHeadingId(val);
+                debouncedTranslateField("heading", val, "id", setHeadingEn, "heading");
+              }}
               placeholder={DEFAULT_ID_HEADING}
               className="w-full text-sm"
             />
@@ -135,13 +246,26 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 {pDict.labelExpSubHeaderId}
               </label>
-              <span className="text-[10px] text-[#800020] dark:text-[#ffb2b6] font-medium">
-                Teks di bawah judul utama
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-[#800020] dark:text-[#ffb2b6] font-medium">
+                  Teks di bawah judul utama
+                </span>
+                <FieldTranslateButton
+                  sourceLang="id"
+                  isLoading={activeTranslatingField === "desc"}
+                  onClick={() =>
+                    translateSingleField("desc", descId, "id", setDescEn, "subheading")
+                  }
+                />
+              </div>
             </div>
             <textarea
               value={descId}
-              onChange={(e) => setDescId(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setDescId(val);
+                debouncedTranslateField("desc", val, "id", setDescEn, "subheading");
+              }}
               placeholder={DEFAULT_ID_DESC}
               rows={3}
               className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-zinc-900/50 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#800020]/25 transition-all resize-none"
@@ -154,12 +278,25 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
       ) : (
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-              {pDict.labelExpHeadingEn}
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                {pDict.labelExpHeadingEn}
+              </label>
+              <FieldTranslateButton
+                sourceLang="en"
+                isLoading={activeTranslatingField === "heading"}
+                onClick={() =>
+                  translateSingleField("heading", headingEn, "en", setHeadingId, "heading")
+                }
+              />
+            </div>
             <Input
               value={headingEn}
-              onChange={(e) => setHeadingEn(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setHeadingEn(val);
+                debouncedTranslateField("heading", val, "en", setHeadingId, "heading");
+              }}
               placeholder={DEFAULT_EN_HEADING}
               className="w-full text-sm"
             />
@@ -173,13 +310,26 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 {pDict.labelExpSubHeaderEn}
               </label>
-              <span className="text-[10px] text-[#800020] dark:text-[#ffb2b6] font-medium">
-                &ldquo;A chronological timeline...&rdquo;
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-[#800020] dark:text-[#ffb2b6] font-medium">
+                  &ldquo;A chronological timeline...&rdquo;
+                </span>
+                <FieldTranslateButton
+                  sourceLang="en"
+                  isLoading={activeTranslatingField === "desc"}
+                  onClick={() =>
+                    translateSingleField("desc", descEn, "en", setDescId, "subheading")
+                  }
+                />
+              </div>
             </div>
             <textarea
               value={descEn}
-              onChange={(e) => setDescEn(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setDescEn(val);
+                debouncedTranslateField("desc", val, "en", setDescId, "subheading");
+              }}
               placeholder={DEFAULT_EN_DESC}
               rows={3}
               className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-zinc-900/50 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#800020]/25 transition-all resize-none"
@@ -229,3 +379,5 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
     </div>
   );
 }
+
+export default ProfileExperienceTab;

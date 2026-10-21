@@ -34,7 +34,7 @@ import {
   Chip,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton } from "@/components/admin";
+import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
 import {
   CATEGORY_GROUPS,
   METRIC_GROUPS,
@@ -190,8 +190,8 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
   return (
     <form onSubmit={handleSubmit} id="project-form" className="flex flex-col gap-6 max-w-7xl mx-auto pb-16">
       {/* 1. Header & Navigation Breadcrumb */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-8 lg:gap-12 pb-5 sm:pb-6 border-b border-zinc-200 dark:border-white/10">
+        <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-3xl sm:max-w-4xl">
           {/* Breadcrumb Navigation */}
           <AdminBackButton
             href="/admin/projects"
@@ -199,15 +199,10 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
             current={mode === "create" ? t.admin.projects.breadcrumbNew : t.admin.projects.breadcrumbEdit}
           />
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist flex items-center gap-3">
-            <span className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-              <FolderKanban className="w-6 h-6" />
-            </span>
-            <span>
-              {mode === "create"
-                ? t.admin.projects.createTitle
-                : `${t.admin.projects.editTitle}: ${initialProject?.title || title}`}
-            </span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
+            {mode === "create"
+              ? t.admin.projects.createTitle
+              : `${t.admin.projects.editTitle}: ${initialProject?.title || title}`}
           </h1>
 
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -219,7 +214,7 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
 
         {/* Quick Top Actions */}
         {mode === "edit" && initialProject?.id && (
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap md:self-start md:pt-1">
             <Link href={`/admin/projects/${initialProject.id}`}>
               <Button type="button" variant="secondary" size="sm" leftIcon={<Eye className="w-3.5 h-3.5" />}>
                 {t.admin.projects.viewDetail}
@@ -378,12 +373,19 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
           >
             {/* Deskripsi Singkat */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-between">
-                <span>{t.admin.projects.fieldShortDesc} <span className="text-rose-500">*</span></span>
-                <span className="text-[11px] font-normal text-zinc-400">
-                  {shortDesc.length}/240 {t.admin.projects.charCount}
-                </span>
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+                  <span>{t.admin.projects.fieldShortDesc} <span className="text-rose-500">*</span></span>
+                  <span className="text-[11px] font-normal text-zinc-400">
+                    ({shortDesc.length}/240 {t.admin.projects.charCount})
+                  </span>
+                </label>
+                <InlineAITranslateAssist
+                  value={shortDesc}
+                  onApply={setShortDesc}
+                  fieldType="subheading"
+                />
+              </div>
               <Textarea
                 rows={3}
                 placeholder={t.admin.projects.fieldShortDescPlaceholder}
@@ -414,6 +416,13 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
                 allowExpand={true}
                 expandLabel={language === "id" ? "Expand Layar Penuh" : "Expand Fullscreen"}
                 expandTitle={`${t.admin.projects.caseStudyTab}: ${title || (language === "id" ? "Proyek Baru" : "New Project")}`}
+                headerAction={
+                  <InlineAITranslateAssist
+                    value={fullDesc}
+                    onApply={setFullDesc}
+                    fieldType="description"
+                  />
+                }
                 helperText={
                   language === "id"
                     ? "Format teks dengan fitur bullet, numbering, perataan (kiri, tengah, kanan, justify), dan mode layar penuh (expand)."

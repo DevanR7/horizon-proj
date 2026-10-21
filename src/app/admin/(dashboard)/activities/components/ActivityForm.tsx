@@ -33,7 +33,7 @@ import {
   SelectOption,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton } from "@/components/admin";
+import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { saveActivityAction } from "../actions";
 import { ActivityItem, ACTIVITY_TYPE_OPTIONS, getActivityTypeOptions } from "../types";
@@ -250,8 +250,8 @@ export function ActivityForm({
       className="flex flex-col gap-6 max-w-7xl mx-auto pb-16 font-sans"
     >
       {/* 1. Header & Navigation Breadcrumb */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-8 lg:gap-12 pb-5 sm:pb-6 border-b border-zinc-200 dark:border-white/10">
+        <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-3xl sm:max-w-4xl">
           {/* Breadcrumb */}
           <AdminBackButton
             href="/admin/activities"
@@ -259,15 +259,10 @@ export function ActivityForm({
             current={mode === "create" ? t.admin.activities.breadcrumbNew : t.admin.activities.breadcrumbEdit}
           />
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist flex items-center gap-3">
-            <span className="p-2 rounded-xl bg-rose-500/10 text-[#800020] dark:text-[#ffb2b6]">
-              <Users2 className="w-6 h-6" />
-            </span>
-            <span>
-              {mode === "create"
-                ? t.admin.activities.createTitle
-                : t.admin.activities.editTitle.replace("{title}", initialActivity?.title || title)}
-            </span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
+            {mode === "create"
+              ? t.admin.activities.createTitle
+              : t.admin.activities.editTitle.replace("{title}", initialActivity?.title || title)}
           </h1>
 
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -279,7 +274,7 @@ export function ActivityForm({
 
         {/* Quick Top Actions: Clean, only show Lihat Detail if in edit mode */}
         {mode === "edit" && initialActivity?.id && (
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap md:self-start md:pt-1">
             <Link href={`/admin/activities/${initialActivity.id}`}>
               <Button
                 type="button"
@@ -511,12 +506,19 @@ export function ActivityForm({
           >
             {/* RichTextEditor for Description */}
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-between">
-                <span>{t.admin.activities.fieldDescription}</span>
-                <span className="text-[11px] font-normal text-zinc-400">
-                  {t.admin.activities.fieldDescriptionSub}
-                </span>
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
+                  <span>{t.admin.activities.fieldDescription}</span>
+                  <span className="text-[11px] font-normal text-zinc-400">
+                    {t.admin.activities.fieldDescriptionSub}
+                  </span>
+                </label>
+                <InlineAITranslateAssist
+                  value={description}
+                  onApply={setDescription}
+                  fieldType="description"
+                />
+              </div>
               <RichTextEditor
                 value={description}
                 onChange={setDescription}
@@ -524,6 +526,13 @@ export function ActivityForm({
                 minHeight={200}
                 maxHeight={750}
                 allowDragResize={true}
+                headerAction={
+                  <InlineAITranslateAssist
+                    value={description}
+                    onApply={setDescription}
+                    fieldType="description"
+                  />
+                }
                 helperText={t.admin.activities.fieldDescriptionHelper}
               />
             </div>

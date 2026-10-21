@@ -9,7 +9,14 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Button, toast } from "@/components/ui";
-import { AdminPageHeader, AdminFloatingBar, AdminBackButton } from "@/components/admin";
+import {
+  AdminPageHeader,
+  AdminFloatingBar,
+  AdminBackButton,
+  PageHeaderCard,
+  PageHeaderModal,
+} from "@/components/admin";
+import { PageHeaderItem } from "@/lib/page-headers-types";
 import {
   markAsReadAction,
   deleteMessageAction,
@@ -29,11 +36,20 @@ import {
 
 interface MessagesClientProps {
   initialMessages: MessageItem[];
+  initialContactHeader?: PageHeaderItem;
 }
 
-export function MessagesClient({ initialMessages }: MessagesClientProps) {
-  const { t } = useLanguage();
+export function MessagesClient({
+  initialMessages,
+  initialContactHeader,
+}: MessagesClientProps) {
+  const { t, language } = useLanguage();
   const mDict = t.admin.messages;
+
+  const [contactHeader, setContactHeader] = useState<PageHeaderItem>(
+    initialContactHeader || { pageKey: "contact" }
+  );
+  const [isContactHeaderModalOpen, setIsContactHeaderModalOpen] = useState(false);
 
   const [filter, setFilter] = useState<FilterTab>("ALL");
   const [sortOrder, setSortOrder] = useState<SortOrder>("NEWEST");
@@ -282,7 +298,15 @@ export function MessagesClient({ initialMessages }: MessagesClientProps) {
         }
       />
 
-      {/* 2. Interactive KPI Summary Cards */}
+      {/* 2. Contact Page Public Header Management */}
+      <PageHeaderCard
+        pageKey="contact"
+        header={contactHeader}
+        onEdit={() => setIsContactHeaderModalOpen(true)}
+        publicPath="/contact"
+      />
+
+      {/* 3. Interactive KPI Summary Cards */}
       <MessagesStatsCards
         totalCount={totalCount}
         unreadCount={unreadCount}
@@ -411,6 +435,19 @@ export function MessagesClient({ initialMessages }: MessagesClientProps) {
         }
         enableKeyboardShortcut={false}
       />
+
+      {/* Contact Page Header Customization Modal */}
+      {contactHeader && (
+        <PageHeaderModal
+          isOpen={isContactHeaderModalOpen}
+          onClose={() => setIsContactHeaderModalOpen(false)}
+          pageKey="contact"
+          pageTitle={language === "en" ? "Contact & Channels (/contact)" : "Halaman Kontak & Saluran (/contact)"}
+          initialHeader={contactHeader}
+          onSuccess={(updated) => setContactHeader(updated)}
+          hasBadge={true}
+        />
+      )}
     </div>
   );
 }

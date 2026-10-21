@@ -15,6 +15,7 @@ export * from "./PageHeaderModal";
 export * from "./PageHeaderCard";
 export * from "./AdminBackButton";
 export * from "./AdminActionMenu";
+export * from "./AdminErrorState";
 
 // ============================================================================
 // ADMIN DATA & PRESENTATION UTILITIES
@@ -34,3 +35,4 @@ export { RichTextEditor } from "@/components/ui/RichTextEditor";
 export { DatePicker } from "@/components/ui/DatePicker";
 export { TimePicker } from "@/components/ui/TimePicker";
 export { Switch } from "@/components/ui/Switch";
+export * from "./InlineAITranslateAssist";

@@ -122,7 +122,7 @@ export function EducationTimelineSection({
                             </h3>
                             {isFutureOrCurrent ? (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30">
-                                <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
                                 <T k="expPage.enrolledStatus" fallback="In Progress" />
                               </span>
                             ) : (
@@ -299,7 +299,7 @@ export function EducationTimelineSection({
                         </h3>
                         {isFutureOrCurrent ? (
                           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30">
-                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
                             <T k="expPage.enrolledStatus" fallback="In Progress" />
                           </span>
                         ) : (

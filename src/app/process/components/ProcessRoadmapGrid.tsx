@@ -47,12 +47,12 @@ export function ProcessRoadmapGrid({
             className="rounded-3xl p-7 sm:p-8 bg-white/90 dark:bg-[#1C1917]/80 backdrop-blur-xl border border-stone-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/50 hover:shadow-lg hover:shadow-[#C29B72]/5 transition-all flex flex-col justify-between group"
           >
             <div className="space-y-5">
-              {/* Step Number & Phase Badge */}
+              {/* Step Number & Phase Label */}
               <div className="flex items-center justify-between gap-3">
-                <span className="font-geist text-3xl sm:text-4xl font-extrabold text-[#8f663c] dark:text-[#e9bf93] tracking-tight">
+                <span className="font-mono text-2xl sm:text-3xl font-bold text-[#8f663c] dark:text-[#e9bf93] tracking-tight">
                   {step.stepNumber}
                 </span>
-                <span className="font-geist font-semibold text-[11px] tracking-wider uppercase text-[#8f663c] dark:text-[#e9bf93] bg-[#C29B72]/10 dark:bg-[#C29B72]/15 px-3 py-1 rounded-md border border-[#C29B72]/30 dark:border-[#C29B72]/40 shadow-2xs">
+                <span className="font-mono text-[11px] tracking-wider uppercase text-stone-400 dark:text-stone-500 font-medium">
                   {phase}
                 </span>
               </div>

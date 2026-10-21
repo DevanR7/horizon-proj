@@ -20,39 +20,25 @@ export function ActivitiesHeroHeader({
 }: ActivitiesHeroHeaderProps) {
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-10 pb-8 sm:pb-12 max-w-7xl 2xl:max-w-[1440px] mx-auto">
-      <ScrollReveal direction="up" distance={20} delay={50}>
+      <ScrollReveal direction="up" distance={16} delay={40}>
         <div className="flex flex-col gap-6 sm:gap-8">
-          {/* Top metadata strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-stone-200/80 dark:border-[#2E2A27]">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#C29B72] dark:bg-[#e9bf93] inline-block animate-pulse" />
-              <span className="font-mono text-xs uppercase tracking-widest text-[#8f663c] dark:text-[#e9bf93] font-semibold">
-                {pageTag}
-              </span>
-              <span className="text-stone-300 dark:text-stone-700">/</span>
+          {/* Top metadata strip - Clean, minimalist typography */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-stone-200/80 dark:border-[#2E2A27]">
+            <span className="font-geist font-semibold text-xs uppercase tracking-[0.2em] text-[#8f663c] dark:text-[#e9bf93]">
+              {pageTag}
+            </span>
+
+            {activitiesCount > 0 && (
               <span className="font-mono text-xs uppercase tracking-wider text-stone-500 dark:text-[#A8A29E]">
-                {isId ? "FOLIO PUBLIK RESMI" : "OFFICIAL PUBLIC FOLIO"}
+                {isId
+                  ? `${activitiesCount} Kegiatan & Keterlibatan Terdata`
+                  : `${activitiesCount} Documented Activities & Engagements`}
               </span>
-            </div>
-            <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-[#A8A29E] font-mono">
-              <span className="uppercase tracking-wider">
-                {activitiesCount > 0
-                  ? isId
-                    ? `${activitiesCount} Kegiatan Terdata`
-                    : `${activitiesCount} Registered Activities`
-                  : isId
-                  ? "Registri Siap"
-                  : "Registry Ready"}
-              </span>
-              <span className="text-stone-300 dark:text-stone-700">/</span>
-              <span className="uppercase tracking-wider text-[#8f663c] dark:text-[#e9bf93] font-medium">
-                {isId ? "Status Ledger: Sinkron" : "Ledger Status: In Sync"}
-              </span>
-            </div>
+            )}
           </div>
 
           {/* Title & Narrative split */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-baseline">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-baseline">
             <div className="lg:col-span-8 flex flex-col gap-3">
               <h1 className="font-geist text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#1e1b19] dark:text-white leading-[1.1]">
                 {pageHeading.includes("&") ? (
@@ -80,3 +66,5 @@ export function ActivitiesHeroHeader({
     </section>
   );
 }
+
+export default ActivitiesHeroHeader;

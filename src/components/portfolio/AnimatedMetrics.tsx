@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 
 export interface MetricItem {
-  id: string | number;
+  id?: string | number;
   target?: number;
   value?: number;
   decimals?: number;
   prefix?: string | null;
   suffix?: string | null;
   label: string;
+  description?: string | null;
+  isFeatured?: boolean;
 }
 
 const DEFAULT_METRICS: MetricItem[] = [
@@ -47,12 +49,23 @@ interface AnimatedMetricsProps {
 }
 
 export function AnimatedMetrics({
-  metrics = DEFAULT_METRICS,
+  metrics,
   className = "",
 }: AnimatedMetricsProps) {
+  const activeMetrics = useMemo(() => {
+    return metrics && metrics.length > 0 ? metrics : DEFAULT_METRICS;
+  }, [metrics]);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasTriggered, setHasTriggered] = useState(false);
-  const [values, setValues] = useState<number[]>(() => metrics.map(() => 0));
+
+  const targets = useMemo(() => {
+    return activeMetrics.map((m) => Number(m.target ?? m.value ?? 0));
+  }, [activeMetrics]);
+
+  const [values, setValues] = useState<number[]>(() =>
+    targets.map(() => 0)
+  );
 
   useEffect(() => {
     const el = containerRef.current;
@@ -60,7 +73,6 @@ export function AnimatedMetrics({
 
     if (typeof IntersectionObserver === "undefined") {
       setHasTriggered(true);
-      setValues(metrics.map((m) => m.target ?? m.value ?? 0));
       return;
     }
 
@@ -69,11 +81,12 @@ export function AnimatedMetrics({
         if (entry.isIntersecting) {
           setHasTriggered(true);
           observer.unobserve(el);
+          observer.disconnect();
         }
       },
       {
-        threshold: 0.25,
-        rootMargin: "0px 0px -40px 0px",
+        threshold: 0.2,
+        rootMargin: "0px 0px -20px 0px",
       }
     );
 
@@ -82,12 +95,12 @@ export function AnimatedMetrics({
     return () => {
       observer.disconnect();
     };
-  }, [metrics]);
+  }, []);
 
   useEffect(() => {
     if (!hasTriggered) return;
 
-    const duration = 1800; // ms
+    const duration = 1400; // ms
     const startTime = performance.now();
     let animationFrameId: number;
 
@@ -96,15 +109,15 @@ export function AnimatedMetrics({
       const progress = Math.min(elapsed / duration, 1);
 
       // Smooth Ease-Out Expo curve
-      const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      const ease = progress >= 1 ? 1 : 1 - Math.pow(2, -10 * progress);
 
-      setValues(metrics.map((m) => ease * (m.target ?? m.value ?? 0)));
+      setValues(targets.map((val) => val * ease));
 
       if (progress < 1) {
         animationFrameId = requestAnimationFrame(animate);
       } else {
-        // Ensure exact target value on finish
-        setValues(metrics.map((m) => m.target ?? m.value ?? 0));
+        // Ensure exact target value on finish and terminate animation
+        setValues(targets);
       }
     };
 
@@ -113,28 +126,29 @@ export function AnimatedMetrics({
     return () => {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
-  }, [hasTriggered, metrics]);
+  }, [hasTriggered, targets]);
 
   return (
     <div
       ref={containerRef}
-      className={`grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-4 mt-12 pt-8 border-t border-zinc-200 dark:border-white/[0.08] ${className}`}
+      className={`flex flex-wrap items-center justify-center gap-6 sm:gap-8 lg:gap-12 mt-12 pt-8 border-t border-zinc-200 dark:border-white/[0.08] ${className}`}
     >
-      {metrics.map((item, index) => {
-        const val = values[index];
+      {activeMetrics.map((item, index) => {
+        const val = values[index] ?? (hasTriggered ? Number(item.target ?? item.value ?? 0) : 0);
+        const decimals = typeof item.decimals === "number" && item.decimals > 0 ? item.decimals : 0;
         const formattedNumber =
-          item.decimals && item.decimals > 0
-            ? val.toFixed(item.decimals)
-            : Math.round(val).toString();
+          decimals > 0
+            ? val.toFixed(decimals)
+            : Math.round(val).toLocaleString();
 
         return (
           <div
-            key={item.id}
-            className="flex flex-col items-center group transition-transform duration-300 hover:-translate-y-0.5"
+            key={item.id ?? index}
+            className="flex-1 min-w-[130px] sm:min-w-[160px] max-w-[220px] flex flex-col items-center group transition-transform duration-300 hover:-translate-y-0.5"
           >
             <div className="font-geist text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight flex items-baseline">
               {item.prefix && (
-                <span className="text-zinc-700 dark:text-zinc-300 mr-0.5">
+                <span className="text-zinc-500 dark:text-zinc-400 mr-0.5 text-2xl sm:text-3xl font-normal">
                   {item.prefix}
                 </span>
               )}

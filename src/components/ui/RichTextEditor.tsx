@@ -64,6 +64,8 @@ export interface RichTextEditorProps {
   expandTitle?: string;
   /** Label for expand button */
   expandLabel?: string;
+  /** Custom action slot in the header (e.g. InlineAITranslateAssist) */
+  headerAction?: React.ReactNode;
 }
 
 // ─── Toolbar Button ────────────────────────────────────────────────
@@ -141,6 +143,7 @@ export function RichTextEditor({
   allowExpand = true,
   expandTitle,
   expandLabel = "Expand Layar Penuh",
+  headerAction,
 }: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const modalEditorRef = useRef<HTMLDivElement>(null);
@@ -647,21 +650,24 @@ export function RichTextEditor({
   return (
     <div className={cn("flex flex-col gap-1.5 w-full", className)}>
       {label && (
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <label className="font-semibold text-zinc-700 dark:text-[#ddc0c0] uppercase tracking-wider text-[11px] font-sans flex items-center gap-1">
             {label} {required && <span className="text-rose-500">*</span>}
           </label>
 
-          {allowExpand && (
-            <button
-              type="button"
-              onClick={handleOpenExpand}
-              className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-            >
-              <Maximize2 className="w-3 h-3" />
-              <span>{expandLabel}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {headerAction}
+            {allowExpand && (
+              <button
+                type="button"
+                onClick={handleOpenExpand}
+                className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Maximize2 className="w-3 h-3" />
+                <span>{expandLabel}</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -786,6 +792,7 @@ export function RichTextEditor({
               </div>
 
               <div className="flex items-center gap-3">
+                {headerAction}
                 <div className="px-2.5 py-1 rounded-lg bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-mono text-xs">
                   {stats.words} kata &bull; {stats.chars} karakter
                 </div>

@@ -114,9 +114,9 @@ export function CertificatesSpotlight({
                         SHA256: 8f4e91...d22b
                       </p>
                     </div>
-                    <div className="flex items-center gap-1 text-emerald-400 font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span>Active Ledger</span>
+                    <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span>{isId ? "Terverifikasi" : "Verified"}</span>
                     </div>
                   </div>
                 </div>
@@ -189,7 +189,7 @@ export function CertificatesSpotlight({
                       {isId ? "Masa Berlaku" : "Validity"}
                     </span>
                     <span className="text-xs font-semibold text-[#8f663c] dark:text-[#e9bf93] flex items-center gap-1.5 mt-1">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       <span>
                         {spotlightCert.doesNotExpire || !spotlightCert.expiryDate
                           ? isId

@@ -134,7 +134,7 @@ export function FloatingContactButton() {
               <div className="bg-stone-900/95 dark:bg-black/95 text-stone-100 px-3.5 py-2.5 rounded-2xl backdrop-blur-md shadow-2xl border border-white/10 whitespace-nowrap flex flex-col gap-1 min-w-[180px]">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 font-semibold text-xs text-[#e9bf93]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     <span>{isId ? "Hubungi Saya" : "Get in Touch"}</span>
                   </div>
                   {hasMoved && (

@@ -31,6 +31,7 @@ const VALID_FOLDERS = [
   "certificates",
   "activities",
   "videos",
+  "clients",
 ];
 
 export async function POST(req: NextRequest) {

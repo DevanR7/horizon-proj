@@ -5,6 +5,7 @@ export * from "./Navbar";
 export * from "./Footer";
 export * from "./PortfolioShell";
 export * from "./FloatingContactButton";
+export * from "./PortfolioErrorState";
 
 // ============================================================================
 // PORTFOLIO SECTIONS & PRESENTATION
@@ -29,7 +30,8 @@ export * from "./LightfallBackground";
 export * from "./NoiseOverlay";
 
 // ============================================================================
-// MODULAR PAGE SUB-COMPONENTS
+// MODULAR PAGE SUB-COMPONENTS & PUBLIC UI ATOMS
 // ============================================================================
 export * from "./home";
 export * from "./about";
+export * from "./ui";

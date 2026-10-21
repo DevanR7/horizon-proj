@@ -24,8 +24,8 @@ export function OverviewHeader() {
         <div className="absolute right-1/3 -bottom-24 w-60 h-60 rounded-full bg-rose-300/30 dark:bg-[#8e0f28]/15 blur-2xl" />
       </div>
 
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="flex flex-col gap-1.5 max-w-2xl">
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-6 lg:gap-12">
+        <div className="flex flex-col gap-1.5 flex-1 min-w-0 max-w-3xl sm:max-w-4xl">
           <div className="flex items-center gap-2 text-[11px] font-geist text-zinc-500 dark:text-[#a1a1aa] uppercase tracking-wider">
             <span>
               <Trans>{t.admin.overview.coreAdmin}</Trans>
@@ -36,16 +36,16 @@ export function OverviewHeader() {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight font-geist">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
             <Trans>{t.admin.overview.matrixTitle}</Trans>
           </h1>
 
-          <p className="text-xs text-zinc-600 dark:text-[#a1a1aa] max-w-2xl leading-relaxed">
+          <p className="text-xs text-zinc-600 dark:text-[#a1a1aa] leading-relaxed">
             <Trans>{t.admin.overview.matrixDesc}</Trans>
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center relative">
+        <div className="flex items-center gap-2.5 shrink-0 self-start lg:pt-1 relative flex-wrap">
           <Link
             href="/"
             target="_blank"

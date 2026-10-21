@@ -5,10 +5,50 @@ import dynamic from "next/dynamic";
 import type { GradientWavesProps } from "@/components/ui/GradientWaves";
 import { useTheme } from "@/components/theme/ThemeProvider";
 
-const GradientWaves = dynamic(
-  () => import("@/components/ui/GradientWaves").then((mod) => mod.GradientWaves),
-  { ssr: false }
-);
+// Resilient dynamic loader with automatic retry and graceful fallback for Turbopack/Next.js chunk updates
+const loadGradientWaves = async (attempts = 2): Promise<{ default: React.ComponentType<GradientWavesProps> }> => {
+  try {
+    const mod = await import("@/components/ui/GradientWaves");
+    return { default: mod.GradientWaves };
+  } catch (err) {
+    if (attempts > 1) {
+      await new Promise((res) => setTimeout(res, 350));
+      return loadGradientWaves(attempts - 1);
+    }
+    console.warn("[GradientWavesBackground] Dynamic chunk failed to load, falling back gracefully:", err);
+    return { default: () => null };
+  }
+};
+
+const GradientWaves = dynamic(loadGradientWaves, {
+  ssr: false,
+  loading: () => null,
+});
+
+class SafeVisualBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.warn("[GradientWavesBackground] Visual effect error caught gracefully:", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+    return this.props.children;
+  }
+}
 
 export interface GradientWavesBackgroundProps extends Partial<GradientWavesProps> {
   className?: string;
@@ -57,30 +97,32 @@ export function GradientWavesBackground({
       }}
       className={`absolute top-0 inset-x-0 h-[880px] sm:h-[960px] lg:h-[1020px] pointer-events-none z-0 overflow-hidden ${className}`}
     >
-      <GradientWaves
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        horizonColor={activeHorizonColor}
-        waveColor={activeWaveColor}
-        crestColor={activeCrestColor}
-        speed={speed}
-        amplitude={amplitude}
-        waveScale={waveScale}
-        waveRatio={waveRatio}
-        swell={swell}
-        turbulence={turbulence}
-        tilt={tilt}
-        zoom={zoom}
-        height={height}
-        fogDepth={fogDepth}
-        detail={detail}
-        brightness={brightness}
-        opacity={activeOpacity}
-        mouseInteraction={mouseInteraction}
-        parallaxStrength={parallaxStrength}
-        grain={grain}
-        grainIntensity={grainIntensity}
-        {...rest}
-      />
+      <SafeVisualBoundary>
+        <GradientWaves
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          horizonColor={activeHorizonColor}
+          waveColor={activeWaveColor}
+          crestColor={activeCrestColor}
+          speed={speed}
+          amplitude={amplitude}
+          waveScale={waveScale}
+          waveRatio={waveRatio}
+          swell={swell}
+          turbulence={turbulence}
+          tilt={tilt}
+          zoom={zoom}
+          height={height}
+          fogDepth={fogDepth}
+          detail={detail}
+          brightness={brightness}
+          opacity={activeOpacity}
+          mouseInteraction={mouseInteraction}
+          parallaxStrength={parallaxStrength}
+          grain={grain}
+          grainIntensity={grainIntensity}
+          {...rest}
+        />
+      </SafeVisualBoundary>
 
       {/* Atmospheric Soft Ambient Radial Glows (Atelier Warm Bronze & Terracotta) */}
       <div className="absolute top-[22%] left-1/4 w-[620px] h-[460px] bg-[#c29b72]/[0.10] dark:bg-[#c29b72]/[0.14] blur-[160px] rounded-full pointer-events-none" />

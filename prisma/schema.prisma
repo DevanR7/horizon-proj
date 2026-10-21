@@ -283,3 +283,25 @@ model Activity {
   @@index([order])
   @@index([startDate])
 }
+
+// 15. Klien, Mitra Kolaborasi, & Brand Partner
+model Partner {
+  id             Int       @id @default(autoincrement())
+  name           String    // Nama Klien / Perusahaan / Brand (e.g. "TangwinCut Hair Studio", "UD. Trois Dinamika")
+  type           String    @default("CLIENT") // "CLIENT" | "PARTNER" | "ORG" | "COLLABORATION"
+  industry       String?   // Industri / Sektor (e.g. "Creative Studio", "Industrial Logistics", "Retail")
+  logoUrl        String?   // URL / Path file logo (SVG / PNG / WebP)
+  websiteUrl     String?   // URL Website resmi klien
+  description    String?   @db.Text // Ringkasan profil klien & cakupan kolaborasi
+  projectScope   String?   // Layanan / Ruang lingkup (e.g. "Full-Stack Web App, POS, UI/UX")
+  order          Int       @default(0) // Urutan tampilan
+  isFeatured     Boolean   @default(true) // Tampilkan di public showcase / running logo strip
+  startDate      DateTime? // Tanggal mulai kerjasama
+  endDate        DateTime? // Tanggal selesai kerjasama (null jika masih berlangsung)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([order])
+  @@index([isFeatured])
+  @@index([type])
+}

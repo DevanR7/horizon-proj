@@ -33,7 +33,8 @@ export interface DropzoneProps {
     | "media"
     | "certificates"
     | "activities"
-    | "videos";
+    | "videos"
+    | "clients";
   accept?: string;
   maxSizeMB?: number;
   disabled?: boolean;
@@ -324,37 +325,56 @@ export function Dropzone({
 
       {/* Variant 1: Compact Button Style */}
       {variant === "compact" && (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full">
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="whitespace-nowrap shrink-0"
             onClick={triggerPick}
             disabled={disabled || isUploading}
             isLoading={isUploading}
-            leftIcon={<UploadCloud className="w-4 h-4" />}
+            leftIcon={<UploadCloud className="w-4 h-4 shrink-0" />}
           >
             {previewUrl ? "Ganti Berkas" : "Pilih Berkas..."}
           </Button>
 
           {previewUrl && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#18191c] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300">
+            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#18191c] border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 min-w-0 flex-1">
               {currentIsImage ? (
                 <img
                   src={previewUrl}
                   alt="Thumbnail"
-                  className="w-5 h-5 object-contain rounded"
+                  className="w-5 h-5 object-contain rounded shrink-0"
                 />
               ) : (
-                <FileCheck className="w-4 h-4 text-emerald-500" />
+                <FileCheck className="w-4 h-4 text-emerald-500 shrink-0" />
               )}
-              <span className="truncate max-w-[160px] font-sans text-[11px]">
+              <span className="truncate text-[11px] font-sans flex-1">
                 {fileName || "Berkas terpilih"}
               </span>
+
+              {enableCropper && currentIsImage && (!previewUrl.toLowerCase().includes(".svg")) && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (previewUrl) {
+                      setCropperRawSrc(previewUrl);
+                      setIsCropperOpen(true);
+                    }
+                  }}
+                  className="text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 p-0.5 shrink-0 transition-colors"
+                  title="Sesuaikan / Crop Ulang"
+                >
+                  <Crop className="w-3.5 h-3.5" />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-zinc-400 hover:text-rose-500 ml-1 p-0.5"
+                className="text-zinc-400 hover:text-rose-500 p-0.5 shrink-0 transition-colors"
                 title="Hapus"
               >
                 <X className="w-3.5 h-3.5" />

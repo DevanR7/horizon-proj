@@ -128,8 +128,8 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
   return (
     <div className="flex flex-col gap-6 max-w-7xl mx-auto pb-16">
       {/* 1. Header Navigation & Breadcrumbs */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-8 lg:gap-12 pb-5 sm:pb-6 border-b border-zinc-200 dark:border-white/10">
+        <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-3xl sm:max-w-4xl">
           <AdminBackButton
             href="/admin/projects"
             label={t.admin.projects.backToList}
@@ -137,22 +137,14 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
               <span className="inline-flex items-center gap-1.5 truncate max-w-xs">
                 <span className="text-zinc-400 font-mono">#{project.id}</span>
                 <span>/</span>
-                <span>{project.title}</span>
+                <span className="truncate">{project.title}</span>
               </span>
             }
           />
 
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist">
-              {project.title}
-            </h1>
-            {isFeatured && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold text-amber-500 bg-amber-500/10 border border-amber-500/20">
-                <Star className="w-3.5 h-3.5 fill-amber-500" />
-                Featured Showcase
-              </span>
-            )}
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
+            {project.title}
+          </h1>
 
           <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
             <span className="font-mono text-[#800020] dark:text-[#ffb2b6]">
@@ -174,7 +166,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap md:self-start md:pt-1">
           <Link href={`/admin/projects/${project.id}/edit`}>
             <Button
               variant="primary"
@@ -232,6 +224,12 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
             icon={<Sparkles className="w-4 h-4 text-purple-500" />}
             badge={
               <div className="flex items-center gap-1.5">
+                {isFeatured && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold text-amber-500 bg-amber-500/10 border border-amber-500/20">
+                    <Star className="w-3 h-3 fill-amber-500" />
+                    Featured
+                  </span>
+                )}
                 {project.category && (
                   <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 uppercase font-geist">
                     {project.category}

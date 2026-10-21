@@ -44,9 +44,11 @@ export function CertificateDetailModal({
     if (!previewCert) return;
 
     const originalOverflow = document.body.style.overflow;
+    const originalDocOverflow = document.documentElement.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
     const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
 
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     if (scrollBarWidth > 0) {
       document.body.style.paddingRight = `${scrollBarWidth}px`;
@@ -61,6 +63,7 @@ export function CertificateDetailModal({
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      document.documentElement.style.overflow = originalDocOverflow;
       document.body.style.overflow = originalOverflow;
       document.body.style.paddingRight = originalPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
@@ -85,7 +88,7 @@ export function CertificateDetailModal({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain"
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 overflow-hidden pointer-events-none"
         >
           {/* Backdrop with blur - handles full viewport click to close */}
           <motion.div
@@ -93,19 +96,20 @@ export function CertificateDetailModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 dark:bg-black/75 backdrop-blur-md"
+            className="fixed inset-0 bg-black/60 dark:bg-black/75 backdrop-blur-md pointer-events-auto"
           />
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ type: "spring", damping: 26, stiffness: 320 }}
-            className="relative w-full max-w-3xl my-auto bg-[#fcfaf6] dark:bg-[#181615] rounded-3xl p-5 sm:p-8 shadow-2xl border border-stone-200 dark:border-[#2E2A27] z-10 max-h-[92vh] overflow-y-auto block"
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ type: "spring", damping: 28, stiffness: 340 }}
+            onClick={(e) => e.stopPropagation()}
+            className="pointer-events-auto relative w-full max-w-3xl max-h-[90vh] md:max-h-[85vh] flex flex-col rounded-3xl bg-[#fcfaf6] dark:bg-[#181615] border border-stone-200 dark:border-[#2E2A27] shadow-2xl overflow-hidden z-10"
           >
-            {/* Header */}
-            <div className="flex items-start justify-between pb-4 border-b border-stone-200/80 dark:border-[#2E2A27]">
+            {/* Sticky Header */}
+            <div className="flex items-start justify-between px-6 sm:px-8 py-4 sm:py-5 border-b border-stone-200/80 dark:border-[#2E2A27] bg-[#fcfaf6]/95 dark:bg-[#181615]/95 backdrop-blur-md shrink-0">
               <div className="pr-4">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider border ${
@@ -148,8 +152,10 @@ export function CertificateDetailModal({
               </button>
             </div>
 
-            {/* Credential Verification Plate */}
-            <div className="my-4 p-4 sm:p-4.5 rounded-2xl bg-stone-100/90 dark:bg-[#1d1a18] border border-stone-200/90 dark:border-[#2E2A27] flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6 sm:px-8 py-5 space-y-5 text-xs text-left min-h-0">
+              {/* Credential Verification Plate */}
+              <div className="p-4 sm:p-4.5 rounded-2xl bg-stone-100/90 dark:bg-[#1d1a18] border border-stone-200/90 dark:border-[#2E2A27] flex flex-wrap items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-xl bg-[#C29B72]/15 border border-[#C29B72]/30 flex items-center justify-center text-[#8f663c] dark:text-[#e9bf93] shrink-0">
                   <Award className="w-5 h-5" />
@@ -362,9 +368,10 @@ export function CertificateDetailModal({
                 </div>
               </div>
             )}
+            </div>
 
-            {/* Footer action buttons */}
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-stone-200/80 dark:border-[#2E2A27] mt-6 shrink-0">
+            {/* Sticky Footer Action Bar */}
+            <div className="flex flex-wrap items-center justify-end gap-3 px-6 sm:px-8 py-3.5 sm:py-4 border-t border-stone-200/80 dark:border-[#2E2A27] bg-[#fcfaf6]/95 dark:bg-[#181615]/95 backdrop-blur-md shrink-0">
               <button
                 type="button"
                 onClick={onClose}

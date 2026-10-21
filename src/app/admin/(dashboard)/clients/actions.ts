@@ -1,0 +1,254 @@
+"use server";
+
+import prisma, { withPrismaRetry } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+import { writeFile, mkdir } from "fs/promises";
+import path from "path";
+import { PartnerItem, PartnerType } from "./types";
+
+function safeRevalidate(paths: string[]) {
+  for (const p of paths) {
+    try {
+      revalidatePath(p);
+    } catch {
+      // Ignored during testing or non-request contexts
+    }
+  }
+}
+
+function parseDateInput(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const d = new Date(trimmed);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+export async function savePartnerAction(formData: FormData): Promise<{
+  success: boolean;
+  partner?: PartnerItem;
+  error?: string;
+}> {
+  const idStr = formData.get("id") as string;
+  const id = idStr ? parseInt(idStr, 10) : null;
+  const name = (formData.get("name") as string)?.trim();
+  const type = ((formData.get("type") as string)?.trim() || "CLIENT") as PartnerType;
+  const industry = (formData.get("industry") as string)?.trim() || null;
+  const websiteUrl = (formData.get("websiteUrl") as string)?.trim() || null;
+  const projectScope = (formData.get("projectScope") as string)?.trim() || null;
+  const description = (formData.get("description") as string)?.trim() || null;
+  let logoUrl = (formData.get("logoUrl") as string)?.trim() || null;
+  const orderStr = formData.get("order") as string;
+  const order = orderStr ? parseInt(orderStr, 10) : 0;
+  const isFeatured =
+    formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
+
+  const startDate = parseDateInput(formData.get("startDate") as string);
+  const endDate = parseDateInput(formData.get("endDate") as string);
+
+  // Handle uploaded logo file (SVG, PNG, WebP, JPG)
+  const logoFile = formData.get("logoFile") as File | null;
+  if (logoFile && logoFile.size > 0 && logoFile.name && (!logoUrl || logoUrl.startsWith("blob:"))) {
+    try {
+      const uploadDir = path.join(process.cwd(), "public", "uploads", "clients");
+      await mkdir(uploadDir, { recursive: true });
+      const rawExt = path.extname(logoFile.name) || ".png";
+      const ext = rawExt.toLowerCase();
+      const sanitizedBase = name
+        ? name.toLowerCase().replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-").slice(0, 20)
+        : "client";
+      const fileName = `${sanitizedBase}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}${ext}`;
+      const filePath = path.join(uploadDir, fileName);
+      const bytes = await logoFile.arrayBuffer();
+      await writeFile(filePath, Buffer.from(bytes));
+      logoUrl = `/uploads/clients/${fileName}`;
+    } catch (err: any) {
+      console.error("Partner logo upload error:", err);
+    }
+  }
+
+  if (!name) {
+    return { success: false, error: "Nama klien atau entitas wajib diisi." };
+  }
+
+  try {
+    const data = {
+      name,
+      type,
+      industry,
+      websiteUrl,
+      projectScope,
+      description,
+      logoUrl,
+      order,
+      isFeatured,
+      startDate,
+      endDate,
+    };
+
+    let partner: any;
+
+    if (id) {
+      partner = await withPrismaRetry(() =>
+        prisma.partner.update({
+          where: { id },
+          data,
+        })
+      );
+    } else {
+      partner = await withPrismaRetry(() =>
+        prisma.partner.create({
+          data,
+        })
+      );
+    }
+
+    safeRevalidate(["/admin/clients", "/about", "/"]);
+    return { success: true, partner };
+  } catch (err: any) {
+    console.error("Save partner error:", err);
+    return {
+      success: false,
+      error: err.message || "Gagal menyimpan data klien / partner.",
+    };
+  }
+}
+
+export async function deletePartnerAction(id: number): Promise<{
+  success: boolean;
+  error?: string;
+}> {
+  try {
+    await withPrismaRetry(() =>
+      prisma.partner.delete({
+        where: { id },
+      })
+    );
+    safeRevalidate(["/admin/clients", "/about", "/"]);
+    return { success: true };
+  } catch (err: any) {
+    console.error("Delete partner error:", err);
+    return {
+      success: false,
+      error: err.message || "Gagal menghapus data klien / partner.",
+    };
+  }
+}
+
+export async function togglePartnerFeaturedAction(
+  id: number,
+  isFeatured: boolean
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await withPrismaRetry(() =>
+      prisma.partner.update({
+        where: { id },
+        data: { isFeatured },
+      })
+    );
+    safeRevalidate(["/admin/clients", "/about", "/"]);
+    return { success: true };
+  } catch (err: any) {
+    console.error("Toggle featured partner error:", err);
+    return { success: false, error: "Gagal memperbarui status tayang showcase." };
+  }
+}
+
+export async function duplicatePartnerAction(id: number): Promise<{
+  success: boolean;
+  partner?: PartnerItem;
+  error?: string;
+}> {
+  try {
+    const existing = await withPrismaRetry(() =>
+      prisma.partner.findUnique({
+        where: { id },
+      })
+    );
+
+    if (!existing) {
+      return { success: false, error: "Data klien tidak ditemukan." };
+    }
+
+    const duplicated = await withPrismaRetry(() =>
+      prisma.partner.create({
+        data: {
+          name: `${existing.name} (Salinan)`,
+          type: existing.type,
+          industry: existing.industry,
+          websiteUrl: existing.websiteUrl,
+          projectScope: existing.projectScope,
+          description: existing.description,
+          logoUrl: existing.logoUrl,
+          order: existing.order + 1,
+          isFeatured: false, // Default tidak featured agar bisa ditinjau dahulu
+          startDate: existing.startDate,
+          endDate: existing.endDate,
+        },
+      })
+    );
+
+    safeRevalidate(["/admin/clients", "/about", "/"]);
+    return { success: true, partner: duplicated as unknown as PartnerItem };
+  } catch (err: any) {
+    console.error("Duplicate partner error:", err);
+    return { success: false, error: "Gagal menduplikasi data klien." };
+  }
+}
+
+export async function reorderPartnersAction(
+  items: { id: number; order: number }[]
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await withPrismaRetry(async () => {
+      for (const item of items) {
+        await prisma.partner.update({
+          where: { id: item.id },
+          data: { order: item.order },
+        });
+      }
+    });
+    safeRevalidate(["/admin/clients", "/about", "/"]);
+    return { success: true };
+  } catch (err: any) {
+    console.error("Reorder partners error:", err);
+    return { success: false, error: "Gagal mengurutkan urutan klien." };
+  }
+}
+
+export async function bulkTogglePartnerFeaturedAction(
+  ids: number[],
+  isFeatured: boolean
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await withPrismaRetry(() =>
+      prisma.partner.updateMany({
+        where: { id: { in: ids } },
+        data: { isFeatured },
+      })
+    );
+    safeRevalidate(["/admin/clients", "/about", "/"]);
+    return { success: true };
+  } catch (err: any) {
+    console.error("Bulk toggle featured error:", err);
+    return { success: false, error: "Gagal memperbarui status tayang massal." };
+  }
+}
+
+export async function bulkDeletePartnersAction(
+  ids: number[]
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await withPrismaRetry(() =>
+      prisma.partner.deleteMany({
+        where: { id: { in: ids } },
+      })
+    );
+    safeRevalidate(["/admin/clients", "/about", "/"]);
+    return { success: true };
+  } catch (err: any) {
+    console.error("Bulk delete partners error:", err);
+    return { success: false, error: "Gagal menghapus beberapa klien." };
+  }
+}
+

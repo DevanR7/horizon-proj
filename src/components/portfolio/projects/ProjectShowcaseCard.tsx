@@ -50,7 +50,7 @@ export function ProjectShowcaseCard({
           </div>
         )}
         {project.category && (
-          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-stone-900/85 backdrop-blur-md text-[10px] font-geist font-semibold text-[#e9bf93] border border-[#C29B72]/20">
+          <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-stone-900/85 backdrop-blur-md text-[10px] font-geist font-semibold text-[#e9bf93] border border-[#C29B72]/20 shadow-xs">
             {project.category}
           </div>
         )}
@@ -60,13 +60,13 @@ export function ProjectShowcaseCard({
       <div className="lg:col-span-7 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between gap-3 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-geist font-medium">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-geist font-medium">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{project.metric}</span>
             </span>
 
             {project.isFeatured && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] font-geist font-bold">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] font-geist font-bold">
                 <Star className="w-3 h-3 fill-amber-500" />
                 <span>Featured System</span>
               </span>
@@ -90,7 +90,7 @@ export function ProjectShowcaseCard({
               return (
                 <span
                   key={tIdx}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-colors ${
+                  className={`px-3 py-1 rounded-full text-xs font-mono transition-colors ${
                     isMatched
                       ? "bg-[#C29B72]/20 text-[#8f663c] dark:text-[#e9bf93] border border-[#C29B72]/50 font-semibold"
                       : "bg-stone-100 dark:bg-[#141211] border border-stone-200 dark:border-[#2E2A27] text-stone-700 dark:text-stone-300"

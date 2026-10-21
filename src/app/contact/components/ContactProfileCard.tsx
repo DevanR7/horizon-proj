@@ -70,7 +70,7 @@ export function ContactProfileCard({
 
         {/* Live Availability Pill */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           <span>{availability || t.contactPage.availabilityStatus}</span>
         </div>
       </div>

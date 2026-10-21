@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useLanguage } from "@/context/LanguageContext";
 import { PageHeaderItem } from "@/lib/page-headers-types";
+import { PublicPageHeader } from "@/components/portfolio/ui";
 
 interface CaseStudiesHeaderClientProps {
   header?: PageHeaderItem;
@@ -12,6 +12,7 @@ interface CaseStudiesHeaderClientProps {
 
 export function CaseStudiesHeaderClient({
   header,
+  totalCount,
 }: CaseStudiesHeaderClientProps) {
   const { language } = useLanguage();
   const isId = language === "id";
@@ -29,21 +30,18 @@ export function CaseStudiesHeaderClient({
   const activeDesc = isId ? (header?.subheadingId || header?.subheading || defaultDesc) : (header?.subheading || defaultDesc);
 
   return (
-    <ScrollReveal direction="up" distance={20} delay={0}>
-      <div className="mb-8 sm:mb-10">
-        <span className="font-geist font-semibold text-xs text-[#8f663c] dark:text-[#e9bf93] uppercase tracking-widest block mb-3">
-          {activeTag}
-        </span>
-        <div className="max-w-3xl">
-          <h1 className="font-geist text-3xl sm:text-4xl lg:text-5xl 2xl:text-6xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] leading-[1.12] mb-4">
-            {activeHeading}
-          </h1>
-          <p className="text-sm sm:text-base lg:text-lg text-[#57534E] dark:text-[#D6D3D1] font-light leading-relaxed">
-            {activeDesc}
-          </p>
-        </div>
-      </div>
-    </ScrollReveal>
+    <PublicPageHeader
+      tag={activeTag}
+      title={activeHeading}
+      description={activeDesc}
+      metadata={
+        typeof totalCount === "number" && totalCount > 0 ? (
+          <span className="uppercase tracking-wider">
+            {isId ? `${totalCount} Proyek Terkurasi` : `${totalCount} Curated Works`}
+          </span>
+        ) : undefined
+      }
+    />
   );
 }
 

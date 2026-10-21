@@ -1,13 +1,16 @@
 "use client";
 
-import React from "react";
-import { User, FileText, BookOpen, Quote, ArrowRight } from "lucide-react";
+import React, { useState } from "react";
+import { User, FileText, BookOpen, Quote, ArrowRight, Sparkles } from "lucide-react";
 import { Button, Input, Textarea } from "@/components/ui";
 import { ProfileAvatarUpload } from "./ProfileAvatarUpload";
 import { ProfileTitlesManager } from "./ProfileTitlesManager";
 import { ProfileData } from "../types";
 import { useProfileAvatarUpload } from "../hooks/useProfileAvatarUpload";
 import { useLanguage } from "@/context/LanguageContext";
+import { useSmartTranslate } from "@/app/admin/(dashboard)/pillars-process/hooks/useSmartTranslate";
+import { FieldTranslateButton } from "@/app/admin/(dashboard)/pillars-process/components/FieldTranslateButton";
+import { InlineAITranslateAssist } from "@/components/admin";
 
 interface ProfileIdentityTabProps {
   avatarUpload: ReturnType<typeof useProfileAvatarUpload>;
@@ -47,6 +50,17 @@ export function ProfileIdentityTab({
   const { t } = useLanguage();
   const pDict = t.admin.profile;
 
+  // Local state for translating fields
+  const [heroDesc, setHeroDesc] = useState(profile?.heroDesc || "");
+  const [ethosEn, setEthosEn] = useState(profile?.ethosQuote || "");
+  const [ethosId, setEthosId] = useState(profile?.ethosQuoteId || "");
+
+  const {
+    activeTranslatingField,
+    translateSingleField,
+    debouncedTranslateField,
+  } = useSmartTranslate();
+
   const {
     avatarUrl,
     previewAvatar,
@@ -62,7 +76,7 @@ export function ProfileIdentityTab({
   } = avatarUpload;
 
   return (
-    <div className="flex flex-col gap-6 animate-in fade-in-50 duration-200">
+    <div className="flex flex-col gap-6 animate-in fade-in-50 duration-200 font-sans">
       {/* 1. Foto Profil (Avatar / Hero Cutout Upload Section) */}
       <ProfileAvatarUpload
         avatarUrl={avatarUrl}
@@ -104,19 +118,29 @@ export function ProfileIdentityTab({
         setPreviewTitle={setPreviewTitle}
       />
 
-      {/* 4. Hero Elevator Pitch */}
+      {/* 4. Hero Elevator Pitch with AI Assistant */}
       <div>
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+            {pDict.labelHeroElevator}
+          </label>
+          <InlineAITranslateAssist
+            value={heroDesc}
+            onApply={setHeroDesc}
+            fieldType="subheading"
+          />
+        </div>
         <Input
-          label={pDict.labelHeroElevator}
           name="heroDesc"
           leftIcon={<FileText className="w-4 h-4 text-zinc-500" />}
-          defaultValue={profile?.heroDesc || ""}
+          value={heroDesc}
+          onChange={(e) => setHeroDesc(e.target.value)}
           placeholder={pDict.placeholderHeroElevator}
           helperText={pDict.helperHeroElevator}
         />
       </div>
 
-      {/* 5. Architectural Ethos Quote Section */}
+      {/* 5. Architectural Ethos Quote Section (Bilingual Real-Time Sync) */}
       <div className="p-5 sm:p-6 rounded-2xl bg-zinc-50 dark:bg-[#0e0e11] border border-zinc-200/90 dark:border-[#27272a] flex flex-col gap-4.5 font-sans">
         <div className="flex items-center justify-between pb-3 border-b border-zinc-200/80 dark:border-[#27272a]/60">
           <div className="flex items-center gap-2">
@@ -125,34 +149,82 @@ export function ProfileIdentityTab({
               {pDict.ethosSectionTitle}
             </span>
           </div>
-          <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] font-semibold border border-[#800020]/20">
-            {pDict.ethosBadge}
+          <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] font-semibold border border-[#800020]/20 flex items-center gap-1">
+            <Sparkles className="w-3 h-3" />
+            <span>{pDict.ethosBadge}</span>
           </span>
         </div>
 
-        <Textarea
-          label={pDict.labelEthosEn}
-          name="ethosQuote"
-          rows={3}
-          defaultValue={profile?.ethosQuote || ""}
-          placeholder="Focus is on blending *structured systems analysis*, *intuitive creative design*, and _data-driven growth strategy_ to build resilient, high-impact digital products."
-          helperText={pDict.helperEthosEn}
-        />
+        {/* English Ethos */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              {pDict.labelEthosEn}
+            </label>
+            <FieldTranslateButton
+              sourceLang="en"
+              isLoading={activeTranslatingField === "ethosEn"}
+              onClick={() =>
+                translateSingleField("ethosEn", ethosEn, "en", setEthosId, "quote")
+              }
+            />
+          </div>
+          <Textarea
+            name="ethosQuote"
+            rows={3}
+            value={ethosEn}
+            onChange={(e) => {
+              const val = e.target.value;
+              setEthosEn(val);
+              debouncedTranslateField("ethosEn", val, "en", setEthosId, "quote");
+            }}
+            placeholder="Focus is on blending *structured systems analysis*, *intuitive creative design*, and _data-driven growth strategy_ to build resilient, high-impact digital products."
+            helperText={pDict.helperEthosEn}
+          />
+        </div>
 
-        <Textarea
-          label={pDict.labelEthosId}
-          name="ethosQuoteId"
-          rows={3}
-          defaultValue={profile?.ethosQuoteId || ""}
-          placeholder="Fokus utama adalah memadukan *analisis sistem terstruktur*, *desain antarmuka intuitif*, dan _strategi pertumbuhan berbasis data_ untuk menciptakan produk yang kokoh dan berdampak nyata."
-          helperText={pDict.helperEthosId}
-        />
+        {/* Indonesian Ethos */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              {pDict.labelEthosId}
+            </label>
+            <FieldTranslateButton
+              sourceLang="id"
+              isLoading={activeTranslatingField === "ethosId"}
+              onClick={() =>
+                translateSingleField("ethosId", ethosId, "id", setEthosEn, "quote")
+              }
+            />
+          </div>
+          <Textarea
+            name="ethosQuoteId"
+            rows={3}
+            value={ethosId}
+            onChange={(e) => {
+              const val = e.target.value;
+              setEthosId(val);
+              debouncedTranslateField("ethosId", val, "id", setEthosEn, "quote");
+            }}
+            placeholder="Fokus utama adalah memadukan *analisis sistem terstruktur*, *desain antarmuka intuitif*, dan _strategi pertumbuhan berbasis data_ untuk menciptakan produk yang kokoh dan berdampak nyata."
+            helperText={pDict.helperEthosId}
+          />
+        </div>
       </div>
 
-      {/* 6. Bio */}
+      {/* 6. Bio with Inline AI Translation Assist */}
       <div>
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
+            {pDict.labelFullBio} <span className="text-rose-500">*</span>
+          </label>
+          <InlineAITranslateAssist
+            value={previewBio}
+            onApply={setPreviewBio}
+            fieldType="description"
+          />
+        </div>
         <Textarea
-          label={pDict.labelFullBio}
           name="bio"
           leftIcon={<BookOpen className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
           required
@@ -179,3 +251,5 @@ export function ProfileIdentityTab({
     </div>
   );
 }
+
+export default ProfileIdentityTab;

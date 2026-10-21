@@ -1,19 +1,19 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useMemo } from "react";
 import { motion } from "motion/react";
-import {
-  Search,
-  X,
-  LayoutGrid,
-  Rows3,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { LayoutGrid, Rows3, X, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
+import {
+  PublicSearchBar,
+  PublicSegmentedControl,
+  PublicPillFilter,
+  PillFilterItem,
+} from "@/components/portfolio/ui";
 
 export interface ProjectsFilterToolbarProps {
   projectsCount: number;
+  filteredCount?: number;
   allCategories: string[];
   activeCategoryTab: string;
   setActiveCategoryTab: (tab: string) => void;
@@ -29,6 +29,7 @@ export interface ProjectsFilterToolbarProps {
 
 export function ProjectsFilterToolbar({
   projectsCount,
+  filteredCount,
   allCategories,
   activeCategoryTab,
   setActiveCategoryTab,
@@ -41,122 +42,93 @@ export function ProjectsFilterToolbar({
   selectedTech,
   setSelectedTech,
 }: ProjectsFilterToolbarProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isId = language === "id";
 
-  // Horizontal Tech Scroll State & Ref
-  const techScrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollTechLeft, setCanScrollTechLeft] = useState(false);
-  const [canScrollTechRight, setCanScrollTechRight] = useState(false);
-  const [isTechDragging, setIsTechDragging] = useState(false);
-  const [techStartX, setTechStartX] = useState(0);
-  const [techScrollStart, setTechScrollStart] = useState(0);
+  const hasActiveFilters = Boolean(
+    activeCategoryTab !== "ALL" || selectedTech || searchQuery.trim()
+  );
 
-  // Horizontal Category Scroll Ref
-  const catScrollRef = useRef<HTMLDivElement>(null);
-
-  const checkTechScroll = () => {
-    const el = techScrollRef.current;
-    if (el) {
-      const { scrollLeft, scrollWidth, clientWidth } = el;
-      setCanScrollTechLeft(scrollLeft > 4);
-      setCanScrollTechRight(scrollLeft < scrollWidth - clientWidth - 4);
-    }
-  };
-
-  useEffect(() => {
-    checkTechScroll();
-    const handleResize = () => checkTechScroll();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+  // Convert tech stacks to PillFilterItem format
+  const techFilterItems: PillFilterItem[] = useMemo(() => {
+    return allTechStacks.map((tech) => ({
+      id: tech,
+      label: tech,
+    }));
   }, [allTechStacks]);
 
-  const handleScrollTech = (offset: number) => {
-    if (techScrollRef.current) {
-      techScrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
-      setTimeout(checkTechScroll, 250);
-    }
-  };
+  const viewModeOptions = [
+    {
+      id: "grid" as const,
+      icon: LayoutGrid,
+      tooltip: isId ? "Tampilan Kisi (Grid)" : "Grid View",
+    },
+    {
+      id: "showcase" as const,
+      icon: Rows3,
+      tooltip: isId ? "Tampilan Pameran (Showcase)" : "Showcase View",
+    },
+  ];
 
-  const handleTechWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (e.deltaY !== 0 && techScrollRef.current) {
-      techScrollRef.current.scrollLeft += e.deltaY;
-      checkTechScroll();
-    }
-  };
-
-  const handleTechMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!techScrollRef.current) return;
-    setIsTechDragging(true);
-    setTechStartX(e.pageX - techScrollRef.current.offsetLeft);
-    setTechScrollStart(techScrollRef.current.scrollLeft);
-  };
-
-  const handleTechMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isTechDragging || !techScrollRef.current) return;
-    e.preventDefault();
-    const x = e.pageX - techScrollRef.current.offsetLeft;
-    const walk = (x - techStartX) * 1.5;
-    techScrollRef.current.scrollLeft = techScrollStart - walk;
-    checkTechScroll();
-  };
-
-  const handleTechMouseUp = () => {
-    setIsTechDragging(false);
-  };
-
-  const handleCatWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (e.deltaY !== 0 && catScrollRef.current) {
-      catScrollRef.current.scrollLeft += e.deltaY;
-    }
+  const handleResetAll = () => {
+    setActiveCategoryTab("ALL");
+    setSelectedTech(null);
+    setSearchQuery("");
   };
 
   return (
-    <div className="space-y-4 mb-8 sm:mb-12">
-      {/* Row A: Category Filter Tabs (Underline Switcher) & View Mode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200/80 dark:border-white/[0.08]">
-        {/* Main Category Underline Tabs (Dynamic from Database Projects) */}
-        <div
-          ref={catScrollRef}
-          onWheel={handleCatWheel}
-          className="flex items-center gap-2 sm:gap-6 overflow-x-auto max-w-full scrollbar-none -mb-px"
-        >
+    <div className="space-y-4 mb-8 sm:mb-10">
+      {/* 
+        LEVEL 1: CATEGORIES & CONTROLS CLUSTER
+        Clean split layout:
+        - Left: Category switcher tabs with smooth underline
+        - Right: Pill search bar + Pill view switcher (non-boxy)
+      */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-stone-200/80 dark:border-[#2E2A27]">
+        {/* Category Tabs Strip */}
+        <div className="flex items-center gap-1 sm:gap-3 overflow-x-auto scrollbar-none py-1">
+          {/* All Category Tab */}
           <button
             type="button"
             onClick={() => setActiveCategoryTab("ALL")}
-            className={`relative pb-3 pt-1 px-1 sm:px-2 text-xs sm:text-sm font-geist transition-colors shrink-0 cursor-pointer ${
+            className={`relative pb-2.5 pt-1 px-2.5 sm:px-3 text-xs sm:text-sm font-geist transition-colors shrink-0 cursor-pointer ${
               activeCategoryTab === "ALL"
                 ? "text-[#1e1b19] dark:text-[#F5F2EB] font-semibold"
                 : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 font-medium"
             }`}
           >
-            <span><Trans>{t.casesPage.tabAll}</Trans></span>
+            <span>
+              <Trans>{t.casesPage.tabAll}</Trans>
+            </span>
             <span
               className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none transition-colors ${
                 activeCategoryTab === "ALL"
                   ? "bg-[#C29B72]/15 text-[#8f663c] dark:bg-[#C29B72]/20 dark:text-[#e9bf93] font-semibold"
-                  : "bg-stone-100 dark:bg-[#141211] text-stone-500 dark:text-stone-400"
+                  : "bg-stone-100 dark:bg-[#1C1917] text-stone-500 dark:text-stone-400"
               }`}
             >
               {projectsCount}
             </span>
             {activeCategoryTab === "ALL" && (
               <motion.div
-                layoutId="public-works-tab-underline"
+                layoutId="projects-category-underline"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#C29B72] dark:bg-[#e9bf93] rounded-full shadow-[0_0_12px_rgba(194,155,114,0.5)] z-10"
+                className="absolute bottom-0 left-1 right-1 h-[2.5px] bg-[#C29B72] dark:bg-[#e9bf93] rounded-full shadow-[0_0_10px_rgba(194,155,114,0.4)]"
               />
             )}
           </button>
 
+          {/* Dynamic Category Tabs */}
           {allCategories.map((cat) => {
             const isSelected = activeCategoryTab.toLowerCase() === cat.toLowerCase();
             const count = getCategoryCount(cat);
+
             return (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategoryTab(isSelected ? "ALL" : cat)}
-                className={`relative pb-3 pt-1 px-1 sm:px-2 text-xs sm:text-sm font-geist transition-colors shrink-0 cursor-pointer ${
+                className={`relative pb-2.5 pt-1 px-2.5 sm:px-3 text-xs sm:text-sm font-geist transition-colors shrink-0 cursor-pointer ${
                   isSelected
                     ? "text-[#1e1b19] dark:text-[#F5F2EB] font-semibold"
                     : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 font-medium"
@@ -167,16 +139,16 @@ export function ProjectsFilterToolbar({
                   className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none transition-colors ${
                     isSelected
                       ? "bg-[#C29B72]/15 text-[#8f663c] dark:bg-[#C29B72]/20 dark:text-[#e9bf93] font-semibold"
-                      : "bg-stone-100 dark:bg-[#141211] text-stone-500 dark:text-stone-400"
+                      : "bg-stone-100 dark:bg-[#1C1917] text-stone-500 dark:text-stone-400"
                   }`}
                 >
                   {count}
                 </span>
                 {isSelected && (
                   <motion.div
-                    layoutId="public-works-tab-underline"
+                    layoutId="projects-category-underline"
                     transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                    className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#C29B72] dark:bg-[#e9bf93] rounded-full shadow-[0_0_12px_rgba(194,155,114,0.5)] z-10"
+                    className="absolute bottom-0 left-1 right-1 h-[2.5px] bg-[#C29B72] dark:bg-[#e9bf93] rounded-full shadow-[0_0_10px_rgba(194,155,114,0.4)]"
                   />
                 )}
               </button>
@@ -184,135 +156,121 @@ export function ProjectsFilterToolbar({
           })}
         </div>
 
-        {/* Search & Layout View Mode Switcher */}
-        <div className="flex items-center gap-2.5 pb-2.5 shrink-0">
-          {/* Search Input */}
-          <div className="relative flex-1 sm:w-60">
-            <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
+        {/* Professional Controls Cluster: Search & Segmented Switcher */}
+        <div className="flex items-center gap-2.5 shrink-0 w-full lg:w-auto">
+          {/* Pill-shaped, Non-boxy Search Bar */}
+          <div className="flex-1 lg:w-64 xl:w-72">
+            <PublicSearchBar
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={setSearchQuery}
               placeholder={t.casesPage.searchPlaceholder}
-              className="w-full pl-9 pr-8 py-1.5 rounded-xl bg-white/80 dark:bg-[#1C1917]/75 border border-stone-200/80 dark:border-[#2E2A27] text-xs text-stone-800 dark:text-stone-200 placeholder:text-stone-400 focus:outline-hidden focus:border-[#C29B72] focus:ring-2 focus:ring-[#C29B72]/20 transition-all"
             />
+          </div>
+
+          {/* Pill View Mode Switcher */}
+          <PublicSegmentedControl
+            options={viewModeOptions}
+            value={viewMode}
+            onChange={(m) => setViewMode(m as "grid" | "showcase")}
+            layoutId="projects-view-mode-pill"
+          />
+        </div>
+      </div>
+
+      {/* 
+        LEVEL 2: TECH STACK PILL STRIP
+        Smooth rounded-full pills, no boxy rectangular buttons
+      */}
+      {allTechStacks.length > 0 && (
+        <div className="flex items-center gap-3 w-full pt-1">
+          <div className="flex items-center gap-1.5 text-stone-400 dark:text-stone-500 shrink-0 select-none">
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span className="text-[11px] font-geist font-medium uppercase tracking-wider hidden sm:inline">
+              {isId ? "Teknologi:" : "Stack:"}
+            </span>
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <PublicPillFilter
+              items={techFilterItems}
+              selectedId={selectedTech}
+              onSelect={setSelectedTech}
+              allLabel={isId ? "Semua Teknologi" : "All Stack"}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* 
+        LEVEL 3: ACTIVE FILTERS FEEDBACK & RESET
+        Displays clean status feedback when filters are engaged
+      */}
+      {hasActiveFilters && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl bg-[#C29B72]/5 dark:bg-[#C29B72]/10 border border-[#C29B72]/15 text-xs text-stone-600 dark:text-stone-300">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400">
+              {typeof filteredCount === "number" ? (
+                isId ? (
+                  `Menampilkan ${filteredCount} dari ${projectsCount} proyek`
+                ) : (
+                  `Showing ${filteredCount} of ${projectsCount} projects`
+                )
+              ) : (
+                isId ? "Filter aktif:" : "Active filters:"
+              )}
+            </span>
+
+            {activeCategoryTab !== "ALL" && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1C1917] border border-stone-200/80 dark:border-stone-800 text-[11px] font-medium text-stone-800 dark:text-stone-200">
+                <span>{activeCategoryTab}</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveCategoryTab("ALL")}
+                  className="hover:text-red-500 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+
+            {selectedTech && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1C1917] border border-stone-200/80 dark:border-stone-800 text-[11px] font-mono text-[#8f663c] dark:text-[#e9bf93]">
+                <span>{selectedTech}</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTech(null)}
+                  className="hover:text-red-500 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+
             {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1C1917] border border-stone-200/80 dark:border-stone-800 text-[11px] font-medium text-stone-800 dark:text-stone-200">
+                <span>&ldquo;{searchQuery}&rdquo;</span>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="hover:text-red-500 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
             )}
           </div>
 
-          {/* View Mode Toggle */}
-          <div className="flex items-center gap-1 p-0.5 rounded-lg bg-stone-100/90 dark:bg-[#1C1917] border border-stone-200/80 dark:border-[#2E2A27]">
-            <button
-              type="button"
-              onClick={() => setViewMode("grid")}
-              aria-label="Grid View"
-              className={`p-1.5 rounded-md transition-all ${
-                viewMode === "grid"
-                  ? "bg-white dark:bg-[#292524] text-[#8f663c] dark:text-[#e9bf93] shadow-xs"
-                  : "text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("showcase")}
-              aria-label="Panoramic Showcase View"
-              className={`p-1.5 rounded-md transition-all ${
-                viewMode === "showcase"
-                  ? "bg-white dark:bg-[#292524] text-[#8f663c] dark:text-[#e9bf93] shadow-xs"
-                  : "text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
-              }`}
-            >
-              <Rows3 className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleResetAll}
+            className="text-[11px] font-geist font-semibold text-[#8f663c] dark:text-[#e9bf93] hover:underline cursor-pointer ml-auto"
+          >
+            {isId ? "Reset semua filter" : "Clear all filters"}
+          </button>
         </div>
-      </div>
-
-      {/* Row B: Tech Stack Chips Filter with Left/Right Scroll Controls & Mousewheel/Drag */}
-      <div className="relative flex items-center gap-2.5 w-full">
-        {/* Label */}
-        <span className="text-[11px] font-geist font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 shrink-0 select-none">
-          Tech:
-        </span>
-
-        {/* Left Scroll Arrow */}
-        {canScrollTechLeft && (
-          <button
-            type="button"
-            onClick={() => handleScrollTech(-180)}
-            aria-label="Scroll tech left"
-            className="p-1 rounded-md bg-white dark:bg-[#1C1917] border border-stone-200 dark:border-[#2E2A27] text-stone-600 dark:text-stone-300 shadow-xs hover:border-[#C29B72]/50 hover:text-[#C29B72] transition-all shrink-0 cursor-pointer z-10"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-        )}
-
-        {/* Scrollable Chips Track */}
-        <div
-          ref={techScrollRef}
-          onScroll={checkTechScroll}
-          onWheel={handleTechWheel}
-          onMouseDown={handleTechMouseDown}
-          onMouseMove={handleTechMouseMove}
-          onMouseUp={handleTechMouseUp}
-          onMouseLeave={handleTechMouseUp}
-          className={`flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 text-xs select-none scroll-smooth scrollbar-thin scrollbar-thumb-stone-300 dark:scrollbar-thumb-stone-700/60 scrollbar-track-transparent ${
-            isTechDragging ? "cursor-grabbing" : "cursor-grab"
-          }`}
-          style={{ WebkitOverflowScrolling: "touch" }}
-        >
-          <button
-            type="button"
-            onClick={() => setSelectedTech(null)}
-            className={`px-3 py-1 rounded-md text-[11px] font-geist font-medium transition-all shrink-0 cursor-pointer ${
-              selectedTech === null
-                ? "bg-[#C29B72] text-[#141211] font-semibold shadow-xs"
-                : "bg-white/80 dark:bg-[#1C1917]/75 text-stone-600 dark:text-stone-400 border border-stone-200/70 dark:border-[#2E2A27] hover:border-[#C29B72]/40 hover:text-stone-900 dark:hover:text-[#F5F2EB]"
-            }`}
-          >
-            <Trans>{t.casesPage.allTechs}</Trans>
-          </button>
-
-          {allTechStacks.map((tech) => {
-            const isSelected = selectedTech?.toLowerCase() === tech.toLowerCase();
-            return (
-              <button
-                key={tech}
-                type="button"
-                onClick={() => setSelectedTech(isSelected ? null : tech)}
-                className={`px-3 py-1 rounded-md text-[11px] font-mono tracking-wide transition-all shrink-0 cursor-pointer ${
-                  isSelected
-                    ? "bg-[#C29B72] text-[#141211] font-semibold shadow-xs"
-                    : "bg-white/80 dark:bg-[#1C1917]/75 text-stone-600 dark:text-stone-400 border border-stone-200/70 dark:border-[#2E2A27] hover:border-[#C29B72]/40 hover:text-stone-900 dark:hover:text-[#F5F2EB]"
-                }`}
-              >
-                {tech}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Right Scroll Arrow */}
-        {canScrollTechRight && (
-          <button
-            type="button"
-            onClick={() => handleScrollTech(180)}
-            aria-label="Scroll tech right"
-            className="p-1 rounded-md bg-white dark:bg-[#1C1917] border border-stone-200 dark:border-[#2E2A27] text-stone-600 dark:text-stone-300 shadow-xs hover:border-[#C29B72]/50 hover:text-[#C29B72] transition-all shrink-0 cursor-pointer z-10"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
 }
+
+export default ProjectsFilterToolbar;

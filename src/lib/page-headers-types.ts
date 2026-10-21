@@ -13,29 +13,29 @@ export interface PageHeaderItem {
 export const DEFAULT_PAGE_HEADERS: Record<string, PageHeaderItem> = {
   about: {
     pageKey: "about",
-    tag: "Ethos & Capabilities",
-    tagId: "Pilar & Kapabilitas",
+    tag: "Personal Profile",
+    tagId: "Profil Pribadi",
     heading: "Bridging systems analysis, modern technology, and business growth strategy.",
     headingId: "Menjembatani analisis sistem, teknologi modern, dan strategi pertumbuhan bisnis.",
     subheading:
       "Multidisciplinary professional specializing in systems analysis, modern web engineering, and digital growth strategy. Experienced in transforming operational complexity into streamlined workflows while designing creative campaigns that drive measurable impact.",
     subheadingId:
       "Profesional multidisiplin yang berspesialisasi dalam analisis sistem, rekayasa web modern, dan strategi pertumbuhan digital. Berpengalaman mengubah kompleksitas operasional menjadi alur kerja yang terstruktur dan berdampak nyata.",
-    badge: "Architectural Ethos",
-    badgeId: "Etos Arsitektur",
+    badge: "Personal Profile",
+    badgeId: "Profil Pribadi",
   },
   process: {
     pageKey: "process",
-    tag: "Engineering Lifecycle & Execution Methodology",
-    tagId: "Metodologi & Alur Eksekusi Rekayasa Sistem",
-    heading: "Architectural discipline from systems scoping to production handover.",
-    headingId: "Disiplin arsitektural dari tahap riset kebutuhan hingga serah terima produksi.",
+    tag: "Process & Methodology",
+    tagId: "Alur Kerja & Metodologi",
+    heading: "How I think, architect, and deliver digital systems.",
+    headingId: "Bagaimana saya merancang, membangun, dan merilis sistem.",
     subheading:
-      "A structured, milestone-driven framework bridging systems analysis, creative media production, and data-backed growth marketing.",
+      "A disciplined, transparent approach to turning complex requirements into clean, performant, and maintainable software.",
     subheadingId:
-      "Kerangka kerja terstruktur berbasis pencapaian terukur yang menghubungkan analisis sistem, produksi materi kreatif, dan pemasaran berbasis data.",
-    badge: "4-Stage Iterative Framework",
-    badgeId: "Alur Kerja 4 Tahap",
+      "Pendekatan terstruktur dan transparan untuk mengubah kebutuhan kompleks menjadi sistem yang bersih, andal, dan mudah dikelola.",
+    badge: null,
+    badgeId: null,
   },
   projects: {
     pageKey: "projects",

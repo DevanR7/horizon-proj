@@ -37,6 +37,9 @@ import { stepIconOptions, renderPillarOrStepIcon } from "./iconMap";
 import { STEP_PRESETS, parsePracticesData } from "./presets";
 import { PracticesWorkflowEditor } from "./PracticesWorkflowEditor";
 import { ProcessStepPreviewCard } from "./ProcessStepPreviewCard";
+import { SmartTranslateToolbar } from "./SmartTranslateToolbar";
+import { FieldTranslateButton } from "./FieldTranslateButton";
+import { useSmartTranslate } from "../hooks/useSmartTranslate";
 import { saveProcessStepAction } from "../actions";
 
 interface ProcessStepFormProps {
@@ -107,6 +110,91 @@ export function ProcessStepForm({
   const [milestone, setMilestone] = useState(initialPractices.milestone);
   const [milestoneId, setMilestoneId] = useState(initialPractices.milestoneId);
   const [isRawJsonMode, setIsRawJsonMode] = useState(false);
+
+  // Smart Real-time Translation Hook
+  const {
+    autoTranslate,
+    setAutoTranslate,
+    isTranslating,
+    activeTranslatingField,
+    lastSyncedAt,
+    sourceEngine,
+    translateSingleField,
+    debouncedTranslateField,
+    translateAllFields,
+  } = useSmartTranslate();
+
+  const handleTranslateAllToId = () => {
+    translateAllFields(
+      [
+        { key: "phase", text: phase, fieldType: "phase" },
+        { key: "title", text: title, fieldType: "title" },
+        { key: "description", text: description, fieldType: "description" },
+        { key: "deliverable", text: deliverable, fieldType: "deliverable" },
+        { key: "tags", text: tags, fieldType: "tags" },
+        { key: "practiceCategory", text: practiceCategory, fieldType: "category" },
+        { key: "practicesText", text: practicesText, fieldType: "practices" },
+        { key: "milestone", text: milestone, fieldType: "milestone" },
+      ],
+      "en",
+      (map) => {
+        if (map.phase) setPhaseId(map.phase);
+        if (map.title) setTitleId(map.title);
+        if (map.description) setDescriptionId(map.description);
+        if (map.deliverable) setDeliverableId(map.deliverable);
+        if (map.tags) setTagsId(map.tags);
+        if (map.practiceCategory) setPracticeCategoryId(map.practiceCategory);
+        if (map.practicesText) setPracticesTextId(map.practicesText);
+        if (map.milestone) setMilestoneId(map.milestone);
+      }
+    );
+  };
+
+  const handleTranslateAllToEn = () => {
+    translateAllFields(
+      [
+        { key: "phase", text: phaseId, fieldType: "phase" },
+        { key: "title", text: titleId, fieldType: "title" },
+        { key: "description", text: descriptionId, fieldType: "description" },
+        { key: "deliverable", text: deliverableId, fieldType: "deliverable" },
+        { key: "tags", text: tagsId, fieldType: "tags" },
+        { key: "practiceCategory", text: practiceCategoryId, fieldType: "category" },
+        { key: "practicesText", text: practicesTextId, fieldType: "practices" },
+        { key: "milestone", text: milestoneId, fieldType: "milestone" },
+      ],
+      "id",
+      (map) => {
+        if (map.phase) setPhase(map.phase);
+        if (map.title) setTitle(map.title);
+        if (map.description) setDescription(map.description);
+        if (map.deliverable) setDeliverable(map.deliverable);
+        if (map.tags) setTags(map.tags);
+        if (map.practiceCategory) setPracticeCategory(map.practiceCategory);
+        if (map.practicesText) setPracticesText(map.practicesText);
+        if (map.milestone) setMilestone(map.milestone);
+      }
+    );
+  };
+
+  const hasEnContent = Boolean(
+    phase.trim() ||
+      title.trim() ||
+      (description.trim() && description !== "<p></p>") ||
+      deliverable.trim() ||
+      tags.trim() ||
+      practiceCategory.trim() ||
+      practicesText.trim()
+  );
+
+  const hasIdContent = Boolean(
+    phaseId.trim() ||
+      titleId.trim() ||
+      (descriptionId.trim() && descriptionId !== "<p></p>") ||
+      deliverableId.trim() ||
+      tagsId.trim() ||
+      practiceCategoryId.trim() ||
+      practicesTextId.trim()
+  );
 
   const [hasChanges, setHasChanges] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -461,6 +549,20 @@ export function ProcessStepForm({
             </div>
           </ExpandableCard>
 
+          {/* Smart AI Translation Control Toolbar */}
+          <SmartTranslateToolbar
+            autoTranslate={autoTranslate}
+            onAutoTranslateChange={setAutoTranslate}
+            isTranslating={isTranslating}
+            activeTranslatingField={activeTranslatingField}
+            lastSyncedAt={lastSyncedAt}
+            sourceEngine={sourceEngine}
+            onTranslateAllToId={handleTranslateAllToId}
+            onTranslateAllToEn={handleTranslateAllToEn}
+            hasEnContent={hasEnContent}
+            hasIdContent={hasIdContent}
+          />
+
           {/* Card 2: Phase & Title (Bilingual) */}
           <ExpandableCard
             title={sDict.cardPhaseTitleTitle}
@@ -490,30 +592,50 @@ export function ProcessStepForm({
               {langTab === "en" ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {sDict.labelPhaseEn} <span className="text-rose-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        {sDict.labelPhaseEn} <span className="text-rose-500">*</span>
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="en"
+                        isLoading={activeTranslatingField === "phase"}
+                        onClick={() =>
+                          translateSingleField("phase", phase, "en", setPhaseId, "phase")
+                        }
+                      />
+                    </div>
                     <Input
                       value={phase}
                       onChange={(e) => {
-                        setPhase(e.target.value);
-                        if (errors.phase)
-                          setErrors((prev) => ({ ...prev, phase: "" }));
+                        const val = e.target.value;
+                        setPhase(val);
+                        if (errors.phase) setErrors((prev) => ({ ...prev, phase: "" }));
+                        debouncedTranslateField("phase", val, "en", setPhaseId, "phase");
                       }}
                       placeholder={sDict.placeholderPhaseEn}
                       error={errors.phase}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {sDict.labelStepTitleEn} <span className="text-rose-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        {sDict.labelStepTitleEn} <span className="text-rose-500">*</span>
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="en"
+                        isLoading={activeTranslatingField === "title"}
+                        onClick={() =>
+                          translateSingleField("title", title, "en", setTitleId, "title")
+                        }
+                      />
+                    </div>
                     <Input
                       value={title}
                       onChange={(e) => {
-                        setTitle(e.target.value);
-                        if (errors.title)
-                          setErrors((prev) => ({ ...prev, title: "" }));
+                        const val = e.target.value;
+                        setTitle(val);
+                        if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
+                        debouncedTranslateField("title", val, "en", setTitleId, "title");
                       }}
                       placeholder={sDict.placeholderStepTitleEn}
                       error={errors.title}
@@ -523,22 +645,48 @@ export function ProcessStepForm({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {sDict.labelPhaseId}
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        {sDict.labelPhaseId}
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="id"
+                        isLoading={activeTranslatingField === "phase"}
+                        onClick={() =>
+                          translateSingleField("phase", phaseId, "id", setPhase, "phase")
+                        }
+                      />
+                    </div>
                     <Input
                       value={phaseId}
-                      onChange={(e) => setPhaseId(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setPhaseId(val);
+                        debouncedTranslateField("phase", val, "id", setPhase, "phase");
+                      }}
                       placeholder={sDict.placeholderPhaseId}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {sDict.labelStepTitleId}
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        {sDict.labelStepTitleId}
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="id"
+                        isLoading={activeTranslatingField === "title"}
+                        onClick={() =>
+                          translateSingleField("title", titleId, "id", setTitle, "title")
+                        }
+                      />
+                    </div>
                     <Input
                       value={titleId}
-                      onChange={(e) => setTitleId(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTitleId(val);
+                        debouncedTranslateField("title", val, "id", setTitle, "title");
+                      }}
                       placeholder={sDict.placeholderStepTitleId}
                     />
                   </div>
@@ -555,9 +703,34 @@ export function ProcessStepForm({
           >
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-500">
-                  {langTab === "en" ? sDict.labelStepDescEn : sDict.labelStepDescId}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-zinc-500">
+                    {langTab === "en" ? sDict.labelStepDescEn : sDict.labelStepDescId}
+                  </span>
+                  <FieldTranslateButton
+                    sourceLang={langTab}
+                    isLoading={activeTranslatingField === "description"}
+                    onClick={() => {
+                      if (langTab === "en") {
+                        translateSingleField(
+                          "description",
+                          description,
+                          "en",
+                          setDescriptionId,
+                          "description"
+                        );
+                      } else {
+                        translateSingleField(
+                          "description",
+                          descriptionId,
+                          "id",
+                          setDescription,
+                          "description"
+                        );
+                      }
+                    }}
+                  />
+                </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -592,6 +765,14 @@ export function ProcessStepForm({
                       setDescription(val);
                       if (errors.description)
                         setErrors((prev) => ({ ...prev, description: "" }));
+                      debouncedTranslateField(
+                        "description",
+                        val,
+                        "en",
+                        setDescriptionId,
+                        "description",
+                        1000
+                      );
                     }}
                     placeholder={sDict.placeholderStepDescEn}
                     minHeight={170}
@@ -607,7 +788,17 @@ export function ProcessStepForm({
                 <div>
                   <RichTextEditor
                     value={descriptionId}
-                    onChange={setDescriptionId}
+                    onChange={(val) => {
+                      setDescriptionId(val);
+                      debouncedTranslateField(
+                        "description",
+                        val,
+                        "id",
+                        setDescription,
+                        "description",
+                        1000
+                      );
+                    }}
                     placeholder={sDict.placeholderStepDescId}
                     minHeight={170}
                   />
@@ -626,22 +817,60 @@ export function ProcessStepForm({
               {langTab === "en" ? (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {sDict.labelDeliverableEn}
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        {sDict.labelDeliverableEn}
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="en"
+                        isLoading={activeTranslatingField === "deliverable"}
+                        onClick={() =>
+                          translateSingleField(
+                            "deliverable",
+                            deliverable,
+                            "en",
+                            setDeliverableId,
+                            "deliverable"
+                          )
+                        }
+                      />
+                    </div>
                     <Input
                       value={deliverable}
-                      onChange={(e) => setDeliverable(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setDeliverable(val);
+                        debouncedTranslateField(
+                          "deliverable",
+                          val,
+                          "en",
+                          setDeliverableId,
+                          "deliverable"
+                        );
+                      }}
                       placeholder={sDict.placeholderDeliverableEn}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {sDict.labelTagsEn}
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        {sDict.labelTagsEn}
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="en"
+                        isLoading={activeTranslatingField === "tags"}
+                        onClick={() =>
+                          translateSingleField("tags", tags, "en", setTagsId, "tags")
+                        }
+                      />
+                    </div>
                     <Input
                       value={tags}
-                      onChange={(e) => setTags(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTags(val);
+                        debouncedTranslateField("tags", val, "en", setTagsId, "tags");
+                      }}
                       placeholder={sDict.placeholderTagsEn}
                     />
                   </div>
@@ -649,22 +878,60 @@ export function ProcessStepForm({
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {sDict.labelDeliverableId}
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        {sDict.labelDeliverableId}
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="id"
+                        isLoading={activeTranslatingField === "deliverable"}
+                        onClick={() =>
+                          translateSingleField(
+                            "deliverable",
+                            deliverableId,
+                            "id",
+                            setDeliverable,
+                            "deliverable"
+                          )
+                        }
+                      />
+                    </div>
                     <Input
                       value={deliverableId}
-                      onChange={(e) => setDeliverableId(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setDeliverableId(val);
+                        debouncedTranslateField(
+                          "deliverable",
+                          val,
+                          "id",
+                          setDeliverable,
+                          "deliverable"
+                        );
+                      }}
                       placeholder={sDict.placeholderDeliverableId}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      {sDict.labelTagsId}
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        {sDict.labelTagsId}
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="id"
+                        isLoading={activeTranslatingField === "tags"}
+                        onClick={() =>
+                          translateSingleField("tags", tagsId, "id", setTags, "tags")
+                        }
+                      />
+                    </div>
                     <Input
                       value={tagsId}
-                      onChange={(e) => setTagsId(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTagsId(val);
+                        debouncedTranslateField("tags", val, "id", setTags, "tags");
+                      }}
                       placeholder={sDict.placeholderTagsId}
                     />
                   </div>
@@ -697,6 +964,62 @@ export function ProcessStepForm({
               setMilestoneId={setMilestoneId}
               previewData={previewData}
               setPreviewData={setPreviewData}
+              onTranslateField={(fieldKey, text, sourceLang) => {
+                if (fieldKey === "practiceCategory") {
+                  translateSingleField(
+                    "practiceCategory",
+                    text,
+                    sourceLang,
+                    sourceLang === "en" ? setPracticeCategoryId : setPracticeCategory,
+                    "category"
+                  );
+                } else if (fieldKey === "milestone") {
+                  translateSingleField(
+                    "milestone",
+                    text,
+                    sourceLang,
+                    sourceLang === "en" ? setMilestoneId : setMilestone,
+                    "milestone"
+                  );
+                } else if (fieldKey === "practicesText") {
+                  translateSingleField(
+                    "practicesText",
+                    text,
+                    sourceLang,
+                    sourceLang === "en" ? setPracticesTextId : setPracticesText,
+                    "practices"
+                  );
+                }
+              }}
+              isTranslatingField={(fieldKey) => activeTranslatingField === fieldKey}
+              onDebouncedTranslate={(fieldKey, text, sourceLang) => {
+                if (fieldKey === "practiceCategory") {
+                  debouncedTranslateField(
+                    "practiceCategory",
+                    text,
+                    sourceLang,
+                    sourceLang === "en" ? setPracticeCategoryId : setPracticeCategory,
+                    "category"
+                  );
+                } else if (fieldKey === "milestone") {
+                  debouncedTranslateField(
+                    "milestone",
+                    text,
+                    sourceLang,
+                    sourceLang === "en" ? setMilestoneId : setMilestone,
+                    "milestone"
+                  );
+                } else if (fieldKey === "practicesText") {
+                  debouncedTranslateField(
+                    "practicesText",
+                    text,
+                    sourceLang,
+                    sourceLang === "en" ? setPracticesTextId : setPracticesText,
+                    "practices",
+                    900
+                  );
+                }
+              }}
             />
           </ExpandableCard>
         </div>

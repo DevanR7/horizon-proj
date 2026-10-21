@@ -30,7 +30,7 @@ function getEmploymentBadge(type?: string | null, t?: any) {
   if (type === "INTERNSHIP") {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
         {t?.expPage?.badgeInternship || "Magang / PKL"}
       </span>
     );
@@ -259,7 +259,7 @@ export function WorkTimelineSection({
                               {getEmploymentBadge(item.employmentType, t)}
                               {item.isCurrent && (
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                   <T k="expPage.activeStatus" fallback="Current Role" />
                                 </span>
                               )}
@@ -485,7 +485,7 @@ export function WorkTimelineSection({
                           {getEmploymentBadge(item.employmentType, t)}
                           {item.isCurrent && (
                             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                               <T k="expPage.activeStatus" fallback="Current Role" />
                             </span>
                           )}

@@ -163,6 +163,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
       {/* 1. Show Off Filter Toolbar */}
       <ProjectsFilterToolbar
         projectsCount={projects.length}
+        filteredCount={filteredProjects.length}
         allCategories={allCategories}
         activeCategoryTab={activeCategoryTab}
         setActiveCategoryTab={setActiveCategoryTab}

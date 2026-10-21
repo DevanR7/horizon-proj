@@ -1,0 +1,15 @@
+import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
+import { PortfolioErrorState } from "@/components/portfolio/PortfolioErrorState";
+
+export const metadata = {
+  title: "403 - Akses Dibatasi | Horizon",
+  description: "Arsip ini dilindungi oleh otorisasi khusus atau perjanjian kerahasiaan.",
+};
+
+export default function Forbidden() {
+  return (
+    <PortfolioShell showGradientWaves={false} showNoise={true}>
+      <PortfolioErrorState type="403" />
+    </PortfolioShell>
+  );
+}

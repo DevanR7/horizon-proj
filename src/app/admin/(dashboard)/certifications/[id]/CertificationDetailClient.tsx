@@ -4,21 +4,15 @@ import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Award,
-  Building2,
-  Calendar,
   ShieldCheck,
   ExternalLink,
-  Tag,
   FileText,
   Sparkles,
-  ArrowLeft,
   Edit2,
   Trash2,
   Copy,
   Check,
   CheckCircle2,
-  Clock,
   Layers,
   Download,
 } from "lucide-react";
@@ -155,76 +149,28 @@ export function CertificationDetailClient({
   return (
     <div className="flex flex-col gap-6 max-w-7xl mx-auto pb-16 font-sans">
       {/* 1. Header & Breadcrumb */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/10">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-8 lg:gap-12 pb-5 sm:pb-6 border-b border-zinc-200 dark:border-white/10">
+        <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-3xl sm:max-w-4xl">
           {/* Breadcrumb Navigation */}
           <AdminBackButton
             href="/admin/certifications"
             label={cT.breadcrumbList}
-            current={cT.breadcrumbDetail.replace("{id}", String(certification.id))}
+            current={
+              <span className="inline-flex items-center gap-1.5 truncate max-w-sm">
+                <span className="font-mono text-zinc-400">#{certification.id}</span>
+                <span>/</span>
+                <span className="truncate">{certification.name}</span>
+              </span>
+            }
           />
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
-            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                <Award className="w-6 h-6" />
-              </span>
-              <span>{certification.name}</span>
-            </h1>
-
-            <span className={`px-2.5 py-1 rounded-xl text-xs font-bold tracking-wider uppercase border shadow-xs ${
-              certification.type === "COURSE"
-                ? "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800"
-                : certification.type === "BOOTCAMP"
-                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                : certification.type === "WORKSHOP"
-                ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
-                : "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800"
-            }`}>
-              {certification.type === "COURSE"
-                ? (language === "en" ? "Online Course" : "Kursus Online")
-                : certification.type === "BOOTCAMP"
-                ? "Bootcamp"
-                : certification.type === "WORKSHOP"
-                ? "Workshop"
-                : (language === "en" ? "Certification" : "Sertifikasi Profesi")}
-            </span>
-
-            {certification.isFeatured && (
-              <Badge variant="amber" size="sm">
-                <Sparkles className="w-3 h-3 mr-1" />
-                {cT.filterPillFeatured}
-              </Badge>
-            )}
-
-            {certification.doesNotExpire ? (
-              <Badge variant="emerald" size="sm" pulseDot>
-                {cT.badgeActiveLifetime}
-              </Badge>
-            ) : (
-              <Badge variant="zinc" size="sm">
-                {cT.badgeTimed}
-              </Badge>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-[#800020] dark:text-[#ffb2b6] font-medium">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>{certification.issuer}</span>
-            {certification.category && (
-              <>
-                <span className="text-zinc-300 dark:text-zinc-700">&bull;</span>
-                <span className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1 font-mono">
-                  <Layers className="w-3 h-3 text-zinc-400" />
-                  {certification.category}
-                </span>
-              </>
-            )}
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
+            {certification.name}
+          </h1>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap md:self-start md:pt-1">
           <Link href={`/admin/certifications/${certification.id}/edit`}>
             <Button
               variant="primary"
@@ -290,7 +236,7 @@ export function CertificationDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column (8 Cols): Narrative & Credential Verification */}
         <div className="lg:col-span-8 flex flex-col gap-6">
-          {/* Card: Informasi Validitas & Verifikasi */}
+          {/* Card: Informasi Validitas & Kredensial */}
           <ExpandableCard
             title={cT.cardValidityTitle}
             description={cT.cardValidityDesc}
@@ -298,6 +244,50 @@ export function CertificationDetailClient({
             defaultExpanded={true}
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Lembaga / Penerbit Resmi */}
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-1 sm:col-span-2">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
+                  {language === "en" ? "Issuing Organization / Institution" : "Lembaga / Penerbit Resmi"}
+                </span>
+                <span className="text-sm font-semibold text-zinc-900 dark:text-white leading-relaxed">
+                  {certification.issuer}
+                </span>
+              </div>
+
+              {/* Tipe & Status Kredensial */}
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-1.5">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
+                  {language === "en" ? "Credential Type" : "Tipe Kredensial"}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
+                    {certification.type === "COURSE"
+                      ? (language === "en" ? "Online Course" : "Kursus Online")
+                      : certification.type === "BOOTCAMP"
+                      ? "Bootcamp"
+                      : certification.type === "WORKSHOP"
+                      ? "Workshop"
+                      : (language === "en" ? "Professional Certification" : "Sertifikasi Profesi")}
+                  </span>
+                  {certification.isFeatured && (
+                    <Badge variant="amber" size="sm">
+                      {cT.filterPillFeatured}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              {/* Kategori Spesialisasi */}
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-1.5">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
+                  {language === "en" ? "Specialization Category" : "Kategori Spesialisasi"}
+                </span>
+                <span className="text-sm font-semibold text-zinc-900 dark:text-white">
+                  {certification.category || (language === "en" ? "General / Uncategorized" : "Umum / Tanpa Kategori")}
+                </span>
+              </div>
+
+              {/* Tanggal Terbit */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-1">
                 <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
                   {cT.labelIssueDate}
@@ -307,18 +297,28 @@ export function CertificationDetailClient({
                 </span>
               </div>
 
+              {/* Masa Berlaku */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-1">
                 <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
                   {cT.labelValidityPeriod}
                 </span>
-                <span className="text-sm font-semibold text-zinc-900 dark:text-white flex items-center gap-1.5">
-                  {certification.doesNotExpire && (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold text-zinc-900 dark:text-white">
+                    {expiryDateFormatted}
+                  </span>
+                  {certification.doesNotExpire ? (
+                    <Badge variant="emerald" size="sm" pulseDot>
+                      {cT.badgeActiveLifetime}
+                    </Badge>
+                  ) : (
+                    <Badge variant="zinc" size="sm">
+                      {cT.badgeTimed}
+                    </Badge>
                   )}
-                  {expiryDateFormatted}
-                </span>
+                </div>
               </div>
 
+              {/* Nomor / ID Kredensial */}
               {certification.credentialId && (
                 <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-1 sm:col-span-2">
                   <div className="flex items-center justify-between">
@@ -338,9 +338,32 @@ export function CertificationDetailClient({
                       <span>{cT.copyId}</span>
                     </button>
                   </div>
-                  <span className="text-sm font-mono font-bold text-zinc-900 dark:text-white">
+                  <span className="text-sm font-mono font-bold text-zinc-900 dark:text-white break-all">
                     {certification.credentialId}
                   </span>
+                </div>
+              )}
+
+              {/* Tautan Verifikasi Online */}
+              {certification.credentialUrl && (
+                <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:col-span-2">
+                  <div className="flex flex-col gap-0.5 min-w-0">
+                    <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
+                      {language === "en" ? "Official Verification Link" : "Tautan Verifikasi Resmi"}
+                    </span>
+                    <span className="text-xs text-zinc-600 dark:text-zinc-400 truncate max-w-md font-mono">
+                      {certification.credentialUrl}
+                    </span>
+                  </div>
+                  <a
+                    href={certification.credentialUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#800020] hover:bg-[#6b081e] text-white shadow-xs transition-colors shrink-0"
+                  >
+                    <span>{cT.btnVerifyOnline}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
               )}
             </div>

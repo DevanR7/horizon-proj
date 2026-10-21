@@ -24,7 +24,7 @@ import {
   ExpandableCard,
   RichTextEditor,
 } from "@/components/ui";
-import { AdminPageHeader, AdminFloatingBar, AdminBackButton } from "@/components/admin";
+import { AdminPageHeader, AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem } from "../types";
 import { pillarIconOptions, renderPillarOrStepIcon } from "./iconMap";
@@ -294,9 +294,20 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
             <div className="flex flex-col gap-5">
               {/* Rich Text Editor for Description */}
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                  {sDict.labelNarrativeDesc} <span className="text-rose-500">*</span>
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    {sDict.labelNarrativeDesc} <span className="text-rose-500">*</span>
+                  </label>
+                  <InlineAITranslateAssist
+                    value={description}
+                    onApply={(val) => {
+                      setDescription(val);
+                      if (errors.description)
+                        setErrors((prev) => ({ ...prev, description: "" }));
+                    }}
+                    fieldType="description"
+                  />
+                </div>
                 <RichTextEditor
                   value={description}
                   onChange={(val) => {
@@ -306,6 +317,17 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
                   }}
                   placeholder={sDict.placeholderNarrativeDesc}
                   minHeight={170}
+                  headerAction={
+                    <InlineAITranslateAssist
+                      value={description}
+                      onApply={(val) => {
+                        setDescription(val);
+                        if (errors.description)
+                          setErrors((prev) => ({ ...prev, description: "" }));
+                      }}
+                      fieldType="description"
+                    />
+                  }
                 />
                 {errors.description && (
                   <p className="text-xs text-rose-500 mt-1 flex items-center gap-1">

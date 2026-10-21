@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import type { MetricItem } from "@/components/portfolio/AnimatedMetrics";
 
@@ -39,20 +39,30 @@ const DEFAULT_METRICS: MetricItem[] = [
 ];
 
 export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
-  const activeMetrics = metrics.length > 0 ? metrics.slice(0, 4) : DEFAULT_METRICS;
+  // Preserve ALL metrics without arbitrary slicing (supports <4, 4, 5, 6+)
+  const activeMetrics = useMemo(() => {
+    return metrics && metrics.length > 0 ? metrics : DEFAULT_METRICS;
+  }, [metrics]);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasTriggered, setHasTriggered] = useState(false);
+
+  // Stable target values array
+  const targets = useMemo(() => {
+    return activeMetrics.map((m) => Number(m.value ?? m.target ?? 0));
+  }, [activeMetrics]);
+
   const [animatedValues, setAnimatedValues] = useState<number[]>(() =>
-    activeMetrics.map(() => 0)
+    targets.map(() => 0)
   );
 
+  // Intersection observer to trigger once when in view
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
     if (typeof IntersectionObserver === "undefined") {
       setHasTriggered(true);
-      setAnimatedValues(activeMetrics.map((m) => m.value ?? m.target ?? 0));
       return;
     }
 
@@ -61,11 +71,12 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
         if (entry.isIntersecting) {
           setHasTriggered(true);
           observer.unobserve(el);
+          observer.disconnect();
         }
       },
       {
-        threshold: 0.2,
-        rootMargin: "0px 0px -40px 0px",
+        threshold: 0.15,
+        rootMargin: "0px 0px -20px 0px",
       }
     );
 
@@ -74,12 +85,13 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
     return () => {
       observer.disconnect();
     };
-  }, [activeMetrics]);
+  }, []);
 
+  // Smooth single-shot count-up animation that stops cleanly at target
   useEffect(() => {
     if (!hasTriggered) return;
 
-    const duration = 1600; // ms
+    const duration = 1400; // ms
     const startTime = performance.now();
     let animationFrameId: number;
 
@@ -88,18 +100,15 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
       const progress = Math.min(elapsed / duration, 1);
 
       // Smooth Ease-Out Expo curve
-      const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      const ease = progress >= 1 ? 1 : 1 - Math.pow(2, -10 * progress);
 
-      setAnimatedValues(
-        activeMetrics.map((m) => ease * (m.value ?? m.target ?? 0))
-      );
+      setAnimatedValues(targets.map((val) => val * ease));
 
       if (progress < 1) {
         animationFrameId = requestAnimationFrame(animate);
       } else {
-        setAnimatedValues(
-          activeMetrics.map((m) => m.value ?? m.target ?? 0)
-        );
+        // Guarantee exact target value on finish and terminate animation loop
+        setAnimatedValues(targets);
       }
     };
 
@@ -108,27 +117,32 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
     return () => {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
-  }, [hasTriggered, activeMetrics]);
+  }, [hasTriggered, targets]);
 
   return (
-    <ScrollReveal direction="up" distance={24} delay={150}>
+    <ScrollReveal direction="up" distance={20} delay={100}>
       <div
         ref={containerRef}
-        className="p-8 rounded-2xl bg-white/70 dark:bg-[#1C1917]/70 border border-stone-200 dark:border-[#2E2A27] my-12"
+        className="w-full py-6 sm:py-10 my-8 sm:my-12"
       >
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+        {/* Seamless centered metrics without boxy card frame */}
+        <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 lg:gap-16 text-center">
           {activeMetrics.map((m, idx) => {
-            const currentVal = animatedValues[idx] ?? 0;
+            const currentVal = animatedValues[idx] ?? (hasTriggered ? Number(m.value ?? m.target ?? 0) : 0);
+            const decimals = typeof m.decimals === "number" && m.decimals > 0 ? m.decimals : 0;
             const formattedVal =
-              m.decimals && m.decimals > 0
-                ? currentVal.toFixed(m.decimals)
-                : Math.round(currentVal).toString();
+              decimals > 0
+                ? currentVal.toFixed(decimals)
+                : Math.round(currentVal).toLocaleString();
 
             return (
-              <div key={m.id || idx} className="group transition-transform duration-300 hover:-translate-y-0.5">
-                <div className="font-geist text-3xl sm:text-4xl font-bold text-[#1e1b19] dark:text-[#F5F2EB] flex items-baseline justify-center tracking-tight">
+              <div
+                key={m.id || idx}
+                className="flex-1 min-w-[130px] sm:min-w-[160px] max-w-[220px] py-2 px-2 text-center group transition-transform duration-300 hover:-translate-y-0.5"
+              >
+                <div className="font-geist text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1e1b19] dark:text-[#F5F2EB] flex items-baseline justify-center tracking-tight">
                   {m.prefix && (
-                    <span className="text-[#57534E] dark:text-[#A8A29E] mr-0.5">
+                    <span className="text-stone-400 dark:text-stone-500 mr-0.5 font-normal text-2xl sm:text-3xl">
                       {m.prefix}
                     </span>
                   )}
@@ -139,9 +153,14 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
                     </span>
                   )}
                 </div>
-                <span className="text-xs font-geist font-medium text-stone-500 uppercase mt-1 block">
+                <span className="text-[11px] sm:text-xs font-geist font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider mt-1.5 block">
                   {m.label}
                 </span>
+                {m.description && (
+                  <span className="text-[10px] text-stone-400 dark:text-stone-500 mt-0.5 block line-clamp-1 font-light">
+                    {m.description}
+                  </span>
+                )}
               </div>
             );
           })}

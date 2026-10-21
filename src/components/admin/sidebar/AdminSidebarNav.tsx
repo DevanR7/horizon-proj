@@ -12,6 +12,7 @@ import {
   Zap,
   BarChart2,
   Workflow,
+  Handshake,
   Share2,
   UserCheck,
   Mail,
@@ -74,6 +75,11 @@ export function AdminSidebarNav({
       name: t.admin.nav.pillars,
       href: "/admin/pillars-process",
       icon: Workflow,
+    },
+    {
+      name: t.admin.nav.clients || "Klien & Partner",
+      href: "/admin/clients",
+      icon: Handshake,
     },
     {
       name: t.admin.nav.social || "Sosial & Telemetri",

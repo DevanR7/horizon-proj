@@ -88,7 +88,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
           {/* Mobile-only View of Badges & Elevator Pitch (Placed cleanly above portrait) */}
           <div className="animate-hero-2 flex lg:hidden flex-col items-center gap-4 mb-6 max-w-md mx-auto text-center px-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-zinc-900/90 border border-emerald-500/30 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span className="text-xs text-emerald-800 dark:text-emerald-200 font-medium">
                 {customAvailability || <T k="hero.availableDefault" fallback="Available for systems advisory, creative projects & growth strategy" />}
               </span>
@@ -115,7 +115,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
           {/* Left Flanking Elements (Status Pill & Social Proof) */}
           <div className="animate-hero-card-left hidden lg:flex flex-col gap-4 absolute left-4 bottom-24 z-20 max-w-xs text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-zinc-900/90 backdrop-blur-md border border-emerald-500/30 shadow-lg">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
               <span className="font-sans text-xs text-emerald-800 dark:text-emerald-200 font-medium">
                 {customAvailability || <T k="hero.availableDefault" fallback="Available for systems advisory, creative projects & growth strategy" />}
               </span>

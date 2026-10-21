@@ -76,10 +76,10 @@ export function ProcessPhaseDeepDive({
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <span className="font-geist text-4xl sm:text-5xl font-black text-[#8f663c] dark:text-[#e9bf93]">
+              <span className="font-mono text-3xl sm:text-4xl font-bold text-[#8f663c] dark:text-[#e9bf93]">
                 {activeStep.stepNumber}
               </span>
-              <span className="font-geist font-semibold text-xs tracking-wider uppercase text-[#8f663c] dark:text-[#e9bf93] bg-[#C29B72]/10 dark:bg-[#C29B72]/15 px-3 py-1 rounded-md border border-[#C29B72]/30 dark:border-[#C29B72]/40">
+              <span className="font-mono text-xs tracking-wider uppercase text-stone-400 dark:text-stone-500 font-medium">
                 {isId && activeStep.phaseId ? activeStep.phaseId : activeStep.phase}
               </span>
             </div>
@@ -133,12 +133,9 @@ export function ProcessPhaseDeepDive({
         <div className="lg:col-span-5 space-y-4">
           <div className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/80 border border-stone-200/80 dark:border-[#2E2A27] shadow-xs">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-stone-200/70 dark:border-[#2E2A27]">
-              <span className="font-geist text-xs font-semibold text-[#8f663c] dark:text-[#e9bf93] flex items-center gap-2 uppercase tracking-wider">
-                <Workflow className="w-4 h-4" />
-                <span>{isId ? "Alur & Praktik Rekayasa" : "Development Workflow & Practices"}</span>
-              </span>
-              <span className="text-[10px] font-mono text-[#8f663c] dark:text-[#e9bf93] font-bold px-2 py-0.5 rounded-md bg-[#C29B72]/10 border border-[#C29B72]/20">
-                Phase {activeStep.stepNumber} Verified
+              <span className="font-geist text-xs font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-2 uppercase tracking-wider">
+                <Workflow className="w-4 h-4 text-[#8f663c] dark:text-[#e9bf93]" />
+                <span>{isId ? "Aktivitas & Standar Eksekusi" : "Key Activities & Practices"}</span>
               </span>
             </div>
 

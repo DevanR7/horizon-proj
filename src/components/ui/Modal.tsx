@@ -14,7 +14,7 @@ export interface ModalProps {
   headerExtra?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
+  maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl";
   asBottomSheetOnMobile?: boolean;
   variant?: "bottomsheet" | "dialog" | "auto";
   showCloseButton?: boolean;
@@ -82,9 +82,11 @@ export function Modal({
     };
 
     const originalOverflow = document.body.style.overflow;
+    const originalDocOverflow = document.documentElement.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
     const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
 
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     if (scrollBarWidth > 0) {
       document.body.style.paddingRight = `${scrollBarWidth}px`;
@@ -93,6 +95,7 @@ export function Modal({
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      document.documentElement.style.overflow = originalDocOverflow;
       document.body.style.overflow = originalOverflow;
       document.body.style.paddingRight = originalPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
@@ -115,6 +118,8 @@ export function Modal({
     "2xl": "sm:max-w-3xl",
     "3xl": "sm:max-w-4xl",
     "4xl": "sm:max-w-5xl",
+    "5xl": "sm:max-w-6xl",
+    "6xl": "sm:max-w-7xl",
   }[maxWidth];
 
   const isBottomSheet =
@@ -136,7 +141,7 @@ export function Modal({
             "fixed inset-0 z-[9999] overflow-hidden flex pointer-events-none",
             isBottomSheet
               ? "flex-col justify-end items-center"
-              : "overflow-y-auto min-h-full items-center justify-center p-3 sm:p-6"
+              : "items-center justify-center p-3 sm:p-6 md:p-8"
           )}
         >
           {/* Subtle Translucent Backdrop */}

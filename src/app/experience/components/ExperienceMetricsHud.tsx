@@ -89,7 +89,7 @@ export function ExperienceMetricsHud({
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               {latestRole?.isCurrent ? (
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
               ) : (
                 <Building2 className="w-4 h-4" />
               )}

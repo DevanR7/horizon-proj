@@ -64,15 +64,15 @@ export interface ProfileData {
 
 export function ProfileOverviewClient({
   profile,
-  initialContactHeader,
+  initialAboutHeader,
 }: {
   profile: ProfileData | null;
-  initialContactHeader: PageHeaderItem;
+  initialAboutHeader: PageHeaderItem;
 }) {
   const { t, language } = useLanguage();
   const pDict = t.admin.profile;
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [contactHeader, setContactHeader] = useState(initialContactHeader);
+  const [aboutHeader, setAboutHeader] = useState(initialAboutHeader);
   const [headerModalOpen, setHeaderModalOpen] = useState(false);
 
   // If no profile exists in database, show friendly empty state
@@ -240,12 +240,12 @@ export function ProfileOverviewClient({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Contact Page Header */}
+          {/* About / Personal Profile Page Header */}
           <PageHeaderCard
-            pageKey="contact"
-            header={contactHeader}
+            pageKey="about"
+            header={aboutHeader}
             onEdit={() => setHeaderModalOpen(true)}
-            publicPath="/contact"
+            publicPath="/about"
           />
 
           {/* Experience Header & Sub Header Card */}
@@ -317,14 +317,14 @@ export function ProfileOverviewClient({
         </div>
       </div>
 
-      {/* Contact Page Header Customization Modal */}
+      {/* About Page Header Customization Modal */}
       <PageHeaderModal
         isOpen={headerModalOpen}
         onClose={() => setHeaderModalOpen(false)}
-        pageKey="contact"
-        pageTitle="Halaman Kontak & Kolaborasi (/contact)"
-        initialHeader={contactHeader}
-        onSuccess={(updated) => setContactHeader(updated)}
+        pageKey="about"
+        pageTitle={language === "en" ? "About & Personal Profile (/about)" : "Tentang & Profil Pribadi (/about)"}
+        initialHeader={aboutHeader}
+        onSuccess={(updated) => setAboutHeader(updated)}
         hasBadge={true}
       />
     </div>
