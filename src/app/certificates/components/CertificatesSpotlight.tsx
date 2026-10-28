@@ -80,21 +80,18 @@ export function CertificatesSpotlight({
 
                   {/* Top plate badge */}
                   <div className="flex items-center justify-between relative z-10">
-                    <div className="flex items-center gap-2 bg-[#C29B72]/20 dark:bg-[#C29B72]/25 backdrop-blur-md px-3 py-1.5 rounded-lg border border-[#C29B72]/40 text-white">
-                      <ShieldCheck className="w-4 h-4 text-[#e9bf93]" />
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#e9bf93] font-semibold">
-                        {isId ? "Kredensial Resmi" : "Mastery Distinction"}
-                      </span>
-                    </div>
-                    <span className="font-mono text-[10px] text-stone-300 dark:text-stone-400 bg-black/40 px-2 py-0.5 rounded backdrop-blur-xs">
+                    <span className="font-mono text-xs text-[#e9bf93] font-semibold bg-black/40 px-2.5 py-1 rounded-lg backdrop-blur-xs border border-white/10">
+                      {spotlightCert.category || (isId ? "Sertifikasi" : "Certification")}
+                    </span>
+                    <span className="font-mono text-xs text-stone-300 dark:text-stone-400 bg-black/40 px-2.5 py-1 rounded-lg backdrop-blur-xs">
                       {formatYear(spotlightCert.issueDate)}
                     </span>
                   </div>
 
                   {/* Center typographic seal */}
                   <div className="flex flex-col items-center text-center my-auto py-4 relative z-10">
-                    <div className="w-14 h-14 rounded-full bg-[#C29B72]/20 border border-[#C29B72]/40 flex items-center justify-center text-[#e9bf93] mb-3 shadow-inner">
-                      <Award className="w-7 h-7" />
+                    <div className="w-12 h-12 rounded-full bg-[#C29B72]/20 border border-[#C29B72]/40 flex items-center justify-center text-[#e9bf93] mb-3 shadow-inner">
+                      <Award className="w-6 h-6" />
                     </div>
                     <h4 className="font-geist text-base sm:text-lg font-bold text-white tracking-tight line-clamp-2 px-2 drop-shadow-md">
                       {spotlightCert.name}
@@ -104,21 +101,12 @@ export function CertificatesSpotlight({
                     </p>
                   </div>
 
-                  {/* Bottom token info */}
-                  <div className="flex justify-between items-end pt-3 border-t border-stone-800 text-[10px] font-mono relative z-10 bg-black/50 -mx-6 -mb-6 p-4 rounded-b-2xl backdrop-blur-sm">
-                    <div>
-                      <p className="text-stone-300 uppercase tracking-wider">
-                        Reg. Token: {spotlightCert.credentialId || "CERT-VERIFIED"}
-                      </p>
-                      <p className="text-stone-400 mt-0.5">
-                        SHA256: 8f4e91...d22b
-                      </p>
+                  {/* Bottom credential info */}
+                  {spotlightCert.credentialId && (
+                    <div className="flex justify-between items-center pt-2.5 border-t border-stone-800 text-[11px] font-mono relative z-10 bg-black/50 -mx-6 -mb-6 px-4 py-3 rounded-b-2xl backdrop-blur-sm text-stone-300">
+                      <span>ID: {spotlightCert.credentialId}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      <span>{isId ? "Terverifikasi" : "Verified"}</span>
-                    </div>
-                  </div>
+                  )}
                 </div>
               </div>
 
@@ -231,7 +219,7 @@ export function CertificatesSpotlight({
                     className="px-5 py-2.5 rounded-xl bg-transparent border border-stone-300 dark:border-[#2E2A27] text-stone-800 dark:text-stone-200 hover:border-[#C29B72] hover:text-[#C29B72] dark:hover:text-[#e9bf93] transition-colors text-xs uppercase tracking-wider font-semibold flex items-center gap-2 cursor-pointer"
                   >
                     <Eye className="w-4 h-4" />
-                    <span>{isId ? "Pratinjau Lembar Monograf" : "Preview Credential Folio"}</span>
+                    <span>{isId ? "Pratinjau Dokumen" : "Preview Document"}</span>
                   </button>
                 </div>
               </div>

@@ -1,11 +1,17 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
+const secret = process.env.SESSION_SECRET;
+if (!secret && process.env.NODE_ENV === "production") {
+  console.error("FATAL SECURITY WARNING: SESSION_SECRET is not configured in production environment!");
+}
+
 const SECRET_KEY = new TextEncoder().encode(
-  process.env.SESSION_SECRET || "horizon-oxblood-enclave-master-key-32chars-min!"
+  secret || "horizon-oxblood-enclave-master-key-32chars-min!"
 );
 
 const COOKIE_NAME = "admin_session";
+
 
 export interface SessionPayload {
   userId: number;
@@ -53,3 +59,16 @@ export async function deleteSession() {
   const cookieStore = await cookies();
   cookieStore.delete(COOKIE_NAME);
 }
+
+/**
+ * Enforce administrator session guard for Server Actions & API handlers.
+ * Throws an error or returns the authenticated session payload.
+ */
+export async function requireAdmin(): Promise<SessionPayload> {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    throw new Error("UNAUTHORIZED: Akses ditolak. Sesi administrator diperlukan.");
+  }
+  return session;
+}
+

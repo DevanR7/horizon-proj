@@ -130,10 +130,7 @@ export function MessagesStatsCards({
                 {mDict.statUnreadTitle}
               </span>
               {unreadCount > 0 && (
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
-                </span>
+                <span className="inline-flex rounded-full h-2 w-2 bg-rose-500 shrink-0" />
               )}
               {activeFilter === "UNREAD" && (
                 <span className="text-[9px] px-2 py-0.5 rounded font-geist font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400">

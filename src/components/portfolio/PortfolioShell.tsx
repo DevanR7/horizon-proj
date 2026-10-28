@@ -79,8 +79,6 @@ export async function PortfolioShell({
         githubUsername={profile?.githubUsername}
         linkedinUrl={profile?.linkedinUrl}
         socialLinks={profile?.socialLinks}
-        pgpKey={profile?.pgpKey}
-        matrixHandle={profile?.matrixHandle}
         featuredProjects={featuredProjects}
       />
     </div>

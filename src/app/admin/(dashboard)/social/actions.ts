@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { SocialLinkItem } from "@/types/social";
+import { requireAdmin } from "@/lib/auth";
 
 function safeRevalidate(paths: string[]) {
   for (const path of paths) {
@@ -20,6 +21,7 @@ function safeRevalidate(paths: string[]) {
  */
 export async function saveSocialLinksAction(socialLinks: SocialLinkItem[]) {
   try {
+    await requireAdmin();
     const profile = await prisma.profile.findFirst();
     if (!profile) {
       return { success: false, error: "Data profil belum dibuat di sistem." };
@@ -68,6 +70,7 @@ export async function saveSocialLinksAction(socialLinks: SocialLinkItem[]) {
  */
 export async function saveSocialPresenceAction(formData: FormData) {
   try {
+    await requireAdmin();
     const profile = await prisma.profile.findFirst();
     if (!profile) {
       return { success: false, error: "Data profil belum dibuat di sistem." };
@@ -119,6 +122,7 @@ export async function saveAllSocialConfigAction(
   socialLinks: SocialLinkItem[]
 ) {
   try {
+    await requireAdmin();
     const profile = await prisma.profile.findFirst();
     if (!profile) {
       return { success: false, error: "Data profil belum dibuat di sistem." };

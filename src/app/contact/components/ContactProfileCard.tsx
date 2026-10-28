@@ -68,9 +68,9 @@ export function ContactProfileCard({
           </div>
         </div>
 
-        {/* Live Availability Pill */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+        {/* Live Availability Status */}
+        <div className="inline-flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           <span>{availability || t.contactPage.availabilityStatus}</span>
         </div>
       </div>
@@ -116,10 +116,6 @@ export function ContactProfileCard({
               )}
             </button>
           </div>
-
-          <p className="text-[11px] text-stone-500 dark:text-stone-400 font-light pt-1 border-t border-stone-200/60 dark:border-[#2E2A27]">
-            <Trans>{t.contactPage.sla}</Trans>
-          </p>
         </div>
       )}
 

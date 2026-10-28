@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import fs from "fs";
 import path from "path";
+import { requireAdmin } from "@/lib/auth";
 
 export async function saveProjectAction(formData: FormData) {
   const idStr = formData.get("id") as string;
@@ -34,6 +35,7 @@ export async function saveProjectAction(formData: FormData) {
   }
 
   try {
+    await requireAdmin();
     let savedId = id;
     if (id) {
       // Update project
@@ -123,6 +125,7 @@ export async function saveProjectAction(formData: FormData) {
 
 export async function deleteProjectAction(id: number) {
   try {
+    await requireAdmin();
     const project = await prisma.project.findUnique({
       where: { id },
       include: { images: true },
@@ -168,6 +171,7 @@ export async function deleteProjectAction(id: number) {
 
 export async function toggleProjectFeaturedAction(id: number, isFeatured: boolean) {
   try {
+    await requireAdmin();
     await prisma.project.update({
       where: { id },
       data: { isFeatured },
@@ -182,6 +186,7 @@ export async function toggleProjectFeaturedAction(id: number, isFeatured: boolea
 
 export async function duplicateProjectAction(id: number) {
   try {
+    await requireAdmin();
     const original = await prisma.project.findUnique({
       where: { id },
       include: { images: true },
@@ -235,6 +240,7 @@ export async function duplicateProjectAction(id: number) {
 
 export async function reorderProjectsAction(orderedIds: number[]) {
   try {
+    await requireAdmin();
     await prisma.$transaction(
       orderedIds.map((id, index) =>
         prisma.project.update({

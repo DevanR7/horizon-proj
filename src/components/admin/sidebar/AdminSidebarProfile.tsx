@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { User, UserCheck, ExternalLink, LogOut, ChevronUp } from "lucide-react";
+import { User, UserCheck, KeyRound, ExternalLink, LogOut, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -127,6 +127,20 @@ export function AdminSidebarProfile({
                 <UserCheck className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6] transition-transform duration-200 group-hover:scale-110" />
                 <span className="flex-1">
                   <Trans>{t.admin.nav.editProfile}</Trans>
+                </span>
+              </Link>
+
+              <Link
+                href="/admin/profile"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  setMobileOpen(false);
+                }}
+                className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-zinc-700 dark:text-[#e4e1e5] hover:bg-zinc-100 dark:hover:bg-[#25252a] hover:text-zinc-900 dark:hover:text-white transition-all duration-150 group"
+              >
+                <KeyRound className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6] transition-transform duration-200 group-hover:scale-110" />
+                <span className="flex-1">
+                  Keamanan & Kredensial
                 </span>
               </Link>
 

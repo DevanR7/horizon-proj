@@ -33,7 +33,14 @@ import {
   SelectOption,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
+import {
+  AdminFloatingBar,
+  AdminBackButton,
+  InlineAITranslateAssist,
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { saveActivityAction } from "../actions";
 import { ActivityItem, ACTIVITY_TYPE_OPTIONS, getActivityTypeOptions } from "../types";
@@ -78,6 +85,42 @@ export const ACTIVITY_SKILL_SUGGESTIONS = [
   "Manajemen Waktu",
   "Riset & Analisis",
 ];
+
+interface ActivityPageValidationForm {
+  title: string;
+  type: string;
+  organization: string;
+  startDate: string;
+  linkUrl?: string;
+}
+
+const activityPageValidationSchema: FormValidationSchema<ActivityPageValidationForm> = {
+  title: {
+    required: "Nama posisi / peran / acara wajib diisi",
+    label: "Nama Posisi / Peran / Acara",
+    elementId: "activity-page-title",
+  },
+  type: {
+    required: "Kategori kegiatan wajib dipilih",
+    label: "Kategori Kegiatan",
+    elementId: "activity-page-type",
+  },
+  organization: {
+    required: "Organisasi / penyelenggara wajib diisi",
+    label: "Organisasi / Kampus Penyelenggara",
+    elementId: "activity-page-organization",
+  },
+  startDate: {
+    required: "Tanggal mulai wajib diisi",
+    label: "Tanggal Mulai",
+    elementId: "activity-page-start-date",
+  },
+  linkUrl: {
+    type: "url",
+    label: "Tautan Dokumentasi",
+    elementId: "activity-page-link-url",
+  },
+};
 
 export interface ActivityFormData {
   id?: number;
@@ -185,21 +228,22 @@ export function ActivityForm({
     language
   );
 
+  const { errors, validate, clearError } = useAdminFormValidation(
+    activityPageValidationSchema,
+    { showToastOnInvalid: true }
+  );
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!title.trim()) {
-      toast.error(t.admin.activities.valTitleRequired);
-      return;
-    }
-    if (!organization.trim()) {
-      toast.error(t.admin.activities.valOrgRequired);
-      return;
-    }
-    if (!startDate) {
-      toast.error(t.admin.activities.valStartDateRequired);
-      return;
-    }
+    const isValid = validate({
+      title,
+      type,
+      organization,
+      startDate,
+      linkUrl,
+    });
+    if (!isValid) return;
 
     startTransition(async () => {
       const formData = new FormData();
@@ -247,6 +291,7 @@ export function ActivityForm({
     <form
       id="activity-form"
       onSubmit={handleSubmit}
+      noValidate
       className="flex flex-col gap-6 max-w-7xl mx-auto pb-16 font-sans"
     >
       {/* 1. Header & Navigation Breadcrumb */}
@@ -289,6 +334,8 @@ export function ActivityForm({
         )}
       </div>
 
+      <AdminFormAlert errors={errors} />
+
       {/* 2. Main Two-Column Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* === LEFT COLUMN: Form Fields (8 Cols) === */}
@@ -306,15 +353,21 @@ export function ActivityForm({
             defaultExpanded={true}
           >
             {/* Kategori Kegiatan */}
-            <div className="flex flex-col gap-1.5">
+            <div id="activity-page-type" className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                 {t.admin.activities.fieldCategory} <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
                 value={type}
-                onChange={setType}
+                onChange={(val) => {
+                  setType(val);
+                  clearError("type");
+                }}
                 options={typeOptions}
               />
+              {errors.type && (
+                <p className="text-[11px] text-rose-500 mt-1">{errors.type}</p>
+              )}
             </div>
 
             {/* Nama Posisi / Acara */}
@@ -328,9 +381,14 @@ export function ActivityForm({
                 </span>
               </label>
               <Input
+                id="activity-page-title"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  clearError("title");
+                }}
                 placeholder={t.admin.activities.fieldTitlePlaceholder}
+                error={errors.title}
                 required
               />
             </div>
@@ -346,10 +404,15 @@ export function ActivityForm({
                 </span>
               </label>
               <Input
+                id="activity-page-organization"
                 value={organization}
-                onChange={(e) => setOrganization(e.target.value)}
+                onChange={(e) => {
+                  setOrganization(e.target.value);
+                  clearError("organization");
+                }}
                 placeholder={t.admin.activities.fieldOrgPlaceholder}
                 leftIcon={<Building2 className="w-4 h-4 text-zinc-400" />}
+                error={errors.organization}
                 required
               />
 
@@ -444,8 +507,13 @@ export function ActivityForm({
                   {t.admin.activities.fieldStartDate} <span className="text-rose-500">*</span>
                 </label>
                 <DatePicker
+                  id="activity-page-start-date"
                   value={startDate}
-                  onChange={setStartDate}
+                  onChange={(val) => {
+                    setStartDate(val);
+                    clearError("startDate");
+                  }}
+                  error={errors.startDate}
                   placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
                   helperText={
                     language === "en"
@@ -596,9 +664,14 @@ export function ActivityForm({
                 {t.admin.activities.fieldLinkUrl}
               </label>
               <Input
+                id="activity-page-link-url"
                 type="url"
                 value={linkUrl}
-                onChange={(e) => setLinkUrl(e.target.value)}
+                onChange={(e) => {
+                  setLinkUrl(e.target.value);
+                  clearError("linkUrl");
+                }}
+                error={errors.linkUrl}
                 placeholder={t.admin.activities.fieldLinkUrlPlaceholder}
                 leftIcon={<LinkIcon className="w-4 h-4 text-sky-500" />}
               />

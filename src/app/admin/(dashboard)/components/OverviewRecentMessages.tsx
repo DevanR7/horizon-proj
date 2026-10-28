@@ -67,7 +67,7 @@ export function OverviewRecentMessages({
             >
               <div className="min-w-0 flex items-center gap-3">
                 {!msg.isRead ? (
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#800020] dark:bg-[#ffb2b6] animate-pulse shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#800020] dark:bg-[#ffb2b6] shrink-0" />
                 ) : (
                   <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-[#27272a] shrink-0" />
                 )}

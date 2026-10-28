@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { PartnerItem, PartnerType } from "./types";
+import { requireAdmin } from "@/lib/auth";
 
 function safeRevalidate(paths: string[]) {
   for (const p of paths) {
@@ -72,6 +73,7 @@ export async function savePartnerAction(formData: FormData): Promise<{
   }
 
   try {
+    await requireAdmin();
     const data = {
       name,
       type,
@@ -119,6 +121,7 @@ export async function deletePartnerAction(id: number): Promise<{
   error?: string;
 }> {
   try {
+    await requireAdmin();
     await withPrismaRetry(() =>
       prisma.partner.delete({
         where: { id },
@@ -140,6 +143,7 @@ export async function togglePartnerFeaturedAction(
   isFeatured: boolean
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin();
     await withPrismaRetry(() =>
       prisma.partner.update({
         where: { id },
@@ -160,6 +164,7 @@ export async function duplicatePartnerAction(id: number): Promise<{
   error?: string;
 }> {
   try {
+    await requireAdmin();
     const existing = await withPrismaRetry(() =>
       prisma.partner.findUnique({
         where: { id },
@@ -200,6 +205,7 @@ export async function reorderPartnersAction(
   items: { id: number; order: number }[]
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin();
     await withPrismaRetry(async () => {
       for (const item of items) {
         await prisma.partner.update({
@@ -221,6 +227,7 @@ export async function bulkTogglePartnerFeaturedAction(
   isFeatured: boolean
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin();
     await withPrismaRetry(() =>
       prisma.partner.updateMany({
         where: { id: { in: ids } },
@@ -239,6 +246,7 @@ export async function bulkDeletePartnersAction(
   ids: number[]
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin();
     await withPrismaRetry(() =>
       prisma.partner.deleteMany({
         where: { id: { in: ids } },

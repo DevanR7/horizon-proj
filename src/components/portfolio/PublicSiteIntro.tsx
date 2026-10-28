@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Sparkles, Terminal, Cpu } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 /**
  * Shapes for the Horizon vector mark
@@ -33,10 +34,62 @@ const GLITCH_CHARS = "01#%&*<>=+/$?_@ZX";
 const TARGET_TEXT = "PROJECT HORIZON";
 
 export function PublicSiteIntro() {
+  const { language, t } = useLanguage();
+  const [activeLang, setActiveLang] = useState<"en" | "id">(language);
+
+  // Synchronize immediately on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("horizon-lang") as "en" | "id" | null;
+      if (stored === "en" || stored === "id") {
+        setActiveLang(stored);
+      } else {
+        setActiveLang(language);
+      }
+    } catch {
+      setActiveLang(language);
+    }
+  }, [language]);
+
+  useEffect(() => {
+    const handleLangChange = (e: Event) => {
+      const customEvent = e as CustomEvent<"en" | "id">;
+      if (customEvent.detail === "en" || customEvent.detail === "id") {
+        setActiveLang(customEvent.detail);
+      }
+    };
+    window.addEventListener("horizon-language-change", handleLangChange);
+    return () => window.removeEventListener("horizon-language-change", handleLangChange);
+  }, []);
+
+  const isId = activeLang === "id";
+
+  const getStatusText = (pct: number) => {
+    if (pct < 35) {
+      return isId
+        ? t?.intro?.calibratingMatrix || "MENGALIBRASI MATRIKS GEOMETRIS..."
+        : t?.intro?.calibratingMatrix || "CALIBRATING GEOMETRIC MATRIX...";
+    } else if (pct < 75) {
+      return isId
+        ? t?.intro?.syncTelemetry || "MENYELARASKAN ALIRAN TELEMETRI..."
+        : t?.intro?.syncTelemetry || "SYNCHRONIZING TELEMETRY STREAM...";
+    } else if (pct < 100) {
+      return isId
+        ? t?.intro?.coreStabilized || "ENCLAVE INTI DISTABILKAN · 100%"
+        : t?.intro?.coreStabilized || "CORE ENCLAVE STABILIZED · 100%";
+    } else {
+      return isId
+        ? t?.intro?.systemOnline || "SISTEM ONLINE · MERAPAT KE NAVBAR"
+        : t?.intro?.systemOnline || "SYSTEM ONLINE · DOCKING TO NAVBAR";
+    }
+  };
+
   const [phase, setPhase] = useState<"checking" | "intro" | "flying" | "landed" | "done">("checking");
   const [progress, setProgress] = useState(0);
   const [displayText, setDisplayText] = useState("");
-  const [telemetryStatus, setTelemetryStatus] = useState("INITIALIZING CORE ENCLAVE");
+  const [telemetryStatus, setTelemetryStatus] = useState(() =>
+    language === "id" ? "MENGINISIALISASI ENCLAVE INTI" : "INITIALIZING CORE ENCLAVE"
+  );
 
   const centerLockupRef = useRef<HTMLDivElement>(null);
   const [flightStyles, setFlightStyles] = useState<React.CSSProperties>({});
@@ -112,14 +165,8 @@ export function PublicSiteIntro() {
       const pct = Math.min(100, Math.round((elapsed / duration) * 100));
       setProgress(pct);
 
-      if (pct < 35) {
-        setTelemetryStatus("CALIBRATING GEOMETRIC MATRIX...");
-      } else if (pct < 75) {
-        setTelemetryStatus("SYNCHRONIZING TELEMETRY STREAM...");
-      } else if (pct < 100) {
-        setTelemetryStatus("CORE ENCLAVE STABILIZED · 100%");
-      } else {
-        setTelemetryStatus("SYSTEM ONLINE · DOCKING TO NAVBAR");
+      setTelemetryStatus(getStatusText(pct));
+      if (pct >= 100) {
         setTimeout(startFlight, 150);
         return;
       }
@@ -316,7 +363,7 @@ export function PublicSiteIntro() {
           </div>
 
           <span className="font-sans text-[10px] sm:text-[11px] text-zinc-400 tracking-widest uppercase font-light mt-0.5">
-            Architecture Enclave
+            {isId ? t?.intro?.architectureEnclave || "Enklave Arsitektur" : t?.intro?.architectureEnclave || "Architecture Enclave"}
           </span>
         </div>
       </div>
@@ -354,9 +401,9 @@ export function PublicSiteIntro() {
         <button
           onClick={finishIntro}
           className="mt-4 text-[10px] font-sans uppercase tracking-widest text-zinc-500 hover:text-white px-3 py-1 rounded-full border border-white/5 hover:border-white/20 transition-all flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
-          title="Lewati intro langsung ke profil (ESC)"
+          title={isId ? t?.intro?.skipTitle || "Lewati intro langsung ke profil (ESC)" : t?.intro?.skipTitle || "Skip intro directly to profile (ESC)"}
         >
-          <span>Lewati Intro</span>
+          <span>{isId ? t?.intro?.skipIntro || "Lewati Intro" : t?.intro?.skipIntro || "Skip Intro"}</span>
           <span className="text-[9px] text-zinc-600 bg-white/5 px-1 rounded">ESC</span>
         </button>
       </div>

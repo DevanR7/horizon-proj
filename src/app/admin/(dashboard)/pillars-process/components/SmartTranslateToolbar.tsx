@@ -68,7 +68,7 @@ export function SmartTranslateToolbar({
         <div className="flex items-center gap-2 pl-10.5 text-[11px]">
           {isTranslating ? (
             <span className="inline-flex items-center gap-1.5 text-purple-600 dark:text-purple-400 font-medium animate-pulse">
-              <span className="w-2 h-2 rounded-full bg-purple-500 animate-ping" />
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
               {activeTranslatingField === "all"
                 ? "Menerjemahkan seluruh kolom secara batch..."
                 : `Menyelaraskan ${activeTranslatingField || "konten"} dengan EYD...`}

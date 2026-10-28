@@ -24,7 +24,14 @@ import {
   Chip,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
+import {
+  AdminFloatingBar,
+  AdminBackButton,
+  InlineAITranslateAssist,
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { saveMetricAction } from "../actions";
 import { MetricItem } from "./MetricsStatsCards";
@@ -40,6 +47,25 @@ export interface MetricFormData {
   description?: string | null;
   isFeatured?: boolean;
 }
+
+interface MetricPageValidationForm {
+  label: string;
+  value: string;
+}
+
+const metricPageValidationSchema: FormValidationSchema<MetricPageValidationForm> = {
+  label: {
+    required: "Label metrik wajib diisi",
+    label: "Label Metrik",
+    elementId: "metric-page-label",
+  },
+  value: {
+    required: "Nilai target metrik wajib diisi",
+    type: "number",
+    label: "Nilai Target",
+    elementId: "metric-page-value",
+  },
+};
 
 interface MetricFormProps {
   initialMetric?: MetricFormData | null;
@@ -88,19 +114,18 @@ export function MetricForm({ initialMetric, mode }: MetricFormProps) {
     );
   };
 
+  const { errors, validate, clearError } = useAdminFormValidation(
+    metricPageValidationSchema,
+    { showToastOnInvalid: true }
+  );
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!label.trim()) {
-      toast.error(sDict.valLabelRequired);
-      return;
-    }
+    const isValid = validate({ label, value });
+    if (!isValid) return;
 
     const numValue = parseFloat(value);
-    if (isNaN(numValue)) {
-      toast.error(sDict.valValueValid);
-      return;
-    }
 
     startTransition(async () => {
       const formData = new FormData();
@@ -144,6 +169,7 @@ export function MetricForm({ initialMetric, mode }: MetricFormProps) {
     <form
       id="metric-form"
       onSubmit={handleSubmit}
+      noValidate
       className="flex flex-col gap-6 max-w-7xl mx-auto pb-16 font-sans"
     >
       {/* 1. Header & Breadcrumb (Clean header without duplicate buttons) */}
@@ -169,6 +195,8 @@ export function MetricForm({ initialMetric, mode }: MetricFormProps) {
           </p>
         </div>
       </div>
+
+      <AdminFormAlert errors={errors} />
 
       {/* 2. Main Two-Column Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -197,8 +225,13 @@ export function MetricForm({ initialMetric, mode }: MetricFormProps) {
                 </span>
               </label>
               <Input
+                id="metric-page-label"
                 value={label}
-                onChange={(e) => setLabel(e.target.value)}
+                onChange={(e) => {
+                  setLabel(e.target.value);
+                  clearError("label");
+                }}
+                error={errors.label}
                 placeholder={sDict.fieldLabelPlaceholder}
                 leftIcon={<BarChart2 className="w-4 h-4 text-purple-500" />}
                 required
@@ -229,10 +262,15 @@ export function MetricForm({ initialMetric, mode }: MetricFormProps) {
                   {sDict.fieldValue} <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="metric-page-value"
                   type="number"
                   step="any"
                   value={value}
-                  onChange={(e) => setValue(e.target.value)}
+                  onChange={(e) => {
+                    setValue(e.target.value);
+                    clearError("value");
+                  }}
+                  error={errors.value}
                   placeholder={sDict.fieldValuePlaceholder}
                   leftIcon={<Activity className="w-4 h-4 text-emerald-500" />}
                   required

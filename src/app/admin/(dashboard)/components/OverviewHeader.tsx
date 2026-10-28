@@ -17,12 +17,7 @@ export function OverviewHeader() {
   const { t } = useLanguage();
 
   return (
-    <div className="relative rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-[#27272a] p-6 sm:p-8 shadow-sm dark:shadow-xl font-sans">
-      {/* Background ambient glow diisolasi dengan overflow-hidden agar dropdown tidak terpotong */}
-      <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-        <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-rose-200/40 dark:bg-[#6b081e]/20 blur-3xl" />
-        <div className="absolute right-1/3 -bottom-24 w-60 h-60 rounded-full bg-rose-300/30 dark:bg-[#8e0f28]/15 blur-2xl" />
-      </div>
+    <div className="relative rounded-2xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-[#27272a] p-6 sm:p-8 shadow-xs font-sans">
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-6 lg:gap-12">
         <div className="flex flex-col gap-1.5 flex-1 min-w-0 max-w-3xl sm:max-w-4xl">

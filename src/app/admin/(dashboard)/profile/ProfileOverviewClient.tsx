@@ -5,30 +5,25 @@ import Link from "next/link";
 import {
   Edit3,
   ExternalLink,
-  FileDown,
-  ArrowRight,
   Sliders,
   UserPlus,
-  Radio,
+  FileText,
+  Share2,
   SlidersHorizontal,
+  ArrowRight,
 } from "lucide-react";
-import { Button, toast } from "@/components/ui";
+import { Button, Badge, toast } from "@/components/ui";
 import {
   AdminPageHeader,
   AdminEmptyState,
   PageHeaderCard,
   PageHeaderModal,
-  AdminActionMenu,
 } from "@/components/admin";
 import { PageHeaderItem } from "@/lib/page-headers-types";
 import { useLanguage } from "@/context/LanguageContext";
-import { ProfileStatsCards } from "./components/ProfileStatsCards";
 import { ProfileHeroIdentityCard } from "./components/ProfileHeroIdentityCard";
 import { ProfileSecurityEnclaveCard } from "./components/ProfileSecurityEnclaveCard";
-import { ProfileResumeCvCard } from "./components/ProfileResumeCvCard";
 import { ProfileContactCard } from "./components/ProfileContactCard";
-import { ProfileSocialChannelsCard } from "./components/ProfileSocialChannelsCard";
-import { parseSocialLinks, SocialLinkItem } from "@/types/social";
 
 export interface ProfileData {
   id: number;
@@ -55,8 +50,6 @@ export interface ProfileData {
   socialLinks?: string | null;
   availability?: string | null;
   socialProof?: string | null;
-  pgpKey?: string | null;
-  matrixHandle?: string | null;
   appVersion?: string | null;
   appEnvironment?: string | null;
   updatedAt?: Date | string | null;
@@ -65,11 +58,14 @@ export interface ProfileData {
 export function ProfileOverviewClient({
   profile,
   initialAboutHeader,
+  adminEmail,
 }: {
   profile: ProfileData | null;
   initialAboutHeader: PageHeaderItem;
+  adminEmail?: string | null;
 }) {
   const { t, language } = useLanguage();
+  const isEn = language === "en";
   const pDict = t.admin.profile;
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [aboutHeader, setAboutHeader] = useState(initialAboutHeader);
@@ -108,16 +104,13 @@ export function ProfileOverviewClient({
     );
   }
 
-  // Parsing data
+  // Parse titles
   const titles = profile.title
     ? profile.title
         .split("//")
         .map((t) => t.trim())
         .filter(Boolean)
     : ["Full-Stack Web Developer"];
-
-  const socialLinks: SocialLinkItem[] = parseSocialLinks(profile.socialLinks);
-  const activeSocialCount = socialLinks.filter((s) => s.isEnabled).length;
 
   const handleCopy = (text: string, label: string, keyId: string) => {
     if (!text) return;
@@ -128,7 +121,7 @@ export function ProfileOverviewClient({
   };
 
   return (
-    <div className="flex flex-col gap-7 font-sans pb-24">
+    <div className="flex flex-col gap-6 font-sans pb-24">
       {/* 1. Header with Global Actions */}
       <AdminPageHeader
         category={pDict.category}
@@ -148,95 +141,29 @@ export function ProfileOverviewClient({
               </Button>
             </Link>
 
-            <AdminActionMenu
-              mode="button"
-              label={language === "en" ? "More Actions" : "Aksi Lainnya"}
-              size="sm"
-              variant="secondary"
-              items={[
-                {
-                  label: pDict.btnViewPublic,
-                  icon: <ExternalLink className="w-4 h-4" />,
-                  href: "/about",
-                  external: true,
-                },
-                ...(profile.cvUrl
-                  ? [
-                      {
-                        label: pDict.btnDownloadCv,
-                        icon: <FileDown className="w-4 h-4 text-emerald-500" />,
-                        href: profile.cvUrl,
-                        external: true,
-                      },
-                    ]
-                  : []),
-              ]}
-            />
+            <Link href="/about" target="_blank" className="shrink-0">
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<ExternalLink className="w-4 h-4" />}
+              >
+                {pDict.btnViewPublic}
+              </Button>
+            </Link>
           </div>
         }
       />
 
-      {/* 2. Top Summary KPI Stats Cards */}
-      <ProfileStatsCards
-        name={profile.name}
-        titlesCount={titles.length}
-        hasAvatar={Boolean(profile.avatarUrl)}
-        hasCv={Boolean(profile.cvUrl)}
-        email={profile.email}
-        phone={profile.phone}
-        availability={profile.availability}
-        location={profile.location}
-      />
-
-      {/* 3. Availability & Status Banner */}
-      <div className="p-5 rounded-2xl bg-zinc-50/80 dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="relative flex h-3.5 w-3.5 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500" />
-          </div>
-          <div className="flex flex-col min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-zinc-900 dark:text-white font-geist">
-                {profile.availability || "Available for advisory & full-stack development"}
-              </span>
-              <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold">
-                {pDict.onlineActive}
-              </span>
-            </div>
-            {profile.socialProof && (
-              <span className="text-xs text-zinc-500 dark:text-[#a1a1aa] truncate font-sans">
-                {profile.socialProof}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Link href="/admin/profile/edit?tab=SOCIAL_SECURITY" className="shrink-0">
-            <Button
-              variant="outline"
-              size="xs"
-              rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-            >
-              {pDict.btnChangeStatus}
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* 4. Connected Public Headers Management Section */}
+      {/* 2. Connected Public Headers Section */}
       <div className="flex flex-col gap-3.5">
-        <div className="flex items-center justify-between">
-          <div className="space-y-0.5">
-            <h3 className="text-sm font-bold font-geist text-zinc-900 dark:text-white flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
-              {pDict.sectionHeadersTitle}
-            </h3>
-            <p className="text-xs text-zinc-500 dark:text-[#a1a1aa]">
-              {pDict.sectionHeadersDesc}
-            </p>
-          </div>
+        <div className="space-y-0.5">
+          <h3 className="text-sm font-bold font-geist text-zinc-900 dark:text-white flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
+            {pDict.sectionHeadersTitle}
+          </h3>
+          <p className="text-xs text-zinc-500 dark:text-[#a1a1aa]">
+            {pDict.sectionHeadersDesc}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -260,13 +187,13 @@ export function ProfileOverviewClient({
                     {pDict.headerExperienceTitle}
                   </span>
                   {profile.experienceDesc || profile.experienceHeading ? (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                    <Badge variant="emerald" size="sm">
                       {pDict.badgeCustomActive}
-                    </span>
+                    </Badge>
                   ) : (
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-white/5">
+                    <Badge variant="zinc" size="sm">
                       {pDict.badgeSystemDefault}
-                    </span>
+                    </Badge>
                   )}
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 font-sans line-clamp-2 leading-relaxed">
@@ -287,22 +214,17 @@ export function ProfileOverviewClient({
         </div>
       </div>
 
-      {/* 5. Main Two-Column Overview Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* Left Column: Identitas, Biografi & Keamanan (8 Cols) */}
+      {/* 3. Main Two-Column Clean Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Identitas & Keamanan Akun (8 Cols) */}
         <div className="lg:col-span-8 flex flex-col gap-6">
           <ProfileHeroIdentityCard profile={profile} titles={titles} />
-          <ProfileSecurityEnclaveCard
-            pgpKey={profile.pgpKey}
-            matrixHandle={profile.matrixHandle}
-            copiedKey={copiedKey}
-            onCopy={handleCopy}
-          />
+          <ProfileSecurityEnclaveCard adminEmail={adminEmail || profile.email} />
         </div>
 
-        {/* Right Column: CV, Kontak, & Tautan Sosial (4 Cols) */}
+        {/* Right Column: Kontak & Modul Terkait (4 Cols) */}
         <div className="lg:col-span-4 flex flex-col gap-6">
-          <ProfileResumeCvCard cvUrl={profile.cvUrl} />
+          {/* Kontak Publik */}
           <ProfileContactCard
             email={profile.email}
             phone={profile.phone}
@@ -310,10 +232,57 @@ export function ProfileOverviewClient({
             copiedKey={copiedKey}
             onCopy={handleCopy}
           />
-          <ProfileSocialChannelsCard
-            socialLinks={socialLinks}
-            activeSocialCount={activeSocialCount}
-          />
+
+          {/* Quick Hub: Modul Terpisah */}
+          <div className="rounded-2xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-[#18181b] p-5 shadow-xs font-sans space-y-3.5">
+            <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#27272a]">
+              <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white uppercase tracking-wider">
+                {isEn ? "Related Independent Modules" : "Modul Terkait"}
+              </span>
+            </div>
+
+            {/* Menu CV / Resumes */}
+            <Link
+              href="/admin/resumes"
+              className="group p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/40 transition-all flex items-center justify-between gap-3 block"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-[#800020]/10 dark:bg-[#ffb2b6]/10 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors block truncate">
+                    {isEn ? "CV & Resumes Management" : "Berkas CV / Resume"}
+                  </span>
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                    {isEn ? "Multi-version PDF upload (Max 5MB)" : "Multi-versi berkas PDF (Maks 5MB)"}
+                  </span>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+
+            {/* Menu Social & Telemetri */}
+            <Link
+              href="/admin/social"
+              className="group p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/40 transition-all flex items-center justify-between gap-3 block"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <Share2 className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors block truncate">
+                    {isEn ? "Social & Integrations" : "Sosial & Telemetri"}
+                  </span>
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                    {isEn ? "GitHub, Discord, & Social channels" : "GitHub, Discord, & Tautan Jejaring"}
+                  </span>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -322,7 +291,7 @@ export function ProfileOverviewClient({
         isOpen={headerModalOpen}
         onClose={() => setHeaderModalOpen(false)}
         pageKey="about"
-        pageTitle={language === "en" ? "About & Personal Profile (/about)" : "Tentang & Profil Pribadi (/about)"}
+        pageTitle={isEn ? "About & Personal Profile (/about)" : "Tentang & Profil Pribadi (/about)"}
         initialHeader={aboutHeader}
         onSuccess={(updated) => setAboutHeader(updated)}
         hasBadge={true}
@@ -330,4 +299,5 @@ export function ProfileOverviewClient({
     </div>
   );
 }
+
 export default ProfileOverviewClient;

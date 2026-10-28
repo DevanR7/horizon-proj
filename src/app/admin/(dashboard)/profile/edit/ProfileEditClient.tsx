@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Eye } from "lucide-react";
 import { updateProfileAction } from "../actions";
 import { Button, toast, LoadingOverlay, TabSwitcher } from "@/components/ui";
-import { AdminPageHeader, AdminCard, AdminFloatingBar, AdminBackButton } from "@/components/admin";
+import { AdminPageHeader, AdminCard, AdminFloatingBar, AdminBackButton, AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
 import { ProfileLivePreviewCard } from "./components";
 import { parseSocialLinks, SocialLinkItem } from "@/types/social";
 import { ProfileData, ProfileTab, getProfileTabs } from "./types";
@@ -16,7 +16,6 @@ import { useLanguage } from "@/context/LanguageContext";
 import {
   ProfileIdentityTab,
   ProfileContactCvTab,
-  ProfileSocialSecurityTab,
   ProfileExperienceTab,
 } from "./components";
 
@@ -25,6 +24,13 @@ const ImageCropperModal = dynamic(
   () => import("@/components/ui/ImageCropperModal").then((mod) => mod.ImageCropperModal),
   { ssr: false }
 );
+
+interface ProfileFormValues {
+  name: string;
+  titles: string[];
+  bio: string;
+  email: string;
+}
 
 export function ProfileEditClient({ profile }: { profile: ProfileData | null }) {
   const { t } = useLanguage();
@@ -38,10 +44,44 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
 
   const [isPending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<ProfileTab>(
-    requestedTab && ["IDENTITY", "CONTACT_CV", "SOCIAL_SECURITY", "EXPERIENCE_HEADER"].includes(requestedTab)
-      ? requestedTab
+    requestedTab && (["IDENTITY", "CONTACT", "EXPERIENCE_HEADER"] as string[]).includes(requestedTab)
+      ? requestedTab === ("CONTACT_CV" as any)
+        ? "CONTACT"
+        : requestedTab
       : "IDENTITY"
   );
+
+  const profileValidationSchema = useMemo<FormValidationSchema<ProfileFormValues>>(() => ({
+    name: {
+      label: (pDict as any).labelFullName || "Nama Lengkap",
+      required: "Nama lengkap profil wajib diisi.",
+      tabId: "IDENTITY",
+    },
+    titles: {
+      label: "Gelar / Spesialisasi",
+      required: "Minimal satu gelar spesialisasi wajib diisi.",
+      custom: (_, all) => (all.titles.length === 0 ? "Minimal 1 spesialisasi harus diisi." : null),
+      tabId: "IDENTITY",
+    },
+    bio: {
+      label: (pDict as any).labelBio || "Ringkasan Profil (Bio)",
+      required: "Ringkasan bio wajib diisi.",
+      minLength: [10, "Ringkasan bio minimal terdiri dari 10 karakter."],
+      tabId: "IDENTITY",
+    },
+    email: {
+      label: (pDict as any).labelEmailOfficial || "Email Resmi",
+      required: "Email resmi kontak profil wajib diisi.",
+      type: "email",
+      tabId: "CONTACT",
+    },
+  }), [pDict]);
+
+  const { errors, errorList, validate, clearError, clearAllErrors } =
+    useAdminFormValidation<ProfileFormValues>(profileValidationSchema, {
+      alertTitle: "Profil Belum Lengkap",
+      onTabSwitch: (tabId) => setActiveTab(tabId as ProfileTab),
+    });
 
   // Parse initial multiple titles from profile?.title
   const parseInitialTitles = (raw?: string | null): string[] => {
@@ -127,6 +167,15 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const isValid = validate({
+      name: previewName,
+      titles,
+      bio: previewBio,
+      email,
+    });
+    if (!isValid) return;
+
     const formData = new FormData(e.currentTarget);
     formData.set("avatarUrl", avatarUpload.avatarUrl);
     formData.set("title", titles.join(" // "));
@@ -195,7 +244,7 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
         {/* Form Container (Left Column - 8 Cols) */}
         <div className="lg:col-span-8">
           <AdminCard className="relative overflow-hidden p-0 border border-zinc-200/90 dark:border-[#27272a] shadow-sm">
-            <form onSubmit={handleSubmit} id="profile-form" className="flex flex-col">
+            <form onSubmit={handleSubmit} noValidate id="profile-form" className="flex flex-col">
               {/* Card Navigation Header */}
               <div className="p-3.5 sm:p-4.5 border-b border-zinc-200/90 dark:border-[#27272a] bg-zinc-50/70 dark:bg-[#121216]/50 flex items-center justify-between gap-3 max-w-full min-w-0">
                 <div className="max-w-full min-w-0 flex-1 py-0.5">
@@ -206,6 +255,17 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
                     size="sm"
                   />
                 </div>
+              </div>
+
+              {/* Alert Banner for incomplete profile fields */}
+              <div className="px-5 sm:px-6 pt-5">
+                <AdminFormAlert
+                  errors={errorList}
+                  onDismiss={clearAllErrors}
+                  title="Data Profil Belum Lengkap"
+                  description="Silakan lengkapi kolom berikut sebelum menyimpan perubahan profil:"
+                  onFieldClick={(_, tabId) => tabId && setActiveTab(tabId as ProfileTab)}
+                />
               </div>
 
               {/* Form Body */}
@@ -226,40 +286,23 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
                     setPreviewTitle={setPreviewTitle}
                     previewBio={previewBio}
                     setPreviewBio={setPreviewBio}
-                    onNextTab={() => setActiveTab("CONTACT_CV")}
+                    onNextTab={() => setActiveTab("CONTACT")}
                   />
                 )}
 
-                {activeTab === "CONTACT_CV" && (
+                {activeTab === "CONTACT" && (
                   <ProfileContactCvTab
-                    cvUrl={cvUrl}
-                    setCvUrl={setCvUrl}
-                    showManualCvUrl={showManualCvUrl}
-                    setShowManualCvUrl={setShowManualCvUrl}
                     email={email}
                     setEmail={setEmail}
                     phone={phone}
                     setPhone={setPhone}
                     location={location}
                     setLocation={setLocation}
-                    profile={profile}
-                    onPrevTab={() => setActiveTab("IDENTITY")}
-                    onNextTab={() => setActiveTab("SOCIAL_SECURITY")}
-                  />
-                )}
-
-                {activeTab === "SOCIAL_SECURITY" && (
-                  <ProfileSocialSecurityTab
-                    socialLinks={socialLinks}
-                    setSocialLinks={setSocialLinks}
-                    githubUrl={githubUrl}
-                    setGithubUrl={setGithubUrl}
-                    linkedinUrl={linkedinUrl}
-                    setLinkedinUrl={setLinkedinUrl}
                     availability={availability}
                     setAvailability={setAvailability}
                     profile={profile}
-                    onPrevTab={() => setActiveTab("CONTACT_CV")}
+                    onPrevTab={() => setActiveTab("IDENTITY")}
+                    onNextTab={() => setActiveTab("EXPERIENCE_HEADER")}
                   />
                 )}
 

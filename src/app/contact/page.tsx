@@ -31,8 +31,6 @@ export default async function ContactPage() {
           githubUsername={profile?.githubUsername}
           linkedinUrl={profile?.linkedinUrl}
           socialLinks={profile?.socialLinks}
-          pgpKey={profile?.pgpKey}
-          matrixHandle={profile?.matrixHandle}
           phone={profile?.phone}
           discordUserId={profile?.discordUserId}
           availability={profile?.availability}

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { BorderGlow } from "@/components/ui/BorderGlow";
 import { TechIcon } from "@/components/ui/TechIcons";
 import { useLanguage } from "@/context/LanguageContext";
 import { Cpu, Layers } from "lucide-react";
@@ -20,6 +21,41 @@ export interface SkillItem {
 
 export interface AboutTechStackSectionProps {
   skills?: SkillItem[];
+}
+
+function getSkillBorderTheme(category: string | null, index: number) {
+  const cat = category?.toLowerCase() || "";
+  if (cat.includes("front") || cat.includes("framework")) {
+    return {
+      colors: ["#38bdf8", "#818cf8", "#67e8f9"],
+      glowColor: "205 85 75",
+    };
+  }
+  if (cat.includes("back") || cat.includes("server")) {
+    return {
+      colors: ["#a855f7", "#6366f1", "#c084fc"],
+      glowColor: "265 80 75",
+    };
+  }
+  if (cat.includes("data") || cat.includes("db") || cat.includes("sql")) {
+    return {
+      colors: ["#10b981", "#14b8a6", "#34d399"],
+      glowColor: "165 75 70",
+    };
+  }
+  if (cat.includes("api") || cat.includes("devops") || cat.includes("cloud") || cat.includes("tool")) {
+    return {
+      colors: ["#f59e0b", "#fb923c", "#fcd34d"],
+      glowColor: "35 90 70",
+    };
+  }
+  const FALLBACK_THEMES = [
+    { colors: ["#C29B72", "#e9bf93", "#8f663c"], glowColor: "35 75 75" },
+    { colors: ["#38bdf8", "#818cf8", "#0284c7"], glowColor: "205 85 75" },
+    { colors: ["#f59e0b", "#fb923c", "#d97706"], glowColor: "35 90 70" },
+    { colors: ["#10b981", "#2dd4bf", "#059669"], glowColor: "160 75 65" },
+  ];
+  return FALLBACK_THEMES[index % FALLBACK_THEMES.length];
 }
 
 export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProps) {
@@ -106,6 +142,8 @@ export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProp
               ? skill.description.replace(/<[^>]*>?/gm, "").trim()
               : null;
 
+            const themeConfig = getSkillBorderTheme(skill.category, idx);
+
             return (
               <ScrollReveal
                 key={skill.id || idx}
@@ -114,7 +152,16 @@ export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProp
                 delay={idx * 40}
                 className="h-full"
               >
-                <div className="p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-stone-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/50 transition-all duration-300 flex flex-col justify-between h-full group hover:-translate-y-0.5">
+                <BorderGlow
+                  colors={themeConfig.colors}
+                  glowColor={themeConfig.glowColor}
+                  borderRadius={16}
+                  glowRadius={30}
+                  glowIntensity={0.9}
+                  edgeSensitivity={10}
+                  className="group hover:-translate-y-1 transition-all duration-300 h-full"
+                  contentClassName="p-4 sm:p-5 flex flex-col justify-between h-full"
+                >
                   <div>
                     {/* Top row: Icon + Category Badge */}
                     <div className="flex items-center justify-between mb-3.5">
@@ -162,7 +209,7 @@ export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProp
                       </div>
                     </div>
                   )}
-                </div>
+                </BorderGlow>
               </ScrollReveal>
             );
           })}

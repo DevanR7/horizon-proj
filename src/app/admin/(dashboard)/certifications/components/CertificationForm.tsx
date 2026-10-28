@@ -36,7 +36,14 @@ import {
   Chip,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
+import {
+  AdminFloatingBar,
+  AdminBackButton,
+  InlineAITranslateAssist,
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatFormDateValue } from "@/lib/date-utils";
 import { saveCertificationAction } from "../actions";
@@ -98,6 +105,42 @@ interface CertificationFormProps {
   mode: "create" | "edit";
 }
 
+const certValidationSchema: FormValidationSchema = {
+  name: {
+    required: true,
+    label: "Nama Sertifikasi",
+    minLength: 2,
+    elementId: "cert-form-name",
+  },
+  issuer: {
+    required: true,
+    label: "Lembaga Penerbit",
+    minLength: 2,
+    elementId: "cert-form-issuer",
+  },
+  issueDate: {
+    required: true,
+    label: "Tanggal Terbit",
+    elementId: "cert-issue-date",
+  },
+  expiryDate: {
+    required: false,
+    label: "Masa Berlaku",
+    dependsOn: (values: any) => !values?.doesNotExpire,
+    custom: (val, allValues) => {
+      if (!allValues?.doesNotExpire && (!val || !String(val).trim())) {
+        return "Tanggal kedaluwarsa wajib diisi jika sertifikasi tidak berlaku selamanya";
+      }
+      return null;
+    },
+  },
+  credentialUrl: {
+    type: "url",
+    label: "URL Verifikasi Online",
+    elementId: "cert-form-credential-url",
+  },
+};
+
 export function CertificationForm({
   initialCertification,
   mode,
@@ -145,6 +188,12 @@ export function CertificationForm({
     initialCertification?.isFeatured || false
   );
   const [copiedId, setCopiedId] = useState(false);
+
+  // Modular Form Validation
+  const { validate, errors, errorList, clearError, clearAllErrors } =
+    useAdminFormValidation(certValidationSchema, {
+      showToastOnInvalid: true,
+    });
 
   // Auto-Fill Smart Certificate Reader state
   const [autoReadOnUpload, setAutoReadOnUpload] = useState(true);
@@ -228,18 +277,15 @@ export function CertificationForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim()) {
-      toast.error(cT.valNameRequired);
-      return;
-    }
-    if (!issuer.trim()) {
-      toast.error(cT.valIssuerRequired);
-      return;
-    }
-    if (!issueDate) {
-      toast.error(cT.valIssueDateRequired);
-      return;
-    }
+    const isValid = validate({
+      name,
+      issuer,
+      issueDate,
+      expiryDate,
+      doesNotExpire,
+      credentialUrl,
+    });
+    if (!isValid) return;
 
     startTransition(async () => {
       const formData = new FormData();
@@ -286,6 +332,7 @@ export function CertificationForm({
     <form
       id="cert-form"
       onSubmit={handleSubmit}
+      noValidate
       className="flex flex-col gap-6 max-w-7xl mx-auto pb-16 font-sans"
     >
       {/* 1. Header & Navigation Breadcrumb */}
@@ -331,6 +378,14 @@ export function CertificationForm({
           </div>
         )}
       </div>
+
+      {/* Modular Alert Banner for Incomplete Form */}
+      <AdminFormAlert
+        errors={errorList}
+        onDismiss={clearAllErrors}
+        title="Formulir Sertifikasi Belum Lengkap"
+        description="Periksa dan lengkapi kolom-kolom berikut sebelum menyimpan data:"
+      />
 
       {/* Smart Certificate Reader Hero Banner */}
       <SmartCertificateReaderBanner
@@ -436,9 +491,14 @@ export function CertificationForm({
                 </span>
               </label>
               <Input
+                id="cert-form-name"
                 placeholder={cT.fieldNamePlaceholder}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearError("name");
+                }}
+                error={errors.name}
                 required
                 leftIcon={<Award className="w-4 h-4 text-purple-500" />}
               />
@@ -450,9 +510,14 @@ export function CertificationForm({
                 {cT.fieldIssuer} <span className="text-rose-500">*</span>
               </label>
               <Input
+                id="cert-form-issuer"
                 placeholder={cT.fieldIssuerPlaceholder}
                 value={issuer}
-                onChange={(e) => setIssuer(e.target.value)}
+                onChange={(e) => {
+                  setIssuer(e.target.value);
+                  clearError("issuer");
+                }}
+                error={errors.issuer}
                 required
                 leftIcon={<Building2 className="w-4 h-4 text-sky-500" />}
               />
@@ -470,7 +535,10 @@ export function CertificationForm({
                       size="xs"
                       variant="primary"
                       selected={issuer.toLowerCase() === item.toLowerCase()}
-                      onClick={() => setIssuer(item)}
+                      onClick={() => {
+                        setIssuer(item);
+                        clearError("issuer");
+                      }}
                     />
                   ))}
                 </div>
@@ -519,10 +587,15 @@ export function CertificationForm({
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <DatePicker
+                id="cert-issue-date"
                 label={cT.fieldIssueDate}
                 name="issueDate"
                 value={issueDate}
-                onChange={setIssueDate}
+                onChange={(val) => {
+                  setIssueDate(val);
+                  clearError("issueDate");
+                }}
+                error={errors.issueDate}
                 required
                 leftIcon={<Calendar className="w-4 h-4 text-sky-500" />}
                 placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
@@ -533,7 +606,11 @@ export function CertificationForm({
                 label={cT.fieldExpiryDate}
                 name="expiryDate"
                 value={doesNotExpire ? "" : expiryDate}
-                onChange={setExpiryDate}
+                onChange={(val) => {
+                  setExpiryDate(val);
+                  clearError("expiryDate");
+                }}
+                error={errors.expiryDate}
                 disabled={doesNotExpire}
                 leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
                 placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
@@ -549,7 +626,10 @@ export function CertificationForm({
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex items-center justify-between gap-3">
               <Switch
                 checked={doesNotExpire}
-                onChange={setDoesNotExpire}
+                onChange={(val) => {
+                  setDoesNotExpire(val);
+                  if (val) clearError("expiryDate");
+                }}
                 label={cT.switchLifetimeLabel}
                 description={cT.switchLifetimeDesc}
                 color="emerald"
@@ -613,9 +693,14 @@ export function CertificationForm({
                   )}
                 </div>
                 <Input
+                  id="cert-form-credential-url"
                   placeholder={cT.fieldCredentialUrlPlaceholder}
                   value={credentialUrl}
-                  onChange={(e) => setCredentialUrl(e.target.value)}
+                  onChange={(e) => {
+                    setCredentialUrl(e.target.value);
+                    clearError("credentialUrl");
+                  }}
+                  error={errors.credentialUrl}
                   leftIcon={<ExternalLink className="w-4 h-4 text-purple-500" />}
                   helperText={cT.fieldCredentialUrlHelper}
                 />

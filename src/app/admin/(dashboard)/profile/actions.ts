@@ -4,6 +4,8 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
+import bcrypt from "bcryptjs";
+import { requireAdmin, createSession } from "@/lib/auth";
 
 export async function updateProfileAction(formData: FormData) {
   const name = (formData.get("name") as string)?.trim();
@@ -66,6 +68,7 @@ export async function updateProfileAction(formData: FormData) {
   }
 
   try {
+    await requireAdmin();
     const existing = await prisma.profile.findFirst();
 
     if (existing) {
@@ -83,17 +86,15 @@ export async function updateProfileAction(formData: FormData) {
           experienceDesc,
           experienceDescId,
           avatarUrl,
-          cvUrl,
+          ...(cvUrl ? { cvUrl } : {}),
           email,
           phone,
           location,
-          githubUrl,
-          linkedinUrl,
-          socialLinks: socialLinksRaw,
-          availability,
-          socialProof,
-          pgpKey,
-          matrixHandle,
+          ...(githubUrl ? { githubUrl } : {}),
+          ...(linkedinUrl ? { linkedinUrl } : {}),
+          ...(socialLinksRaw ? { socialLinks: socialLinksRaw } : {}),
+          ...(availability ? { availability } : {}),
+          ...(socialProof ? { socialProof } : {}),
         },
       });
     } else {
@@ -119,8 +120,6 @@ export async function updateProfileAction(formData: FormData) {
           socialLinks: socialLinksRaw,
           availability,
           socialProof,
-          pgpKey,
-          matrixHandle,
         },
       });
     }
@@ -144,6 +143,114 @@ export async function updateProfileAction(formData: FormData) {
   }
 }
 
+export async function updateAdminCredentialsAction(formData: FormData) {
+  try {
+    const session = await requireAdmin();
+
+    const currentPassword = (formData.get("currentPassword") as string)?.trim();
+    const newEmail = (formData.get("newEmail") as string)?.trim().toLowerCase();
+    const newPassword = (formData.get("newPassword") as string)?.trim();
+    const confirmPassword = (formData.get("confirmPassword") as string)?.trim();
+
+    if (!currentPassword) {
+      return { success: false, error: "Password saat ini wajib diisi untuk verifikasi keamanan." };
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: session.userId },
+    });
+
+    if (!user) {
+      return { success: false, error: "Akun administrator tidak ditemukan." };
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return { success: false, error: "Password saat ini yang Anda masukkan salah." };
+    }
+
+    const updateData: { email?: string; password?: string } = {};
+
+    // 1. Validasi perubahan email login
+    if (newEmail && newEmail !== user.email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(newEmail)) {
+        return { success: false, error: "Format alamat email baru tidak valid." };
+      }
+
+      const existingUser = await prisma.user.findUnique({
+        where: { email: newEmail },
+      });
+      if (existingUser && existingUser.id !== user.id) {
+        return { success: false, error: "Email tersebut sudah digunakan oleh akun lain." };
+      }
+
+      updateData.email = newEmail;
+    }
+
+    // 2. Validasi perubahan password
+    if (newPassword || confirmPassword) {
+      if (!newPassword || !confirmPassword) {
+        return {
+          success: false,
+          error: "Password baru dan konfirmasi password wajib diisi jika ingin memperbarui password.",
+        };
+      }
+      if (newPassword.length < 8) {
+        return {
+          success: false,
+          error: "Password baru harus memiliki minimal 8 karakter.",
+        };
+      }
+      if (newPassword !== confirmPassword) {
+        return {
+          success: false,
+          error: "Konfirmasi password baru tidak cocok.",
+        };
+      }
+      updateData.password = await bcrypt.hash(newPassword, 10);
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return {
+        success: false,
+        error: "Tidak ada perubahan email atau password yang dimasukkan.",
+      };
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: user.id },
+      data: updateData,
+    });
+
+    // Refresh sesi JWT jika email berubah agar tidak terputus
+    if (updateData.email) {
+      await createSession({
+        userId: updatedUser.id,
+        email: updatedUser.email,
+        role: updatedUser.role,
+      });
+    }
+
+    safeRevalidate(["/admin", "/admin/profile"]);
+
+    return {
+      success: true,
+      emailUpdated: !!updateData.email,
+      passwordUpdated: !!updateData.password,
+      newEmail: updatedUser.email,
+    };
+  } catch (error: any) {
+    console.error("Update credentials error:", error);
+    return { success: false, error: "Gagal memperbarui kredensial: " + error.message };
+  }
+}
+
+// Backwards compatibility alias
+export async function changeAdminPasswordAction(formData: FormData) {
+  return updateAdminCredentialsAction(formData);
+}
+
 function safeRevalidate(paths: string[]) {
   for (const p of paths) {
     try {
@@ -153,3 +260,5 @@ function safeRevalidate(paths: string[]) {
     }
   }
 }
+
+

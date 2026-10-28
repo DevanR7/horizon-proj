@@ -38,7 +38,13 @@ import {
   toast,
   ImageCropperModal,
 } from "@/components/ui";
-import { AdminBackButton, AdminFloatingBar } from "@/components/admin";
+import {
+  AdminBackButton,
+  AdminFloatingBar,
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { formatFormDateValue } from "@/lib/date-utils";
 import {
   PartnerFormData,
@@ -77,6 +83,20 @@ interface PartnerFormProps {
   onSuccess?: (partner: PartnerItem) => void;
   isModal?: boolean;
 }
+
+const partnerValidationSchema: FormValidationSchema = {
+  name: {
+    required: true,
+    label: "Nama Klien / Brand",
+    minLength: 2,
+    elementId: "partner-form-name",
+  },
+  websiteUrl: {
+    type: "url",
+    label: "Tautan Situs Klien",
+    elementId: "partner-form-website-url",
+  },
+};
 
 export function PartnerForm({
   initialPartner,
@@ -117,13 +137,18 @@ export function PartnerForm({
   // Cropper Modal states
   const [isCropperOpen, setIsCropperOpen] = useState(false);
   const [cropperRawSrc, setCropperRawSrc] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isSvg = Boolean(
     (previewUrl && previewUrl.toLowerCase().includes(".svg")) ||
     (logoFile && logoFile.type === "image/svg+xml")
   );
 
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Modular Form Validation
+  const { validate, errors, errorList, clearError, clearAllErrors } =
+    useAdminFormValidation(partnerValidationSchema, {
+      showToastOnInvalid: true,
+    });
 
   // Quality Checklist computation
   const checklist = useMemo(() => {
@@ -200,14 +225,13 @@ export function PartnerForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim()) {
-      setErrorMessage("Nama klien atau partner wajib diisi.");
-      toast.error("Nama klien wajib diisi.");
-      return;
-    }
+    const isValid = validate({
+      name,
+      websiteUrl,
+    });
+    if (!isValid) return;
 
     startTransition(async () => {
-      setErrorMessage(null);
       const formData = new FormData();
       if (initialPartner?.id) {
         formData.set("id", initialPartner.id.toString());
@@ -252,7 +276,7 @@ export function PartnerForm({
   };
 
   return (
-    <form id="partner-form" onSubmit={handleSubmit} className="w-full space-y-6">
+    <form id="partner-form" onSubmit={handleSubmit} noValidate className="w-full space-y-6">
       {/* Top Header Bar when in Standalone Page Mode */}
       {!isModal && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-[#27272a]">
@@ -300,12 +324,14 @@ export function PartnerForm({
         </div>
       )}
 
-      {errorMessage && (
-        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-3">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+      {/* Modular Alert Banner for Incomplete Partner Form */}
+      <AdminFormAlert
+        errors={errorList}
+        onDismiss={clearAllErrors}
+        compact={isModal}
+        title="Data Klien / Mitra Belum Lengkap"
+        description="Periksa dan lengkapi kolom berikut sebelum menyimpan data:"
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column (8 cols): Primary Details with ExpandableCard */}
@@ -325,9 +351,14 @@ export function PartnerForm({
                   Nama Klien / Perusahaan / Brand <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="partner-form-name"
                   placeholder="Contoh: TangwinCut Hair Studio, UD. Trois Dinamika"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    clearError("name");
+                  }}
+                  error={errors.name}
                   required
                   leftIcon={<Building2 className="w-4 h-4 text-zinc-400" />}
                 />
@@ -725,10 +756,15 @@ export function PartnerForm({
                   Tautan Situs Klien
                 </label>
                 <Input
+                  id="partner-form-website-url"
                   type="url"
                   placeholder="https://client-company.com"
                   value={websiteUrl}
-                  onChange={(e) => setWebsiteUrl(e.target.value)}
+                  onChange={(e) => {
+                    setWebsiteUrl(e.target.value);
+                    clearError("websiteUrl");
+                  }}
+                  error={errors.websiteUrl}
                   leftIcon={<Globe className="w-4 h-4 text-zinc-400" />}
                 />
                 {websiteUrl && (

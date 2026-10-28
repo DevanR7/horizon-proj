@@ -52,9 +52,6 @@ export function ProfileLivePreviewCard({
 
   return (
     <AdminCard className="relative overflow-hidden font-sans border-zinc-200/90 dark:border-[#27272a] shadow-xs">
-      <div className="absolute top-0 right-0 w-44 h-44 bg-[#800020]/8 dark:bg-[#800020]/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-36 h-36 bg-amber-500/5 dark:bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-
       {/* Header with Live indicator */}
       <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200/90 dark:border-[#27272a] text-xs">
         <div className="flex items-center gap-2 text-[#800020] dark:text-[#ffb2b6] font-semibold font-geist">
@@ -62,7 +59,7 @@ export function ProfileLivePreviewCard({
           <span>{pDict.livePreviewCardTitle}</span>
         </div>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-geist text-emerald-600 dark:text-emerald-400 font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
           {pDict.livePreviewSynced}
         </span>
       </div>
@@ -70,12 +67,12 @@ export function ProfileLivePreviewCard({
       <div className="mt-5 flex flex-col items-center text-center">
         {/* Availability Pill */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 mb-4 max-w-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
           <span className="truncate">{availability || "Available for high-impact advisory & development"}</span>
         </div>
 
         {/* Vertical Cutout Box Preview */}
-        <div className="w-36 h-48 rounded-2xl bg-gradient-to-b from-stone-900 via-zinc-900 to-black border border-[#800020]/30 dark:border-[#ffb2b6]/20 p-2 flex items-end justify-center overflow-hidden shadow-xl mb-4 relative group">
+        <div className="w-36 h-48 rounded-2xl bg-gradient-to-b from-stone-900 via-zinc-900 to-black border border-zinc-200 dark:border-zinc-800 p-2 flex items-end justify-center overflow-hidden shadow-md mb-4 relative group">
           {previewAvatar ? (
             <img
               src={previewAvatar}
@@ -89,9 +86,6 @@ export function ProfileLivePreviewCard({
             </div>
           )}
           <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black to-transparent pointer-events-none" />
-          <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-xs text-[9px] font-geist font-medium text-amber-300 border border-amber-500/30">
-            {pDict.previewCutoutBadge}
-          </span>
         </div>
 
         {/* Full Name */}

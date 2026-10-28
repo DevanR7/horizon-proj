@@ -24,20 +24,43 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setMounted(true);
     try {
       const stored = localStorage.getItem("horizon-lang") as Language | null;
+      let initialLang: Language = "en";
       if (stored === "en" || stored === "id") {
-        setLanguageState(stored);
+        initialLang = stored;
       } else {
         // Auto-detect browser language if available
         const browserLang = navigator.language?.toLowerCase();
         if (browserLang.startsWith("id")) {
-          setLanguageState("id");
-        } else {
-          setLanguageState("en");
+          initialLang = "id";
         }
+      }
+      setLanguageState(initialLang);
+      if (typeof document !== "undefined") {
+        document.documentElement.lang = initialLang;
+        document.cookie = `horizon-lang=${initialLang}; path=/; max-age=31536000; SameSite=Lax`;
       }
     } catch {
       // Storage unavailable fallback
     }
+
+    const handleCustomChange = (e: Event) => {
+      const detail = (e as CustomEvent<Language>).detail;
+      if (detail === "en" || detail === "id") {
+        setLanguageState(detail);
+      }
+    };
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "horizon-lang" && (e.newValue === "en" || e.newValue === "id")) {
+        setLanguageState(e.newValue as Language);
+      }
+    };
+
+    window.addEventListener("horizon-language-change", handleCustomChange);
+    window.addEventListener("storage", handleStorageChange);
+    return () => {
+      window.removeEventListener("horizon-language-change", handleCustomChange);
+      window.removeEventListener("storage", handleStorageChange);
+    };
   }, []);
 
   const setLanguage = (lang: Language) => {
@@ -46,6 +69,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       setLanguageState(lang);
       try {
         localStorage.setItem("horizon-lang", lang);
+        if (typeof document !== "undefined") {
+          document.documentElement.lang = lang;
+          document.cookie = `horizon-lang=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+        }
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("horizon-language-change", { detail: lang }));
+        }
       } catch {}
       window.setTimeout(() => {
         setIsSwitching(false);

@@ -19,8 +19,6 @@ export interface FooterProps {
   githubUsername?: string | null;
   linkedinUrl?: string | null;
   socialLinks?: SocialLinkItem[] | string | null;
-  pgpKey?: string | null;
-  matrixHandle?: string | null;
   featuredProjects?: { id: number; title: string; slug: string }[];
 }
 
@@ -32,8 +30,6 @@ export function Footer({
   githubUsername,
   linkedinUrl,
   socialLinks,
-  pgpKey,
-  matrixHandle,
   featuredProjects = [],
 }: FooterProps) {
   const { t } = useLanguage();
@@ -96,11 +92,7 @@ export function Footer({
                   <Trans>{t.nav.about}</Trans>
                 </Link>
               </li>
-              <li>
-                <Link className="hover:text-[#C29B72] dark:hover:text-[#e9bf93] transition-colors" href="/process">
-                  <Trans>{t.nav.process}</Trans>
-                </Link>
-              </li>
+
               <li>
                 <Link className="hover:text-[#C29B72] dark:hover:text-[#e9bf93] transition-colors" href="/projects">
                   <Trans>{t.nav.projects || t.nav.caseStudies}</Trans>

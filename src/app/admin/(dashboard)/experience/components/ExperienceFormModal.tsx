@@ -23,6 +23,11 @@ import {
   DatePicker,
   RichTextEditor,
 } from "@/components/ui";
+import {
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { calculateDuration } from "../utils";
 import { formatFormDateValue } from "@/lib/date-utils";
 
@@ -101,6 +106,38 @@ const LOCATION_SUGGESTIONS = [
   "Hybrid",
 ];
 
+const experienceValidationSchema: FormValidationSchema = {
+  position: {
+    required: true,
+    label: "Posisi / Jurusan / Gelar",
+    minLength: 2,
+    elementId: "exp-modal-position",
+  },
+  institution: {
+    required: true,
+    label: "Institusi / Perusahaan / Kampus",
+    minLength: 2,
+    elementId: "exp-modal-institution",
+  },
+  startDate: {
+    required: true,
+    label: "Tanggal Mulai",
+    elementId: "exp-modal-start-date",
+  },
+  endDate: {
+    required: false,
+    label: "Tanggal Selesai",
+    dependsOn: (values: any) => !values?.isCurrent,
+    custom: (val, allValues) => {
+      if (!allValues?.isCurrent && (!val || !String(val).trim())) {
+        return "Tanggal selesai wajib diisi jika pengalaman tidak sedang berlangsung";
+      }
+      return null;
+    },
+    elementId: "exp-modal-end-date",
+  },
+};
+
 export function ExperienceFormModal({
   isOpen,
   onClose,
@@ -117,6 +154,12 @@ export function ExperienceFormModal({
   const [endDate, setEndDate] = useState("");
   const [isCurrent, setIsCurrent] = useState(false);
   const [description, setDescription] = useState("");
+
+  // Modular Form Validation
+  const { validate, errors, errorList, clearError, clearAllErrors } =
+    useAdminFormValidation(experienceValidationSchema, {
+      showToastOnInvalid: true,
+    });
 
   useEffect(() => {
     if (editingExp) {
@@ -148,12 +191,23 @@ export function ExperienceFormModal({
       setIsCurrent(false);
       setDescription("");
     }
+    clearAllErrors();
   }, [editingExp, isOpen]);
 
   const liveDuration = calculateDuration(startDate, endDate, isCurrent);
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const isValid = validate({
+      position,
+      institution,
+      startDate,
+      endDate,
+      isCurrent,
+    });
+    if (!isValid) return;
+
     const formData = new FormData(e.currentTarget);
     formData.set("type", selectedType);
     if (selectedType === "WORK") {
@@ -232,9 +286,19 @@ export function ExperienceFormModal({
       <form
         id="experience-modal-form"
         onSubmit={handleFormSubmit}
+        noValidate
         className="flex flex-col gap-5 text-xs"
       >
         {editingExp && <input type="hidden" name="id" value={editingExp.id} />}
+
+        {/* Modular Alert Banner for Incomplete Form */}
+        <AdminFormAlert
+          errors={errorList}
+          onDismiss={clearAllErrors}
+          compact
+          title="Data Pengalaman Belum Lengkap"
+          description="Silakan periksa dan lengkapi kolom berikut sebelum menyimpan:"
+        />
 
         {/* 1. Tipe Pengalaman */}
         <div className="flex flex-col gap-1.5">
@@ -268,10 +332,15 @@ export function ExperienceFormModal({
         {/* 2. Position & Institution */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
+            id="exp-modal-position"
             label="Posisi / Jurusan / Gelar"
             name="position"
             value={position}
-            onChange={(e) => setPosition(e.target.value)}
+            onChange={(e) => {
+              setPosition(e.target.value);
+              clearError("position");
+            }}
+            error={errors.position}
             required
             leftIcon={
               selectedType === "EDUCATION" ? (
@@ -293,10 +362,15 @@ export function ExperienceFormModal({
           />
 
           <Input
+            id="exp-modal-institution"
             label="Institusi / Perusahaan / Kampus"
             name="institution"
             value={institution}
-            onChange={(e) => setInstitution(e.target.value)}
+            onChange={(e) => {
+              setInstitution(e.target.value);
+              clearError("institution");
+            }}
+            error={errors.institution}
             required
             leftIcon={<Building className="w-4 h-4 text-purple-500" />}
             placeholder={
@@ -340,11 +414,16 @@ export function ExperienceFormModal({
         <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-[#27272a] flex flex-col gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <DatePicker
+              id="exp-modal-start-date"
               label="Tanggal Mulai"
               name="startDate"
               mode="month-year"
               value={startDate}
-              onChange={setStartDate}
+              onChange={(val) => {
+                setStartDate(val);
+                clearError("startDate");
+              }}
+              error={errors.startDate}
               required
               leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
               placeholder="MM/YYYY (cth: 10/2025)"
@@ -352,11 +431,16 @@ export function ExperienceFormModal({
             />
 
             <DatePicker
+              id="exp-modal-end-date"
               label="Tanggal Selesai"
               name="endDate"
               mode="month-year"
               value={isCurrent ? "" : endDate}
-              onChange={setEndDate}
+              onChange={(val) => {
+                setEndDate(val);
+                clearError("endDate");
+              }}
+              error={errors.endDate}
               disabled={isCurrent}
               leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
               placeholder="MM/YYYY (cth: 10/2025)"
@@ -374,7 +458,12 @@ export function ExperienceFormModal({
               <input
                 type="checkbox"
                 checked={isCurrent}
-                onChange={(e) => setIsCurrent(e.target.checked)}
+                onChange={(e) => {
+                  setIsCurrent(e.target.checked);
+                  if (e.target.checked) {
+                    clearError("endDate");
+                  }
+                }}
                 className="w-4 h-4 rounded bg-zinc-100 dark:bg-[#0e0e11] border-zinc-300 dark:border-[#27272a] accent-purple-600 cursor-pointer"
               />
               <span className="text-zinc-800 dark:text-zinc-200 font-medium text-xs">
@@ -419,7 +508,7 @@ export function ExperienceFormModal({
                     {position || "Posisi / Gelar"}
                   </strong>
                   {isCurrent && (
-                    <Badge variant="emerald" size="sm" pulseDot>
+                    <Badge variant="emerald" size="sm">
                       Aktif
                     </Badge>
                   )}

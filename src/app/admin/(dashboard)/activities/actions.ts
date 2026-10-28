@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { parseDatePrecision } from "@/lib/date-utils";
+import { requireAdmin } from "@/lib/auth";
 
 function safeRevalidate(paths: string[]) {
   for (const path of paths) {
@@ -43,6 +44,7 @@ export async function saveActivityAction(formData: FormData) {
   const endDate = isCurrent || !endDateStr ? null : (parseDatePrecision(endDateStr) || new Date(endDateStr));
 
   try {
+    await requireAdmin();
     if (id) {
       const updated = await prisma.activity.update({
         where: { id },
@@ -100,6 +102,7 @@ export async function saveActivityAction(formData: FormData) {
 
 export async function deleteActivityAction(id: number) {
   try {
+    await requireAdmin();
     await prisma.activity.delete({
       where: { id },
     });
@@ -116,6 +119,7 @@ export async function deleteActivityAction(id: number) {
 
 export async function toggleActivityCurrentAction(id: number, isCurrent: boolean) {
   try {
+    await requireAdmin();
     await prisma.activity.update({
       where: { id },
       data: {
@@ -136,6 +140,7 @@ export async function toggleActivityCurrentAction(id: number, isCurrent: boolean
 
 export async function toggleActivityFeaturedAction(id: number, isFeatured: boolean) {
   try {
+    await requireAdmin();
     await prisma.activity.update({
       where: { id },
       data: { isFeatured },
@@ -153,6 +158,7 @@ export async function toggleActivityFeaturedAction(id: number, isFeatured: boole
 
 export async function duplicateActivityAction(id: number) {
   try {
+    await requireAdmin();
     const original = await prisma.activity.findUnique({
       where: { id },
     });
@@ -194,6 +200,7 @@ export async function duplicateActivityAction(id: number) {
 
 export async function reorderActivitiesAction(orderedIds: number[]) {
   try {
+    await requireAdmin();
     await prisma.$transaction(
       orderedIds.map((id, index) =>
         prisma.activity.update({

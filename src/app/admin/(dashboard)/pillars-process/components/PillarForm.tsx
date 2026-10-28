@@ -24,7 +24,15 @@ import {
   ExpandableCard,
   RichTextEditor,
 } from "@/components/ui";
-import { AdminPageHeader, AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
+import {
+  AdminPageHeader,
+  AdminFloatingBar,
+  AdminBackButton,
+  InlineAITranslateAssist,
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem } from "../types";
 import { pillarIconOptions, renderPillarOrStepIcon } from "./iconMap";
@@ -62,6 +70,24 @@ interface PillarFormProps {
   isEdit?: boolean;
 }
 
+interface PillarPageValidationForm {
+  title: string;
+  description: string;
+}
+
+const pillarPageValidationSchema: FormValidationSchema<PillarPageValidationForm> = {
+  title: {
+    required: "Judul pilar kapabilitas wajib diisi",
+    label: "Judul Pilar",
+    elementId: "pillar-page-title",
+  },
+  description: {
+    required: "Deskripsi naratif wajib diisi",
+    label: "Deskripsi Naratif",
+    elementId: "pillar-page-desc",
+  },
+};
+
 export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
   const router = useRouter();
   const { t } = useLanguage();
@@ -75,7 +101,11 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
   const [order, setOrder] = useState(initialData?.order ?? 1);
 
   const [hasChanges, setHasChanges] = useState(false);
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  const { errors, validate, clearError } = useAdminFormValidation(
+    pillarPageValidationSchema,
+    { showToastOnInvalid: true }
+  );
 
   useEffect(() => {
     if (initialData) {
@@ -118,20 +148,12 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [title, description, specs, iconName, order]);
 
-  const validate = () => {
-    const errs: { [key: string]: string } = {};
-    if (!title.trim()) errs.title = sDict.valPillarTitleRequired;
-    if (!description.trim() || description === "<p></p>")
-      errs.description = sDict.valPillarDescRequired;
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
   const handleSave = () => {
-    if (!validate()) {
-      toast.error(sDict.valCompleteRequired);
-      return;
-    }
+    const isValid = validate({
+      title,
+      description: description === "<p></p>" ? "" : description,
+    });
+    if (!isValid) return;
 
     startTransition(async () => {
       const formData = new FormData();
@@ -213,6 +235,8 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
         />
       </div>
 
+      <AdminFormAlert errors={errors} />
+
       {/* 2. Main Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Form Cards */}
@@ -260,10 +284,11 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
                   {sDict.labelPillarTitle} <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="pillar-page-title"
                   value={title}
                   onChange={(e) => {
                     setTitle(e.target.value);
-                    if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
+                    clearError("title");
                   }}
                   placeholder={sDict.placeholderPillarTitle}
                   error={errors.title}
@@ -293,7 +318,7 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
           >
             <div className="flex flex-col gap-5">
               {/* Rich Text Editor for Description */}
-              <div>
+              <div id="pillar-page-desc">
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     {sDict.labelNarrativeDesc} <span className="text-rose-500">*</span>
@@ -302,8 +327,7 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
                     value={description}
                     onApply={(val) => {
                       setDescription(val);
-                      if (errors.description)
-                        setErrors((prev) => ({ ...prev, description: "" }));
+                      clearError("description");
                     }}
                     fieldType="description"
                   />
@@ -312,8 +336,7 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
                   value={description}
                   onChange={(val) => {
                     setDescription(val);
-                    if (errors.description)
-                      setErrors((prev) => ({ ...prev, description: "" }));
+                    clearError("description");
                   }}
                   placeholder={sDict.placeholderNarrativeDesc}
                   minHeight={170}
@@ -322,8 +345,7 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
                       value={description}
                       onApply={(val) => {
                         setDescription(val);
-                        if (errors.description)
-                          setErrors((prev) => ({ ...prev, description: "" }));
+                        clearError("description");
                       }}
                       fieldType="description"
                     />

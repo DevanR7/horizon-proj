@@ -89,7 +89,7 @@ export function OverviewEntityKpis({
             <span>
               {featuredCount} <Trans>{t.admin.overview.featuredCount}</Trans>
             </span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold font-geist">SYNCED &rarr;</span>
+            <span className="text-zinc-600 dark:text-zinc-400 font-semibold font-geist group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors">KELOLA &rarr;</span>
           </div>
         </Link>
 
@@ -263,7 +263,7 @@ export function OverviewEntityKpis({
                   {totalMessagesCount}
                 </span>
                 {unreadMessagesCount > 0 ? (
-                  <span className="px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-[#6b081e] text-[#800020] dark:text-[#ffb2b6] text-[10px] font-bold border border-rose-200 dark:border-[#800020]/50 animate-pulse font-geist">
+                  <span className="px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-[#6b081e] text-[#800020] dark:text-[#ffb2b6] text-[10px] font-bold border border-rose-200 dark:border-[#800020]/50 font-geist">
                     {unreadMessagesCount} <Trans>{t.admin.overview.unreadStatus}</Trans>
                   </span>
                 ) : (

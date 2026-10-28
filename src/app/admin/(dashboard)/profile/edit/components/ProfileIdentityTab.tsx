@@ -47,7 +47,7 @@ export function ProfileIdentityTab({
   setPreviewBio,
   onNextTab,
 }: ProfileIdentityTabProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const pDict = t.admin.profile;
 
   // Local state for translating fields
@@ -245,7 +245,7 @@ export function ProfileIdentityTab({
           onClick={onNextTab}
           rightIcon={<ArrowRight className="w-4 h-4" />}
         >
-          {pDict.btnNextToCv}
+          {language === "en" ? "Next: Contact & Location" : "Lanjut: Kontak & Lokasi"}
         </Button>
       </div>
     </div>

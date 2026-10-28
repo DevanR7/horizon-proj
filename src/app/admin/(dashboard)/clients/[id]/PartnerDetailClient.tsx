@@ -238,7 +238,6 @@ export function PartnerDetailClient({
                   <Badge
                     variant={partner.isFeatured ? "emerald" : "zinc"}
                     size="sm"
-                    pulseDot={partner.isFeatured}
                   >
                     {partner.isFeatured ? "Showcase Aktif" : "Disembunyikan"}
                   </Badge>

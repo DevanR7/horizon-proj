@@ -15,6 +15,11 @@ import {
   TabSwitcher,
   TabPanel,
 } from "@/components/ui";
+import {
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { ProjectFormBasicTab } from "./ProjectFormBasicTab";
 import { ProjectFormMediaTab } from "./ProjectFormMediaTab";
 import { ProjectFormTechTab } from "./ProjectFormTechTab";
@@ -44,6 +49,35 @@ interface ProjectFormModalProps {
   isPending: boolean;
 }
 
+const projectValidationSchema: FormValidationSchema = {
+  title: {
+    required: true,
+    label: "Judul Proyek",
+    minLength: 3,
+    tabId: "info",
+    elementId: "proj-modal-title",
+  },
+  shortDesc: {
+    required: true,
+    label: "Deskripsi Singkat",
+    minLength: 10,
+    tabId: "info",
+    elementId: "proj-modal-short-desc",
+  },
+  demoUrl: {
+    type: "url",
+    label: "URL Live Demo",
+    tabId: "tech",
+    elementId: "proj-modal-demo-url",
+  },
+  repoUrl: {
+    type: "url",
+    label: "URL Repository / Case Study",
+    tabId: "tech",
+    elementId: "proj-modal-repo-url",
+  },
+};
+
 export function ProjectFormModal({
   isOpen,
   onClose,
@@ -67,6 +101,17 @@ export function ProjectFormModal({
   const [isFeatured, setIsFeatured] = useState(false);
   const [projectImageUrl, setProjectImageUrl] = useState("");
   const [showManualUrl, setShowManualUrl] = useState(false);
+
+  // Modular Form Validation with Tab Switching
+  const { validate, errors, errorList, clearError, clearAllErrors } =
+    useAdminFormValidation(projectValidationSchema, {
+      showToastOnInvalid: true,
+      onTabSwitch: (tabId: string) => {
+        if (tabId === "info" || tabId === "media" || tabId === "tech") {
+          setActiveTab(tabId);
+        }
+      },
+    });
 
   useEffect(() => {
     if (editingProject) {
@@ -98,6 +143,7 @@ export function ProjectFormModal({
     }
     setShowManualUrl(false);
     setActiveTab("info");
+    clearAllErrors();
   }, [editingProject, isOpen]);
 
   const handleGenerateSlug = () => {
@@ -122,6 +168,15 @@ export function ProjectFormModal({
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const isValid = validate({
+      title,
+      shortDesc,
+      demoUrl,
+      repoUrl,
+    });
+    if (!isValid) return;
+
     const form = e.currentTarget;
     const formData = new FormData(form);
 
@@ -242,9 +297,19 @@ export function ProjectFormModal({
       <form
         id="project-modal-form"
         onSubmit={handleFormSubmit}
+        noValidate
         className="flex flex-col gap-5 text-xs"
       >
         {editingProject && <input type="hidden" name="id" value={editingProject.id} />}
+
+        {/* Modular Alert Banner for Incomplete Form */}
+        <AdminFormAlert
+          errors={errorList}
+          onDismiss={clearAllErrors}
+          compact
+          title="Data Proyek Belum Lengkap"
+          description="Periksa dan lengkapi kolom berikut sebelum menerbitkan proyek:"
+        />
 
         {/* Tab Pills Nav */}
         <TabSwitcher<"info" | "media" | "tech">
@@ -288,6 +353,8 @@ export function ProjectFormModal({
               fullDesc={fullDesc}
               setFullDesc={setFullDesc}
               onGenerateSlug={handleGenerateSlug}
+              errors={errors}
+              clearError={clearError}
             />
           )}
 
@@ -317,6 +384,8 @@ export function ProjectFormModal({
               repoUrl={repoUrl}
               setRepoUrl={setRepoUrl}
               onAddTech={handleAddTech}
+              errors={errors}
+              clearError={clearError}
             />
           )}
         </TabPanel>

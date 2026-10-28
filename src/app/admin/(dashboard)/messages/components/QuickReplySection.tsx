@@ -11,6 +11,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Button, Textarea } from "@/components/ui";
+import {
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { MessageItem, ReplyTemplate } from "../types";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -79,6 +84,18 @@ function getTemplates(pDict: any, isId: boolean): ReplyTemplate[] {
   ];
 }
 
+interface QuickReplyValidationForm {
+  body: string;
+}
+
+const quickReplyValidationSchema: FormValidationSchema<QuickReplyValidationForm> = {
+  body: {
+    required: "Isi draf email balasan wajib diisi",
+    label: "Draf Pesan",
+    elementId: "quick-reply-body",
+  },
+};
+
 export function QuickReplySection({ message }: QuickReplySectionProps) {
   const { t, language } = useLanguage();
   const mDict = t.admin.messages;
@@ -91,6 +108,11 @@ export function QuickReplySection({ message }: QuickReplySectionProps) {
   const [customSubject, setCustomSubject] = useState("");
   const [customBody, setCustomBody] = useState("");
   const [copied, setCopied] = useState(false);
+
+  const { errors, validate, clearError } = useAdminFormValidation(
+    quickReplyValidationSchema,
+    { showToastOnInvalid: true }
+  );
 
   // Sync when message or template changes
   useEffect(() => {
@@ -116,9 +138,19 @@ export function QuickReplySection({ message }: QuickReplySectionProps) {
   };
 
   const handleCopyBody = () => {
+    const isValid = validate({ body: customBody });
+    if (!isValid) return;
     navigator.clipboard.writeText(customBody);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleMailtoClick = (e: React.MouseEvent) => {
+    const isValid = validate({ body: customBody });
+    if (!isValid) {
+      e.preventDefault();
+      setIsOpen(true);
+    }
   };
 
   const mailtoHref = `mailto:${encodeURIComponent(message.email)}?subject=${encodeURIComponent(
@@ -151,6 +183,7 @@ export function QuickReplySection({ message }: QuickReplySectionProps) {
         <div className="flex items-center gap-2.5 shrink-0">
           <a
             href={mailtoHref}
+            onClick={handleMailtoClick}
             className="inline-flex"
             title="Buka langsung di aplikasi email Anda"
           >
@@ -187,6 +220,8 @@ export function QuickReplySection({ message }: QuickReplySectionProps) {
       {/* Expanded Quick Composer */}
       {isOpen && (
         <div className="p-5 pt-4 border-t border-zinc-200/80 dark:border-[#27272a]/80 space-y-4">
+          <AdminFormAlert errors={errors} />
+
           {/* Template pills */}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-geist font-semibold text-zinc-400 uppercase tracking-wider mr-1">
@@ -235,8 +270,13 @@ export function QuickReplySection({ message }: QuickReplySectionProps) {
             </div>
 
             <Textarea
+              id="quick-reply-body"
               value={customBody}
-              onChange={(e) => setCustomBody(e.target.value)}
+              onChange={(e) => {
+                setCustomBody(e.target.value);
+                clearError("body");
+              }}
+              error={errors.body}
               rows={6}
               className="w-full text-xs font-sans leading-relaxed bg-white dark:bg-[#18181b] border-zinc-200 dark:border-[#27272a] text-zinc-800 dark:text-zinc-200 rounded-xl p-3.5"
               placeholder={mDict.labelEmailBody}
@@ -266,7 +306,7 @@ export function QuickReplySection({ message }: QuickReplySectionProps) {
                 {copied ? mDict.btnCopied : mDict.btnCopyBody}
               </Button>
 
-              <a href={mailtoHref} className="inline-flex">
+              <a href={mailtoHref} onClick={handleMailtoClick} className="inline-flex">
                 <Button
                   type="button"
                   variant="primary"

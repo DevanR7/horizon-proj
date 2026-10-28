@@ -18,7 +18,7 @@ export interface AdminPageHeaderProps {
 }
 
 export function AdminPageHeader({
-  category = "Dashboard Core",
+  category,
   badgeText,
   title,
   subtitle,
@@ -40,15 +40,19 @@ export function AdminPageHeader({
             <AdminBackButton href={backHref} label={backLabel} />
           </div>
         )}
-        <div className="flex items-center gap-2 text-[11px] font-geist font-semibold text-zinc-500 dark:text-[#a1a1aa] uppercase tracking-wider">
-          <span><Trans>{category}</Trans></span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#800020] dark:bg-[#6b081e]" />
-          {badgeText && (
-            <span className="text-[#800020] dark:text-[#ffb2b6] font-semibold">
-              <Trans>{badgeText}</Trans>
-            </span>
-          )}
-        </div>
+        {(category || badgeText) && (
+          <div className="flex items-center gap-2 text-[11px] font-geist font-semibold text-zinc-500 dark:text-[#a1a1aa] uppercase tracking-wider">
+            {category && <span><Trans>{category}</Trans></span>}
+            {category && badgeText && (
+              <span className="w-1.5 h-1.5 rounded-full bg-[#800020] dark:bg-[#6b081e]" />
+            )}
+            {badgeText && (
+              <span className="text-[#800020] dark:text-[#ffb2b6] font-semibold">
+                <Trans>{badgeText}</Trans>
+              </span>
+            )}
+          </div>
+        )}
 
         <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
           <Trans>{title}</Trans>

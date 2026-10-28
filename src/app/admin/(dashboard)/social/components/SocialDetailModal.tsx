@@ -115,7 +115,6 @@ export function SocialDetailModal({
                 <Badge
                   variant={item.isEnabled ? "emerald" : "zinc"}
                   size="sm"
-                  pulseDot={item.isEnabled}
                 >
                   {item.isEnabled ? (
                     <span className="flex items-center gap-1">

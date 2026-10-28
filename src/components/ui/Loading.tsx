@@ -3,6 +3,7 @@
 import React, { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
 
 /* ─────────────────────────────────────────────────────────
  * 1. LOADING SPINNER
@@ -23,6 +24,9 @@ export function LoadingSpinner({
   className,
   label,
 }: LoadingSpinnerProps) {
+  const { language } = useLanguage();
+  const srText = language === "id" ? "Memuat..." : "Loading...";
+
   const sizeMap: Record<SpinnerSize, string> = {
     xs: "w-3 h-3 border-[1.5px]",
     sm: "w-4 h-4 border-2",
@@ -53,7 +57,7 @@ export function LoadingSpinner({
           {label}
         </span>
       )}
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">{label || srText}</span>
     </div>
   );
 }
@@ -150,7 +154,7 @@ export interface LoadingOverlayProps {
 
 export function LoadingOverlay({
   isVisible,
-  message = "Sedang memproses...",
+  message,
   description,
   variant = "glass",
   blurLevel = "md",
@@ -158,6 +162,10 @@ export function LoadingOverlay({
   className,
   children,
 }: LoadingOverlayProps) {
+  const { language, t } = useLanguage();
+  const effectiveMessage =
+    message || (language === "id" ? "Sedang memproses..." : "Processing...");
+
   if (!isVisible) return null;
 
   const blurMap = {
@@ -196,7 +204,7 @@ export function LoadingOverlay({
 
         <div className="flex flex-col items-center gap-1">
           <h4 className="text-sm font-semibold font-geist text-zinc-900 dark:text-white tracking-tight">
-            {message}
+            {effectiveMessage}
           </h4>
           {description && (
             <p className="text-xs font-sans text-zinc-500 dark:text-zinc-400 text-center leading-relaxed">

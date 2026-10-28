@@ -34,16 +34,7 @@ export function ActivitiesCollaborationInvite({
               ? "Kami terbuka terhadap peluang kepengurusan proyek kolaboratif, mentoring teknologi, pembicara seminar, atau kemitraan antarorganisasi kemahasiswaan dan industri."
               : "We welcome opportunities for collaborative project leadership, tech mentoring, event speaking, and partnerships across campus organizations and industry."}
           </p>
-          <div className="flex flex-wrap items-center gap-4 pt-2 text-stone-500 font-mono text-xs">
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#C29B72]" />
-              {isId ? "Respons: < 48 Jam Kerja" : "Response Time: < 48 Hours"}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#C29B72]" />
-              {isId ? "Terverifikasi Resmi" : "Officially Verified"}
-            </span>
-          </div>
+
         </div>
 
         <div className="flex flex-col sm:flex-row lg:flex-col items-center gap-3 w-full lg:w-auto shrink-0">

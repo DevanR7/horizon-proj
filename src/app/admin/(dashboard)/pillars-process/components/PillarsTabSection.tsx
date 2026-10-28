@@ -24,7 +24,7 @@ import {
 import { PillarFilterToolbar } from "./PillarFilterToolbar";
 
 const ConfirmDialog = dynamic(
-  () => import("@/components/ui").then((mod) => mod.ConfirmDialog),
+  () => import("@/components/ui/ConfirmDialog").then((mod) => mod.ConfirmDialog),
   { ssr: false }
 );
 import { AdminEmptyState } from "@/components/admin";

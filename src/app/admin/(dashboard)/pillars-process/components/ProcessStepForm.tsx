@@ -30,6 +30,9 @@ import {
   AdminFloatingBar,
   TabSwitcher,
   AdminBackButton,
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
 } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { StepItem } from "../types";
@@ -46,6 +49,39 @@ interface ProcessStepFormProps {
   initialData?: StepItem;
   isEdit?: boolean;
 }
+
+interface ProcessStepPageValidationForm {
+  stepNumber: string;
+  phase: string;
+  title: string;
+  description: string;
+}
+
+const processStepPageValidationSchema: FormValidationSchema<ProcessStepPageValidationForm> = {
+  stepNumber: {
+    required: "Nomor tahap wajib diisi",
+    label: "Nomor Tahap",
+    elementId: "step-page-number",
+  },
+  phase: {
+    required: "Phase badge (EN) wajib diisi",
+    label: "Phase Badge (EN)",
+    tabId: "en",
+    elementId: "step-page-phase",
+  },
+  title: {
+    required: "Judul tahap (EN) wajib diisi",
+    label: "Judul Tahap (EN)",
+    tabId: "en",
+    elementId: "step-page-title",
+  },
+  description: {
+    required: "Deskripsi tahap (EN) wajib diisi",
+    label: "Deskripsi Tahap (EN)",
+    tabId: "en",
+    elementId: "step-page-desc",
+  },
+};
 
 export function ProcessStepForm({
   initialData,
@@ -197,7 +233,16 @@ export function ProcessStepForm({
   );
 
   const [hasChanges, setHasChanges] = useState(false);
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  const { errors, errorList, validate, clearError } = useAdminFormValidation(
+    processStepPageValidationSchema,
+    {
+      showToastOnInvalid: true,
+      onTabSwitch: (tabId) => {
+        if (tabId === "en" || tabId === "id") setLangTab(tabId);
+      },
+    }
+  );
 
   useEffect(() => {
     if (initialData) {
@@ -317,22 +362,14 @@ export function ProcessStepForm({
     previewData,
   ]);
 
-  const validate = () => {
-    const errs: { [key: string]: string } = {};
-    if (!stepNumber.trim()) errs.stepNumber = sDict.valStepNumberRequired;
-    if (!phase.trim()) errs.phase = sDict.valPhaseRequired;
-    if (!title.trim()) errs.title = sDict.valStepTitleRequired;
-    if (!description.trim() || description === "<p></p>")
-      errs.description = sDict.valStepDescRequired;
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
   const handleSave = () => {
-    if (!validate()) {
-      toast.error(sDict.valCompleteRequired);
-      return;
-    }
+    const isValid = validate({
+      stepNumber,
+      phase,
+      title,
+      description: description === "<p></p>" ? "" : description,
+    });
+    if (!isValid) return;
 
     startTransition(async () => {
       // Compose previewData payload
@@ -460,6 +497,13 @@ export function ProcessStepForm({
         />
       </div>
 
+      <AdminFormAlert
+        errors={errorList}
+        onFieldClick={(_field, tabId) => {
+          if (tabId === "en" || tabId === "id") setLangTab(tabId);
+        }}
+      />
+
       {/* 2. Main Form Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Form Cards */}
@@ -508,11 +552,11 @@ export function ProcessStepForm({
                     {sDict.labelStepNumber} <span className="text-rose-500">*</span>
                   </label>
                   <Input
+                    id="step-page-number"
                     value={stepNumber}
                     onChange={(e) => {
                       setStepNumber(e.target.value);
-                      if (errors.stepNumber)
-                        setErrors((prev) => ({ ...prev, stepNumber: "" }));
+                      clearError("stepNumber");
                     }}
                     placeholder={sDict.placeholderStepNumber}
                     error={errors.stepNumber}
@@ -605,11 +649,12 @@ export function ProcessStepForm({
                       />
                     </div>
                     <Input
+                      id="step-page-phase"
                       value={phase}
                       onChange={(e) => {
                         const val = e.target.value;
                         setPhase(val);
-                        if (errors.phase) setErrors((prev) => ({ ...prev, phase: "" }));
+                        clearError("phase");
                         debouncedTranslateField("phase", val, "en", setPhaseId, "phase");
                       }}
                       placeholder={sDict.placeholderPhaseEn}
@@ -630,11 +675,12 @@ export function ProcessStepForm({
                       />
                     </div>
                     <Input
+                      id="step-page-title"
                       value={title}
                       onChange={(e) => {
                         const val = e.target.value;
                         setTitle(val);
-                        if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
+                        clearError("title");
                         debouncedTranslateField("title", val, "en", setTitleId, "title");
                       }}
                       placeholder={sDict.placeholderStepTitleEn}
@@ -758,13 +804,12 @@ export function ProcessStepForm({
               </div>
 
               {langTab === "en" ? (
-                <div>
+                <div id="step-page-desc">
                   <RichTextEditor
                     value={description}
                     onChange={(val) => {
                       setDescription(val);
-                      if (errors.description)
-                        setErrors((prev) => ({ ...prev, description: "" }));
+                      clearError("description");
                       debouncedTranslateField(
                         "description",
                         val,

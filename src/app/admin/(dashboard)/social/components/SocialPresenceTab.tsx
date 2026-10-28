@@ -4,8 +4,6 @@ import React, { useState } from "react";
 import {
   Radio,
   Flame,
-  Key,
-  ShieldCheck,
   ExternalLink,
   RefreshCw,
   Code2,
@@ -21,10 +19,6 @@ interface SocialPresenceTabProps {
   setDiscordUserId: (val: string) => void;
   wakatimeUser: string;
   setWakatimeUser: (val: string) => void;
-  matrixHandle: string;
-  setMatrixHandle: (val: string) => void;
-  pgpKey: string;
-  setPgpKey: (val: string) => void;
 }
 
 export function SocialPresenceTab({
@@ -34,10 +28,6 @@ export function SocialPresenceTab({
   setDiscordUserId,
   wakatimeUser,
   setWakatimeUser,
-  matrixHandle,
-  setMatrixHandle,
-  pgpKey,
-  setPgpKey,
 }: SocialPresenceTabProps) {
   const { t } = useLanguage();
   const sDict = t.admin.social;
@@ -164,11 +154,6 @@ export function SocialPresenceTab({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Badge variant="emerald" pulseDot size="sm">
-            Real-time Telemetry
-          </Badge>
-        </div>
       </div>
 
       {/* 2. Grid: GitHub & Discord Integrations */}
@@ -373,7 +358,6 @@ export function SocialPresenceTab({
                           ? "rose"
                           : "zinc"
                       }
-                      pulseDot={discordResult.status === "online"}
                       size="sm"
                     >
                       {discordResult.status || "offline"}
@@ -454,45 +438,6 @@ export function SocialPresenceTab({
             helperText="Username WakaTime Anda untuk menyinkronkan jam koding mingguan."
             leftIcon={<Flame className="w-4 h-4 text-cyan-500" />}
           />
-        </div>
-
-        {/* Decentralized & Security Enclave (Matrix & PGP) */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#151518] border border-zinc-200/90 dark:border-[#27272a] shadow-xs flex flex-col gap-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-zinc-100 dark:border-[#27272a]/70">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-zinc-900 dark:text-white font-geist">
-                {sDict.enclaveTitle}
-              </h4>
-              <p className="text-xs text-zinc-500 dark:text-[#a1a1aa]">
-                {sDict.enclaveDesc}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              type="text"
-              label={sDict.labelMatrix}
-              placeholder={sDict.placeholderMatrix}
-              value={matrixHandle}
-              onChange={(e) => setMatrixHandle(e.target.value)}
-              helperText="Protokol Matrix terenkripsi E2EE."
-              leftIcon={<Radio className="w-4 h-4 text-emerald-500" />}
-            />
-
-            <Input
-              type="text"
-              label={sDict.labelPgpKey}
-              placeholder={sDict.placeholderPgpKey}
-              value={pgpKey}
-              onChange={(e) => setPgpKey(e.target.value)}
-              helperText="Fingerprint kunci PGP publik Anda."
-              leftIcon={<Key className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
-            />
-          </div>
         </div>
       </div>
     </div>

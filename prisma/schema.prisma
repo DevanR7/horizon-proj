@@ -305,3 +305,21 @@ model Partner {
   @@index([isFeatured])
   @@index([type])
 }
+
+// 16. Berkas CV & Dokumen Resume Multi-Versi
+model Resume {
+  id             Int       @id @default(autoincrement())
+  title          String    // e.g. "CV ATS - Senior Fullstack Developer (English)", "CV Kreatif UI/UX"
+  fileUrl        String    // Path berkas di /uploads/resumes/
+  fileName       String    // Nama berkas asli, misal "CV_Devan_2026.pdf"
+  fileSize       Int       // Ukuran berkas dalam bytes (Maksimal 5MB)
+  versionTag     String?   // Tag versi e.g. "ATS Friendly", "Creative", "ID", "EN"
+  isPrimary      Boolean   @default(false) // Ditandai sebagai CV utama publik
+  downloadCount  Int       @default(0)     // Jumlah unduhan
+  description    String?   @db.Text        // Deskripsi / peruntukan versi CV
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([isPrimary])
+  @@index([createdAt])
+}

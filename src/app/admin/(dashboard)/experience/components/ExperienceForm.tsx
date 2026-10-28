@@ -31,7 +31,14 @@ import {
   Chip,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
+import {
+  AdminFloatingBar,
+  AdminBackButton,
+  InlineAITranslateAssist,
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { calculateDuration } from "../utils";
 import { saveExperienceAction } from "../actions";
 import { useLanguage } from "@/context/LanguageContext";
@@ -64,6 +71,38 @@ const LOCATION_SUGGESTIONS = [
   "Bandung, Indonesia",
   "Hybrid",
 ];
+
+const experienceValidationSchema: FormValidationSchema = {
+  position: {
+    required: true,
+    label: "Posisi / Jurusan / Gelar",
+    minLength: 2,
+    elementId: "exp-form-position",
+  },
+  institution: {
+    required: true,
+    label: "Institusi / Perusahaan / Kampus",
+    minLength: 2,
+    elementId: "exp-form-institution",
+  },
+  startDate: {
+    required: true,
+    label: "Tanggal Mulai",
+    elementId: "exp-form-start-date",
+  },
+  endDate: {
+    required: false,
+    label: "Tanggal Selesai",
+    dependsOn: (values: any) => !values?.isCurrent,
+    custom: (val, allValues) => {
+      if (!allValues?.isCurrent && (!val || !String(val).trim())) {
+        return "Tanggal selesai wajib diisi jika pengalaman tidak sedang berlangsung";
+      }
+      return null;
+    },
+    elementId: "exp-form-end-date",
+  },
+};
 
 export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps) {
   const router = useRouter();
@@ -151,36 +190,26 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
     initialExperience?.description || ""
   );
 
+  // Modular Form Validation
+  const { validate, errors, errorList, clearError, clearAllErrors } =
+    useAdminFormValidation(experienceValidationSchema, {
+      showToastOnInvalid: true,
+    });
+
   // Live calculated duration
   const liveDuration = calculateDuration(startDate, endDate, isCurrent, language);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!position.trim()) {
-      toast.error(
-        language === "en"
-          ? "Position / Degree is required."
-          : "Posisi / Jurusan / Gelar wajib diisi."
-      );
-      return;
-    }
-    if (!institution.trim()) {
-      toast.error(
-        language === "en"
-          ? "Institution / Company is required."
-          : "Institusi / Perusahaan wajib diisi."
-      );
-      return;
-    }
-    if (!startDate) {
-      toast.error(
-        language === "en"
-          ? "Start date is required."
-          : "Tanggal mulai wajib diisi."
-      );
-      return;
-    }
+    const isValid = validate({
+      position,
+      institution,
+      startDate,
+      endDate,
+      isCurrent,
+    });
+    if (!isValid) return;
 
     startTransition(async () => {
       const formData = new FormData();
@@ -256,7 +285,19 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
   const theme = getTypeTheme();
 
   return (
-    <form onSubmit={handleSubmit} id="experience-form" className="flex flex-col gap-6 max-w-7xl mx-auto pb-16">
+    <form onSubmit={handleSubmit} noValidate id="experience-form" className="flex flex-col gap-6 max-w-7xl mx-auto pb-16">
+      {/* Modular Alert Banner for Incomplete Experience Form */}
+      <AdminFormAlert
+        errors={errorList}
+        onDismiss={clearAllErrors}
+        title={language === "en" ? "Incomplete Experience Details" : "Data Pengalaman Belum Lengkap"}
+        description={
+          language === "en"
+            ? "Please review and complete the following fields before saving:"
+            : "Silakan periksa dan lengkapi kolom berikut sebelum menyimpan:"
+        }
+      />
+
       {/* 1. Header & Navigation Breadcrumb */}
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-8 lg:gap-12 pb-5 sm:pb-6 border-b border-zinc-200 dark:border-white/10">
         <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-3xl sm:max-w-4xl">
@@ -368,8 +409,13 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
                   </span>
                 </label>
                 <Input
+                  id="exp-form-position"
                   value={position}
-                  onChange={(e) => setPosition(e.target.value)}
+                  onChange={(e) => {
+                    setPosition(e.target.value);
+                    clearError("position");
+                  }}
+                  error={errors.position}
                   required
                   leftIcon={
                     selectedType === "EDUCATION" ? (
@@ -401,8 +447,13 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
                   </span>
                 </label>
                 <Input
+                  id="exp-form-institution"
                   value={institution}
-                  onChange={(e) => setInstitution(e.target.value)}
+                  onChange={(e) => {
+                    setInstitution(e.target.value);
+                    clearError("institution");
+                  }}
+                  error={errors.institution}
                   required
                   leftIcon={<Building className="w-4 h-4 text-purple-500" />}
                   placeholder={
@@ -464,11 +515,16 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <DatePicker
+                id="exp-form-start-date"
                 label={t.admin.experience.startDate}
                 name="startDate"
                 mode="month-year"
                 value={startDate}
-                onChange={setStartDate}
+                onChange={(val) => {
+                  setStartDate(val);
+                  clearError("startDate");
+                }}
+                error={errors.startDate}
                 required
                 leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
                 placeholder="MM/YYYY (cth: 10/2025)"
@@ -480,11 +536,16 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
               />
 
               <DatePicker
+                id="exp-form-end-date"
                 label={t.admin.experience.endDate}
                 name="endDate"
                 mode="month-year"
                 value={isCurrent ? "" : endDate}
-                onChange={setEndDate}
+                onChange={(val) => {
+                  setEndDate(val);
+                  clearError("endDate");
+                }}
+                error={errors.endDate}
                 disabled={isCurrent}
                 leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
                 placeholder="MM/YYYY (cth: 10/2025)"
@@ -502,7 +563,10 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <Switch
                 checked={isCurrent}
-                onChange={setIsCurrent}
+                onChange={(val) => {
+                  setIsCurrent(val);
+                  if (val) clearError("endDate");
+                }}
                 label={t.admin.experience.currentlyActiveLabel}
                 description={t.admin.experience.currentlyActiveDesc}
                 color="purple"
@@ -579,7 +643,7 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
               </div>
 
               {isCurrent ? (
-                <Badge variant="emerald" size="sm" pulseDot>
+                <Badge variant="emerald" size="sm">
                   {t.admin.experience.activeStatus}
                 </Badge>
               ) : (
@@ -661,7 +725,7 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
                 </div>
 
                 {isCurrent && (
-                  <Badge variant="emerald" size="sm" pulseDot>
+                  <Badge variant="emerald" size="sm">
                     {t.admin.experience.activeStatus}
                   </Badge>
                 )}

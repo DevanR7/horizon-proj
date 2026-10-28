@@ -24,7 +24,6 @@ export function ExperienceHeroHeader({
   return (
     <PublicPageHeader
       tag={activeTag}
-      badge={activeBadge || undefined}
       title={activeHeading}
       description={activeDesc}
       actions={

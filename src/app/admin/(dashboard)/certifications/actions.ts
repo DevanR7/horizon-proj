@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { parseDatePrecision } from "@/lib/date-utils";
+import { requireAdmin } from "@/lib/auth";
 
 function safeRevalidate(paths: string[]) {
   for (const path of paths) {
@@ -44,6 +45,7 @@ export async function saveCertificationAction(formData: FormData) {
   const expiryDate = doesNotExpire || !expiryDateStr ? null : parseDatePrecision(expiryDateStr);
 
   try {
+    await requireAdmin();
     if (id) {
       const updated = await prisma.certification.update({
         where: { id },
@@ -99,6 +101,7 @@ export async function saveCertificationAction(formData: FormData) {
 
 export async function deleteCertificationAction(id: number) {
   try {
+    await requireAdmin();
     await prisma.certification.delete({
       where: { id },
     });
@@ -115,6 +118,7 @@ export async function deleteCertificationAction(id: number) {
 
 export async function toggleCertificationFeaturedAction(id: number, isFeatured: boolean) {
   try {
+    await requireAdmin();
     await prisma.certification.update({
       where: { id },
       data: { isFeatured },
@@ -132,6 +136,7 @@ export async function toggleCertificationFeaturedAction(id: number, isFeatured: 
 
 export async function duplicateCertificationAction(id: number) {
   try {
+    await requireAdmin();
     const original = await prisma.certification.findUnique({
       where: { id },
     });
@@ -172,6 +177,7 @@ export async function duplicateCertificationAction(id: number) {
 
 export async function reorderCertificationsAction(orderedIds: number[]) {
   try {
+    await requireAdmin();
     await prisma.$transaction(
       orderedIds.map((id, index) =>
         prisma.certification.update({

@@ -307,7 +307,7 @@ export function CertificationDetailClient({
                     {expiryDateFormatted}
                   </span>
                   {certification.doesNotExpire ? (
-                    <Badge variant="emerald" size="sm" pulseDot>
+                    <Badge variant="emerald" size="sm">
                       {cT.badgeActiveLifetime}
                     </Badge>
                   ) : (

@@ -15,12 +15,16 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { SpecularButton } from "@/components/ui/SpecularButton";
 
 export function FloatingContactButton() {
   const router = useRouter();
   const pathname = usePathname();
   const { language } = useLanguage();
+  const { theme } = useTheme();
   const isId = language === "id";
+  const isDark = theme === "dark";
 
   const containerRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
@@ -131,10 +135,10 @@ export function FloatingContactButton() {
               transition={{ duration: 0.16, ease: "easeOut" }}
               className="absolute bottom-full right-0 mb-3 pointer-events-auto z-50 text-left select-none"
             >
-              <div className="bg-stone-900/95 dark:bg-black/95 text-stone-100 px-3.5 py-2.5 rounded-2xl backdrop-blur-md shadow-2xl border border-white/10 whitespace-nowrap flex flex-col gap-1 min-w-[180px]">
+              <div className="bg-[#181615]/95 dark:bg-[#12100f]/95 text-[#fcfaf6] px-3.5 py-2.5 rounded-2xl backdrop-blur-xl shadow-2xl border border-white/10 dark:border-white/10 whitespace-nowrap flex flex-col gap-1 min-w-[190px]">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 font-semibold text-xs text-[#e9bf93]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <MessageSquare className="w-3.5 h-3.5 text-[#e9bf93]" />
                     <span>{isId ? "Hubungi Saya" : "Get in Touch"}</span>
                   </div>
                   {hasMoved && (
@@ -152,34 +156,47 @@ export function FloatingContactButton() {
                 </div>
                 <div className="text-[10px] text-stone-400 font-mono tracking-tight">
                   {hasMoved
-                    ? (isId ? "Dobel-klik tombol untuk reset ke sudut" : "Double-click button to reset corner")
+                    ? (isId ? "Dobel-klik tombol untuk reset posisi" : "Double-click button to reset position")
                     : (isId ? "Tahan untuk geser • Klik untuk kontak" : "Drag to move • Click to contact")}
                 </div>
               </div>
               {/* Tooltip Caret Pointer (aligned to center of circle at right-6) */}
-              <div className="w-0 h-0 border-x-4 border-x-transparent border-t-[6px] border-t-stone-900/95 dark:border-t-black/95 absolute right-6 -bottom-1.5 pointer-events-none" />
+              <div className="w-0 h-0 border-x-4 border-x-transparent border-t-[6px] border-t-[#181615]/95 dark:border-t-[#12100f]/95 absolute right-6 -bottom-1.5 pointer-events-none" />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Circular Contact Button (Round FAB) */}
-        <button
-          type="button"
+        {/* Specular Contact Button (3D Embossed Glassmorphic Specular Light Highlight) */}
+        <SpecularButton
+          size="none"
+          radius={28}
+          followMouse={true}
+          proximity={240}
+          blur={16}
+          embossed={true}
+          tilt3d={true}
+          lineColor={isDark ? "#e9bf93" : "#C29B72"}
+          baseColor={isDark ? "rgba(194, 155, 114, 0.35)" : "rgba(194, 155, 114, 0.4)"}
+          glow={1.3}
+          thickness={1.5}
+          intensity={1.3}
+          idleIntensity={0.4}
           onClick={handleClick}
           onDoubleClick={handleResetPosition}
-          className="relative w-14 h-14 rounded-full bg-white/95 dark:bg-[#181615]/95 backdrop-blur-xl border-2 border-[#C29B72]/50 hover:border-[#C29B72] dark:border-[#C29B72]/40 dark:hover:border-[#C29B72] shadow-xl shadow-stone-900/15 dark:shadow-black/70 hover:shadow-2xl hover:shadow-[#C29B72]/25 dark:hover:shadow-[#C29B72]/20 flex items-center justify-center cursor-grab active:cursor-grabbing transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C29B72]"
+          className="relative w-14 h-14 rounded-full bg-white/95 dark:bg-[#181615]/95 cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C29B72]"
           aria-label={isId ? "Hubungi Saya" : "Contact Me"}
           title={isId ? "Hubungi Saya" : "Get in Touch"}
         >
-          {/* Availability Beacon Indicator */}
-          <span className="absolute top-1.5 right-1.5 flex h-3 w-3 pointer-events-none">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white dark:border-[#181615]" />
-          </span>
-
-          {/* Contact Icon */}
-          <MessageSquare className="w-6 h-6 text-[#8f663c] dark:text-[#e9bf93] transition-transform group-hover:scale-110 duration-200" />
-        </button>
+          {/* 3D Embossed Contact Icon */}
+          <MessageSquare
+            className="w-5 h-5 text-[#8f663c] dark:text-[#e9bf93] transition-transform group-hover:scale-110 duration-200"
+            style={{
+              filter: isDark
+                ? "drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.85)) drop-shadow(0 -0.5px 0.5px rgba(233, 191, 147, 0.45))"
+                : "drop-shadow(0 1.5px 2px rgba(143, 102, 60, 0.35)) drop-shadow(0 -0.5px 0.5px rgba(255, 255, 255, 0.9))",
+            }}
+          />
+        </SpecularButton>
 
         {/* Reset Button Badge (Appears when moved away from default corner) */}
         {hasMoved && (
@@ -189,7 +206,7 @@ export function FloatingContactButton() {
             onTouchStart={(e) => e.stopPropagation()}
             onClick={handleResetPosition}
             title={isId ? "Kembalikan ke sudut kanan bawah" : "Reset to default corner"}
-            className="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-stone-900 dark:bg-stone-800 text-stone-200 hover:text-white hover:bg-[#C29B72] dark:hover:bg-[#C29B72] border border-white/20 shadow-md flex items-center justify-center transition-all cursor-pointer z-10"
+            className="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-stone-900/90 dark:bg-stone-800/90 text-[#e9bf93] hover:text-white hover:bg-[#C29B72] dark:hover:bg-[#C29B72] border border-[#C29B72]/40 shadow-md flex items-center justify-center transition-all cursor-pointer z-10"
           >
             <RotateCcw className="w-3 h-3" />
           </button>

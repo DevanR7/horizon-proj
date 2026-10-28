@@ -11,8 +11,6 @@ export interface ContactSectionProps {
   githubUsername?: string | null;
   linkedinUrl?: string | null;
   socialLinks?: SocialLinkItem[] | string | null;
-  pgpKey?: string | null;
-  matrixHandle?: string | null;
   phone?: string | null;
   discordUserId?: string | null;
   availability?: string | null;

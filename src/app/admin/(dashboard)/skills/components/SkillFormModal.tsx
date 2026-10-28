@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Layers,
   Sparkles,
@@ -23,6 +23,7 @@ import {
   TabPanel,
 } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
+import { AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
 
 interface SkillItem {
   id: number;
@@ -76,6 +77,13 @@ const CATEGORY_SUGGESTIONS = [
   "Architecture & Systems",
 ];
 
+interface SkillModalFormValues {
+  name: string;
+  category: string;
+  customImageUrl: string;
+  iconMode: "brand" | "upload";
+}
+
 export function SkillFormModal({
   isOpen,
   onClose,
@@ -91,6 +99,29 @@ export function SkillFormModal({
   const [selectedIcon, setSelectedIcon] = useState("Nextjs");
   const [customImageUrl, setCustomImageUrl] = useState<string>("");
   const [iconMode, setIconMode] = useState<"brand" | "upload">("brand");
+
+  const skillValidationSchema = useMemo<FormValidationSchema<SkillModalFormValues>>(() => ({
+    name: {
+      label: sDict.fieldName || "Nama Skill / Teknologi",
+      required: "Nama keahlian atau teknologi wajib diisi.",
+      elementId: "skill-name-input",
+    },
+    category: {
+      label: sDict.fieldCategory || "Kategori Skill",
+      required: "Kategori keahlian wajib diisi.",
+      elementId: "skill-category-input",
+    },
+    customImageUrl: {
+      label: "Berkas Logo Custom",
+      dependsOn: (vals) => vals.iconMode === "upload",
+      required: "Berkas gambar logo wajib diunggah bila memilih mode upload custom.",
+    },
+  }), [sDict]);
+
+  const { errors, errorList, validate, clearError, clearAllErrors } =
+    useAdminFormValidation<SkillModalFormValues>(skillValidationSchema, {
+      alertTitle: "Data Keahlian Belum Lengkap",
+    });
 
   useEffect(() => {
     if (editingSkill) {
@@ -108,13 +139,23 @@ export function SkillFormModal({
       setCustomImageUrl("");
       setIconMode("brand");
     }
+    clearAllErrors();
   }, [editingSkill, isOpen]);
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const isValid = validate({
+      name,
+      category,
+      customImageUrl,
+      iconMode,
+    });
+    if (!isValid) return;
+
     const formData = new FormData(e.currentTarget);
-    formData.set("name", name);
-    formData.set("category", category);
+    formData.set("name", name.trim());
+    formData.set("category", category.trim());
     formData.set("order", order.toString());
     formData.set("iconName", selectedIcon);
     formData.set("imageUrl", iconMode === "upload" ? customImageUrl : "");
@@ -180,22 +221,35 @@ export function SkillFormModal({
       <form
         id="skill-modal-form"
         onSubmit={handleFormSubmit}
+        noValidate
         className="flex flex-col gap-4 text-xs"
       >
         {editingSkill && <input type="hidden" name="id" value={editingSkill.id} />}
 
+        {/* Modular Alert Banner for Incomplete Skill Fields */}
+        <AdminFormAlert
+          errors={errorList}
+          onDismiss={clearAllErrors}
+          compact
+          title="Data Keahlian Belum Lengkap"
+          description="Silakan periksa dan lengkapi kolom berikut sebelum menyimpan:"
+        />
+
         {/* 1. Skill Name */}
         <div>
           <Input
+            id="skill-name-input"
             label={sDict.fieldName}
             name="name"
             value={name}
             onChange={(e) => {
               const val = e.target.value;
               setName(val);
+              clearError("name");
               const matched = matchTechIcon(val);
               if (matched) setSelectedIcon(matched);
             }}
+            error={errors.name}
             leftIcon={<Layers className="w-4 h-4 text-purple-500" />}
             required
             placeholder={sDict.fieldNamePlaceholder}
@@ -209,6 +263,7 @@ export function SkillFormModal({
                 type="button"
                 onClick={() => {
                   setName(sug);
+                  clearError("name");
                   const matched = matchTechIcon(sug);
                   if (matched) setSelectedIcon(matched);
                 }}
@@ -224,10 +279,16 @@ export function SkillFormModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <Input
+              id="skill-category-input"
               label={sDict.fieldCategory}
               name="category"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                clearError("category");
+              }}
+              error={errors.category}
+              required
               leftIcon={<Sparkles className="w-4 h-4 text-sky-500" />}
               placeholder={sDict.fieldCategoryPlaceholder}
               helperText={sDict.tabIdentityDesc}
@@ -237,7 +298,10 @@ export function SkillFormModal({
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setCategory(cat)}
+                  onClick={() => {
+                    setCategory(cat);
+                    clearError("category");
+                  }}
                   className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
                 >
                   {cat}

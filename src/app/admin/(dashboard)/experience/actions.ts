@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { ExperienceType, EmploymentType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { parseDatePrecision } from "@/lib/date-utils";
+import { requireAdmin } from "@/lib/auth";
 
 export async function saveExperienceAction(formData: FormData) {
   const idStr = formData.get("id") as string;
@@ -33,6 +34,7 @@ export async function saveExperienceAction(formData: FormData) {
   const endDate = isCurrent || !endDateStr ? null : (parseDatePrecision(endDateStr) || new Date(endDateStr));
 
   try {
+    await requireAdmin();
     let saved;
     if (id) {
       saved = await prisma.experience.update({
@@ -81,6 +83,7 @@ export async function saveExperienceAction(formData: FormData) {
 
 export async function deleteExperienceAction(id: number) {
   try {
+    await requireAdmin();
     await prisma.experience.delete({
       where: { id },
     });
@@ -94,6 +97,7 @@ export async function deleteExperienceAction(id: number) {
 
 export async function toggleExperienceCurrentAction(id: number, isCurrent: boolean) {
   try {
+    await requireAdmin();
     await prisma.experience.update({
       where: { id },
       data: {
@@ -111,6 +115,7 @@ export async function toggleExperienceCurrentAction(id: number, isCurrent: boole
 
 export async function duplicateExperienceAction(id: number) {
   try {
+    await requireAdmin();
     const original = await prisma.experience.findUnique({
       where: { id },
     });
@@ -151,6 +156,7 @@ export interface ExperienceHeaderData {
 
 export async function updateExperienceHeaderAction(data: ExperienceHeaderData) {
   try {
+    await requireAdmin();
     const profile = await prisma.profile.findFirst();
     if (profile) {
       await prisma.profile.update({
@@ -186,6 +192,7 @@ export async function updateExperienceHeaderAction(data: ExperienceHeaderData) {
 
 export async function reorderExperiencesAction(orderedIds: number[]) {
   try {
+    await requireAdmin();
     await prisma.$transaction(
       orderedIds.map((id, index) =>
         prisma.experience.update({

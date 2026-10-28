@@ -67,6 +67,8 @@ interface ProjectFormTechTabProps {
   repoUrl: string;
   setRepoUrl: (val: string) => void;
   onAddTech: (tech: string) => void;
+  errors?: Record<string, string>;
+  clearError?: (field: string) => void;
 }
 
 export function ProjectFormTechTab({
@@ -77,6 +79,8 @@ export function ProjectFormTechTab({
   repoUrl,
   setRepoUrl,
   onAddTech,
+  errors,
+  clearError,
 }: ProjectFormTechTabProps) {
   return (
     <div className="flex flex-col gap-4">
@@ -126,11 +130,16 @@ export function ProjectFormTechTab({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
         <div>
           <Input
+            id="proj-modal-demo-url"
             type="url"
             label="URL Publikasi / Live Demo / Landing Page"
             name="demoUrl"
             value={demoUrl}
-            onChange={(e) => setDemoUrl(e.target.value)}
+            onChange={(e) => {
+              setDemoUrl(e.target.value);
+              clearError?.("demoUrl");
+            }}
+            error={errors?.demoUrl}
             leftIcon={<Globe className="w-4 h-4 text-emerald-500" />}
             placeholder="https://example.com/project atau tautan publik"
             helperText="Tautan langsung ke website, landing page kampanye, atau media publik."
@@ -152,11 +161,16 @@ export function ProjectFormTechTab({
 
         <div>
           <Input
+            id="proj-modal-repo-url"
             type="url"
             label="URL Repository / Dokumentasi / Case Study Deck"
             name="repoUrl"
             value={repoUrl}
-            onChange={(e) => setRepoUrl(e.target.value)}
+            onChange={(e) => {
+              setRepoUrl(e.target.value);
+              clearError?.("repoUrl");
+            }}
+            error={errors?.repoUrl}
             leftIcon={<GithubIcon className="w-4 h-4 text-zinc-400" />}
             placeholder="https://github.com/... atau link Drive/Notion/Deck"
             helperText="Tautan ke repositori GitHub, dokumen analisa, atau presentasi kampanye (opsional)."

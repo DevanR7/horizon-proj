@@ -32,6 +32,12 @@ import {
   toast,
 } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
+import { AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
+
+interface SocialLinkFormValues {
+  url: string;
+  label: string;
+}
 
 export interface SocialLinkSaveData {
   platform: string;
@@ -82,6 +88,25 @@ export function SocialLinkModal({
   const [presetSearch, setPresetSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryType>("ALL");
 
+  const socialValidationSchema = useMemo<FormValidationSchema<SocialLinkFormValues>>(() => ({
+    url: {
+      label: pDict.labelSocialUrl || "Tautan URL Media Sosial",
+      required: "Tautan URL media sosial wajib diisi.",
+      type: "url",
+      elementId: "social-url-input",
+    },
+    label: {
+      label: pDict.labelSocialName || "Nama / Label Kanal",
+      required: "Nama atau label kanal sosial wajib diisi.",
+      elementId: "social-label-input",
+    },
+  }), [pDict]);
+
+  const { errors, errorList, validate, clearError, clearAllErrors } =
+    useAdminFormValidation<SocialLinkFormValues>(socialValidationSchema, {
+      alertTitle: "Data Tautan Belum Lengkap",
+    });
+
   // Sync state when modal opens or editingItem changes
   useEffect(() => {
     if (editingItem) {
@@ -104,6 +129,7 @@ export function SocialLinkModal({
     }
     setPresetSearch("");
     setActiveCategory("ALL");
+    clearAllErrors();
   }, [editingItem, initialPresetKey, isOpen]);
 
   // When user selects a platform preset
@@ -114,17 +140,20 @@ export function SocialLinkModal({
     // If current label was default or empty, replace with preset default
     if (!label || SOCIAL_PLATFORM_PRESETS.some((p) => p.defaultLabel === label)) {
       setLabel(preset.defaultLabel);
+      clearError("label");
     }
 
     // If url is empty or was from another preset prefix, update prefix
     if (!url || SOCIAL_PLATFORM_PRESETS.some((p) => p.urlPrefix && url === p.urlPrefix)) {
       setUrl(preset.urlPrefix || "");
+      clearError("url");
     }
   };
 
   // When user types or pastes URL, auto-detect platform & extract username
   const handleUrlChange = (newUrl: string) => {
     setUrl(newUrl);
+    clearError("url");
 
     if (newUrl.length > 8 && !editingItem) {
       const detected = detectSocialPlatform(newUrl);
@@ -133,6 +162,7 @@ export function SocialLinkModal({
         setSelectedIcon(detected.icon);
         if (!label || SOCIAL_PLATFORM_PRESETS.some((p) => p.defaultLabel === label)) {
           setLabel(detected.label);
+          clearError("label");
         }
       }
       if (detected.username && !username) {
@@ -146,12 +176,11 @@ export function SocialLinkModal({
 
   const handleSave = () => {
     const trimmedUrl = url.trim();
-    if (!trimmedUrl) {
-      toast.warning(pDict.helperSocialUrl);
-      return;
-    }
-
     const finalLabel = label.trim() || selectedPlatform;
+
+    const isValid = validate({ url: trimmedUrl, label: finalLabel });
+    if (!isValid) return;
+
     const finalUsername = username.trim() || extractUsernameFromUrl(trimmedUrl);
 
     onSave({
@@ -353,6 +382,15 @@ export function SocialLinkModal({
         {/* KOLOM KANAN: Form Inputs & Live Preview Card (7 Kolom Desktop) */}
         {/* ============================================================== */}
         <div className="lg:col-span-7 flex flex-col gap-4">
+          {/* Modular Alert Banner for Incomplete Social Link */}
+          <AdminFormAlert
+            errors={errorList}
+            onDismiss={clearAllErrors}
+            compact
+            title="Tautan Belum Lengkap"
+            description="Silakan lengkapi atau perbaiki kolom berikut sebelum menyimpan:"
+          />
+
           <div className="p-4 rounded-2xl bg-white dark:bg-[#151518] border border-zinc-200/90 dark:border-[#27272a] shadow-xs flex flex-col gap-4">
             <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-[#27272a]/70">
               <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
@@ -367,20 +405,29 @@ export function SocialLinkModal({
             {/* Platform Form Inputs */}
             <div className="flex flex-col gap-3.5">
               <Input
+                id="social-label-input"
                 type="text"
                 label={pDict.labelSocialName}
                 placeholder={pDict.placeholderSocialName}
                 value={label}
-                onChange={(e) => setLabel(e.target.value)}
+                onChange={(e) => {
+                  setLabel(e.target.value);
+                  clearError("label");
+                }}
+                error={errors.label}
+                required
                 helperText="Label yang tampil saat pengunjung melihat atau mengarahkan kursor ke tautan ini."
               />
 
               <Input
+                id="social-url-input"
                 type="url"
                 label={pDict.labelSocialUrl}
                 placeholder={activePreset.urlPlaceholder}
                 value={url}
                 onChange={(e) => handleUrlChange(e.target.value)}
+                error={errors.url}
+                required
                 helperText={pDict.helperSocialUrl}
                 leftIcon={<LinkIcon className="w-4 h-4 text-zinc-400" />}
               />
@@ -414,7 +461,7 @@ export function SocialLinkModal({
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 Live Portfolio Card Preview
               </span>
-              <Badge variant={isEnabled ? "emerald" : "zinc"} size="sm" pulseDot={isEnabled}>
+              <Badge variant={isEnabled ? "emerald" : "zinc"} size="sm">
                 {isEnabled ? "Aktif di Portofolio" : "Disembunyikan"}
               </Badge>
             </div>

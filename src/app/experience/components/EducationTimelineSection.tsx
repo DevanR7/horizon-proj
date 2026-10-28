@@ -70,12 +70,6 @@ export function EducationTimelineSection({
                   : t.expPage.expandAll}
               </button>
             )}
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>
-                {educationExperiences.length} {language === "id" ? "Tingkat Pendidikan" : "Credentials"}
-              </span>
-            </span>
           </div>
         </div>
 
@@ -114,45 +108,33 @@ export function EducationTimelineSection({
                   <div className="p-6 sm:p-8 rounded-2xl bg-white/85 dark:bg-[#16161c]/80 backdrop-blur-md border border-zinc-200/90 dark:border-white/[0.08] shadow-xs hover:border-sky-500/40 hover:shadow-lg transition-all duration-300">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                       {/* Left Column: Degree, Major, Institution, Dates (4 cols) */}
-                      <div className="lg:col-span-4 space-y-3">
+                      <div className="lg:col-span-4 space-y-2">
                         <div>
                           <div className="flex flex-wrap items-center gap-2 mb-1">
                             <h3 className="font-geist text-xl font-bold text-zinc-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                               {edu.position}
                             </h3>
-                            {isFutureOrCurrent ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+                            {isFutureOrCurrent && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 dark:text-sky-400">
                                 <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
                                 <T k="expPage.enrolledStatus" fallback="In Progress" />
                               </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                                <CheckCircle2 className="w-3 h-3" />
-                                <T k="expPage.completedStatus" fallback="Completed" />
-                              </span>
                             )}
                           </div>
-                          <div className="text-base font-semibold text-sky-600 dark:text-sky-400">
+                          <div className="text-sm font-semibold text-sky-600 dark:text-sky-400">
                             {edu.institution}
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-mono font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-1 rounded-lg border border-zinc-200/60 dark:border-white/5">
-                            <Calendar className="w-3.5 h-3.5 text-sky-500" />
-                            {startFormatted} — {endFormatted}
-                          </span>
-                          {duration && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-sans text-zinc-500 dark:text-zinc-400 px-2 py-0.5 rounded bg-zinc-100/60 dark:bg-zinc-800/40">
-                              <Clock className="w-3 h-3" />
-                              {duration}
-                            </span>
-                          )}
+                        <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                          <Calendar className="w-3.5 h-3.5 text-sky-500/70 shrink-0" />
+                          <span>{startFormatted} — {endFormatted}</span>
+                          {duration && <span className="font-sans text-[11px] text-zinc-400">({duration})</span>}
                         </div>
 
                         {edu.location && (
-                          <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 pt-1">
-                            <MapPin className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                          <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 pt-0.5">
+                            <MapPin className="w-3.5 h-3.5 text-sky-500/80 shrink-0" />
                             <span>{edu.location}</span>
                           </div>
                         )}
@@ -250,85 +232,67 @@ export function EducationTimelineSection({
                 : t.expPage.expandAll}
             </button>
           )}
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>{educationExperiences.length}</span>
-          </span>
+          </div>
         </div>
-      </div>
 
-      {/* Education Timeline Track with Traveling Light Beam */}
-      <TimelineTrack accent="sky" itemsCount={educationExperiences.length} expandedTrigger={expandedCards}>
-        {(getDotRef) =>
-          educationExperiences.map((edu, idx) => {
-            const { startFormatted, endFormatted } = formatExperiencePeriod(
-              edu.startDate,
-              edu.endDate,
-              edu.isCurrent,
-              language,
-              "EDUCATION"
-            );
-            const duration = calculateDurationText(
-              edu.startDate,
-              edu.endDate,
-              edu.isCurrent,
-              language
-            );
-            const isExpanded = expandedCards.has(edu.id);
+        {/* Education Timeline Track with Traveling Light Beam */}
+        <TimelineTrack accent="sky" itemsCount={educationExperiences.length} expandedTrigger={expandedCards}>
+          {(getDotRef) =>
+            educationExperiences.map((edu, idx) => {
+              const { startFormatted, endFormatted } = formatExperiencePeriod(
+                edu.startDate,
+                edu.endDate,
+                edu.isCurrent,
+                language,
+                "EDUCATION"
+              );
+              const duration = calculateDurationText(
+                edu.startDate,
+                edu.endDate,
+                edu.isCurrent,
+                language
+              );
+              const isExpanded = expandedCards.has(edu.id);
 
-            const isFutureOrCurrent =
-              edu.isCurrent || (edu.endDate && new Date(edu.endDate) > new Date());
+              const isFutureOrCurrent =
+                edu.isCurrent || (edu.endDate && new Date(edu.endDate) > new Date());
 
-            return (
-              <div key={edu.id} className="relative pl-12 sm:pl-14 group">
-                {/* Node (Mathematically Centered, Flush Line Connection) */}
-                <div
-                  ref={getDotRef(idx)}
-                  className="absolute left-5 -translate-x-1/2 top-6 w-5 h-5 flex items-center justify-center pointer-events-none z-10"
-                >
-                  <div className="w-3.5 h-3.5 rounded-full bg-white dark:bg-[#121217] border-2 border-sky-500 shadow-sm shadow-sky-500/25 ring-4 ring-sky-500/10 group-hover:scale-125 transition-transform duration-200" />
-                </div>
-
-                {/* Card */}
-                <div className="p-6 rounded-2xl bg-white/85 dark:bg-[#16161c]/80 backdrop-blur-md border border-zinc-200/90 dark:border-white/[0.08] shadow-xs hover:border-sky-500/40 hover:shadow-lg dark:hover:shadow-sky-950/20 transition-all duration-300">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-geist text-lg font-bold text-zinc-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                          {edu.position}
-                        </h3>
-                        {isFutureOrCurrent ? (
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30">
-                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
-                            <T k="expPage.enrolledStatus" fallback="In Progress" />
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                            <CheckCircle2 className="w-3 h-3" />
-                            <T k="expPage.completedStatus" fallback="Completed" />
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-sm font-semibold text-sky-600 dark:text-sky-400">
-                        {edu.institution}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap sm:flex-col sm:items-end gap-1 shrink-0">
-                      <div className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800/80 px-2 py-0.5 rounded-lg border border-zinc-200/60 dark:border-white/5">
-                        <Calendar className="w-3.5 h-3.5 text-sky-500" />
-                        <span>
-                          {startFormatted} — {endFormatted}
-                        </span>
-                      </div>
-                      {duration && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-sans text-zinc-500 dark:text-zinc-400 px-2 py-0.5 rounded bg-zinc-100/60 dark:bg-zinc-800/40">
-                          <Clock className="w-3 h-3" />
-                          {duration}
-                        </span>
-                      )}
-                    </div>
+              return (
+                <div key={edu.id} className="relative pl-12 sm:pl-14 group">
+                  {/* Node (Mathematically Centered, Flush Line Connection) */}
+                  <div
+                    ref={getDotRef(idx)}
+                    className="absolute left-5 -translate-x-1/2 top-6 w-5 h-5 flex items-center justify-center pointer-events-none z-10"
+                  >
+                    <div className="w-3.5 h-3.5 rounded-full bg-white dark:bg-[#121217] border-2 border-sky-500 shadow-sm shadow-sky-500/25 ring-4 ring-sky-500/10 group-hover:scale-125 transition-transform duration-200" />
                   </div>
+
+                  {/* Card */}
+                  <div className="p-6 rounded-2xl bg-white/85 dark:bg-[#16161c]/80 backdrop-blur-md border border-zinc-200/90 dark:border-white/[0.08] shadow-xs hover:border-sky-500/40 hover:shadow-lg dark:hover:shadow-sky-950/20 transition-all duration-300">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-geist text-lg font-bold text-zinc-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                            {edu.position}
+                          </h3>
+                          {isFutureOrCurrent && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 dark:text-sky-400">
+                              <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
+                              <T k="expPage.enrolledStatus" fallback="In Progress" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-sm font-semibold text-sky-600 dark:text-sky-400">
+                          {edu.institution}
+                        </div>
+                      </div>
+
+                      <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 shrink-0 pt-0.5">
+                        <Calendar className="w-3.5 h-3.5 text-sky-500/70" />
+                        <span>{startFormatted} — {endFormatted}</span>
+                        {duration && <span className="font-sans text-[11px] text-zinc-400">({duration})</span>}
+                      </div>
+                    </div>
 
                   {edu.location && (
                     <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mb-3 pt-0.5">

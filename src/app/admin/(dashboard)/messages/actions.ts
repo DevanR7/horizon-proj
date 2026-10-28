@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
 
 export async function sendMessageAction(
   data: FormData | { name: string; email: string; subject?: string | null; message: string }
@@ -53,6 +54,7 @@ export async function sendMessageAction(
 
 export async function markAsReadAction(id: number, isRead: boolean) {
   try {
+    await requireAdmin();
     await prisma.message.update({
       where: { id },
       data: { isRead },
@@ -68,6 +70,7 @@ export async function markAsReadAction(id: number, isRead: boolean) {
 
 export async function deleteMessageAction(id: number) {
   try {
+    await requireAdmin();
     await prisma.message.delete({
       where: { id },
     });
@@ -82,6 +85,7 @@ export async function deleteMessageAction(id: number) {
 
 export async function markAllAsReadAction() {
   try {
+    await requireAdmin();
     await prisma.message.updateMany({
       where: { isRead: false },
       data: { isRead: true },
@@ -98,6 +102,7 @@ export async function markAllAsReadAction() {
 export async function deleteMultipleMessagesAction(ids: number[]) {
   if (!ids || ids.length === 0) return { success: true };
   try {
+    await requireAdmin();
     await prisma.message.deleteMany({
       where: { id: { in: ids } },
     });
@@ -113,6 +118,7 @@ export async function deleteMultipleMessagesAction(ids: number[]) {
 export async function markMultipleAsReadAction(ids: number[]) {
   if (!ids || ids.length === 0) return { success: true };
   try {
+    await requireAdmin();
     await prisma.message.updateMany({
       where: { id: { in: ids } },
       data: { isRead: true },

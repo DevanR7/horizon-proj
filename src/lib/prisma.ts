@@ -19,6 +19,8 @@ export function isTransientPrismaError(error: unknown): boolean {
     msg.includes("Connection pool timeout") ||
     msg.includes("Server has closed the connection") ||
     msg.includes("ECONNRESET") ||
+    msg.includes("ConnectionReset") ||
+    msg.includes("forcibly closed by the remote host") ||
     msg.includes("ETIMEDOUT") ||
     msg.includes("Client was closed")
   );

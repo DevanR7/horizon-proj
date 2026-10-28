@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -32,7 +32,7 @@ import {
   Chip,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
+import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist, AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { saveSkillAction } from "../actions";
 
@@ -91,6 +91,14 @@ export const CATEGORY_SUGGESTIONS = [
   "Architecture & Systems",
 ];
 
+interface SkillPageFormValues {
+  name: string;
+  category: string;
+  customImageUrl: string;
+  iconMode: "brand" | "upload";
+  proficiency: number;
+}
+
 export function SkillForm({ initialSkill, mode }: SkillFormProps) {
   const router = useRouter();
   const { t, language } = useLanguage();
@@ -120,8 +128,37 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
     initialSkill?.proficiency ?? 85
   );
 
+  const skillValidationSchema = useMemo<FormValidationSchema<SkillPageFormValues>>(() => ({
+    name: {
+      label: sDict.fieldName || "Nama Keahlian / Teknologi",
+      required: sDict.valNameRequired || "Nama keahlian atau teknologi wajib diisi.",
+      elementId: "skill-page-name-input",
+    },
+    category: {
+      label: sDict.fieldCategory || "Kategori Keahlian",
+      required: "Kategori keahlian wajib diisi.",
+      elementId: "skill-page-category-input",
+    },
+    customImageUrl: {
+      label: "Berkas Logo Custom",
+      dependsOn: (vals) => vals.iconMode === "upload",
+      required: "Berkas logo wajib diunggah bila memilih mode upload gambar.",
+    },
+    proficiency: {
+      label: sDict.fieldProficiency || "Tingkat Penguasaan",
+      min: [0, "Tingkat penguasaan minimal 0%."],
+      max: [100, "Tingkat penguasaan maksimal 100%."],
+    },
+  }), [sDict]);
+
+  const { errors, errorList, validate, clearError, clearAllErrors } =
+    useAdminFormValidation<SkillPageFormValues>(skillValidationSchema, {
+      alertTitle: "Data Keahlian Belum Lengkap",
+    });
+
   const handleSelectTech = (sug: string) => {
     setName(sug);
+    clearError("name");
     const matched = matchTechIcon(sug);
     if (matched) {
       setSelectedIcon(matched);
@@ -131,10 +168,14 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!name.trim()) {
-      toast.error(sDict.valNameRequired);
-      return;
-    }
+    const isValid = validate({
+      name,
+      category,
+      customImageUrl,
+      iconMode,
+      proficiency,
+    });
+    if (!isValid) return;
 
     startTransition(async () => {
       const formData = new FormData();
@@ -174,6 +215,7 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
     <form
       id="skill-form"
       onSubmit={handleSubmit}
+      noValidate
       className="flex flex-col gap-6 max-w-7xl mx-auto pb-16 font-sans"
     >
       {/* 1. Header & Navigation Breadcrumb (Clean without redundant top-right buttons) */}
@@ -199,6 +241,14 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
           </p>
         </div>
       </div>
+
+      {/* Modular Alert Banner for Incomplete Skill Fields */}
+      <AdminFormAlert
+        errors={errorList}
+        onDismiss={clearAllErrors}
+        title="Formulir Keahlian Belum Lengkap"
+        description="Silakan periksa dan lengkapi kolom yang wajib diisi berikut sebelum menyimpan:"
+      />
 
       {/* 2. Main Two-Column Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -227,15 +277,18 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
                 </span>
               </label>
               <Input
+                id="skill-page-name-input"
                 value={name}
                 onChange={(e) => {
                   const val = e.target.value;
                   setName(val);
+                  clearError("name");
                   const matched = matchTechIcon(val);
                   if (matched) {
                     setSelectedIcon(matched);
                   }
                 }}
+                error={errors.name}
                 placeholder={sDict.fieldNamePlaceholder}
                 leftIcon={<Layers className="w-4 h-4 text-purple-500" />}
                 required
@@ -263,11 +316,17 @@ export function SkillForm({ initialSkill, mode }: SkillFormProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-zinc-100 dark:border-white/5">
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                  {sDict.fieldCategory}
+                  {sDict.fieldCategory} <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="skill-page-category-input"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(e) => {
+                    setCategory(e.target.value);
+                    clearError("category");
+                  }}
+                  error={errors.category}
+                  required
                   placeholder={sDict.fieldCategoryPlaceholder}
                   leftIcon={<FolderTree className="w-4 h-4 text-sky-500" />}
                 />

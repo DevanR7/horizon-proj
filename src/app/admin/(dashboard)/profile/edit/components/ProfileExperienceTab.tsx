@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Sliders, RefreshCw, Eye, ExternalLink, Sparkles } from "lucide-react";
-import { Input, Button, toast, Switch } from "@/components/ui";
+import { Input, Textarea, Button, toast, Switch } from "@/components/ui";
 import { ProfileData } from "../types";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSmartTranslate } from "@/app/admin/(dashboard)/pillars-process/hooks/useSmartTranslate";
@@ -259,7 +259,7 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
                 />
               </div>
             </div>
-            <textarea
+            <Textarea
               value={descId}
               onChange={(e) => {
                 const val = e.target.value;
@@ -268,11 +268,8 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
               }}
               placeholder={DEFAULT_ID_DESC}
               rows={3}
-              className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-zinc-900/50 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#800020]/25 transition-all resize-none"
+              helperText={`Default: ${DEFAULT_ID_DESC}`}
             />
-            <p className="text-[11px] text-zinc-400 mt-1">
-              Default: <em>{DEFAULT_ID_DESC}</em>
-            </p>
           </div>
         </div>
       ) : (
@@ -323,7 +320,7 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
                 />
               </div>
             </div>
-            <textarea
+            <Textarea
               value={descEn}
               onChange={(e) => {
                 const val = e.target.value;
@@ -332,11 +329,8 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
               }}
               placeholder={DEFAULT_EN_DESC}
               rows={3}
-              className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-zinc-900/50 text-zinc-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-[#800020]/25 transition-all resize-none"
+              helperText={`Default: ${DEFAULT_EN_DESC}`}
             />
-            <p className="text-[11px] text-zinc-400 mt-1">
-              Default: <em>{DEFAULT_EN_DESC}</em>
-            </p>
           </div>
         </div>
       )}

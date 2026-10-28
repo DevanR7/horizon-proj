@@ -48,7 +48,7 @@ export function ProfileContactCard({
           </div>
         </div>
 
-        <Link href="/admin/profile/edit?tab=CONTACT_CV" className="shrink-0">
+        <Link href="/admin/profile/edit?tab=CONTACT" className="shrink-0">
           <Button
             variant="outline"
             size="xs"

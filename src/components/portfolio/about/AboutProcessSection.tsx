@@ -1,10 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useLanguage } from "@/context/LanguageContext";
-import { ArrowRight, CheckCircle2, Search, Code, Zap, Rocket, Layers } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Layers, Sparkles } from "lucide-react";
+import { CardSwap, Card, CardSwapHandle } from "@/components/ui/CardSwap";
+import { ProcessFlipPopUp } from "./ProcessFlipPopUp";
+import { getStepIcon } from "@/app/process/components/step-helpers";
 
 export interface ProcessStepItem {
   id: number;
@@ -20,6 +23,7 @@ export interface ProcessStepItem {
   tags?: string | null;
   tagsId?: string | null;
   iconName?: string | null;
+  previewData?: string | null;
   order: number;
 }
 
@@ -27,29 +31,27 @@ export interface AboutProcessSectionProps {
   steps?: ProcessStepItem[];
 }
 
-const STEP_ICONS: Record<string, any> = {
-  Search,
-  Code,
-  Zap,
-  Rocket,
-  Layers,
-};
-
 export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
   const { language } = useLanguage();
   const isId = language === "id";
+  const cardSwapRef = useRef<CardSwapHandle>(null);
+
+  const [selectedStepIdx, setSelectedStepIdx] = useState<number | null>(null);
+  const [currentDeckIdx, setCurrentDeckIdx] = useState<number>(0);
 
   if (!steps || steps.length === 0) return null;
 
+  const activePopUpStep = selectedStepIdx !== null ? steps[selectedStepIdx] : null;
+
   return (
-    <section className="w-full my-12 sm:my-20">
-      {/* Section Header */}
+    <section id="process" className="w-full my-14 sm:my-24 scroll-mt-24">
+      {/* 1. Clean Minimalist Section Header (No Tab Switcher) */}
       <ScrollReveal direction="up" distance={16} delay={0}>
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 sm:mb-12">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 sm:mb-10">
           <div>
             <div className="mb-2">
               <span className="font-geist font-semibold text-[11px] sm:text-xs text-[#8f663c] dark:text-[#e9bf93] uppercase tracking-[0.2em]">
-                {isId ? "Metodologi Eksekusi" : "Execution Lifecycle"}
+                {isId ? "Alur Kerja & Metodologi" : "Process & Methodology"}
               </span>
             </div>
             <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] mb-2.5">
@@ -57,100 +59,164 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
             </h2>
             <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 font-light max-w-2xl leading-relaxed">
               {isId
-                ? "Kerangka kerja terstruktur berbasis pencapaian terukur yang menghubungkan analisis sistem, rekayasa kode, dan optimasi traksi bisnis."
-                : "A disciplined 4-stage framework bridging systems analysis, modern web engineering, and data-backed growth marketing."}
+                ? "Pendekatan terstruktur dan transparan untuk mengubah kebutuhan kompleks menjadi sistem yang bersih, andal, dan mudah dikelola."
+                : "A disciplined, transparent approach to turning complex requirements into clean, performant, and maintainable software."}
             </p>
           </div>
 
           <Link
-            href="/process"
+            href="/projects"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1917] dark:hover:bg-[#252220] border border-stone-200/90 dark:border-[#2E2A27] text-stone-700 dark:text-stone-200 text-xs font-sans font-medium transition-all group shrink-0"
           >
-            <span>{isId ? "Lihat Alur Kerja Lengkap" : "Explore Interactive Process"}</span>
+            <span>{isId ? "Lihat Proyek Pilihan" : "View Selected Works"}</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
       </ScrollReveal>
 
-      {/* Steps Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        {steps.map((step, idx) => {
-          const title = (isId && step.titleId) || step.title;
-          const phase = (isId && step.phaseId) || step.phase;
-          const description = (isId && step.descriptionId) || step.description;
-          const deliverable = (isId && step.deliverableId) || step.deliverable;
-          const tags = ((isId && step.tagsId) || step.tags || "")
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean);
-
-          const IconComp = (step.iconName && STEP_ICONS[step.iconName]) || Layers;
-
-          return (
-            <ScrollReveal
-              key={step.id || idx}
-              direction="up"
-              distance={20}
-              delay={idx * 80}
-              className="h-full"
+      {/* 2. Interactive 3D Card Swap Deck Area */}
+      <ScrollReveal direction="up" distance={20} delay={60}>
+        <div className="relative w-full flex flex-col items-center justify-center pt-2 pb-6">
+          {/* CardSwap Deck Container */}
+          <div className="w-full max-w-3xl h-[400px] sm:h-[440px] flex items-center justify-center">
+            <CardSwap
+              ref={cardSwapRef}
+              width={460}
+              height={300}
+              cardDistance={48}
+              verticalDistance={54}
+              depth={75}
+              skewAmount={5}
+              visibleCards={4}
+              speed={1}
+              bounce={0.35}
+              parallax={0.4}
+              hoverSpread={0.14}
+              dim={0.45}
+              cardRadius={22}
+              autoplay={false}
+              pauseOnHover={true}
+              draggable={true}
+              onCardClick={(index) => {
+                setSelectedStepIdx(index);
+              }}
+              onChange={(index) => {
+                setCurrentDeckIdx(index);
+              }}
             >
-              <div className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-stone-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/50 transition-all duration-300 flex flex-col justify-between h-full group hover:-translate-y-1">
-                <div>
-                  {/* Step Number + Icon Header */}
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="font-mono text-xs font-bold text-[#8f663c] dark:text-[#e9bf93] px-2.5 py-1 rounded-full bg-[#C29B72]/10 border border-[#C29B72]/20">
-                      {step.stepNumber || `0${idx + 1}`}
-                    </span>
-                    <div className="w-8 h-8 rounded-lg bg-stone-100 dark:bg-[#141211] border border-stone-200/60 dark:border-[#2E2A27] flex items-center justify-center text-stone-500 dark:text-stone-400 group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors">
-                      <IconComp className="w-4 h-4" />
-                    </div>
-                  </div>
+              {steps.map((step, idx) => {
+                const IconComp = getStepIcon(step.iconName, step.stepNumber);
+                const title = (isId && step.titleId) || step.title;
+                const phase = (isId && step.phaseId) || step.phase;
+                const desc = (isId && step.descriptionId) || step.description;
+                const deliverable = (isId && step.deliverableId) || step.deliverable;
 
-                  {/* Phase Eyebrow */}
-                  <span className="font-mono text-[10px] uppercase text-stone-400 dark:text-stone-500 tracking-wider block mb-1.5">
-                    {phase}
-                  </span>
+                return (
+                  <Card
+                    key={step.id || idx}
+                    className="p-6 sm:p-7 flex flex-col justify-between h-full cursor-pointer transition-all hover:border-[#C29B72]/50 group"
+                  >
+                    {/* Top Row: Number, Phase Eyebrow, Icon */}
+                    <div>
+                      <div className="flex items-center justify-between pb-3 border-b border-stone-200/60 dark:border-[#2E2A27]/80">
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-2xl sm:text-3xl font-extrabold text-[#8f663c] dark:text-[#e9bf93]">
+                            {step.stepNumber || `0${idx + 1}`}
+                          </span>
+                          <span className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-medium">
+                            {phase}
+                          </span>
+                        </div>
 
-                  {/* Step Title */}
-                  <h3 className="font-geist text-base sm:text-lg font-semibold text-[#1e1b19] dark:text-[#F5F2EB] mb-2 leading-snug">
-                    {title}
-                  </h3>
+                        <div className="w-8 h-8 rounded-lg bg-stone-100 dark:bg-[#141211] border border-stone-200/70 dark:border-[#2E2A27] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors">
+                          <IconComp className="w-4 h-4" />
+                        </div>
+                      </div>
 
-                  {/* Step Description */}
-                  <p className="text-xs text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light mb-4">
-                    {description}
-                  </p>
-                </div>
-
-                {/* Deliverable & Tags */}
-                <div>
-                  {deliverable && (
-                    <div className="pt-3 border-t border-stone-100 dark:border-[#252220] mb-3">
-                      <div className="flex items-start gap-1.5 text-[11px] font-sans font-medium text-stone-700 dark:text-stone-300">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#8f663c] dark:text-[#e9bf93] shrink-0 mt-0.5" />
-                        <span className="line-clamp-2">{deliverable}</span>
+                      {/* Title & Short Teaser */}
+                      <div className="mt-4 space-y-2">
+                        <h3 className="font-geist text-lg sm:text-xl font-bold leading-snug text-[#1e1b19] dark:text-[#F5F2EB] group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors">
+                          {title}
+                        </h3>
+                        <p className="text-xs text-stone-600 dark:text-[#A8A29E] font-light leading-relaxed line-clamp-2">
+                          {desc}
+                        </p>
                       </div>
                     </div>
-                  )}
 
-                  {tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {tags.slice(0, 3).map((tag, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="px-2 py-0.5 rounded-full bg-stone-100/80 dark:bg-[#141211] text-[10px] font-mono text-stone-500 dark:text-stone-400 border border-stone-200/50 dark:border-[#2E2A27]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                    {/* Bottom Row: Deliverable Sneak Peek & Click Prompt */}
+                    <div className="pt-3 border-t border-stone-200/60 dark:border-[#2E2A27]/80 flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1.5 text-stone-600 dark:text-stone-300 truncate max-w-[240px]">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#8f663c] dark:text-[#e9bf93] shrink-0" />
+                        <span className="truncate text-[11px] font-medium">{deliverable}</span>
+                      </div>
+
+                      <div
+                        data-open-detail="true"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedStepIdx(idx);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8f663c] dark:text-[#e9bf93] group-hover:translate-x-0.5 transition-transform shrink-0 cursor-pointer"
+                      >
+                        <span>{isId ? "Buka Detail" : "Flip & View"}</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </div>
                     </div>
-                  )}
-                </div>
-              </div>
-            </ScrollReveal>
-          );
-        })}
-      </div>
+                  </Card>
+                );
+              })}
+            </CardSwap>
+          </div>
+
+          {/* Interactive Navigation Hint & Deck Stepper */}
+          <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-stone-500 dark:text-stone-400">
+            <span className="font-sans text-[11px] tracking-wide text-center">
+              {isId
+                ? "💡 Geser kartu untuk menelusuri fase • Klik kartu depan untuk membuka detail"
+                : "💡 Drag or swipe cards to navigate • Click front card to flip open details"}
+            </span>
+
+            {/* Previous / Next Manual Trigger Buttons */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => cardSwapRef.current?.prev()}
+                className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1917] dark:hover:bg-[#252220] border border-stone-200/80 dark:border-[#2E2A27] flex items-center justify-center text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
+                title={isId ? "Kartu Sebelumnya" : "Previous Card"}
+                aria-label="Previous card"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+              </button>
+
+              <span className="font-mono text-[11px] text-stone-400 dark:text-stone-500 px-1">
+                {currentDeckIdx + 1} / {steps.length}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => cardSwapRef.current?.next()}
+                className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1917] dark:hover:bg-[#252220] border border-stone-200/80 dark:border-[#2E2A27] flex items-center justify-center text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
+                title={isId ? "Kartu Selanjutnya" : "Next Card"}
+                aria-label="Next card"
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </ScrollReveal>
+
+      {/* 3. 3D Flip Pop-Up Modal when Card is Clicked */}
+      <ProcessFlipPopUp
+        step={activePopUpStep}
+        stepIndex={selectedStepIdx ?? 0}
+        totalSteps={steps.length}
+        isOpen={selectedStepIdx !== null}
+        onClose={() => setSelectedStepIdx(null)}
+        onSelectStep={(nextIdx) => setSelectedStepIdx(nextIdx)}
+        isId={isId}
+      />
     </section>
   );
 }

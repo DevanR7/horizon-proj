@@ -327,7 +327,7 @@ export function ExperienceDetailClient({
                 {experience.type}
               </span>
               {experience.isCurrent ? (
-                <Badge variant="emerald" size="sm" pulseDot>
+                <Badge variant="emerald" size="sm">
                   {t.admin.experience.activeStatus}
                 </Badge>
               ) : (
@@ -479,7 +479,7 @@ export function ExperienceDetailClient({
                     )}
                   </div>
                   {experience.isCurrent && (
-                    <Badge variant="emerald" size="sm" pulseDot>
+                    <Badge variant="emerald" size="sm">
                       {t.admin.experience.activeStatus}
                     </Badge>
                   )}

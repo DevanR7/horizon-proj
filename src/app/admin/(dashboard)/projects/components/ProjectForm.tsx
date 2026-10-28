@@ -34,7 +34,14 @@ import {
   Chip,
   toast,
 } from "@/components/ui";
-import { AdminFloatingBar, AdminBackButton, InlineAITranslateAssist } from "@/components/admin";
+import {
+  AdminFloatingBar,
+  AdminBackButton,
+  InlineAITranslateAssist,
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import {
   CATEGORY_GROUPS,
   METRIC_GROUPS,
@@ -66,6 +73,31 @@ interface ProjectFormProps {
   mode: "create" | "edit";
 }
 
+const projectValidationSchema: FormValidationSchema = {
+  title: {
+    required: true,
+    label: "Judul Proyek",
+    minLength: 3,
+    elementId: "project-form-title",
+  },
+  shortDesc: {
+    required: true,
+    label: "Deskripsi Singkat",
+    minLength: 10,
+    elementId: "project-form-short-desc",
+  },
+  demoUrl: {
+    type: "url",
+    label: "URL Live Demo",
+    elementId: "project-form-demo-url",
+  },
+  repoUrl: {
+    type: "url",
+    label: "URL Repository / Case Study",
+    elementId: "project-form-repo-url",
+  },
+};
+
 export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
@@ -94,6 +126,12 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
     initialProject?.images?.[0]?.imageUrl || ""
   );
   const [showManualUrl, setShowManualUrl] = useState(false);
+
+  // Modular Form Validation
+  const { validate, errors, errorList, clearError, clearAllErrors } =
+    useAdminFormValidation(projectValidationSchema, {
+      showToastOnInvalid: true,
+    });
 
   // Auto-generate slug from title
   const handleGenerateSlug = () => {
@@ -138,14 +176,13 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!title.trim()) {
-      toast.error(language === "id" ? "Judul proyek wajib diisi." : "Project title is required.");
-      return;
-    }
-    if (!shortDesc.trim()) {
-      toast.error(language === "id" ? "Deskripsi singkat wajib diisi." : "Short description is required.");
-      return;
-    }
+    const isValid = validate({
+      title,
+      shortDesc,
+      demoUrl,
+      repoUrl,
+    });
+    if (!isValid) return;
 
     startTransition(async () => {
       const formData = new FormData();
@@ -188,7 +225,19 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} id="project-form" className="flex flex-col gap-6 max-w-7xl mx-auto pb-16">
+    <form onSubmit={handleSubmit} noValidate id="project-form" className="flex flex-col gap-6 max-w-7xl mx-auto pb-16">
+      {/* Modular Alert Banner for Incomplete Project Form */}
+      <AdminFormAlert
+        errors={errorList}
+        onDismiss={clearAllErrors}
+        title={language === "id" ? "Data Proyek Belum Lengkap" : "Incomplete Project Details"}
+        description={
+          language === "id"
+            ? "Periksa dan lengkapi kolom-kolom berikut sebelum menyimpan proyek:"
+            : "Please review and complete the following fields before saving the project:"
+        }
+      />
+
       {/* 1. Header & Navigation Breadcrumb */}
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-8 lg:gap-12 pb-5 sm:pb-6 border-b border-zinc-200 dark:border-white/10">
         <div className="flex flex-col gap-2 min-w-0 flex-1 max-w-3xl sm:max-w-4xl">
@@ -249,9 +298,14 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
                 </span>
               </label>
               <Input
+                id="project-form-title"
                 placeholder={t.admin.projects.fieldTitlePlaceholder}
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  clearError("title");
+                }}
+                error={errors.title}
                 required
                 leftIcon={<FolderKanban className="w-4 h-4 text-purple-500" />}
               />
@@ -387,10 +441,15 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
                 />
               </div>
               <Textarea
+                id="project-form-short-desc"
                 rows={3}
                 placeholder={t.admin.projects.fieldShortDescPlaceholder}
                 value={shortDesc}
-                onChange={(e) => setShortDesc(e.target.value)}
+                onChange={(e) => {
+                  setShortDesc(e.target.value);
+                  clearError("shortDesc");
+                }}
+                error={errors.shortDesc}
                 required
                 allowDragResize={true}
               />
@@ -540,9 +599,14 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
                   )}
                 </label>
                 <Input
+                  id="project-form-demo-url"
                   placeholder="https://app.horizon.example.com"
                   value={demoUrl}
-                  onChange={(e) => setDemoUrl(e.target.value)}
+                  onChange={(e) => {
+                    setDemoUrl(e.target.value);
+                    clearError("demoUrl");
+                  }}
+                  error={errors.demoUrl}
                   leftIcon={<Globe className="w-4 h-4 text-emerald-500" />}
                 />
               </div>
@@ -563,9 +627,14 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
                   )}
                 </label>
                 <Input
+                  id="project-form-repo-url"
                   placeholder="https://github.com/DevanR7/..."
                   value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
+                  onChange={(e) => {
+                    setRepoUrl(e.target.value);
+                    clearError("repoUrl");
+                  }}
+                  error={errors.repoUrl}
                   leftIcon={<GitBranch className="w-4 h-4 text-purple-500" />}
                 />
               </div>

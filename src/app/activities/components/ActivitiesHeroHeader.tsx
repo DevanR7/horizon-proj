@@ -23,18 +23,10 @@ export function ActivitiesHeroHeader({
       <ScrollReveal direction="up" distance={16} delay={40}>
         <div className="flex flex-col gap-6 sm:gap-8">
           {/* Top metadata strip - Clean, minimalist typography */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-stone-200/80 dark:border-[#2E2A27]">
+          <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-stone-200/80 dark:border-[#2E2A27]">
             <span className="font-geist font-semibold text-xs uppercase tracking-[0.2em] text-[#8f663c] dark:text-[#e9bf93]">
               {pageTag}
             </span>
-
-            {activitiesCount > 0 && (
-              <span className="font-mono text-xs uppercase tracking-wider text-stone-500 dark:text-[#A8A29E]">
-                {isId
-                  ? `${activitiesCount} Kegiatan & Keterlibatan Terdata`
-                  : `${activitiesCount} Documented Activities & Engagements`}
-              </span>
-            )}
           </div>
 
           {/* Title & Narrative split */}

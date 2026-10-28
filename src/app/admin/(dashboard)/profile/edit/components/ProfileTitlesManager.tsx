@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Sparkles, Plus, X, ArrowUp, ArrowDown } from "lucide-react";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, Chip } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ProfileTitlesManagerProps {
@@ -135,9 +135,12 @@ export function ProfileTitlesManager({
       <div className="flex flex-wrap items-center gap-1.5 pt-1">
         <span className="text-[11px] text-zinc-400 font-sans mr-1">{pDict.quickSuggestions}</span>
         {TITLE_SUGGESTIONS.map((item, idx) => (
-          <button
+          <Chip
             key={idx}
-            type="button"
+            prefix="+"
+            label={item}
+            variant="zinc"
+            size="xs"
             onClick={() => {
               if (!titles.includes(item)) {
                 const updated = [...titles, item];
@@ -145,10 +148,7 @@ export function ProfileTitlesManager({
                 setPreviewTitle(updated[0]);
               }
             }}
-            className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-[#18181b] dark:hover:bg-[#27272a] text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-[#27272a] transition-colors cursor-pointer"
-          >
-            + {item}
-          </button>
+          />
         ))}
       </div>
     </div>

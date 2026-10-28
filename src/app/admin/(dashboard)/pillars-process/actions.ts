@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
 
 // --- Capability Pillars Actions ---
 export async function savePillarAction(formData: FormData) {
@@ -19,6 +20,7 @@ export async function savePillarAction(formData: FormData) {
   }
 
   try {
+    await requireAdmin();
     let savedId = id;
     if (id) {
       const updated = await prisma.capabilityPillar.update({
@@ -43,6 +45,7 @@ export async function savePillarAction(formData: FormData) {
 
 export async function deletePillarAction(id: number) {
   try {
+    await requireAdmin();
     await prisma.capabilityPillar.delete({ where: { id } });
     safeRevalidate(["/admin/pillars-process", "/about"]);
     return { success: true };
@@ -54,6 +57,7 @@ export async function deletePillarAction(id: number) {
 
 export async function duplicatePillarAction(id: number) {
   try {
+    await requireAdmin();
     const original = await prisma.capabilityPillar.findUnique({ where: { id } });
     if (!original) {
       return { success: false, error: "Pilar tidak ditemukan." };
@@ -103,6 +107,7 @@ export async function saveProcessStepAction(formData: FormData) {
   }
 
   try {
+    await requireAdmin();
     const dataPayload = {
       stepNumber,
       title,
@@ -145,6 +150,7 @@ export async function saveProcessStepAction(formData: FormData) {
 
 export async function duplicateProcessStepAction(id: number) {
   try {
+    await requireAdmin();
     const original = await prisma.processStep.findUnique({ where: { id } });
     if (!original) {
       return { success: false, error: "Tahapan tidak ditemukan." };
@@ -180,6 +186,7 @@ export async function duplicateProcessStepAction(id: number) {
 
 export async function deleteProcessStepAction(id: number) {
   try {
+    await requireAdmin();
     await prisma.processStep.delete({ where: { id } });
     safeRevalidate(["/admin/pillars-process", "/process"]);
     return { success: true };
@@ -191,6 +198,7 @@ export async function deleteProcessStepAction(id: number) {
 
 export async function reorderPillarsAction(orderedIds: number[]) {
   try {
+    await requireAdmin();
     await prisma.$transaction(
       orderedIds.map((id, index) =>
         prisma.capabilityPillar.update({
@@ -209,6 +217,7 @@ export async function reorderPillarsAction(orderedIds: number[]) {
 
 export async function reorderProcessStepsAction(orderedIds: number[]) {
   try {
+    await requireAdmin();
     await prisma.$transaction(
       orderedIds.map((id, index) =>
         prisma.processStep.update({

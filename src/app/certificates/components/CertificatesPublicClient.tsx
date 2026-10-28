@@ -12,7 +12,6 @@ import {
 import { CertificatesHeroHeader } from "./CertificatesHeroHeader";
 import { CertificatesSpotlight } from "./CertificatesSpotlight";
 import { CertificateCard } from "./CertificateCard";
-import { CertificatesAuthenticityAudit } from "./CertificatesAuthenticityAudit";
 import { CertificateDetailModal } from "./CertificateDetailModal";
 
 // Re-export types for backward compatibility
@@ -162,24 +161,16 @@ export function CertificatesPublicClient({
           )}
 
           {/* 3. CURATED CERTIFICATE GALLERY SECTION */}
-          <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-12 sm:py-20 max-w-7xl 2xl:max-w-[1440px] mx-auto">
-            <div className="flex flex-col gap-8 sm:gap-12">
+          <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-14 max-w-7xl 2xl:max-w-[1440px] mx-auto">
+            <div className="flex flex-col gap-6 sm:gap-8">
               {/* Section Subheader */}
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 sm:pb-6 border-b border-stone-200/80 dark:border-[#2E2A27]">
-                <div>
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#8f663c] dark:text-[#e9bf93] font-semibold">
-                    {isId ? "Arsip Dokumen Terdaftar" : "Registered Documents Archive"}
-                  </span>
-                  <h2 className="font-geist text-2xl sm:text-3xl font-bold text-[#1e1b19] dark:text-white mt-1">
-                    {isId ? "Indeks Sertifikasi & Kredensial" : "Certification & Credentials Index"}
-                  </h2>
-                </div>
-                <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-[#A8A29E] font-mono">
-                  <span>
-                    {filteredCerts.length} {isId ? "Catatan Terdaftar dalam Database" : "Records in Database"}
-                  </span>
-                  <FileCheck className="w-4 h-4 text-[#C29B72] dark:text-[#e9bf93]" />
-                </div>
+              <div className="flex items-center justify-between pb-4 border-b border-stone-200/80 dark:border-[#2E2A27]">
+                <h2 className="font-geist text-xl sm:text-2xl font-bold text-[#1e1b19] dark:text-white">
+                  {isId ? "Indeks Sertifikasi & Kredensial" : "Certification & Credentials Index"}
+                </h2>
+                <span className="text-xs text-stone-500 dark:text-[#A8A29E] font-mono">
+                  {filteredCerts.length} {isId ? "Sertifikat" : "Certificates"}
+                </span>
               </div>
 
               {/* 3-Column Certificate Grid */}
@@ -215,9 +206,6 @@ export function CertificatesPublicClient({
               )}
             </div>
           </section>
-
-          {/* 4. EDITORIAL VERIFICATION AUTHENTICITY NOTE & AUDIT LEDGER */}
-          <CertificatesAuthenticityAudit isId={isId} />
         </>
       )}
 

@@ -184,15 +184,10 @@ export function ContactForm({
 
             {/* Message */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block">
-                  <Trans>{t.contactPage.messageLabel}</Trans>{" "}
-                  <span className="text-[#8f663c] dark:text-[#e9bf93]">*</span>
-                </label>
-                <span className="text-[10px] text-zinc-400 font-mono">
-                  {message.length} {isId ? "karakter" : "chars"}
-                </span>
-              </div>
+              <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block">
+                <Trans>{t.contactPage.messageLabel}</Trans>{" "}
+                <span className="text-[#8f663c] dark:text-[#e9bf93]">*</span>
+              </label>
               <textarea
                 required
                 rows={5}

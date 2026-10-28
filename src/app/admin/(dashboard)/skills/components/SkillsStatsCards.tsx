@@ -107,7 +107,7 @@ export function SkillsStatsCards({
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-sans">
       {stats.map((item) => {
         const Icon = item.icon;
         return (
@@ -115,45 +115,33 @@ export function SkillsStatsCards({
             key={item.id}
             type="button"
             onClick={() => onSelectCategory(item.id)}
-            className={`group relative text-left p-4 rounded-2xl bg-white dark:bg-[#18181b] border transition-all duration-200 cursor-pointer overflow-hidden ${
+            className={`group text-left p-4 rounded-2xl bg-white dark:bg-[#18181b] border transition-all duration-200 cursor-pointer ${
               item.active
-                ? "border-purple-500/50 shadow-md shadow-purple-500/5 ring-1 ring-purple-500/20"
-                : "border-zinc-200/90 dark:border-[#27272a] hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm"
+                ? "border-purple-500/50 shadow-xs ring-1 ring-purple-500/20"
+                : "border-zinc-200/90 dark:border-[#27272a] hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-xs"
             }`}
           >
-            {/* Ambient subtle glow background */}
-            <div
-              className={`absolute -right-8 -top-8 w-24 h-24 rounded-full bg-gradient-to-br ${item.glowColor} blur-2xl pointer-events-none opacity-70 group-hover:opacity-100 transition-opacity`}
-            />
-
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider truncate">
                 {item.label}
               </span>
-              <span
-                className={`text-[10px] font-geist font-semibold px-2 py-0.5 rounded-full border ${item.badgeColor}`}
-              >
-                {item.badge}
-              </span>
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-bold font-geist tracking-tight text-zinc-900 dark:text-white">
-                  {item.value}
-                </span>
-                <span className="text-xs text-zinc-400 dark:text-zinc-500">
-                  / {total}
-                </span>
-              </div>
               <div
-                className={`p-2 rounded-xl bg-zinc-100 dark:bg-[#202024] group-hover:scale-110 transition-transform ${item.iconColor}`}
+                className={`w-8 h-8 rounded-xl flex items-center justify-center bg-zinc-100 dark:bg-[#202024] shrink-0 ${item.iconColor}`}
               >
                 <Icon className="w-4 h-4" />
               </div>
             </div>
 
-            <p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-bold font-geist tracking-tight text-zinc-900 dark:text-white">
+                {item.value}
+              </span>
+              <span className="text-xs text-zinc-400 dark:text-zinc-500 font-sans">
+                / {total}
+              </span>
+            </div>
+
+            <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
               {item.subtext}
             </p>
           </button>

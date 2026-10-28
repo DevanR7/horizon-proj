@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
+import { requireAdmin } from "@/lib/auth";
 
 export async function saveSkillAction(formData: FormData) {
   const idStr = formData.get("id") as string;
@@ -42,6 +43,7 @@ export async function saveSkillAction(formData: FormData) {
   }
 
   try {
+    await requireAdmin();
     let savedId = id;
     if (id) {
       await prisma.$executeRawUnsafe(
@@ -86,6 +88,7 @@ export async function saveSkillAction(formData: FormData) {
 
 export async function toggleSkillFeaturedAction(id: number, isFeatured: boolean) {
   try {
+    await requireAdmin();
     await prisma.$executeRawUnsafe(
       `UPDATE "Skill" SET "isFeatured" = $1, "updatedAt" = NOW() WHERE id = $2`,
       isFeatured,
@@ -101,6 +104,7 @@ export async function toggleSkillFeaturedAction(id: number, isFeatured: boolean)
 
 export async function deleteSkillAction(id: number) {
   try {
+    await requireAdmin();
     await prisma.$executeRawUnsafe(`DELETE FROM "Skill" WHERE id = $1`, id);
 
     safeRevalidate(["/admin/skills", "/admin", "/"]);
@@ -113,6 +117,7 @@ export async function deleteSkillAction(id: number) {
 
 export async function duplicateSkillAction(id: number) {
   try {
+    await requireAdmin();
     const rows = await prisma.$queryRawUnsafe<any[]>(
       `SELECT * FROM "Skill" WHERE id = $1`,
       id
@@ -146,6 +151,7 @@ export async function duplicateSkillAction(id: number) {
 
 export async function reorderSkillsAction(orderedIds: number[]) {
   try {
+    await requireAdmin();
     const updates = orderedIds.map((id, index) =>
       prisma.$executeRawUnsafe(
         `UPDATE "Skill" SET "order" = $1, "updatedAt" = NOW() WHERE id = $2`,

@@ -66,7 +66,7 @@ export function ModularExploreGrid() {
           {/* Card 2: Process & Flow */}
           <ScrollReveal direction="up" distance={26} delay={80} className="h-full">
             <Card3D
-              href="/process"
+              href="/about#process"
               glowColor="rgba(14, 165, 233, 0.25)"
               className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-zinc-200/80 dark:border-[#2E2A27] shadow-sm hover:border-sky-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
             >

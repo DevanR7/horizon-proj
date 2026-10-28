@@ -147,7 +147,7 @@ export function MessagesListPane({
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
                     {isUnread && (
-                      <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                     )}
                     <span
                       className={cn(

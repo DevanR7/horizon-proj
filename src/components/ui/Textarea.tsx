@@ -1,7 +1,7 @@
 "use client";
 
 import React, { forwardRef, useState, useRef, useEffect } from "react";
-import { GripHorizontal, Maximize2, Minimize2, X, Sparkles } from "lucide-react";
+import { GripHorizontal, Maximize2, Minimize2, X, Sparkles, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface TextareaProps
@@ -235,7 +235,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         </div>
 
         {error ? (
-          <p className="text-[11px] text-rose-500 font-medium font-sans">{error}</p>
+          <p className="flex items-center gap-1 text-[11px] text-rose-500 dark:text-rose-400 font-medium font-sans">
+            <AlertCircle className="w-3 h-3 shrink-0" />
+            <span>{error}</span>
+          </p>
         ) : helperText ? (
           <p className="text-[11px] text-zinc-500 dark:text-[#71717a] font-sans">{helperText}</p>
         ) : null}

@@ -131,7 +131,7 @@ export function ExperiencePreviewModal({
                 {experience.position}
               </span>
               {experience.isCurrent && (
-                <Badge variant="emerald" size="sm" pulseDot>
+                <Badge variant="emerald" size="sm">
                   Aktif Saat Ini
                 </Badge>
               )}

@@ -29,13 +29,13 @@ export interface ProfileData {
   experienceDescId?: string | null;
 }
 
-export type ProfileTab = "IDENTITY" | "CONTACT_CV" | "SOCIAL_SECURITY" | "EXPERIENCE_HEADER";
+export type ProfileTab = "IDENTITY" | "CONTACT" | "EXPERIENCE_HEADER";
 
 export function getProfileTabs(dict?: {
-  tabIdentity: string;
-  tabContactCv: string;
-  tabSocialSecurity: string;
-  tabExperienceHeader: string;
+  tabIdentity?: string;
+  tabContact?: string;
+  tabContactCv?: string;
+  tabExperienceHeader?: string;
 }): TabItem<ProfileTab>[] {
   return [
     {
@@ -44,14 +44,9 @@ export function getProfileTabs(dict?: {
       icon: React.createElement(UserCheck, { className: "w-4 h-4" }),
     },
     {
-      id: "CONTACT_CV",
-      label: dict?.tabContactCv ?? "CV & Kontak",
+      id: "CONTACT",
+      label: dict?.tabContact ?? dict?.tabContactCv ?? "Kontak & Lokasi",
       icon: React.createElement(FileText, { className: "w-4 h-4" }),
-    },
-    {
-      id: "SOCIAL_SECURITY",
-      label: dict?.tabSocialSecurity ?? "Sosial & Enclave",
-      icon: React.createElement(ShieldCheck, { className: "w-4 h-4" }),
     },
     {
       id: "EXPERIENCE_HEADER",

@@ -64,7 +64,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/Horizon-Logo-White.png" />
       </head>
-      <body className="min-h-screen flex flex-col font-sans antialiased">
+      <body className="min-h-screen flex flex-col font-sans antialiased" suppressHydrationWarning>
         <Script
           id="theme-initializer"
           strategy="beforeInteractive"

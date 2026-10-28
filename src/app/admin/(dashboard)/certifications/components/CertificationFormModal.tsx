@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Award,
   Building2,
@@ -32,6 +32,16 @@ import {
 } from "@/components/ui";
 import { CertificationItem, CredentialType } from "../types";
 import { formatFormDateValue } from "@/lib/date-utils";
+import { AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
+
+interface CertificationModalFormValues {
+  name: string;
+  issuer: string;
+  issueDate: string;
+  expiryDate: string;
+  doesNotExpire: boolean;
+  credentialUrl: string;
+}
 
 interface CertificationFormModalProps {
   isOpen: boolean;
@@ -88,6 +98,37 @@ export function CertificationFormModal({
   const [description, setDescription] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
 
+  const certValidationSchema = useMemo<FormValidationSchema<CertificationModalFormValues>>(() => ({
+    name: {
+      label: "Nama Sertifikasi / Lisensi",
+      required: "Nama sertifikasi atau lisensi wajib diisi.",
+      elementId: "cert-modal-name",
+    },
+    issuer: {
+      label: "Lembaga / Institusi Penerbit",
+      required: "Lembaga penerbit sertifikat wajib diisi.",
+      elementId: "cert-modal-issuer",
+    },
+    issueDate: {
+      label: "Tanggal Penerbitan",
+      required: "Tanggal terbit sertifikat wajib diisi.",
+    },
+    expiryDate: {
+      label: "Masa Berlaku Kedaluwarsa",
+      dependsOn: (vals) => !vals.doesNotExpire,
+      required: "Tanggal kedaluwarsa wajib diisi jika sertifikat tidak berlaku selamanya.",
+    },
+    credentialUrl: {
+      label: "Tautan URL Verifikasi",
+      type: "url",
+    },
+  }), []);
+
+  const { errors, errorList, validate, clearError, clearAllErrors } =
+    useAdminFormValidation<CertificationModalFormValues>(certValidationSchema, {
+      alertTitle: "Data Sertifikasi Belum Lengkap",
+    });
+
   useEffect(() => {
     if (editingCert) {
       setType(editingCert.type || "CERTIFICATION");
@@ -127,25 +168,37 @@ export function CertificationFormModal({
       setDescription("");
       setIsFeatured(false);
     }
+    clearAllErrors();
   }, [editingCert, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const isValid = validate({
+      name,
+      issuer,
+      issueDate,
+      expiryDate,
+      doesNotExpire,
+      credentialUrl,
+    });
+    if (!isValid) return;
+
     const formData = new FormData();
     if (editingCert) {
       formData.append("id", editingCert.id.toString());
     }
     formData.append("type", type);
-    formData.append("name", name);
-    formData.append("issuer", issuer);
-    formData.append("category", category);
+    formData.append("name", name.trim());
+    formData.append("issuer", issuer.trim());
+    formData.append("category", category.trim());
     formData.append("issueDate", issueDate);
     if (!doesNotExpire && expiryDate) {
       formData.append("expiryDate", expiryDate);
     }
     formData.append("doesNotExpire", doesNotExpire ? "true" : "false");
-    formData.append("credentialId", credentialId);
-    formData.append("credentialUrl", credentialUrl);
+    formData.append("credentialId", credentialId.trim());
+    formData.append("credentialUrl", credentialUrl.trim());
     formData.append("fileUrl", fileUrl);
     formData.append("skills", skills);
     formData.append("description", description);
@@ -194,6 +247,7 @@ export function CertificationFormModal({
       <form
         id="cert-form"
         onSubmit={handleSubmit}
+        noValidate
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
             handleSubmit(e);
@@ -201,6 +255,15 @@ export function CertificationFormModal({
         }}
         className="space-y-6 pt-1"
       >
+        {/* Modular Alert Banner for Incomplete Certification Form */}
+        <AdminFormAlert
+          errors={errorList}
+          onDismiss={clearAllErrors}
+          compact
+          title="Data Sertifikasi Belum Lengkap"
+          description="Silakan periksa dan lengkapi kolom berikut sebelum menyimpan:"
+        />
+
         {/* SECTION 1: Informasi Pokok */}
         <div className="space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-[#27272a]">
@@ -239,6 +302,7 @@ export function CertificationFormModal({
                       if (item.id !== "CERTIFICATION") {
                         setDoesNotExpire(true);
                         setExpiryDate("");
+                        clearError("expiryDate");
                       }
                     }}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
@@ -261,8 +325,13 @@ export function CertificationFormModal({
                 Nama Sertifikasi / Lisensi <span className="text-rose-500">*</span>
               </label>
               <Input
+                id="cert-modal-name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearError("name");
+                }}
+                error={errors.name}
                 placeholder="Contoh: AWS Certified Solutions Architect - Associate"
                 required
               />
@@ -273,8 +342,13 @@ export function CertificationFormModal({
                 Lembaga / Institusi Penerbit <span className="text-rose-500">*</span>
               </label>
               <Input
+                id="cert-modal-issuer"
                 value={issuer}
-                onChange={(e) => setIssuer(e.target.value)}
+                onChange={(e) => {
+                  setIssuer(e.target.value);
+                  clearError("issuer");
+                }}
+                error={errors.issuer}
                 placeholder="Contoh: Amazon Web Services (AWS)"
                 required
               />
@@ -284,7 +358,10 @@ export function CertificationFormModal({
                   <button
                     key={item}
                     type="button"
-                    onClick={() => setIssuer(item)}
+                    onClick={() => {
+                      setIssuer(item);
+                      clearError("issuer");
+                    }}
                     className={`text-[10px] px-2 py-0.5 rounded-md transition-colors ${
                       issuer === item
                         ? "bg-[#800020] text-white font-medium"
@@ -347,7 +424,11 @@ export function CertificationFormModal({
               <DatePicker
                 label="Tanggal Terbit"
                 value={issueDate}
-                onChange={setIssueDate}
+                onChange={(val) => {
+                  setIssueDate(val);
+                  clearError("issueDate");
+                }}
+                error={errors.issueDate}
                 required
                 leftIcon={<Calendar className="w-4 h-4 text-sky-500" />}
                 placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
@@ -363,7 +444,12 @@ export function CertificationFormModal({
                   <input
                     type="checkbox"
                     checked={doesNotExpire}
-                    onChange={(e) => setDoesNotExpire(e.target.checked)}
+                    onChange={(e) => {
+                      setDoesNotExpire(e.target.checked);
+                      if (e.target.checked) {
+                        clearError("expiryDate");
+                      }
+                    }}
                     className="w-3.5 h-3.5 rounded border-zinc-300 dark:border-zinc-700 text-[#800020] focus:ring-[#800020]"
                   />
                   <span className="text-[11px] font-medium">Berlaku Selamanya</span>
@@ -373,7 +459,11 @@ export function CertificationFormModal({
               {!doesNotExpire ? (
                 <DatePicker
                   value={expiryDate}
-                  onChange={setExpiryDate}
+                  onChange={(val) => {
+                    setExpiryDate(val);
+                    clearError("expiryDate");
+                  }}
+                  error={errors.expiryDate}
                   placeholder="DD/MM/YYYY atau MM/YYYY"
                   required={!doesNotExpire}
                   leftIcon={<Calendar className="w-4 h-4 text-amber-500" />}
@@ -424,8 +514,13 @@ export function CertificationFormModal({
               </label>
               <Input
                 type="url"
+                id="cert-modal-credential-url"
                 value={credentialUrl}
-                onChange={(e) => setCredentialUrl(e.target.value)}
+                onChange={(e) => {
+                  setCredentialUrl(e.target.value);
+                  clearError("credentialUrl");
+                }}
+                error={errors.credentialUrl}
                 placeholder="Contoh: https://www.credly.com/badges/..."
               />
               <p className="text-[11px] text-zinc-400 mt-1">

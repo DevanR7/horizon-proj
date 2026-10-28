@@ -10,8 +10,16 @@ const COOKIE_NAME = "admin_session";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Hanya periksa rute /admin
-  if (!pathname.startsWith("/admin")) {
+  // Bypass route logout agar tidak terjadi redirect loop
+  if (pathname === "/admin/logout") {
+    return NextResponse.next();
+  }
+
+  // Hanya periksa rute /admin dan /api/admin
+  const isAdminRoute = pathname.startsWith("/admin");
+  const isAdminApiRoute = pathname.startsWith("/api/admin");
+
+  if (!isAdminRoute && !isAdminApiRoute) {
     return NextResponse.next();
   }
 
@@ -20,14 +28,16 @@ export async function proxy(request: NextRequest) {
 
   if (token) {
     try {
-      await jwtVerify(token, SECRET_KEY);
-      isAuthenticated = true;
+      const { payload } = await jwtVerify(token, SECRET_KEY);
+      if (payload && payload.role === "ADMIN") {
+        isAuthenticated = true;
+      }
     } catch {
       isAuthenticated = false;
     }
   }
 
-  // Jika membuka halaman login tapi sudah login, redirect ke /admin dashboard
+  // Jika membuka halaman login tapi sudah login, redirect ke /admin
   if (pathname === "/admin/login") {
     if (isAuthenticated) {
       return NextResponse.redirect(new URL("/admin", request.url));
@@ -35,8 +45,17 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Jika membuka halaman /admin tapi belum login, redirect ke /admin/login
+  // Jika belum login:
   if (!isAuthenticated) {
+    // Jika request ke API admin, kirim 401 Unauthorized JSON
+    if (isAdminApiRoute) {
+      return NextResponse.json(
+        { error: "Unauthorized: Admin session required." },
+        { status: 401 }
+      );
+    }
+
+    // Jika request ke halaman /admin, redirect ke /admin/login
     const loginUrl = new URL("/admin/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
@@ -45,6 +64,8 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
+export default proxy;
+
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/api/admin/:path*"],
 };

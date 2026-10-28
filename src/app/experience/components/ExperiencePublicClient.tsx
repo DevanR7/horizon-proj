@@ -17,7 +17,6 @@ import type {
   TabKey,
 } from "../types";
 import { ExperienceHeroHeader } from "./ExperienceHeroHeader";
-import { ExperienceMetricsHud } from "./ExperienceMetricsHud";
 import { WorkTimelineSection } from "./WorkTimelineSection";
 import { EducationTimelineSection } from "./EducationTimelineSection";
 import { OrganizationTimelineSection } from "./OrganizationTimelineSection";
@@ -160,17 +159,9 @@ export function ExperiencePublicClient({
         profile={profile}
       />
 
-      {/* ─── Metric Highlights HUD (Full Width) ────────────────── */}
-      <ExperienceMetricsHud
-        workExperiencesCount={workExperiences.length}
-        educationExperiencesCount={educationExperiences.length}
-        spanText={spanText}
-        latestRole={latestRole}
-      />
-
       {/* ─── Segmented Interactive Filter Tabs ────────────────── */}
       <ScrollReveal direction="up" distance={16} delay={90}>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 border-b border-zinc-200/80 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between gap-4 mb-10 border-b border-zinc-200/80 dark:border-white/[0.08]">
           {/* Underline Tabs Group */}
           <div className="flex items-center gap-2 sm:gap-6 overflow-x-auto max-w-full scrollbar-none -mb-px">
             {tabs.map((tab) => {
@@ -190,17 +181,6 @@ export function ExperiencePublicClient({
                     {tab.icon}
                   </span>
                   <span>{tab.label}</span>
-                  {tab.badge !== undefined && (
-                    <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full tabular-nums leading-none transition-colors ${
-                        isActive
-                          ? "bg-[#C29B72]/15 text-[#8f663c] dark:bg-[#C29B72]/20 dark:text-[#e9bf93] font-semibold"
-                          : "bg-zinc-100 dark:bg-white/[0.06] text-zinc-500 dark:text-zinc-400"
-                      }`}
-                    >
-                      {tab.badge}
-                    </span>
-                  )}
                   {isActive && (
                     <motion.div
                       layoutId="public-experience-tab-underline"
@@ -211,14 +191,6 @@ export function ExperiencePublicClient({
                 </button>
               );
             })}
-          </div>
-
-          {/* Quick Tab Helper Text */}
-          <div className="text-xs text-zinc-500 dark:text-zinc-400 font-sans hidden sm:block pb-3.5 shrink-0">
-            {activeTab === "all" && (language === "id" ? "Tata letak berdampingan memisahkan kerja & pendidikan" : "Side-by-side layout separating work & education")}
-            {activeTab === "work" && (language === "id" ? "Fokus penuh pada riwayat pekerjaan profesional" : "Full focused view of professional work history")}
-            {activeTab === "education" && (language === "id" ? "Fokus penuh pada linimasa pendidikan & akademik" : "Full focused view of academic pathway")}
-            {activeTab === "organization" && (language === "id" ? "Fokus penuh pada kepengurusan organisasi" : "Full focused view of community leadership")}
           </div>
         </div>
       </ScrollReveal>

@@ -18,6 +18,11 @@ import {
   Textarea,
   CustomSelect,
 } from "@/components/ui";
+import {
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { StepItem } from "../types";
 import { stepIconOptions } from "./iconMap";
 import { STEP_PRESETS, parsePracticesData } from "./presets";
@@ -31,6 +36,39 @@ interface ProcessStepFormModalProps {
   isPending: boolean;
   onSubmit: (formData: FormData) => void;
 }
+
+interface ProcessStepModalValidationForm {
+  stepNumber: string;
+  phase: string;
+  title: string;
+  description: string;
+}
+
+const processStepModalValidationSchema: FormValidationSchema<ProcessStepModalValidationForm> = {
+  stepNumber: {
+    required: "Nomor tahap wajib diisi",
+    label: "Nomor Tahap",
+    elementId: "step-modal-number",
+  },
+  phase: {
+    required: "Phase badge (EN) wajib diisi",
+    label: "Phase Badge (EN)",
+    tabId: "en",
+    elementId: "step-modal-phase",
+  },
+  title: {
+    required: "Judul tahap (EN) wajib diisi",
+    label: "Judul Tahap (EN)",
+    tabId: "en",
+    elementId: "step-modal-title",
+  },
+  description: {
+    required: "Deskripsi tahap (EN) wajib diisi",
+    label: "Deskripsi Tahap (EN)",
+    tabId: "en",
+    elementId: "step-modal-desc",
+  },
+};
 
 export function ProcessStepFormModal({
   isOpen,
@@ -72,7 +110,16 @@ export function ProcessStepFormModal({
   const [milestoneId, setMilestoneId] = useState("");
   const [isRawJsonMode, setIsRawJsonMode] = useState(false);
 
+  const { errors, errorList, validate, clearError, clearAllErrors } =
+    useAdminFormValidation(processStepModalValidationSchema, {
+      showToastOnInvalid: true,
+      onTabSwitch: (tabId) => {
+        if (tabId === "en" || tabId === "id") setLangTab(tabId);
+      },
+    });
+
   useEffect(() => {
+    clearAllErrors();
     if (editingStep) {
       setStepNumber(editingStep.stepNumber || "01");
       setPhase(editingStep.phase || "");
@@ -157,6 +204,10 @@ export function ProcessStepFormModal({
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const isValid = validate({ stepNumber, phase, title, description });
+    if (!isValid) return;
+
     const formData = new FormData();
     if (editingStep) {
       formData.set("id", editingStep.id.toString());
@@ -229,7 +280,13 @@ export function ProcessStepFormModal({
       description="Tahapan ini dikelola via CMS dan ditampilkan di alur interaktif halaman publik /process dengan dukungan multibahasa (EN & ID)."
       maxWidth="3xl"
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-xs font-sans">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 text-xs font-sans">
+        <AdminFormAlert
+          errors={errorList}
+          onFieldClick={(_field, tabId) => {
+            if (tabId === "en" || tabId === "id") setLangTab(tabId);
+          }}
+        />
         {/* Presets (Quick Setup) */}
         {!editingStep && (
           <div className="p-3.5 rounded-xl bg-purple-500/5 border border-purple-500/20 space-y-2">
@@ -259,8 +316,13 @@ export function ProcessStepFormModal({
               Nomor Tahap <span className="text-rose-500">*</span>
             </label>
             <Input
+              id="step-modal-number"
               value={stepNumber}
-              onChange={(e) => setStepNumber(e.target.value)}
+              onChange={(e) => {
+                setStepNumber(e.target.value);
+                clearError("stepNumber");
+              }}
+              error={errors.stepNumber}
               leftIcon={<Hash className="w-4 h-4 text-purple-500" />}
               required
               placeholder="01"
@@ -333,8 +395,13 @@ export function ProcessStepFormModal({
                   Phase Badge (EN) <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="step-modal-phase"
                   value={phase}
-                  onChange={(e) => setPhase(e.target.value)}
+                  onChange={(e) => {
+                    setPhase(e.target.value);
+                    clearError("phase");
+                  }}
+                  error={errors.phase}
                   leftIcon={<Milestone className="w-4 h-4 text-sky-500" />}
                   required
                   placeholder="e.g. PHASE I: SCOPING & ARCHITECTURE"
@@ -346,8 +413,13 @@ export function ProcessStepFormModal({
                   Title (EN) <span className="text-rose-500">*</span>
                 </label>
                 <Input
+                  id="step-modal-title"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    clearError("title");
+                  }}
+                  error={errors.title}
                   leftIcon={<Layers className="w-4 h-4 text-blue-500" />}
                   required
                   placeholder="e.g. Scoping & System Architecture"
@@ -360,8 +432,13 @@ export function ProcessStepFormModal({
                 Description (EN) <span className="text-rose-500">*</span>
               </label>
               <Textarea
+                id="step-modal-desc"
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  clearError("description");
+                }}
+                error={errors.description}
                 leftIcon={<FileText className="w-4 h-4 text-emerald-500" />}
                 required
                 rows={3}

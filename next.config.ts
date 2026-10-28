@@ -2,13 +2,18 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  transpilePackages: ["motion", "framer-motion"],
+  transpilePackages: ["motion", "framer-motion", "ogl", "three"],
   async redirects() {
     return [
       {
         source: "/case-studies",
         destination: "/projects",
         permanent: true,
+      },
+      {
+        source: "/process",
+        destination: "/about#process",
+        permanent: false,
       },
       {
         source: "/works",

@@ -85,6 +85,8 @@ interface ProjectFormBasicTabProps {
   fullDesc: string;
   setFullDesc: (val: string) => void;
   onGenerateSlug: () => void;
+  errors?: Record<string, string>;
+  clearError?: (field: string) => void;
 }
 
 export function ProjectFormBasicTab({
@@ -101,6 +103,8 @@ export function ProjectFormBasicTab({
   fullDesc,
   setFullDesc,
   onGenerateSlug,
+  errors,
+  clearError,
 }: ProjectFormBasicTabProps) {
   return (
     <div className="flex flex-col gap-4">
@@ -108,10 +112,15 @@ export function ProjectFormBasicTab({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Input
+            id="proj-modal-title"
             label="Judul Proyek"
             name="title"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              clearError?.("title");
+            }}
+            error={errors?.title}
             leftIcon={<FolderKanban className="w-4 h-4 text-purple-500" />}
             required
             placeholder="Contoh: ERP System - Trois Dinamika / Q3 Growth Campaign"
@@ -234,10 +243,15 @@ export function ProjectFormBasicTab({
       {/* Short Description */}
       <div>
         <Textarea
+          id="proj-modal-short-desc"
           label="Deskripsi Singkat (Ringkasan Kartu)"
           name="shortDesc"
           value={shortDesc}
-          onChange={(e) => setShortDesc(e.target.value)}
+          onChange={(e) => {
+            setShortDesc(e.target.value);
+            clearError?.("shortDesc");
+          }}
+          error={errors?.shortDesc}
           leftIcon={<FileText className="w-4 h-4 text-zinc-400" />}
           required
           rows={2}

@@ -48,19 +48,11 @@ export function CertificatesHeroHeader({
     <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-10 pb-8 sm:pb-12 max-w-7xl 2xl:max-w-[1440px] mx-auto">
       <ScrollReveal direction="up" distance={16} delay={40}>
         <div className="flex flex-col gap-6 sm:gap-8">
-          {/* Top metadata strip - Clean, non-beacon typography */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-stone-200/80 dark:border-[#2E2A27]">
+          {/* Top metadata strip - Clean, minimalist tag */}
+          <div className="pb-3 sm:pb-4 border-b border-stone-200/80 dark:border-[#2E2A27]">
             <span className="font-geist font-semibold text-xs uppercase tracking-[0.2em] text-[#8f663c] dark:text-[#e9bf93]">
               {pageTag}
             </span>
-
-            {certificationsCount > 0 && (
-              <span className="font-mono text-xs uppercase tracking-wider text-stone-500 dark:text-[#A8A29E]">
-                {isId
-                  ? `${certificationsCount} Kredensial & Kursus Terverifikasi`
-                  : `${certificationsCount} Verified Credentials & Courses`}
-              </span>
-            )}
           </div>
 
           {/* Headline and narrative split */}
@@ -87,7 +79,7 @@ export function CertificatesHeroHeader({
             </div>
           </div>
 
-          {/* Search & Filter Toolbar - Organic rounded pills, no boxy rectangles */}
+          {/* Search & Filter Toolbar */}
           {certificationsCount > 0 && (
             <div className="pt-3 flex flex-col gap-4 border-t border-stone-200/60 dark:border-[#2E2A27]/80">
               {/* Type Switcher Pills */}
@@ -108,15 +100,6 @@ export function CertificatesHeroHeader({
                     >
                       <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-white" : "text-[#C29B72]"}`} />
                       <span>{tab.label}</span>
-                      <span
-                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                          isSelected
-                            ? "bg-white/20 text-white"
-                            : "bg-stone-200/70 dark:bg-[#2E2A27] text-stone-600 dark:text-[#A8A29E]"
-                        }`}
-                      >
-                        {tab.count}
-                      </span>
                     </button>
                   );
                 })}
@@ -151,15 +134,6 @@ export function CertificatesHeroHeader({
                         }`}
                       >
                         <span>{cat.name}</span>
-                        <span
-                          className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                            isSelected
-                              ? "bg-black/15 text-[#141211]"
-                              : "bg-stone-200/70 dark:bg-[#2E2A27] text-stone-600 dark:text-[#A8A29E]"
-                          }`}
-                        >
-                          {cat.count}
-                        </span>
                       </button>
                     );
                   })}

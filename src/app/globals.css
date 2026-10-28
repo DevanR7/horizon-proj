@@ -790,4 +790,17 @@ html.light ::-webkit-scrollbar-thumb:hover {
   height: 0 !important;
 }
 
+/* ─── Browser Autofill Seam Fix ─── */
+/* Prevents browser user-agent autofill background from creating contrasting blocks inside input containers */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: currentColor !important;
+  transition: background-color 500000s ease-in-out 0s !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+}
+
+
 

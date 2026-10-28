@@ -114,11 +114,6 @@ export function AdminHeader({
 
       {/* Right Tools: Database Status, Language Switcher, Theme Toggle, & Notification Bell */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Status Dot */}
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-[#1b1b1e] border border-zinc-200 dark:border-[#27272a] text-[11px] font-medium text-zinc-600 dark:text-[#a1a1aa]">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span><Trans>{t.admin.header.postgresLive}</Trans></span>
-        </div>
 
         {/* Language Switcher (EN / ID) */}
         <LanguageToggle variant="admin" />

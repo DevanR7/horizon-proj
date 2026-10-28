@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
 
 export async function saveMetricAction(formData: FormData) {
   const idStr = formData.get("id") as string;
@@ -26,6 +27,7 @@ export async function saveMetricAction(formData: FormData) {
   }
 
   try {
+    await requireAdmin();
     let savedId = id;
     if (id) {
       await prisma.$executeRawUnsafe(
@@ -70,6 +72,7 @@ export async function saveMetricAction(formData: FormData) {
 
 export async function toggleMetricFeaturedAction(id: number, isFeatured: boolean) {
   try {
+    await requireAdmin();
     await prisma.$executeRawUnsafe(
       `UPDATE "Metric" SET "isFeatured" = $1, "updatedAt" = NOW() WHERE id = $2`,
       isFeatured,
@@ -85,6 +88,7 @@ export async function toggleMetricFeaturedAction(id: number, isFeatured: boolean
 
 export async function duplicateMetricAction(id: number) {
   try {
+    await requireAdmin();
     const rows = await prisma.$queryRawUnsafe<any[]>(
       `SELECT * FROM "Metric" WHERE id = $1`,
       id
@@ -121,6 +125,7 @@ export async function saveTelemetryAction(formData: FormData) {
   const wakatimeUser = (formData.get("wakatimeUser") as string)?.trim() || null;
 
   try {
+    await requireAdmin();
     const profile = await prisma.profile.findFirst();
     if (profile) {
       await prisma.profile.update({
@@ -143,6 +148,7 @@ export async function saveTelemetryAction(formData: FormData) {
 
 export async function deleteMetricAction(id: number) {
   try {
+    await requireAdmin();
     await prisma.$executeRawUnsafe(`DELETE FROM "Metric" WHERE id = $1`, id);
 
     safeRevalidate(["/admin/metrics", "/admin", "/", "/about"]);
@@ -155,6 +161,7 @@ export async function deleteMetricAction(id: number) {
 
 export async function reorderMetricsAction(orderedIds: number[]) {
   try {
+    await requireAdmin();
     await prisma.$transaction(
       orderedIds.map((id, index) =>
         prisma.$executeRawUnsafe(

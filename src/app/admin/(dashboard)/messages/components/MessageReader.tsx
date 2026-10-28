@@ -99,7 +99,7 @@ export function MessageReader({
                     {mDict.badgeReviewed}
                   </Badge>
                 ) : (
-                  <Badge variant="burgundy" size="sm" pulseDot>
+                  <Badge variant="burgundy" size="sm">
                     {mDict.badgeUnread}
                   </Badge>
                 )}

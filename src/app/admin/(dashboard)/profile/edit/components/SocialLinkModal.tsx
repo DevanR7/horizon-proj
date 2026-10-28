@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link as LinkIcon, Check } from "lucide-react";
 import {
   SocialLinkItem,
@@ -10,6 +10,7 @@ import {
 } from "@/types/social";
 import { Button, Input, Modal, SocialIcon, toast } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
+import { AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
 
 export interface SocialLinkSaveData {
   platform: string;
@@ -18,6 +19,11 @@ export interface SocialLinkSaveData {
   username?: string;
   icon?: string;
   isEnabled: boolean;
+}
+
+interface SocialLinkFormValues {
+  url: string;
+  label: string;
 }
 
 interface SocialLinkModalProps {
@@ -45,6 +51,25 @@ export function SocialLinkModal({
   const [selectedIcon, setSelectedIcon] = useState(initialPresetKey);
   const [isEnabled, setIsEnabled] = useState(true);
 
+  const socialValidationSchema = useMemo<FormValidationSchema<SocialLinkFormValues>>(() => ({
+    url: {
+      label: pDict.labelSocialUrl || "Tautan URL Media Sosial",
+      required: "Tautan URL media sosial wajib diisi.",
+      type: "url",
+      elementId: "social-url-input",
+    },
+    label: {
+      label: pDict.labelSocialName || "Nama / Label Kanal",
+      required: "Label kanal sosial wajib diisi.",
+      elementId: "social-label-input",
+    },
+  }), [pDict]);
+
+  const { errors, errorList, validate, clearError, clearAllErrors } =
+    useAdminFormValidation<SocialLinkFormValues>(socialValidationSchema, {
+      alertTitle: "Data Tautan Belum Lengkap",
+    });
+
   // Sync state when modal opens or editingItem changes
   useEffect(() => {
     if (editingItem) {
@@ -65,6 +90,7 @@ export function SocialLinkModal({
       setSelectedIcon(preset.defaultIcon);
       setIsEnabled(true);
     }
+    clearAllErrors();
   }, [editingItem, initialPresetKey, isOpen]);
 
   // When user selects a platform preset
@@ -78,17 +104,20 @@ export function SocialLinkModal({
     // If current label was default or empty, replace with preset default
     if (!label || SOCIAL_PLATFORM_PRESETS.some((p) => p.defaultLabel === label)) {
       setLabel(preset.defaultLabel);
+      clearError("label");
     }
 
     // If url is empty or was from another preset prefix
     if (!url || SOCIAL_PLATFORM_PRESETS.some((p) => p.urlPrefix && url === p.urlPrefix)) {
       setUrl(preset.urlPrefix || "");
+      clearError("url");
     }
   };
 
   // When user types or pastes URL, auto-detect platform & extract username
   const handleUrlChange = (newUrl: string) => {
     setUrl(newUrl);
+    clearError("url");
 
     if (newUrl.length > 8 && !editingItem) {
       const detected = detectSocialPlatform(newUrl);
@@ -97,6 +126,7 @@ export function SocialLinkModal({
         setSelectedIcon(detected.icon);
         if (!label || SOCIAL_PLATFORM_PRESETS.some((p) => p.defaultLabel === label)) {
           setLabel(detected.label);
+          clearError("label");
         }
       }
       if (detected.username && !username) {
@@ -110,12 +140,11 @@ export function SocialLinkModal({
 
   const handleSave = () => {
     const trimmedUrl = url.trim();
-    if (!trimmedUrl) {
-      toast.warning(pDict.helperSocialUrl);
-      return;
-    }
-
     const finalLabel = label.trim() || selectedPlatform;
+
+    const isValid = validate({ url: trimmedUrl, label: finalLabel });
+    if (!isValid) return;
+
     const finalUsername = username.trim() || extractUsernameFromUrl(trimmedUrl);
 
     onSave({
@@ -150,6 +179,15 @@ export function SocialLinkModal({
       }
     >
       <div className="flex flex-col gap-4 font-sans text-xs">
+        {/* Modular Alert Banner for Incomplete Social Link */}
+        <AdminFormAlert
+          errors={errorList}
+          onDismiss={clearAllErrors}
+          compact
+          title="Tautan Belum Lengkap"
+          description="Silakan periksa dan lengkapi kolom berikut sebelum menyimpan tautan:"
+        />
+
         {/* Platform Preset Picker Grid */}
         <div className="flex flex-col gap-1.5">
           <label className="font-semibold text-zinc-900 dark:text-zinc-200 text-xs">
@@ -179,6 +217,7 @@ export function SocialLinkModal({
 
         {/* URL Input */}
         <Input
+          id="social-url-input"
           type="url"
           label={pDict.labelSocialUrl}
           placeholder={
@@ -187,6 +226,8 @@ export function SocialLinkModal({
           }
           value={url}
           onChange={(e) => handleUrlChange(e.target.value)}
+          error={errors.url}
+          required
           leftIcon={<LinkIcon className="w-4 h-4 text-zinc-500" />}
           helperText={pDict.helperSocialUrl}
         />
@@ -194,11 +235,17 @@ export function SocialLinkModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Display Label */}
           <Input
+            id="social-label-input"
             type="text"
             label={pDict.labelSocialName}
             placeholder={pDict.placeholderSocialName}
             value={label}
-            onChange={(e) => setLabel(e.target.value)}
+            onChange={(e) => {
+              setLabel(e.target.value);
+              clearError("label");
+            }}
+            error={errors.label}
+            required
             helperText={pDict.socialManagerDesc}
           />
 

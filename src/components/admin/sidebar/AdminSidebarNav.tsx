@@ -15,6 +15,7 @@ import {
   Handshake,
   Share2,
   UserCheck,
+  FileText,
   Mail,
 } from "lucide-react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
@@ -87,6 +88,11 @@ export function AdminSidebarNav({
       icon: Share2,
     },
     {
+      name: "Berkas CV / Resume",
+      href: "/admin/resumes",
+      icon: FileText,
+    },
+    {
       name: t.admin.nav.profile,
       href: "/admin/profile",
       icon: UserCheck,
@@ -135,8 +141,7 @@ export function AdminSidebarNav({
                 {/* Dot beacon on icon: ONLY rendered in collapsed mode, flawless circle with ping animation */}
                 {!isExpanded && isMessages && unreadCount > 0 && (
                   <span className="absolute top-2 right-2 flex h-2 w-2 pointer-events-none">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 dark:bg-[#ffb2b6] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#800020] dark:bg-[#ffb2b6]" />
+                    <span className="inline-flex rounded-full h-2 w-2 bg-[#800020] dark:bg-[#ffb2b6]" />
                   </span>
                 )}
               </div>

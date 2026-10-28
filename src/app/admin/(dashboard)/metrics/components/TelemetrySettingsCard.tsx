@@ -14,6 +14,11 @@ import {
   Share2,
 } from "lucide-react";
 import { Button, Input, toast, GithubIcon } from "@/components/ui";
+import {
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 
 export interface TelemetryConfig {
@@ -27,6 +32,18 @@ interface TelemetrySettingsCardProps {
   onSave: (formData: FormData) => void;
   isPending: boolean;
 }
+
+interface TelemetryValidationForm {
+  githubUsername: string;
+}
+
+const telemetryValidationSchema: FormValidationSchema<TelemetryValidationForm> = {
+  githubUsername: {
+    required: "GitHub Username wajib diisi",
+    label: "GitHub Username",
+    elementId: "telemetry-github-username",
+  },
+};
 
 export function TelemetrySettingsCard({
   telemetry: initialTelemetry,
@@ -43,8 +60,17 @@ export function TelemetrySettingsCard({
     details?: any;
   } | null>(null);
 
+  const { errors, validate, clearError } = useAdminFormValidation(
+    telemetryValidationSchema,
+    { showToastOnInvalid: true }
+  );
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const isValid = validate({ githubUsername: config.githubUsername });
+    if (!isValid) return;
+
     const formData = new FormData();
     formData.set("githubUsername", config.githubUsername);
     formData.set("discordUserId", config.discordUserId);
@@ -102,7 +128,9 @@ export function TelemetrySettingsCard({
 
   return (
     <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm p-5 sm:p-6 space-y-6">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6 text-xs font-sans">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6 text-xs font-sans">
+        <AdminFormAlert errors={errors} />
+
         {/* Card Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-[#27272a]">
           <div className="flex items-center gap-3">
@@ -180,11 +208,14 @@ export function TelemetrySettingsCard({
               {sDict.fieldGithub} <span className="text-rose-500">*</span>
             </label>
             <Input
+              id="telemetry-github-username"
               name="githubUsername"
               value={config.githubUsername}
-              onChange={(e) =>
-                setConfig((prev) => ({ ...prev, githubUsername: e.target.value }))
-              }
+              onChange={(e) => {
+                setConfig((prev) => ({ ...prev, githubUsername: e.target.value }));
+                clearError("githubUsername");
+              }}
+              error={errors.githubUsername}
               leftIcon={<GithubIcon className="w-4 h-4 text-purple-500" />}
               placeholder="DevanR7"
               required

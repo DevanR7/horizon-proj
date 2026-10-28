@@ -5,34 +5,33 @@ import { ArrowLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { useLanguage, Trans } from "@/context/LanguageContext";
+import { cn } from "@/lib/utils";
 
-export function AdminLoginNav() {
+export interface AdminLoginNavProps {
+  className?: string;
+}
+
+export function AdminLoginNav({ className }: AdminLoginNavProps) {
   const { t } = useLanguage();
 
   return (
-    <div className="flex items-center justify-between gap-4 pb-6">
+    <nav className={cn("w-full flex items-center justify-between gap-4 pb-5 sm:pb-6 border-b border-zinc-200/80 dark:border-white/[0.08]", className)}>
+      {/* Return to Public Site */}
       <Link
         href="/"
-        className="inline-flex items-center gap-2 font-geist font-medium text-xs text-zinc-500 hover:text-zinc-900 dark:text-[#A1A1AA] dark:hover:text-white tracking-widest uppercase transition-colors group"
+        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-100/90 hover:bg-zinc-200/90 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-zinc-700 dark:text-zinc-200 border border-zinc-200/80 dark:border-white/[0.08] text-xs font-geist font-medium transition-colors shadow-2xs group cursor-pointer"
       >
-        <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+        <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
         <span>
           <Trans>{t.admin.login.returnToPublic}</Trans>
         </span>
       </Link>
 
-      <div className="flex items-center gap-2.5">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-[#1b1b1e] border border-zinc-200 dark:border-[#27272A] font-geist text-[10px] text-zinc-600 dark:text-[#A1A1AA]">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#ffb2b6] animate-pulse" />
-          <span className="tracking-wider uppercase text-zinc-900 dark:text-white font-medium">
-            <Trans>{t.admin.login.gatewayStatus}</Trans>
-          </span>
-        </div>
-
+      {/* Language & Theme Controls - Single clean wrapper without double borders */}
+      <div className="flex items-center gap-2">
         <LanguageToggle variant="admin" />
-
-        <ThemeToggle className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-[#27272A] bg-zinc-50 dark:bg-[#131316]" />
+        <ThemeToggle className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-100/90 hover:bg-zinc-200/90 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-zinc-700 dark:text-zinc-200 shadow-2xs flex items-center justify-center transition-colors cursor-pointer" />
       </div>
-    </div>
+    </nav>
   );
 }

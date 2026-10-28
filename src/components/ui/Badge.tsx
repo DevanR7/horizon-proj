@@ -69,20 +69,12 @@ export function Badge({
       {...props}
     >
       {pulseDot && (
-        <span className="relative flex h-1.5 w-1.5 shrink-0">
-          <span
-            className={cn(
-              "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
-              variantStyles[variant].dot
-            )}
-          />
-          <span
-            className={cn(
-              "relative inline-flex rounded-full h-1.5 w-1.5",
-              variantStyles[variant].dot
-            )}
-          />
-        </span>
+        <span
+          className={cn(
+            "inline-flex rounded-full h-1.5 w-1.5 shrink-0",
+            variantStyles[variant].dot
+          )}
+        />
       )}
       {icon && <span className="shrink-0">{icon}</span>}
       <span className="whitespace-nowrap">{children}</span>

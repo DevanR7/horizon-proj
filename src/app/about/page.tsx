@@ -10,6 +10,7 @@ import {
   AboutProcessSection,
   AboutClientsSection,
 } from "@/components/portfolio/about";
+import { DEFAULT_STEPS } from "@/app/process/constants";
 
 export const revalidate = 60;
 
@@ -80,7 +81,7 @@ export default async function AboutPage() {
         <AboutTechStackSection skills={dbSkills} />
 
         {/* 5. 4-Stage Execution Methodology & Process */}
-        <AboutProcessSection steps={dbProcess} />
+        <AboutProcessSection steps={dbProcess.length > 0 ? dbProcess : (DEFAULT_STEPS as any)} />
 
         {/* 6. Real Client & Industry Collaborations Showcase */}
         <AboutClientsSection partners={dbPartners} />

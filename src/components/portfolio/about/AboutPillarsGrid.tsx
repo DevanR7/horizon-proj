@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { BorderGlow } from "@/components/ui/BorderGlow";
 import { CheckCircle2, Cpu } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -10,6 +11,29 @@ import {
   PILLAR_ICONS,
 } from "./constants";
 import { hyphenateText } from "@/lib/syllabify";
+
+const PILLAR_BORDER_THEMES = [
+  {
+    // Systems & Business Workflow Analysis (Warm Bronze / Gold)
+    colors: ["#C29B72", "#e9bf93", "#8f663c"],
+    glowColor: "35 75 75",
+  },
+  {
+    // Modern Web & Application Engineering (Sky / Blue / Cyan)
+    colors: ["#38bdf8", "#818cf8", "#0284c7"],
+    glowColor: "205 85 75",
+  },
+  {
+    // Data-Driven Marketing & Growth Strategy (Amber / Orange)
+    colors: ["#f59e0b", "#fb923c", "#d97706"],
+    glowColor: "35 90 70",
+  },
+  {
+    // Creative Direction & Content Systems (Emerald / Mint)
+    colors: ["#10b981", "#2dd4bf", "#059669"],
+    glowColor: "160 75 65",
+  },
+];
 
 export interface CapabilityPillarItem {
   id?: number;
@@ -70,6 +94,7 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {pillars.map((pillar, idx) => {
           const Icon = pillar.icon;
+          const themeConfig = PILLAR_BORDER_THEMES[idx % PILLAR_BORDER_THEMES.length];
           return (
             <ScrollReveal
               key={idx}
@@ -78,7 +103,16 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
               delay={idx * 90}
               className="h-full"
             >
-              <div className="p-6 sm:p-8 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-stone-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/50 transition-all duration-300 flex flex-col justify-between h-full group hover:-translate-y-1">
+              <BorderGlow
+                colors={themeConfig.colors}
+                glowColor={themeConfig.glowColor}
+                borderRadius={16}
+                glowRadius={36}
+                glowIntensity={1.0}
+                edgeSensitivity={10}
+                className="group hover:-translate-y-1 transition-all duration-300 h-full"
+                contentClassName="p-6 sm:p-8 flex flex-col justify-between h-full"
+              >
                 <div>
                   <div
                     className={`w-11 h-11 rounded-xl flex items-center justify-center border ${pillar.color} mb-5 transition-transform group-hover:scale-105 duration-300`}
@@ -108,11 +142,12 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
                     ))}
                   </div>
                 )}
-              </div>
+              </BorderGlow>
             </ScrollReveal>
           );
         })}
       </div>
+
     </section>
   );
 }

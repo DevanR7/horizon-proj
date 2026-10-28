@@ -13,7 +13,6 @@ import {
   TYPE_ORDER,
 } from "../types";
 import { ActivitiesHeroHeader } from "./ActivitiesHeroHeader";
-import { ActivitiesImpactRibbon } from "./ActivitiesImpactRibbon";
 import { ActivitiesSpotlight } from "./ActivitiesSpotlight";
 import { ActivitiesFilterBar } from "./ActivitiesFilterBar";
 import { PublicTimelineCard } from "./PublicTimelineCard";
@@ -32,53 +31,7 @@ export function ActivitiesPublicClient({
 
   const [selectedType, setSelectedType] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [viewMode, setViewMode] = useState<"stream" | "grouped">("stream");
   const [previewActivity, setPreviewActivity] = useState<PublicActivityItem | null>(null);
-
-  // Dynamic Metrics computed purely from database
-  const metrics = useMemo(() => {
-    if (activities.length === 0) {
-      return {
-        total: 0,
-        uniqueOrgs: 0,
-        activeCount: 0,
-        timeSpanLabel: "-",
-      };
-    }
-
-    const orgsSet = new Set(
-      activities.map((a) => a.organization.trim().toLowerCase())
-    );
-    const activeCount = activities.filter((a) => a.isCurrent).length;
-
-    const years = activities
-      .map((a) => {
-        try {
-          return new Date(a.startDate).getFullYear();
-        } catch {
-          return null;
-        }
-      })
-      .filter((y): y is number => y !== null && !isNaN(y));
-
-    let timeSpanLabel = "-";
-    if (years.length > 0) {
-      const minYear = Math.min(...years);
-      const currentYear = new Date().getFullYear();
-      if (minYear === currentYear) {
-        timeSpanLabel = `${currentYear}`;
-      } else {
-        timeSpanLabel = `${minYear} — ${currentYear}`;
-      }
-    }
-
-    return {
-      total: activities.length,
-      uniqueOrgs: orgsSet.size,
-      activeCount,
-      timeSpanLabel,
-    };
-  }, [activities]);
 
   // Featured activity (if any is marked isFeatured in DB)
   const spotlightActivity = useMemo(() => {
@@ -136,25 +89,67 @@ export function ActivitiesPublicClient({
     });
   }, [activities, selectedType, searchQuery]);
 
-  // Grouped activities (for grouped view mode)
-  const groupedSections = useMemo(() => {
-    const groups: Record<string, PublicActivityItem[]> = {};
-    for (const act of filteredActivities) {
-      const typeKey = act.type?.toUpperCase() || "OTHER";
-      if (!groups[typeKey]) groups[typeKey] = [];
-      groups[typeKey].push(act);
+  // Separated activities: Organisasi, Kepanitiaan, and Lainnya
+  const separatedSections = useMemo(() => {
+    if (selectedType !== "ALL") {
+      return [
+        {
+          key: selectedType,
+          title: "",
+          subtitle: "",
+          items: filteredActivities,
+        },
+      ];
     }
 
-    return TYPE_ORDER.filter((type) => groups[type]?.length).map((type) => {
-      const config = TYPE_CONFIG[type] || TYPE_CONFIG.OTHER;
-      return {
-        type,
-        items: groups[type],
-        meta: config,
-        icon: config.icon,
-      };
-    });
-  }, [filteredActivities]);
+    const sections = [];
+    const orgItems = filteredActivities.filter(
+      (a) => a.type?.toUpperCase() === "ORGANIZATION"
+    );
+    const eventItems = filteredActivities.filter(
+      (a) => a.type?.toUpperCase() === "CAMPUS_EVENT"
+    );
+    const otherItems = filteredActivities.filter(
+      (a) =>
+        a.type?.toUpperCase() !== "ORGANIZATION" &&
+        a.type?.toUpperCase() !== "CAMPUS_EVENT"
+    );
+
+    if (orgItems.length > 0) {
+      sections.push({
+        key: "ORGANIZATION",
+        title: isId ? "Organisasi Kemahasiswaan" : "Student Organizations",
+        subtitle: isId
+          ? "Kepengurusan struktural organisasi, himpunan mahasiswa, dan dewan perwakilan."
+          : "Structural leadership across student organizations, associations, and councils.",
+        items: orgItems,
+      });
+    }
+
+    if (eventItems.length > 0) {
+      sections.push({
+        key: "CAMPUS_EVENT",
+        title: isId ? "Kepanitiaan & Program Event" : "Committees & Events",
+        subtitle: isId
+          ? "Inisiatif kepanitiaan acara, festival kampus, seminar, dan proyek terarah."
+          : "Event committees, project initiatives, symposiums, and campus programs.",
+        items: eventItems,
+      });
+    }
+
+    if (otherItems.length > 0) {
+      sections.push({
+        key: "OTHER",
+        title: isId ? "Aktivitas & Inisiatif Lainnya" : "Other Activities & Engagements",
+        subtitle: isId
+          ? "Asistensi pengajaran akademik, aksi kerelawanan, dan kontribusi non-struktural."
+          : "Academic teaching assistance, volunteering, and other non-structural contributions.",
+        items: otherItems,
+      });
+    }
+
+    return sections;
+  }, [filteredActivities, selectedType, isId]);
 
   // Page Header Text
   const pageTag = isId
@@ -183,11 +178,6 @@ export function ActivitiesPublicClient({
         isId={isId}
       />
 
-      {/* 2. DYNAMIC IMPACT METRICS RIBBON (CALCULATED FROM REAL DB DATA) */}
-      {activities.length > 0 && (
-        <ActivitiesImpactRibbon metrics={metrics} isId={isId} />
-      )}
-
       {/* EMPTY STATE (If no activities in DB) */}
       {activities.length === 0 ? (
         <section className="w-full px-4 sm:px-6 lg:px-10 max-w-3xl mx-auto py-16 sm:py-24 text-center">
@@ -214,7 +204,7 @@ export function ActivitiesPublicClient({
         </section>
       ) : (
         <>
-          {/* 3. SPOTLIGHT FEATURED ACTIVITY (IF MARKED FEATURED IN DB) */}
+          {/* 2. SPOTLIGHT FEATURED ACTIVITY (IF MARKED FEATURED IN DB) */}
           {spotlightActivity && (
             <ActivitiesSpotlight
               spotlightActivity={spotlightActivity}
@@ -223,13 +213,13 @@ export function ActivitiesPublicClient({
             />
           )}
 
-          {/* 4. ACTIVITY TIMELINE MAIN SECTION */}
+          {/* 3. ACTIVITY TIMELINE MAIN SECTION */}
           <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-14 max-w-7xl 2xl:max-w-[1440px] mx-auto">
             <div className="flex flex-col gap-8 sm:gap-10">
               <ActivitiesFilterBar
                 isId={isId}
-                viewMode={viewMode}
-                setViewMode={setViewMode}
+                viewMode="stream"
+                setViewMode={() => {}}
                 filterCategories={filterCategories}
                 selectedType={selectedType}
                 setSelectedType={setSelectedType}
@@ -257,72 +247,46 @@ export function ActivitiesPublicClient({
                     {isId ? "Reset Filter" : "Reset Filter"}
                   </button>
                 </div>
-              ) : viewMode === "stream" || groupedSections.length <= 1 ? (
-                /* SINGLE STREAM TIMELINE */
-                <Timeline size="md" className="py-2">
-                  {filteredActivities.map((item, index) => {
-                    const config = TYPE_CONFIG[item.type] || TYPE_CONFIG.OTHER;
-                    return (
-                      <PublicTimelineCard
-                        key={item.id}
-                        item={item}
-                        groupMeta={config}
-                        IconComp={config.icon}
-                        isLast={index === filteredActivities.length - 1}
-                        isId={isId}
-                        onPreview={setPreviewActivity}
-                      />
-                    );
-                  })}
-                </Timeline>
               ) : (
-                /* GROUPED SECTIONS BY CATEGORY TIMELINE */
-                <div className="flex flex-col gap-12">
-                  {groupedSections.map((group) => {
-                    const IconComp = group.icon;
-                    return (
-                      <section key={group.type} className="flex flex-col gap-4">
-                        {/* Section Header */}
-                        <div className="flex items-center justify-between pb-3 border-b border-stone-200/80 dark:border-[#2E2A27]">
-                          <div className="flex items-center gap-3">
-                            <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center border shadow-2xs ${group.meta.badgeBg}`}
-                            >
-                              <IconComp className={`w-4 h-4 ${group.meta.color}`} />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <h3 className="text-sm font-bold text-stone-900 dark:text-white">
-                                  {isId ? group.meta.labelId : group.meta.labelEn}
-                                </h3>
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">
-                                  {group.items.length}
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                                {isId ? group.meta.descriptionId : group.meta.descriptionEn}
-                              </p>
-                            </div>
+                <div className="flex flex-col gap-12 sm:gap-16">
+                  {separatedSections.map((sec) => (
+                    <section key={sec.key} className="flex flex-col gap-4">
+                      {sec.title && (
+                        <div className="flex flex-col gap-1 pb-3 border-b border-stone-200/80 dark:border-[#2E2A27]">
+                          <div className="flex items-center gap-2.5">
+                            <h3 className="font-geist text-lg sm:text-xl font-bold text-stone-900 dark:text-white">
+                              {sec.title}
+                            </h3>
+                            <span className="text-xs text-stone-400 font-mono">
+                              ({sec.items.length})
+                            </span>
                           </div>
+                          {sec.subtitle && (
+                            <p className="text-xs text-stone-500 dark:text-[#A8A29E] font-light">
+                              {sec.subtitle}
+                            </p>
+                          )}
                         </div>
+                      )}
 
-                        {/* Unbroken Timeline for this group */}
-                        <Timeline size="md" className="py-2">
-                          {group.items.map((item, index) => (
+                      <Timeline size="md" className="py-2">
+                        {sec.items.map((item, index) => {
+                          const config = TYPE_CONFIG[item.type] || TYPE_CONFIG.OTHER;
+                          return (
                             <PublicTimelineCard
                               key={item.id}
                               item={item}
-                              groupMeta={group.meta}
-                              IconComp={IconComp}
-                              isLast={index === group.items.length - 1}
+                              groupMeta={config}
+                              IconComp={config.icon}
+                              isLast={index === sec.items.length - 1}
                               isId={isId}
                               onPreview={setPreviewActivity}
                             />
-                          ))}
-                        </Timeline>
-                      </section>
-                    );
-                  })}
+                          );
+                        })}
+                      </Timeline>
+                    </section>
+                  ))}
                 </div>
               )}
             </div>

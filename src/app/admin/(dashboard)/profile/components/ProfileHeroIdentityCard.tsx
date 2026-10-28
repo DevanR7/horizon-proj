@@ -85,9 +85,6 @@ export function ProfileHeroIdentityCard({
                 <User className="w-12 h-12 text-zinc-400" />
               )}
             </div>
-            <span className="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full bg-emerald-500 text-[9px] font-mono text-white font-bold uppercase tracking-wider shadow-sm">
-              {pDict.badgeActiveAvatar}
-            </span>
           </div>
 
           <div className="flex flex-col items-center sm:items-start text-center sm:text-left flex-1 min-w-0 space-y-2">
@@ -95,7 +92,6 @@ export function ProfileHeroIdentityCard({
               <h2 className="text-xl sm:text-2xl font-bold font-geist text-zinc-900 dark:text-white tracking-tight">
                 {profile?.name || pDict.notFilled}
               </h2>
-              <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
             </div>
 
             {/* Titles / Rotating headlines */}

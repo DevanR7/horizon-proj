@@ -69,10 +69,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
   const [wakatimeUser, setWakatimeUser] = useState(
     initialProfile?.wakatimeUser || ""
   );
-  const [matrixHandle, setMatrixHandle] = useState(
-    initialProfile?.matrixHandle || ""
-  );
-  const [pgpKey, setPgpKey] = useState(initialProfile?.pgpKey || "");
   const [availability, setAvailability] = useState(
     initialProfile?.availability || "Available for high-impact advisory & development"
   );
@@ -96,8 +92,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
       githubUsername: initialProfile?.githubUsername || "DevanR7",
       discordUserId: initialProfile?.discordUserId || "",
       wakatimeUser: initialProfile?.wakatimeUser || "",
-      matrixHandle: initialProfile?.matrixHandle || "",
-      pgpKey: initialProfile?.pgpKey || "",
       availability:
         initialProfile?.availability ||
         "Available for high-impact advisory & development",
@@ -113,8 +107,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     if (githubUsername !== initialData.githubUsername) return true;
     if (discordUserId !== initialData.discordUserId) return true;
     if (wakatimeUser !== initialData.wakatimeUser) return true;
-    if (matrixHandle !== initialData.matrixHandle) return true;
-    if (pgpKey !== initialData.pgpKey) return true;
     if (availability !== initialData.availability) return true;
     if (socialProof !== initialData.socialProof) return true;
     return false;
@@ -123,8 +115,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     githubUsername,
     discordUserId,
     wakatimeUser,
-    matrixHandle,
-    pgpKey,
     availability,
     socialProof,
     initialData,
@@ -136,8 +126,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     setGithubUsername(initialData.githubUsername);
     setDiscordUserId(initialData.discordUserId);
     setWakatimeUser(initialData.wakatimeUser);
-    setMatrixHandle(initialData.matrixHandle);
-    setPgpKey(initialData.pgpKey);
     setAvailability(initialData.availability);
     setSocialProof(initialData.socialProof);
     toast.info("Perubahan pengaturan berhasil dibatalkan.");
@@ -177,8 +165,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     formData.set("githubUsername", githubUsername);
     formData.set("discordUserId", discordUserId);
     formData.set("wakatimeUser", wakatimeUser);
-    formData.set("matrixHandle", matrixHandle);
-    formData.set("pgpKey", pgpKey);
     formData.set("availability", availability);
     formData.set("socialProof", socialProof);
 
@@ -233,8 +219,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
         socialLinks={socialLinks}
         githubUsername={githubUsername}
         discordUserId={discordUserId}
-        matrixHandle={matrixHandle}
-        pgpKey={pgpKey}
       />
 
       {/* 3. Navigation Tab Switcher */}
@@ -266,10 +250,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
               setDiscordUserId={setDiscordUserId}
               wakatimeUser={wakatimeUser}
               setWakatimeUser={setWakatimeUser}
-              matrixHandle={matrixHandle}
-              setMatrixHandle={setMatrixHandle}
-              pgpKey={pgpKey}
-              setPgpKey={setPgpKey}
             />
           </div>
         )}

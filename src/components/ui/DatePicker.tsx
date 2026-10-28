@@ -216,6 +216,8 @@ type CalendarTab = "full" | "month-year";
 // ─── Component Props ────────────────────────────────────────────────
 
 export interface DatePickerProps {
+  /** Optional custom element ID for focus / scrolling */
+  id?: string;
   /** ISO date string (YYYY-MM-DD or YYYY-MM) or empty */
   value?: string;
   /** Callback with ISO date string */
@@ -260,6 +262,7 @@ export interface DatePickerProps {
 // ─── Main DatePicker Component ──────────────────────────────────────
 
 export function DatePicker({
+  id,
   value = "",
   onChange,
   label,
@@ -279,6 +282,7 @@ export function DatePicker({
   onConvertToggle,
 }: DatePickerProps) {
   const componentId = useId();
+  const activeId = id || componentId;
 
   // Parse external value
   const { date: parsedDate, isMonthOnly: initialIsMonthOnly } = parseDateValue(value, mode);
@@ -766,7 +770,7 @@ export function DatePicker({
       {label && (
         <div className="flex items-center justify-between">
           <label
-            htmlFor={componentId}
+            htmlFor={activeId}
             className="font-semibold text-zinc-700 dark:text-[#ddc0c0] uppercase tracking-wider text-[11px] font-sans"
           >
             {label} {required && <span className="text-rose-500">*</span>}
@@ -812,7 +816,7 @@ export function DatePicker({
         {/* Editable manual input */}
         <input
           ref={inputRef}
-          id={componentId}
+          id={activeId}
           type="text"
           value={textInput}
           onChange={handleInputChange}

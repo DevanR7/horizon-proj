@@ -23,6 +23,11 @@ import {
   Dropzone,
   DatePicker,
 } from "@/components/ui";
+import {
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { ActivityItem, ACTIVITY_TYPE_OPTIONS } from "../types";
 import { formatFormDateValue } from "@/lib/date-utils";
 
@@ -61,6 +66,42 @@ const ROLE_SUGGESTIONS = [
   "Anggota Tim Kreatif",
 ];
 
+interface ActivityModalValidationForm {
+  title: string;
+  type: string;
+  organization: string;
+  startDate: string;
+  linkUrl?: string;
+}
+
+const activityValidationSchema: FormValidationSchema<ActivityModalValidationForm> = {
+  title: {
+    required: "Nama posisi / peran / acara wajib diisi",
+    label: "Nama Posisi / Peran / Acara",
+    elementId: "activity-modal-title",
+  },
+  type: {
+    required: "Kategori kegiatan wajib dipilih",
+    label: "Kategori Kegiatan",
+    elementId: "activity-modal-type",
+  },
+  organization: {
+    required: "Organisasi / penyelenggara wajib diisi",
+    label: "Organisasi / Kampus Penyelenggara",
+    elementId: "activity-modal-organization",
+  },
+  startDate: {
+    required: "Tanggal mulai wajib diisi",
+    label: "Tanggal Mulai",
+    elementId: "activity-modal-start-date",
+  },
+  linkUrl: {
+    type: "url",
+    label: "Tautan Dokumentasi",
+    elementId: "activity-modal-link-url",
+  },
+};
+
 export function ActivityFormModal({
   isOpen,
   onClose,
@@ -84,7 +125,13 @@ export function ActivityFormModal({
   const [linkUrl, setLinkUrl] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
 
+  const { errors, validate, clearError, clearAllErrors } =
+    useAdminFormValidation(activityValidationSchema, {
+      showToastOnInvalid: true,
+    });
+
   useEffect(() => {
+    clearAllErrors();
     if (editingActivity) {
       setTitle(editingActivity.title || "");
       setType(editingActivity.type || "ORGANIZATION");
@@ -124,10 +171,20 @@ export function ActivityFormModal({
       setLinkUrl("");
       setIsFeatured(false);
     }
-  }, [editingActivity, isOpen, defaultType]);
+  }, [editingActivity, isOpen, defaultType, clearAllErrors]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const isValid = validate({
+      title,
+      type,
+      organization,
+      startDate,
+      linkUrl,
+    });
+    if (!isValid) return;
+
     const formData = new FormData();
     if (editingActivity) {
       formData.append("id", editingActivity.id.toString());
@@ -192,6 +249,7 @@ export function ActivityFormModal({
       <form
         id="activity-form"
         onSubmit={handleSubmit}
+        noValidate
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
             handleSubmit(e);
@@ -199,6 +257,8 @@ export function ActivityFormModal({
         }}
         className="space-y-6 pt-1"
       >
+        <AdminFormAlert errors={errors} />
+
         {/* SECTION 1: Kategori & Informasi Peran */}
         <div className="space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-[#27272a]">
@@ -215,15 +275,21 @@ export function ActivityFormModal({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
+            <div id="activity-modal-type">
               <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                 Kategori Kegiatan <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
                 value={type}
-                onChange={setType}
+                onChange={(val) => {
+                  setType(val);
+                  clearError("type");
+                }}
                 options={TYPE_SELECT_OPTIONS}
               />
+              {errors.type && (
+                <p className="text-[11px] text-rose-500 mt-1">{errors.type}</p>
+              )}
             </div>
 
             <div>
@@ -231,9 +297,14 @@ export function ActivityFormModal({
                 Nama Posisi / Peran / Acara <span className="text-rose-500">*</span>
               </label>
               <Input
+                id="activity-modal-title"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  clearError("title");
+                }}
                 placeholder="Contoh: Koordinator Acara Seminar Nasional AI"
+                error={errors.title}
                 required
               />
             </div>
@@ -243,9 +314,14 @@ export function ActivityFormModal({
                 Organisasi / Kampus Penyelenggara <span className="text-rose-500">*</span>
               </label>
               <Input
+                id="activity-modal-organization"
                 value={organization}
-                onChange={(e) => setOrganization(e.target.value)}
+                onChange={(e) => {
+                  setOrganization(e.target.value);
+                  clearError("organization");
+                }}
                 placeholder="Contoh: BEM Fakultas Ilmu Komputer"
+                error={errors.organization}
                 required
               />
               {/* Quick suggestions */}
@@ -314,10 +390,15 @@ export function ActivityFormModal({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
             <div>
               <DatePicker
+                id="activity-modal-start-date"
                 label="Tanggal Mulai"
                 name="startDate"
                 value={startDate}
-                onChange={setStartDate}
+                onChange={(val) => {
+                  setStartDate(val);
+                  clearError("startDate");
+                }}
+                error={errors.startDate}
                 required
                 leftIcon={<Calendar className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
                 placeholder="DD/MM/YYYY atau MM/YYYY (cth: 10/10/2026)"
@@ -415,9 +496,14 @@ export function ActivityFormModal({
                 Tautan Dokumentasi / Berita Publikasi
               </label>
               <Input
+                id="activity-modal-link-url"
                 type="url"
                 value={linkUrl}
-                onChange={(e) => setLinkUrl(e.target.value)}
+                onChange={(e) => {
+                  setLinkUrl(e.target.value);
+                  clearError("linkUrl");
+                }}
+                error={errors.linkUrl}
                 placeholder="Contoh: https://instagram.com/p/... atau web berita"
               />
             </div>

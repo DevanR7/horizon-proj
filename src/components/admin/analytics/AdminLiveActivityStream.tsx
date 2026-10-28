@@ -70,7 +70,7 @@ export function AdminLiveActivityStream({
                 <td className="py-2.5 pr-3 font-sans text-zinc-500 dark:text-[#71717a] whitespace-nowrap">
                   <span className="inline-flex items-center gap-1.5">
                     {index === 0 && (
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                     )}
                     {act.timeAgo}
                   </span>

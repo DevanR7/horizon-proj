@@ -3,9 +3,11 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { PageHeaderItem } from "@/lib/page-headers-types";
+import { requireAdmin } from "@/lib/auth";
 
 export async function updatePageHeaderAction(data: PageHeaderItem) {
   try {
+    await requireAdmin();
     const pageKey = data.pageKey;
     if (!pageKey) throw new Error("pageKey is required");
 

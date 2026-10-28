@@ -209,6 +209,22 @@ export interface Translations {
     soc2: string;
     pgpVerified: string;
   };
+  loading: {
+    page: string;
+    loading: string;
+    preparingData: string;
+    subtext: string;
+  };
+  intro: {
+    telemetryInit: string;
+    calibratingMatrix: string;
+    syncTelemetry: string;
+    coreStabilized: string;
+    systemOnline: string;
+    skipIntro: string;
+    skipTitle: string;
+    architectureEnclave: string;
+  };
   admin: {
     nav: {
       overview: string;

@@ -310,7 +310,7 @@ export function ExperienceTableView({
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          item.isCurrent ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"
+                          item.isCurrent ? "bg-emerald-500" : "bg-zinc-400"
                         }`}
                       />
                       {item.isCurrent ? t.admin.experience.activeStatus : t.admin.experience.completedStatus}

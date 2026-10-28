@@ -158,7 +158,7 @@ export function SocialLivePreviewTab({
                   GitHub Contribution Activity
                 </span>
               </div>
-              <Badge variant="emerald" pulseDot size="sm">
+              <Badge variant="emerald" size="sm">
                 Connected: @{githubUsername || "DevanR7"}
               </Badge>
             </div>
@@ -201,11 +201,11 @@ export function SocialLivePreviewTab({
               <div className="flex items-center gap-2">
                 <Radio className="w-4 h-4 text-[#5865f2]" />
                 <span className="text-xs font-bold font-geist">
-                  Lanyard Rich Presence
+                  Discord Rich Presence
                 </span>
               </div>
-              <Badge variant="purple" pulseDot={Boolean(discordUserId)} size="sm">
-                Snowflake: {discordUserId ? `${discordUserId.slice(0, 6)}...` : "Not Set"}
+              <Badge variant="purple" size="sm">
+                ID: {discordUserId ? `${discordUserId.slice(0, 6)}...` : "Not Set"}
               </Badge>
             </div>
 

@@ -20,7 +20,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-  const { t } = useLanguage();
+  const { t, isSwitching } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -52,7 +52,6 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
 
   const navLinks = [
     { label: t.nav.about, href: "/about" },
-    { label: t.nav.process, href: "/process" },
     { label: t.nav.projects || t.nav.caseStudies, href: "/projects" },
     { label: t.nav.experience, href: "/experience" },
     { label: t.nav.certificates, href: "/certificates" },
@@ -205,6 +204,14 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
               </motion.div>
             </button>
           </div>
+
+          {/* Smooth Bronze Shimmer Indicator on Language Change */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: isSwitching ? 1 : 0 }}
+            transition={{ duration: 0.25 }}
+            className="absolute bottom-0 left-4 right-4 h-[2px] bg-gradient-to-r from-transparent via-[#C29B72] dark:via-[#e9bf93] to-transparent pointer-events-none"
+          />
         </nav>
 
         {/* Smooth Animated Mobile Menu Dropdown */}

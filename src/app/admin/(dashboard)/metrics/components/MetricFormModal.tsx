@@ -12,6 +12,11 @@ import {
   Button,
   Input,
 } from "@/components/ui";
+import {
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { MetricItem } from "./MetricsStatsCards";
 
 interface MetricFormModalProps {
@@ -67,6 +72,25 @@ const METRIC_PRESETS = [
   },
 ];
 
+interface MetricModalValidationForm {
+  label: string;
+  value: string;
+}
+
+const metricModalValidationSchema: FormValidationSchema<MetricModalValidationForm> = {
+  label: {
+    required: "Label metrik wajib diisi",
+    label: "Label Metrik",
+    elementId: "metric-modal-label",
+  },
+  value: {
+    required: "Nilai target metrik wajib diisi",
+    type: "number",
+    label: "Nilai Target",
+    elementId: "metric-modal-value",
+  },
+};
+
 export function MetricFormModal({
   isOpen,
   onClose,
@@ -81,8 +105,14 @@ export function MetricFormModal({
   const [suffix, setSuffix] = useState("+");
   const [order, setOrder] = useState(1);
 
+  const { errors, validate, clearError, clearAllErrors } =
+    useAdminFormValidation(metricModalValidationSchema, {
+      showToastOnInvalid: true,
+    });
+
   // Sync state when editingMetric or modal open state changes
   useEffect(() => {
+    clearAllErrors();
     if (editingMetric) {
       setLabel(editingMetric.label || "");
       setValue(editingMetric.value?.toString() || "1");
@@ -98,7 +128,7 @@ export function MetricFormModal({
       setSuffix("+");
       setOrder(1);
     }
-  }, [editingMetric, isOpen]);
+  }, [editingMetric, isOpen, clearAllErrors]);
 
   const handleApplyPreset = (p: typeof METRIC_PRESETS[0]) => {
     setLabel(p.label);
@@ -106,10 +136,15 @@ export function MetricFormModal({
     setDecimals(p.decimals.toString());
     setPrefix(p.prefix);
     setSuffix(p.suffix);
+    clearAllErrors();
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const isValid = validate({ label, value });
+    if (!isValid) return;
+
     const formData = new FormData();
     if (editingMetric) {
       formData.set("id", editingMetric.id.toString());
@@ -138,7 +173,9 @@ export function MetricFormModal({
       description="Metrik ini akan tampil di strip counter animasi halaman Home dan About."
       maxWidth="lg"
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-xs font-sans">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 text-xs font-sans">
+        <AdminFormAlert errors={errors} />
+
         {/* Preset Suggestions (Only in Create Mode) */}
         {!editingMetric && (
           <div className="p-3 rounded-xl bg-purple-500/5 border border-purple-500/20 space-y-2">
@@ -167,8 +204,13 @@ export function MetricFormModal({
             Label Metrik <span className="text-rose-500">*</span>
           </label>
           <Input
+            id="metric-modal-label"
             value={label}
-            onChange={(e) => setLabel(e.target.value)}
+            onChange={(e) => {
+              setLabel(e.target.value);
+              clearError("label");
+            }}
+            error={errors.label}
             required
             leftIcon={<BarChart2 className="w-4 h-4 text-purple-500" />}
             placeholder="Contoh: Years Experience / Production Apps / Observed SLA"
@@ -182,10 +224,15 @@ export function MetricFormModal({
               Nilai Target (Angka) <span className="text-rose-500">*</span>
             </label>
             <Input
+              id="metric-modal-value"
               type="number"
               step="any"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onChange={(e) => {
+                setValue(e.target.value);
+                clearError("value");
+              }}
+              error={errors.value}
               required
               leftIcon={<Hash className="w-4 h-4 text-emerald-500" />}
               placeholder="3"

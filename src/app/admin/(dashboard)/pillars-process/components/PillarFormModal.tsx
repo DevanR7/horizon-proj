@@ -16,6 +16,11 @@ import {
   Textarea,
   CustomSelect,
 } from "@/components/ui";
+import {
+  AdminFormAlert,
+  useAdminFormValidation,
+  FormValidationSchema,
+} from "@/components/admin";
 import { PillarItem } from "../types";
 import { pillarIconOptions, renderPillarOrStepIcon } from "./iconMap";
 
@@ -54,6 +59,24 @@ const PILLAR_PRESETS = [
   },
 ];
 
+interface PillarModalValidationForm {
+  title: string;
+  description: string;
+}
+
+const pillarModalValidationSchema: FormValidationSchema<PillarModalValidationForm> = {
+  title: {
+    required: "Judul pilar kapabilitas wajib diisi",
+    label: "Judul Pilar",
+    elementId: "pillar-modal-title",
+  },
+  description: {
+    required: "Deskripsi arsitektur wajib diisi",
+    label: "Deskripsi Arsitektur",
+    elementId: "pillar-modal-desc",
+  },
+};
+
 export function PillarFormModal({
   isOpen,
   onClose,
@@ -67,8 +90,14 @@ export function PillarFormModal({
   const [iconName, setIconName] = useState("Cpu");
   const [order, setOrder] = useState(1);
 
+  const { errors, validate, clearError, clearAllErrors } =
+    useAdminFormValidation(pillarModalValidationSchema, {
+      showToastOnInvalid: true,
+    });
+
   // Sync form state when modal opens or editingPillar changes
   useEffect(() => {
+    clearAllErrors();
     if (editingPillar) {
       setTitle(editingPillar.title || "");
       setDescription(editingPillar.description || "");
@@ -82,17 +111,22 @@ export function PillarFormModal({
       setIconName("Cpu");
       setOrder(1);
     }
-  }, [editingPillar, isOpen]);
+  }, [editingPillar, isOpen, clearAllErrors]);
 
   const handleApplyPreset = (preset: typeof PILLAR_PRESETS[0]) => {
     setTitle(preset.title);
     setDescription(preset.description);
     setSpecs(preset.specs);
     setIconName(preset.iconName);
+    clearAllErrors();
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const isValid = validate({ title, description });
+    if (!isValid) return;
+
     const formData = new FormData();
     if (editingPillar) {
       formData.set("id", editingPillar.id.toString());
@@ -119,7 +153,9 @@ export function PillarFormModal({
       description="Pilar ini akan tampil pada kisi kartu 4 pilar arsitektur di halaman /about."
       maxWidth="2xl"
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-xs font-sans">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 text-xs font-sans">
+        <AdminFormAlert errors={errors} />
+
         {/* Preset Suggestions (Only in Create Mode) */}
         {!editingPillar && (
           <div className="p-3 rounded-xl bg-purple-500/5 border border-purple-500/20 space-y-2">
@@ -148,8 +184,13 @@ export function PillarFormModal({
             Judul Pilar Kapabilitas <span className="text-rose-500">*</span>
           </label>
           <Input
+            id="pillar-modal-title"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              clearError("title");
+            }}
+            error={errors.title}
             leftIcon={<Layers className="w-4 h-4 text-purple-500" />}
             required
             placeholder="Contoh: Distributed Consensus & State Engines"
@@ -162,8 +203,13 @@ export function PillarFormModal({
             Deskripsi Arsitektur <span className="text-rose-500">*</span>
           </label>
           <Textarea
+            id="pillar-modal-desc"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(e) => {
+              setDescription(e.target.value);
+              clearError("description");
+            }}
+            error={errors.description}
             leftIcon={<FileText className="w-4 h-4 text-sky-500" />}
             required
             rows={3}

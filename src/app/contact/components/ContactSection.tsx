@@ -208,11 +208,6 @@ export function ContactSection({
           isId={isId}
         />
       </div>
-
-      <ContactCollaborationSteps
-        collaborationNotes={collaborationNotes}
-        isId={isId}
-      />
     </div>
   );
 }

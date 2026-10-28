@@ -308,7 +308,6 @@ export function SocialLinksTab({
                       <Badge
                         variant={item.isEnabled ? "emerald" : "zinc"}
                         size="sm"
-                        pulseDot={item.isEnabled}
                       >
                         {item.isEnabled ? sDict.statusActiveBadge : sDict.statusHiddenBadge}
                       </Badge>

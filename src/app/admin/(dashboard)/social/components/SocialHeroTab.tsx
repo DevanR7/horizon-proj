@@ -92,7 +92,6 @@ export function SocialHeroTab({
         {/* Hero Availability Pill using local Badge component */}
         <Badge
           variant="emerald"
-          pulseDot
           size="md"
           className="shadow-lg backdrop-blur-md px-4 py-1.5"
         >

@@ -336,7 +336,7 @@ function ExperienceTimelineCard({
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
                         item.isCurrent
-                          ? "bg-emerald-500 animate-pulse"
+                          ? "bg-emerald-500"
                           : "bg-zinc-400"
                       }`}
                     />
