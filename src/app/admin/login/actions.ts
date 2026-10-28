@@ -5,20 +5,35 @@ import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
 import { createSession } from "@/lib/auth";
 import { checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 export async function loginAdminAction(formData: FormData) {
   const email = (formData.get("email") as string)?.trim().toLowerCase();
   const password = formData.get("password") as string;
   const remember = formData.get("remember") === "on";
+  const turnstileToken =
+    (formData.get("cf-turnstile-response") as string) ||
+    (formData.get("turnstileToken") as string);
 
   if (!email || !password) {
     return { success: false, error: "Email dan kata sandi wajib diisi." };
   }
 
-  // Rate Limiting (5 percobaan per 15 menit per IP + email)
+  // Ambil Client IP
   const headerStore = await headers();
   const forwardedFor = headerStore.get("x-forwarded-for");
   const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "127.0.0.1";
+
+  // 1. Validasi Keamanan CAPTCHA Cloudflare Turnstile
+  const captchaCheck = await verifyTurnstileToken(turnstileToken, clientIp);
+  if (!captchaCheck.success) {
+    return {
+      success: false,
+      error: captchaCheck.error || "Verifikasi CAPTCHA belum selesai atau gagal.",
+    };
+  }
+
+  // 2. Rate Limiting (5 percobaan per 15 menit per IP + email)
   const rateLimitKey = `login:${clientIp}:${email}`;
 
   const rateCheck = checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000);

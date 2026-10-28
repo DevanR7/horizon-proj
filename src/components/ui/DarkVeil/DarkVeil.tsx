@@ -100,7 +100,7 @@ export const DarkVeil: React.FC<DarkVeilProps> = ({
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    const texture = gl.createTexture();
+    let texture: WebGLTexture | null = gl.createTexture();
     const framebuffer = gl.createFramebuffer();
     const target = { width: 0, height: 0 };
 
@@ -108,6 +108,14 @@ export const DarkVeil: React.FC<DarkVeilProps> = ({
       if (target.width === width && target.height === height) return;
       target.width = width;
       target.height = height;
+
+      // Recreate texture when resized to avoid GL_INVALID_OPERATION on immutable texStorage2D
+      if (texture) {
+        gl.deleteTexture(texture);
+      }
+      texture = gl.createTexture();
+      if (!texture) return;
+
       gl.bindTexture(gl.TEXTURE_2D, texture);
       const levels = Math.floor(Math.log2(Math.max(width, height))) + 1;
       gl.texStorage2D(
@@ -374,7 +382,7 @@ export const DarkVeil: React.FC<DarkVeilProps> = ({
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
-      gl.deleteTexture(texture);
+      if (texture) gl.deleteTexture(texture);
       gl.deleteFramebuffer(framebuffer);
       gl.deleteProgram(fieldProgram.program);
       gl.deleteProgram(compositeProgram.program);

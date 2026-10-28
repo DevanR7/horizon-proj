@@ -39,12 +39,9 @@ export const metadata: Metadata = {
   title: "Project Horizon Arc | Developer Portfolio & CMS Management",
   description: "Executive developer portfolio and headless CMS powered by Next.js & Prisma Postgres",
   icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/Horizon-Logo-White.png", type: "image/png" },
-    ],
+    icon: "/favicon.svg",
     shortcut: "/favicon.svg",
-    apple: "/Horizon-Logo-White.png",
+    apple: "/favicon.svg",
   },
 };
 
@@ -60,10 +57,6 @@ export default function RootLayout({
       className={`dark ${plusJakartaSans.variable} ${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/Horizon-Logo-White.png" />
-      </head>
       <body className="min-h-screen flex flex-col font-sans antialiased" suppressHydrationWarning>
         <Script
           id="theme-initializer"

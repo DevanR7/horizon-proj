@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import {
@@ -30,9 +31,17 @@ export default function AdminLoginPage() {
                 <ThemeToggle className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-100/90 hover:bg-zinc-200/90 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-zinc-700 dark:text-zinc-200 shadow-2xs flex items-center justify-center transition-colors cursor-pointer" />
               </div>
 
-              {/* Login Form Container */}
+              {/* Login Form Container with Suspense boundary for useSearchParams */}
               <div className="my-auto py-2">
-                <AdminLoginForm />
+                <Suspense
+                  fallback={
+                    <div className="w-full h-48 flex items-center justify-center">
+                      <div className="w-5 h-5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                    </div>
+                  }
+                >
+                  <AdminLoginForm />
+                </Suspense>
               </div>
             </div>
           </div>
