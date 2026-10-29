@@ -30,50 +30,63 @@ export async function savePartnerAction(formData: FormData): Promise<{
   partner?: PartnerItem;
   error?: string;
 }> {
-  const idStr = formData.get("id") as string;
-  const id = idStr ? parseInt(idStr, 10) : null;
-  const name = (formData.get("name") as string)?.trim();
-  const type = ((formData.get("type") as string)?.trim() || "CLIENT") as PartnerType;
-  const industry = (formData.get("industry") as string)?.trim() || null;
-  const websiteUrl = (formData.get("websiteUrl") as string)?.trim() || null;
-  const projectScope = (formData.get("projectScope") as string)?.trim() || null;
-  const description = (formData.get("description") as string)?.trim() || null;
-  let logoUrl = (formData.get("logoUrl") as string)?.trim() || null;
-  const orderStr = formData.get("order") as string;
-  const order = orderStr ? parseInt(orderStr, 10) : 0;
-  const isFeatured =
-    formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
+  try {
+    await requireAdmin();
 
-  const startDate = parseDateInput(formData.get("startDate") as string);
-  const endDate = parseDateInput(formData.get("endDate") as string);
+    const idStr = formData.get("id") as string;
+    const id = idStr ? parseInt(idStr, 10) : null;
+    const name = (formData.get("name") as string)?.trim();
+    const type = ((formData.get("type") as string)?.trim() || "CLIENT") as PartnerType;
+    const industry = (formData.get("industry") as string)?.trim() || null;
+    const websiteUrl = (formData.get("websiteUrl") as string)?.trim() || null;
+    const projectScope = (formData.get("projectScope") as string)?.trim() || null;
+    const description = (formData.get("description") as string)?.trim() || null;
+    let logoUrl = (formData.get("logoUrl") as string)?.trim() || null;
+    const orderStr = formData.get("order") as string;
+    const order = orderStr ? parseInt(orderStr, 10) : 0;
+    const isFeatured =
+      formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
 
-  // Handle uploaded logo file (SVG, PNG, WebP, JPG)
-  const logoFile = formData.get("logoFile") as File | null;
-  if (logoFile && logoFile.size > 0 && logoFile.name && (!logoUrl || logoUrl.startsWith("blob:"))) {
-    try {
+    const startDate = parseDateInput(formData.get("startDate") as string);
+    const endDate = parseDateInput(formData.get("endDate") as string);
+
+    // Handle uploaded logo file safely with strict size & MIME validation
+    const logoFile = formData.get("logoFile") as File | null;
+    if (logoFile && logoFile.size > 0 && logoFile.name && (!logoUrl || logoUrl.startsWith("blob:"))) {
+      const allowedLogoExtensions = [".svg", ".png", ".webp", ".jpg", ".jpeg", ".avif"];
+      const allowedMimes = ["image/svg+xml", "image/png", "image/webp", "image/jpeg", "image/avif"];
+      const rawExt = path.extname(logoFile.name).toLowerCase();
+
+      if (!allowedLogoExtensions.includes(rawExt) || !allowedMimes.includes(logoFile.type)) {
+        return {
+          success: false,
+          error: "Format berkas logo tidak didukung. Harap unggah format SVG, PNG, WebP, atau JPG.",
+        };
+      }
+
+      if (logoFile.size > 5 * 1024 * 1024) {
+        return {
+          success: false,
+          error: "Ukuran berkas logo melebihi batas maksimal 5 MB.",
+        };
+      }
+
       const uploadDir = path.join(process.cwd(), "public", "uploads", "clients");
       await mkdir(uploadDir, { recursive: true });
-      const rawExt = path.extname(logoFile.name) || ".png";
-      const ext = rawExt.toLowerCase();
       const sanitizedBase = name
         ? name.toLowerCase().replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-").slice(0, 20)
         : "client";
-      const fileName = `${sanitizedBase}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}${ext}`;
+      const fileName = `${sanitizedBase}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}${rawExt}`;
       const filePath = path.join(uploadDir, fileName);
       const bytes = await logoFile.arrayBuffer();
       await writeFile(filePath, Buffer.from(bytes));
       logoUrl = `/uploads/clients/${fileName}`;
-    } catch (err: any) {
-      console.error("Partner logo upload error:", err);
     }
-  }
 
-  if (!name) {
-    return { success: false, error: "Nama klien atau entitas wajib diisi." };
-  }
+    if (!name) {
+      return { success: false, error: "Nama klien atau entitas wajib diisi." };
+    }
 
-  try {
-    await requireAdmin();
     const data = {
       name,
       type,

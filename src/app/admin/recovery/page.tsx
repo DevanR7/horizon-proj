@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { AdminLoginBackground } from "../login/components/AdminLoginBackground";
@@ -18,6 +19,14 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRecoveryPage() {
+  const isRecoveryEnabled =
+    process.env.ADMIN_RECOVERY_ENABLED === "true" ||
+    process.env.ENABLE_ADMIN_RECOVERY === "true";
+
+  if (!isRecoveryEnabled) {
+    notFound();
+  }
+
   return (
     <div className="w-full min-h-screen relative flex flex-col justify-between items-center p-4 sm:p-6 lg:p-8 font-sans overflow-x-hidden selection:bg-rose-600 selection:text-white">
       {/* Live Reactive Background */}

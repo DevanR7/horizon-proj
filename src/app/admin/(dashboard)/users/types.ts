@@ -18,5 +18,7 @@ export interface UsersClientProps {
   initialUsers: UserItem[];
   currentUserId: number;
   currentUserEmail: string;
+  masterRecoveryKey?: string | null;
+  isRecoveryEnabled?: boolean;
 }
 

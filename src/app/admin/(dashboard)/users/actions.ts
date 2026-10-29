@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { requireAdmin, revokeUserSessions } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit-log";
+import { getClientIp, checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
 import {
   generateTwoFactorSetup,
   verifyTwoFactorCode,
@@ -57,7 +58,7 @@ export async function createAdminUserAction(formData: FormData) {
     });
 
     const headerStore = await headers();
-    const clientIp = headerStore.get("x-forwarded-for")?.split(",")[0].trim() || "127.0.0.1";
+    const clientIp = getClientIp(headerStore);
     const userAgent = headerStore.get("user-agent") || "Unknown";
 
     await recordAuditLog({
@@ -109,7 +110,7 @@ export async function deleteAdminUserAction(targetUserId: number) {
     });
 
     const headerStore = await headers();
-    const clientIp = headerStore.get("x-forwarded-for")?.split(",")[0].trim() || "127.0.0.1";
+    const clientIp = getClientIp(headerStore);
     const userAgent = headerStore.get("user-agent") || "Unknown";
 
     await recordAuditLog({
@@ -139,7 +140,7 @@ export async function revokeUserSessionsAction(targetUserId: number) {
     await revokeUserSessions(targetUserId);
 
     const headerStore = await headers();
-    const clientIp = headerStore.get("x-forwarded-for")?.split(",")[0].trim() || "127.0.0.1";
+    const clientIp = getClientIp(headerStore);
 
     await recordAuditLog({
       action: "SESSION_REVOKED",
@@ -218,7 +219,7 @@ export async function confirmMy2FAAction(secret: string, token: string) {
     });
 
     const headerStore = await headers();
-    const clientIp = headerStore.get("x-forwarded-for")?.split(",")[0].trim() || "127.0.0.1";
+    const clientIp = getClientIp(headerStore);
 
     await recordAuditLog({
       action: "LOGIN_SUCCESS",
@@ -246,6 +247,17 @@ export async function disableMy2FAAction(password: string) {
     return { success: false, error: "Kata sandi wajib diisi untuk menonaktifkan 2FA." };
   }
 
+  // Rate Limiting: Maksimal 5 percobaan verifikasi kata sandi per 15 menit
+  const rateLimitKey = `disable_2fa:${currentSession.userId}`;
+  const rateCheck = checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000);
+  if (!rateCheck.allowed) {
+    const minutesLeft = Math.ceil(rateCheck.retryAfterSeconds / 60);
+    return {
+      success: false,
+      error: `Terlalu banyak percobaan kata sandi salah. Penonaktifan 2FA ditangguhkan selama ${minutesLeft} menit.`,
+    };
+  }
+
   try {
     const user = await prisma.user.findUnique({
       where: { id: currentSession.userId },
@@ -257,8 +269,13 @@ export async function disableMy2FAAction(password: string) {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return { success: false, error: "Kata sandi yang Anda masukkan salah." };
+      recordFailedAttempt(rateLimitKey);
+      const remaining = rateCheck.remainingAttempts - 1;
+      const warningText = remaining > 0 ? ` (Sisa ${remaining} kesempatan)` : "";
+      return { success: false, error: `Kata sandi yang Anda masukkan salah.${warningText}` };
     }
+
+    resetRateLimit(rateLimitKey);
 
     await prisma.user.update({
       where: { id: currentSession.userId },
@@ -269,7 +286,7 @@ export async function disableMy2FAAction(password: string) {
     });
 
     const headerStore = await headers();
-    const clientIp = headerStore.get("x-forwarded-for")?.split(",")[0].trim() || "127.0.0.1";
+    const clientIp = getClientIp(headerStore);
 
     await recordAuditLog({
       action: "LOGIN_SUCCESS",

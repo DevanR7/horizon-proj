@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
 import React, { useTransition, useState, useEffect } from "react";
@@ -237,7 +238,7 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
           >
             <div
               className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed prose prose-sm dark:prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: activeDesc }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeDesc) }}
             />
           </ExpandableCard>
 
@@ -367,7 +368,7 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
 
               <div
                 className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3 prose prose-sm dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: activeDesc }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeDesc) }}
               />
 
               {activeDeliverable && (

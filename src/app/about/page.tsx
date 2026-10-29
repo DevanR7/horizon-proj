@@ -57,11 +57,10 @@ export default async function AboutPage() {
       ? prisma.processStep.findMany({ orderBy: { order: "asc" } })
       : Promise.resolve([])
     ).catch(() => []),
-    prisma
-      .$queryRawUnsafe<any[]>(
-        `SELECT * FROM "Partner" WHERE "isFeatured" = true ORDER BY "order" ASC`
-      )
-      .catch(() => []),
+    (prisma.partner
+      ? prisma.partner.findMany({ where: { isFeatured: true }, orderBy: { order: "asc" } })
+      : Promise.resolve([])
+    ).catch(() => []),
     getPageHeader("about"),
   ]);
 

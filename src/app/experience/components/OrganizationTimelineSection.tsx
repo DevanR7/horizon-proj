@@ -4,6 +4,7 @@ import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Users, ChevronDown } from "lucide-react";
 import { useLanguage, T } from "@/context/LanguageContext";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { TimelineTrack } from "./TimelineTrack";
 import {
   type ExperienceItemDTO,
@@ -107,7 +108,7 @@ export function OrganizationTimelineSection({
                             >
                               <div
                                 className="pt-3 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans rich-text-content"
-                                dangerouslySetInnerHTML={{ __html: org.description }}
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(org.description) }}
                               />
                             </motion.div>
                           )}
@@ -181,7 +182,7 @@ export function OrganizationTimelineSection({
                       >
                         <div
                           className="pt-2 text-xs text-zinc-600 dark:text-zinc-400 rich-text-content"
-                          dangerouslySetInnerHTML={{ __html: org.description }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeHtml(org.description) }}
                         />
                       </motion.div>
                     )}

@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
 import React, { useState, useTransition } from "react";
@@ -272,7 +273,7 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
             {skill.description ? (
               <div
                 className="prose dark:prose-invert max-w-none text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a]"
-                dangerouslySetInnerHTML={{ __html: skill.description }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(skill.description) }}
               />
             ) : (
               <div className="p-6 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] text-center">

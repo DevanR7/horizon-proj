@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
 import { createSession } from "@/lib/auth";
-import { checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, recordFailedAttempt, resetRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { recordAuditLog } from "@/lib/audit-log";
 import {
@@ -27,8 +27,7 @@ export async function loginAdminAction(formData: FormData) {
 
   // Ambil Client IP dan User-Agent untuk audit & pembatasan
   const headerStore = await headers();
-  const forwardedFor = headerStore.get("x-forwarded-for");
-  const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "127.0.0.1";
+  const clientIp = getClientIp(headerStore);
   const userAgent = headerStore.get("user-agent") || "Unknown";
 
   // 1. Validasi Keamanan CAPTCHA Cloudflare Turnstile
@@ -150,8 +149,7 @@ export async function loginAdminAction(formData: FormData) {
  */
 export async function verify2FALoginAction(challengeToken: string, code: string) {
   const headerStore = await headers();
-  const forwardedFor = headerStore.get("x-forwarded-for");
-  const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "127.0.0.1";
+  const clientIp = getClientIp(headerStore);
   const userAgent = headerStore.get("user-agent") || "Unknown";
 
   const challenge = await verify2FAChallengeToken(challengeToken);
@@ -159,6 +157,17 @@ export async function verify2FALoginAction(challengeToken: string, code: string)
     return {
       success: false,
       error: "Sesi verifikasi 2FA telah kedaluwarsa. Silakan ulangi proses login dari awal.",
+    };
+  }
+
+  // Rate Limiting 2FA: Maksimal 5 percobaan kode per 5 menit per akun/IP
+  const twoFactorRateKey = `2fa:${clientIp}:${challenge.userId}`;
+  const rateCheck = checkRateLimit(twoFactorRateKey, 5, 5 * 60 * 1000);
+  if (!rateCheck.allowed) {
+    const minutesLeft = Math.ceil(rateCheck.retryAfterSeconds / 60);
+    return {
+      success: false,
+      error: `Terlalu banyak percobaan kode 2FA yang salah. Silakan coba lagi dalam ${minutesLeft} menit.`,
     };
   }
 
@@ -177,6 +186,7 @@ export async function verify2FALoginAction(challengeToken: string, code: string)
     const isValid = verifyTwoFactorCode(user.twoFactorSecret, code);
 
     if (!isValid) {
+      recordFailedAttempt(twoFactorRateKey);
       await recordAuditLog({
         action: "LOGIN_FAILED",
         email: user.email,
@@ -186,13 +196,16 @@ export async function verify2FALoginAction(challengeToken: string, code: string)
         details: "Invalid 2FA TOTP code submitted",
       });
 
+      const remaining = rateCheck.remainingAttempts - 1;
+      const warningText = remaining > 0 ? ` (Sisa ${remaining} kesempatan)` : "";
       return {
         success: false,
-        error: "Kode autentikasi 2FA salah. Periksa aplikasi Authenticator Anda dan coba lagi.",
+        error: `Kode autentikasi 2FA salah. Periksa aplikasi Authenticator Anda dan coba lagi.${warningText}`,
       };
     }
 
     // Reset rate limit key
+    resetRateLimit(twoFactorRateKey);
     const rateLimitKey = `login:${clientIp}:${user.email}`;
     resetRateLimit(rateLimitKey);
 

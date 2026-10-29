@@ -5,13 +5,24 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { headers } from "next/headers";
 import { recordAuditLog } from "@/lib/audit-log";
-import { checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, recordFailedAttempt, resetRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
 /**
  * Eksekusi Pemulihan Kata Sandi Menggunakan Recovery Key.
  */
 export async function executeEmergencyRecoveryAction(formData: FormData) {
+  const isRecoveryEnabled =
+    process.env.ADMIN_RECOVERY_ENABLED === "true" ||
+    process.env.ENABLE_ADMIN_RECOVERY === "true";
+
+  if (!isRecoveryEnabled) {
+    return {
+      success: false,
+      error: "Fitur pemulihan darurat sedang dinonaktifkan oleh administrator.",
+    };
+  }
+
   const email = (formData.get("email") as string)?.trim().toLowerCase();
   const recoveryKey = (formData.get("recoveryKey") as string)?.trim();
   const newPassword = (formData.get("newPassword") as string)?.trim();
@@ -37,8 +48,7 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
   }
 
   const headerStore = await headers();
-  const forwardedFor = headerStore.get("x-forwarded-for");
-  const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "127.0.0.1";
+  const clientIp = getClientIp(headerStore);
   const userAgent = headerStore.get("user-agent") || "Unknown";
 
   // 1. Verifikasi CAPTCHA Cloudflare Turnstile

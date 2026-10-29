@@ -12,6 +12,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useLanguage, T } from "@/context/LanguageContext";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { TimelineTrack } from "./TimelineTrack";
 import {
   type ExperienceItemDTO,
@@ -175,7 +176,7 @@ export function EducationTimelineSection({
                                 >
                                   <div
                                     className="pt-3 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans rich-text-content"
-                                    dangerouslySetInnerHTML={{ __html: edu.description }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(edu.description) }}
                                   />
                                 </motion.div>
                               )}
@@ -333,7 +334,7 @@ export function EducationTimelineSection({
                           >
                             <div
                               className="pt-3 pb-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans rich-text-content"
-                              dangerouslySetInnerHTML={{ __html: edu.description }}
+                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(edu.description) }}
                             />
                           </motion.div>
                         )}

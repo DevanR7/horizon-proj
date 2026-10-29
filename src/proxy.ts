@@ -3,15 +3,16 @@ import { verifySessionToken, COOKIE_NAME } from "@/lib/session-token";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
 
   // Bypass rute logout dan recovery darurat agar tidak terjadi redirect loop
-  if (pathname === "/admin/logout" || pathname === "/admin/recovery") {
+  if (cleanPath === "/admin/logout" || cleanPath === "/admin/recovery") {
     return NextResponse.next();
   }
 
   // Hanya periksa rute /admin dan /api/admin
-  const isAdminRoute = pathname.startsWith("/admin");
-  const isAdminApiRoute = pathname.startsWith("/api/admin");
+  const isAdminRoute = cleanPath.startsWith("/admin");
+  const isAdminApiRoute = cleanPath.startsWith("/api/admin");
 
   if (!isAdminRoute && !isAdminApiRoute) {
     return NextResponse.next();
@@ -22,7 +23,7 @@ export async function proxy(request: NextRequest) {
   const isAuthenticated = Boolean(session && session.role === "ADMIN");
 
   // Jika membuka halaman login tapi sudah login, redirect ke /admin
-  if (pathname === "/admin/login") {
+  if (cleanPath === "/admin/login") {
     if (isAuthenticated) {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
@@ -44,7 +45,7 @@ export async function proxy(request: NextRequest) {
 
     // Jika request ke halaman /admin, redirect ke /admin/login
     const loginUrl = new URL("/admin/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
+    loginUrl.searchParams.set("redirect", cleanPath);
     return NextResponse.redirect(loginUrl);
   }
 

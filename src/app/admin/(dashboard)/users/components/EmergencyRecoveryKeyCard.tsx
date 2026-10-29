@@ -8,18 +8,30 @@ import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
 
 interface EmergencyRecoveryKeyCardProps {
-  recoveryKey?: string;
+  recoveryKey?: string | null;
+  isEnabled?: boolean;
 }
 
 export function EmergencyRecoveryKeyCard({
-  recoveryKey = "HZREC-7892-A8K4-M2P9-W5Q1",
+  recoveryKey,
+  isEnabled = true,
 }: EmergencyRecoveryKeyCardProps) {
   const { language } = useLanguage();
   const isId = language === "id";
   const [showKey, setShowKey] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const displayKey = recoveryKey || (isId ? "Tersimpan di server .env" : "Stored in server .env");
+
   const handleCopy = () => {
+    if (!recoveryKey) {
+      toast.info(
+        isId
+          ? "Kunci pemulihan darurat dikonfigurasi di file .env server Anda."
+          : "Emergency recovery key is configured in your server .env file."
+      );
+      return;
+    }
     navigator.clipboard.writeText(recoveryKey);
     setCopied(true);
     toast.success("Master Recovery Key berhasil disalin ke clipboard!");
@@ -38,6 +50,15 @@ export function EmergencyRecoveryKeyCard({
             <h3 className="font-semibold text-zinc-900 dark:text-white text-sm sm:text-base">
               Kunci Pemulihan Darurat (Master Key)
             </h3>
+            {isEnabled ? (
+              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                {isId ? "Status: Aktif" : "Status: Active"}
+              </span>
+            ) : (
+              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                {isId ? "Status: Nonaktif (.env)" : "Status: Disabled (.env)"}
+              </span>
+            )}
           </div>
 
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
@@ -50,7 +71,7 @@ export function EmergencyRecoveryKeyCard({
       <div className="flex items-center gap-2 shrink-0">
         <div className="flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-xl bg-zinc-100/90 dark:bg-white/[0.04] border border-zinc-200/90 dark:border-white/10">
           <code className="px-2 font-mono text-xs font-bold tracking-wider text-zinc-800 dark:text-zinc-200 select-all min-w-[200px] text-center">
-            {showKey ? recoveryKey : "HZREC-••••-••••-••••-••••"}
+            {showKey ? displayKey : "HZREC-••••-••••-••••-••••"}
           </code>
 
           <Tooltip content={showKey ? (isId ? "Sembunyikan Kunci" : "Hide Key") : (isId ? "Tampilkan Kunci" : "Show Key")} side="top">

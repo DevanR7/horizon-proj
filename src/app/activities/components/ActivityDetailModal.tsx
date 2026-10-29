@@ -15,6 +15,7 @@ import {
   formatDuration,
   isRichText,
 } from "../types";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 export interface ActivityDetailModalProps {
   previewActivity: PublicActivityItem | null;
@@ -178,7 +179,7 @@ export function ActivityDetailModal({
                   {isRichText(previewActivity.description) ? (
                     <div
                       className="rich-text-content text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-sans space-y-2.5 bg-stone-100/60 dark:bg-[#1f1c1a]/60 p-4 rounded-2xl border border-stone-200/80 dark:border-[#2E2A27]"
-                      dangerouslySetInnerHTML={{ __html: previewActivity.description }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(previewActivity.description) }}
                     />
                   ) : (
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed whitespace-pre-line bg-stone-100/60 dark:bg-[#1f1c1a]/60 p-4 rounded-2xl border border-stone-200/80 dark:border-[#2E2A27]">

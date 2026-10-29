@@ -19,6 +19,10 @@ export default async function AdminLoginPage() {
     redirect("/admin");
   }
 
+  const isRecoveryEnabled =
+    process.env.ADMIN_RECOVERY_ENABLED === "true" ||
+    process.env.ENABLE_ADMIN_RECOVERY === "true";
+
   return (
     <div className="w-full min-h-screen relative flex flex-col justify-between items-center p-4 sm:p-6 lg:p-8 font-sans overflow-x-hidden selection:bg-violet-500 selection:text-white">
       {/* Dark Veil Live Reactive Background */}
@@ -50,7 +54,7 @@ export default async function AdminLoginPage() {
                     </div>
                   }
                 >
-                  <AdminLoginForm />
+                  <AdminLoginForm isRecoveryEnabled={isRecoveryEnabled} />
                 </Suspense>
               </div>
             </div>

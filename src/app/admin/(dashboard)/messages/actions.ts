@@ -9,6 +9,7 @@ import {
   acquireInFlightLock,
   releaseInFlightLock,
   isDuplicatePayload,
+  getClientIp,
 } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
@@ -98,8 +99,7 @@ export async function sendMessageAction(data: SendMessageInput) {
   let clientIp = "127.0.0.1";
   try {
     const headerStore = await headers();
-    const forwardedFor = headerStore.get("x-forwarded-for");
-    clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : (headerStore.get("x-real-ip") || "127.0.0.1");
+    clientIp = getClientIp(headerStore);
   } catch {
     // Abaikan jika dieksekusi di luar konteks request Next.js
   }
@@ -303,7 +303,7 @@ export async function sendMessageAction(data: SendMessageInput) {
   return { success: true };
 } catch (error: any) {
   console.error("Send message error:", error);
-  return { success: false, error: "Gagal mengirim pesan: " + error.message };
+  return { success: false, error: "Gagal mengirim pesan. Silakan coba beberapa saat lagi." };
 } finally {
   // Selalu lepaskan lock in-flight agar request selanjutnya dapat diproses
   releaseInFlightLock(inFlightKey);

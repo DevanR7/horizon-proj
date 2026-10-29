@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useTransition, useEffect } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { loginAdminAction, verify2FALoginAction } from "../actions";
 import {
@@ -45,7 +46,11 @@ function GoogleIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export function AdminLoginForm() {
+export interface AdminLoginFormProps {
+  isRecoveryEnabled?: boolean;
+}
+
+export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { language } = useLanguage();
@@ -68,6 +73,11 @@ export function AdminLoginForm() {
   const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   const isId = language === "id";
+  const isRecoveryLinkEnabled =
+    typeof isRecoveryEnabled === "boolean"
+      ? isRecoveryEnabled
+      : process.env.NEXT_PUBLIC_ADMIN_RECOVERY_ENABLED === "true" ||
+        process.env.NEXT_PUBLIC_ENABLE_ADMIN_RECOVERY === "true";
 
   // Focus email field gracefully on mount
   useEffect(() => {
@@ -79,10 +89,25 @@ export function AdminLoginForm() {
     }
   }, [is2FAStep]);
 
-  // Periksa parameter error dari Google OAuth callback
+  // Periksa parameter error atau tantangan 2FA dari Google OAuth callback
   useEffect(() => {
-    const errorParam = searchParams.get("error");
+    const stepParam = searchParams.get("step");
+    const challengeParam = searchParams.get("challengeToken");
     const emailParam = searchParams.get("email");
+
+    if (stepParam === "2fa" && challengeParam) {
+      setIs2FAStep(true);
+      setTwoFactorChallenge({
+        challengeToken: challengeParam,
+        email: emailParam || "",
+      });
+      setTimeout(() => {
+        otpRef.current?.focus();
+      }, 150);
+      return;
+    }
+
+    const errorParam = searchParams.get("error");
 
     if (errorParam) {
       if (errorParam === "unauthorized_google") {
@@ -347,6 +372,16 @@ export function AdminLoginForm() {
                   </button>
                 }
               />
+              {isRecoveryLinkEnabled && (
+                <div className="flex justify-end pt-0.5">
+                  <Link
+                    href="/admin/recovery"
+                    className="text-[11px] text-zinc-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 font-medium transition-colors"
+                  >
+                    {isId ? "Lupa kata sandi / Pemulihan?" : "Forgot password / Recovery?"}
+                  </Link>
+                </div>
+              )}
             </div>
 
             {/* Widget CAPTCHA Cloudflare Turnstile */}

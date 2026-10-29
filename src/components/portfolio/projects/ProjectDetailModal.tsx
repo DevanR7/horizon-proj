@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
+import { sanitizeHtml } from "@/lib/sanitize";
 import type { ProjectCardData } from "./types";
 
 function getEmbedUrl(url: string) {
@@ -305,7 +306,7 @@ export function ProjectDetailModal({
                 {/<[a-z][\s\S]*>/i.test(project.fullDesc) ? (
                   <div
                     className="rich-text-content space-y-2"
-                    dangerouslySetInnerHTML={{ __html: project.fullDesc }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(project.fullDesc) }}
                   />
                 ) : (
                   <div className="whitespace-pre-line">{project.fullDesc}</div>

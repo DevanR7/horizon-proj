@@ -180,7 +180,7 @@ export async function GET(req: NextRequest) {
       });
     }
     return NextResponse.json(
-      { success: false, error: "Gagal mengambil data GitHub: " + error.message },
+      { success: false, error: "Gagal mengambil data GitHub. Silakan coba beberapa saat lagi." },
       { status: 500 }
     );
   }

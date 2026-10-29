@@ -11,6 +11,7 @@ import {
   FileText,
 } from "lucide-react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { sanitizeHtml } from "@/lib/sanitize";
 import {
   type PublicCertificationItem,
   formatYear,
@@ -135,7 +136,7 @@ export function CertificatesSpotlight({
                   hasRichDescription ? (
                     <div
                       className="rich-text-content text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light space-y-2"
-                      dangerouslySetInnerHTML={{ __html: spotlightCert.description }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(spotlightCert.description) }}
                     />
                   ) : (
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light whitespace-pre-wrap">

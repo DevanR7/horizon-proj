@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
 import React, { useMemo } from "react";
@@ -436,7 +437,7 @@ function ExperienceTimelineCard({
             <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a]/70">
               <div
                 className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans line-clamp-4 rich-text-content"
-                dangerouslySetInnerHTML={{ __html: item.description }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.description) }}
               />
             </div>
           )}

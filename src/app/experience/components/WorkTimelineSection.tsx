@@ -11,6 +11,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useLanguage, T } from "@/context/LanguageContext";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { TimelineTrack } from "./TimelineTrack";
 import {
   type ExperienceItemDTO,
@@ -259,7 +260,7 @@ export function WorkTimelineSection({
                                 className={`prose dark:prose-invert max-w-none text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans transition-all duration-300 ${
                                   isExpanded ? "line-clamp-none" : "line-clamp-3"
                                 }`}
-                                dangerouslySetInnerHTML={{ __html: item.description }}
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.description) }}
                               />
 
                               {item.description.length > 180 && (
@@ -476,7 +477,7 @@ export function WorkTimelineSection({
                           className={`prose dark:prose-invert max-w-none text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans transition-all duration-300 ${
                             isExpanded ? "line-clamp-none" : "line-clamp-2"
                           }`}
-                          dangerouslySetInnerHTML={{ __html: item.description }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.description) }}
                         />
 
                         {item.description.length > 140 && (

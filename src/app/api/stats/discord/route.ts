@@ -22,8 +22,21 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    userId = userId.trim();
+    // Validasi format Discord Snowflake ID untuk mencegah SSRF & query injection
+    if (!/^\d{17,21}$/.test(userId)) {
+      return NextResponse.json(
+        {
+          success: false,
+          connected: false,
+          message: "Format Discord User ID tidak valid (harus berupa 17-21 digit angka).",
+        },
+        { status: 400 }
+      );
+    }
+
     // Panggil Lanyard API
-    const res = await fetch(`https://api.lanyard.rest/v1/users/${userId}`, {
+    const res = await fetch(`https://api.lanyard.rest/v1/users/${encodeURIComponent(userId)}`, {
       next: { revalidate: 30 }, // Cache pendek (30 detik) agar status live real-time
     }).catch(() => null);
 
@@ -94,8 +107,9 @@ export async function GET(req: NextRequest) {
         : null,
     });
   } catch (error: any) {
+    console.error("Discord stats API error:", error);
     return NextResponse.json(
-      { success: false, connected: false, error: error.message },
+      { success: false, connected: false, error: "Gagal mengambil data Discord." },
       { status: 500 }
     );
   }

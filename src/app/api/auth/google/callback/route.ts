@@ -3,14 +3,24 @@ import { exchangeGoogleCodeForUser } from "@/lib/google-auth";
 import prisma from "@/lib/prisma";
 import { createSession } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit-log";
+import crypto from "crypto";
+import { create2FAChallengeToken } from "@/lib/two-factor";
+import { maskEmail } from "@/lib/utils";
+import { getClientIp, consumeRateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
   const searchParams = request.nextUrl.searchParams;
-  const clientIp =
-    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    "127.0.0.1";
+  const clientIp = getClientIp(request.headers);
   const userAgent = request.headers.get("user-agent") || "Unknown";
+
+  // Rate Limiting OAuth: Maksimal 10 request per menit per IP untuk mencegah callback flooding
+  const oauthRateLimit = consumeRateLimit(`oauth:${clientIp}`, 10, 60 * 1000);
+  if (!oauthRateLimit.allowed) {
+    return NextResponse.redirect(
+      new URL("/admin/login?error=too_many_requests", origin)
+    );
+  }
 
   // 1. Tangani jika pengguna membatalkan izin di layar Google
   const errorParam = searchParams.get("error");
@@ -26,8 +36,14 @@ export async function GET(request: NextRequest) {
   const state = searchParams.get("state");
   const storedState = request.cookies.get("google_oauth_state")?.value;
 
-  // 2. Validasi CSRF state
-  if (!code || !state || !storedState || state !== storedState) {
+  // 2. Validasi CSRF state dengan Constant-Time Comparison (Anti-Timing Attack)
+  const isStateMatch =
+    typeof state === "string" &&
+    typeof storedState === "string" &&
+    state.length === storedState.length &&
+    crypto.timingSafeEqual(Buffer.from(state), Buffer.from(storedState));
+
+  if (!code || !isStateMatch) {
     await recordAuditLog({
       action: "OAUTH_FAILED",
       email: "unknown",
@@ -65,7 +81,7 @@ export async function GET(request: NextRequest) {
 
       const deniedUrl = new URL("/admin/login", origin);
       deniedUrl.searchParams.set("error", "unauthorized_google");
-      deniedUrl.searchParams.set("email", email);
+      deniedUrl.searchParams.set("email", maskEmail(email));
 
       const res = NextResponse.redirect(deniedUrl);
       res.cookies.delete("google_oauth_state");
@@ -84,7 +100,25 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // 5. Terbitkan tiket sesi login JWT dengan tokenVersion
+    // 5. Jika admin mengaktifkan Two-Factor Authentication (2FA), alihkan ke verifikasi 2FA
+    if (user.twoFactorEnabled && user.twoFactorSecret) {
+      const challengeToken = await create2FAChallengeToken(
+        user.id,
+        user.email,
+        true
+      );
+
+      const twoFactorUrl = new URL("/admin/login", origin);
+      twoFactorUrl.searchParams.set("step", "2fa");
+      twoFactorUrl.searchParams.set("challengeToken", challengeToken);
+      twoFactorUrl.searchParams.set("email", maskEmail(user.email));
+
+      const res = NextResponse.redirect(twoFactorUrl);
+      res.cookies.delete("google_oauth_state");
+      return res;
+    }
+
+    // 6. Terbitkan tiket sesi login JWT dengan tokenVersion
     await createSession(
       {
         userId: user.id,

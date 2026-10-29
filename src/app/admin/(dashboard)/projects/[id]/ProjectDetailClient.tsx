@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
 import React, { useState, useTransition } from "react";
@@ -260,7 +261,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
               /<[a-z][\s\S]*>/i.test(project.fullDesc) ? (
                 <div
                   className="rich-text-content text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans space-y-3"
-                  dangerouslySetInnerHTML={{ __html: project.fullDesc }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(project.fullDesc) }}
                 />
               ) : (
                 <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap font-sans space-y-3">

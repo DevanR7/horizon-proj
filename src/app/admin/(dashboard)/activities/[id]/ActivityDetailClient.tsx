@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
 import React, { useState, useTransition } from "react";
@@ -307,7 +308,7 @@ export function ActivityDetailClient({
               /<[a-z][\s\S]*>/i.test(activity.description) ? (
                 <div
                   className="rich-text-content text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans space-y-3"
-                  dangerouslySetInnerHTML={{ __html: activity.description }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(activity.description) }}
                 />
               ) : (
                 <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap font-sans space-y-3">

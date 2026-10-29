@@ -6,7 +6,7 @@ import {
   getCountryInfo,
   hashIp,
 } from "@/lib/analytics";
-import { consumeRateLimit, isDuplicatePayload } from "@/lib/rate-limit";
+import { consumeRateLimit, isDuplicatePayload, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,10 +20,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, ignored: true });
     }
 
-    // IP detection & hashing
-    const forwarded = req.headers.get("x-forwarded-for");
-    const realIp = req.headers.get("x-real-ip");
-    const rawIp = forwarded ? forwarded.split(",")[0].trim() : realIp || "127.0.0.1";
+    // IP detection & hashing (prioritizing trusted proxy headers like cf-connecting-ip)
+    const rawIp = getClientIp(req.headers);
     const ipHash = hashIp(rawIp);
 
     // 1. Bot & Scraper Filter: Abaikan request dari scraper/script
@@ -78,7 +76,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[Analytics Track Error]:", error);
-    // Always return 200 so visitor's client browser is never affected
-    return NextResponse.json({ ok: false, error: String(error) }, { status: 200 });
+    // Always return 200 so visitor's client browser is never affected; omit raw error string to prevent info leak
+    return NextResponse.json({ ok: false }, { status: 200 });
   }
 }

@@ -216,11 +216,14 @@ export async function deleteResumeAction(id: number) {
       where: { id },
     });
 
-    // Delete file from disk if local path
+    // Delete file from disk if local path (with path traversal defense)
     if (target.fileUrl && target.fileUrl.startsWith("/uploads/resumes/")) {
       try {
-        const filePath = path.join(process.cwd(), "public", target.fileUrl);
-        await unlink(filePath);
+        const resumesRoot = path.resolve(process.cwd(), "public", "uploads", "resumes");
+        const resolvedPath = path.resolve(process.cwd(), "public", target.fileUrl.replace(/^\//, ""));
+        if (resolvedPath.startsWith(resumesRoot)) {
+          await unlink(resolvedPath);
+        }
       } catch (err) {
         console.warn("Could not delete file from disk:", err);
       }

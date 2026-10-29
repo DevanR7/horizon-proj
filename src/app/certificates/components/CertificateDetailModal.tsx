@@ -20,6 +20,7 @@ import {
   getCertificationFileType,
   isRichText,
 } from "../types";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 export interface CertificateDetailModalProps {
   previewCert: PublicCertificationItem | null;
@@ -340,7 +341,7 @@ export function CertificateDetailModal({
                 {hasRichDescription ? (
                   <div
                     className="rich-text-content text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed space-y-2.5 font-sans bg-white/50 dark:bg-[#12100f]/60 p-4 rounded-xl border border-stone-200/60 dark:border-[#272320]"
-                    dangerouslySetInnerHTML={{ __html: previewCert.description }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(previewCert.description) }}
                   />
                 ) : (
                   <div className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-sans whitespace-pre-wrap bg-white/50 dark:bg-[#12100f]/60 p-4 rounded-xl border border-stone-200/60 dark:border-[#272320]">

@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
 import React, { useState, useTransition, useEffect } from "react";
@@ -434,10 +435,11 @@ export function PillarForm({ initialData, isEdit = false }: PillarFormProps) {
               <div
                 className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed prose prose-sm dark:prose-invert max-w-none"
                 dangerouslySetInnerHTML={{
-                  __html:
+                  __html: sanitizeHtml(
                     description && description !== "<p></p>"
                       ? description
-                      : `<p className='italic text-zinc-400'>${sDict.livePreviewPillarPlaceholder}</p>`,
+                      : `<p className='italic text-zinc-400'>${sDict.livePreviewPillarPlaceholder}</p>`
+                  ),
                 }}
               />
 

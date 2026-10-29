@@ -31,11 +31,17 @@ export default async function AdminUsersPage() {
     createdAt: u.createdAt.toISOString(),
   }));
 
+  const isRecoveryEnabled =
+    process.env.ADMIN_RECOVERY_ENABLED === "true" ||
+    process.env.ENABLE_ADMIN_RECOVERY === "true";
+
   return (
     <UsersClient
       initialUsers={formattedUsers}
       currentUserId={session.userId}
       currentUserEmail={session.email}
+      masterRecoveryKey={process.env.RECOVERY_MASTER_KEY || null}
+      isRecoveryEnabled={isRecoveryEnabled}
     />
   );
 }

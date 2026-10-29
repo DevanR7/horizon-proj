@@ -131,16 +131,21 @@ export async function deleteProjectAction(id: number) {
       include: { images: true },
     });
 
+    const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
+
     if (project?.images && project.images.length > 0) {
       for (const img of project.images) {
         if (img.imageUrl && img.imageUrl.startsWith("/uploads/")) {
-          const filePath = path.join(process.cwd(), "public", img.imageUrl.replace(/^\//, ""));
-          try {
-            if (fs.existsSync(filePath)) {
-              fs.unlinkSync(filePath);
+          const resolvedPath = path.resolve(process.cwd(), "public", img.imageUrl.replace(/^\//, ""));
+          // Prevent directory traversal during file deletion
+          if (resolvedPath.startsWith(uploadsRoot)) {
+            try {
+              if (fs.existsSync(resolvedPath)) {
+                fs.unlinkSync(resolvedPath);
+              }
+            } catch (err) {
+              console.error("Failed to delete project image file:", resolvedPath, err);
             }
-          } catch (err) {
-            console.error("Failed to delete project image file:", filePath, err);
           }
         }
       }
@@ -148,13 +153,15 @@ export async function deleteProjectAction(id: number) {
 
     // Clean up uploaded demo video if stored locally
     if (project?.videoUrl && project.videoUrl.startsWith("/uploads/")) {
-      const videoFilePath = path.join(process.cwd(), "public", project.videoUrl.replace(/^\//, ""));
-      try {
-        if (fs.existsSync(videoFilePath)) {
-          fs.unlinkSync(videoFilePath);
+      const resolvedVideoPath = path.resolve(process.cwd(), "public", project.videoUrl.replace(/^\//, ""));
+      if (resolvedVideoPath.startsWith(uploadsRoot)) {
+        try {
+          if (fs.existsSync(resolvedVideoPath)) {
+            fs.unlinkSync(resolvedVideoPath);
+          }
+        } catch (err) {
+          console.error("Failed to delete project video file:", resolvedVideoPath, err);
         }
-      } catch (err) {
-        console.error("Failed to delete project video file:", videoFilePath, err);
       }
     }
 

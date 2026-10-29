@@ -7,43 +7,57 @@ import path from "path";
 import { requireAdmin } from "@/lib/auth";
 
 export async function saveSkillAction(formData: FormData) {
-  const idStr = formData.get("id") as string;
-  const id = idStr ? parseInt(idStr, 10) : null;
-  const name = (formData.get("name") as string)?.trim();
-  const category = (formData.get("category") as string)?.trim() || null;
-  const iconName = (formData.get("iconName") as string)?.trim() || "Nextjs";
-  let imageUrl = (formData.get("imageUrl") as string)?.trim() || null;
-  const orderStr = formData.get("order") as string;
-  const order = orderStr ? parseInt(orderStr, 10) : 0;
-  const description = (formData.get("description") as string)?.trim() || null;
-  const isFeatured =
-    formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
-  const proficiencyStr = formData.get("proficiency") as string;
-  const proficiency = proficiencyStr ? parseInt(proficiencyStr, 10) : 85;
+  try {
+    await requireAdmin();
 
-  // Handle uploaded icon file (SVG, PNG, WebP)
-  const iconFile = formData.get("iconFile") as File | null;
-  if (iconFile && iconFile.size > 0 && iconFile.name) {
-    try {
+    const idStr = formData.get("id") as string;
+    const id = idStr ? parseInt(idStr, 10) : null;
+    const name = (formData.get("name") as string)?.trim();
+    const category = (formData.get("category") as string)?.trim() || null;
+    const iconName = (formData.get("iconName") as string)?.trim() || "Nextjs";
+    let imageUrl = (formData.get("imageUrl") as string)?.trim() || null;
+    const orderStr = formData.get("order") as string;
+    const order = orderStr ? parseInt(orderStr, 10) : 0;
+    const description = (formData.get("description") as string)?.trim() || null;
+    const isFeatured =
+      formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
+    const proficiencyStr = formData.get("proficiency") as string;
+    const proficiency = proficiencyStr ? parseInt(proficiencyStr, 10) : 85;
+
+    // Handle uploaded icon file safely with strict size & MIME validation
+    const iconFile = formData.get("iconFile") as File | null;
+    if (iconFile && iconFile.size > 0 && iconFile.name) {
+      const allowedIconExtensions = [".svg", ".png", ".webp", ".jpg", ".jpeg", ".avif"];
+      const allowedMimes = ["image/svg+xml", "image/png", "image/webp", "image/jpeg", "image/avif"];
+      const rawExt = path.extname(iconFile.name).toLowerCase();
+
+      if (!allowedIconExtensions.includes(rawExt) || !allowedMimes.includes(iconFile.type)) {
+        return {
+          success: false,
+          error: "Format berkas ikon tidak didukung. Harap unggah format SVG, PNG, WebP, atau JPG.",
+        };
+      }
+
+      if (iconFile.size > 2 * 1024 * 1024) {
+        return {
+          success: false,
+          error: "Ukuran berkas ikon melebihi batas maksimal 2 MB.",
+        };
+      }
+
       const uploadDir = path.join(process.cwd(), "public", "uploads", "skills");
       await mkdir(uploadDir, { recursive: true });
-      const ext = path.extname(iconFile.name) || ".svg";
-      const fileName = `skill-${Date.now()}-${Math.random().toString(36).substring(2, 7)}${ext.toLowerCase()}`;
+      const fileName = `skill-${Date.now()}-${Math.random().toString(36).substring(2, 7)}${rawExt}`;
       const filePath = path.join(uploadDir, fileName);
       const bytes = await iconFile.arrayBuffer();
       await writeFile(filePath, Buffer.from(bytes));
       imageUrl = `/uploads/skills/${fileName}`;
-    } catch (err: any) {
-      console.error("Skill icon upload error:", err);
     }
-  }
 
-  if (!name) {
-    return { success: false, error: "Nama keahlian / teknologi wajib diisi." };
-  }
+    if (!name) {
+      return { success: false, error: "Nama keahlian / teknologi wajib diisi." };
+    }
 
-  try {
-    await requireAdmin();
     let savedId = id;
     if (id) {
       await prisma.$executeRawUnsafe(

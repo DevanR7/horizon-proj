@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
 import React, { useTransition, useState } from "react";
@@ -187,7 +188,7 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
           >
             <div
               className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed prose prose-sm dark:prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: pillar.description }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(pillar.description) }}
             />
           </ExpandableCard>
 
@@ -265,7 +266,7 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
 
               <div
                 className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-4 prose prose-sm dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: pillar.description }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(pillar.description) }}
               />
 
               {specList.length > 0 && (

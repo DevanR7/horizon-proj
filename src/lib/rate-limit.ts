@@ -15,12 +15,35 @@ if (typeof setInterval !== "undefined") {
         rateLimitStore.delete(key);
       }
     }
+    for (const [key, expiresAt] of recentPayloadStore.entries()) {
+      if (now > expiresAt) {
+        recentPayloadStore.delete(key);
+      }
+    }
   }, 5 * 60 * 1000);
 
   // Allow Node process to exit cleanly if this timer is active
   if (timer.unref) {
     timer.unref();
   }
+}
+
+/**
+ * Ekstraksi Client IP address secara aman dan akurat dengan prioritas header proxy tepercaya.
+ */
+export function getClientIp(headerStore: Headers | { get(name: string): string | null }): string {
+  const cfConnectingIp = headerStore.get("cf-connecting-ip");
+  if (cfConnectingIp) return cfConnectingIp.trim();
+
+  const realIp = headerStore.get("x-real-ip");
+  if (realIp) return realIp.trim();
+
+  const forwardedFor = headerStore.get("x-forwarded-for");
+  if (forwardedFor) {
+    return forwardedFor.split(",")[0].trim();
+  }
+
+  return "127.0.0.1";
 }
 
 /**

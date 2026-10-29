@@ -167,19 +167,19 @@ export function AdminSidebarProfile({
 
               <div className="h-px bg-zinc-100 dark:bg-[#27272a] my-1" />
 
-              <Link
+              <a
                 href="/admin/logout"
                 onClick={() => {
                   setProfileMenuOpen(false);
                   setMobileOpen(false);
                 }}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 transition-all duration-150 group font-medium"
+                className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 transition-all duration-150 group font-medium cursor-pointer"
               >
                 <LogOut className="w-4 h-4 text-rose-600 dark:text-rose-400 transition-transform duration-200 group-hover:translate-x-0.5" />
                 <span>
                   <Trans>{t.admin.nav.signOut}</Trans>
                 </span>
-              </Link>
+              </a>
             </div>
           </motion.div>
         )}

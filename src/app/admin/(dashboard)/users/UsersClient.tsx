@@ -25,6 +25,8 @@ import {
 export function UsersClient({
   initialUsers,
   currentUserId,
+  masterRecoveryKey,
+  isRecoveryEnabled = true,
 }: UsersClientProps) {
   const [users, setUsers] = useState<UserItem[]>(initialUsers);
   const [search, setSearch] = useState("");
@@ -157,7 +159,7 @@ export function UsersClient({
       />
 
       {/* 4. Enclave Emergency Master Recovery Key Card */}
-      <EmergencyRecoveryKeyCard />
+      <EmergencyRecoveryKeyCard recoveryKey={masterRecoveryKey} isEnabled={isRecoveryEnabled} />
 
       {/* 5. Daftar Akun Administrator Table */}
       <UsersTableView
