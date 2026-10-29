@@ -7,9 +7,12 @@ import {
   CheckCircle2,
   Lock,
   Mail,
+  Eye,
+  EyeOff,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, Tooltip } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
+import { maskEmail } from "@/lib/utils";
 import { ChangePasswordModal } from "./ChangePasswordModal";
 
 interface ProfileSecurityEnclaveCardProps {
@@ -22,6 +25,7 @@ export function ProfileSecurityEnclaveCard({
   const { language } = useLanguage();
   const isEn = language === "en";
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [showEmail, setShowEmail] = useState(false);
 
   return (
     <div className="rounded-2xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-[#18181b] overflow-hidden shadow-xs font-sans">
@@ -64,8 +68,20 @@ export function ProfileSecurityEnclaveCard({
               {isEn ? "Login Email (Admin Account)" : "Email Akun Login Admin"}
             </span>
           </div>
-          <div className="font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate bg-white dark:bg-black/30 p-3 rounded-lg border border-zinc-200/60 dark:border-zinc-800">
-            {adminEmail || "admin@portfolio.com"}
+          <div className="flex items-center justify-between font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200 bg-white dark:bg-black/30 p-2.5 px-3 rounded-lg border border-zinc-200/60 dark:border-zinc-800">
+            <span className="truncate">
+              {showEmail ? (adminEmail || "admin@portfolio.com") : maskEmail(adminEmail || "admin@portfolio.com")}
+            </span>
+            <Tooltip content={showEmail ? "Samarkan Email" : "Tampilkan Email"} side="top">
+              <button
+                type="button"
+                onClick={() => setShowEmail(!showEmail)}
+                className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors ml-2 shrink-0 cursor-pointer"
+                aria-label={showEmail ? "Samarkan Email" : "Tampilkan Email"}
+              >
+                {showEmail ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              </button>
+            </Tooltip>
           </div>
         </div>
 

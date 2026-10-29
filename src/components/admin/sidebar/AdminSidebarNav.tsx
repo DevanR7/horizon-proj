@@ -15,6 +15,7 @@ import {
   Handshake,
   Share2,
   UserCheck,
+  ShieldCheck,
   FileText,
   Mail,
 } from "lucide-react";
@@ -83,7 +84,7 @@ export function AdminSidebarNav({
       icon: Handshake,
     },
     {
-      name: t.admin.nav.social || "Sosial & Telemetri",
+      name: t.admin.nav.social || "Sosial & Kanal Media",
       href: "/admin/social",
       icon: Share2,
     },
@@ -96,6 +97,11 @@ export function AdminSidebarNav({
       name: t.admin.nav.profile,
       href: "/admin/profile",
       icon: UserCheck,
+    },
+    {
+      name: "Pengelola & 2FA",
+      href: "/admin/users",
+      icon: ShieldCheck,
     },
     {
       name: t.admin.nav.messages,
@@ -177,7 +183,7 @@ export function AdminSidebarNav({
 
             {/* Floating Tooltip in Collapsed Mode */}
             {!isExpanded && (
-              <div className="hidden lg:group-hover:flex absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-[#1b1b1e] border border-zinc-700 dark:border-[#3f3f46] text-white text-xs font-semibold whitespace-nowrap shadow-xl z-50 pointer-events-none items-center gap-2 animate-in fade-in zoom-in-95 duration-150">
+              <div className="hidden lg:group-hover:flex absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-md bg-zinc-900 dark:bg-[#1b1b1e] border border-zinc-700 dark:border-[#3f3f46] text-white text-xs font-semibold whitespace-nowrap shadow-xl z-50 pointer-events-none items-center gap-2 animate-in fade-in zoom-in-95 duration-150">
                 <span>{item.name}</span>
                 {isMessages && unreadCount > 0 && (
                   <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#800020] text-white text-[10px] font-geist font-bold flex items-center justify-center">

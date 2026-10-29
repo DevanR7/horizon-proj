@@ -64,7 +64,7 @@ export function AdminLoginSwoopSidebar({ className = "" }: AdminLoginSwoopSideba
         <button
           type="button"
           onClick={toggleTheme}
-          title={
+          aria-label={
             isLight
               ? isId
                 ? "Mode Terang (Klik untuk Mode Gelap)"
@@ -73,7 +73,6 @@ export function AdminLoginSwoopSidebar({ className = "" }: AdminLoginSwoopSideba
               ? "Mode Gelap (Klik untuk Mode Terang)"
               : "Dark Mode (Click for Light)"
           }
-          aria-label="Toggle Theme Mode"
           className="group relative w-10 h-10 rounded-2xl bg-white dark:bg-[#161224] text-[#6c35de] dark:text-violet-300 shadow-[0_6px_18px_rgba(0,0,0,0.18)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.5)] flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200"
         >
           {isLight ? (
@@ -98,7 +97,7 @@ export function AdminLoginSwoopSidebar({ className = "" }: AdminLoginSwoopSideba
         <button
           type="button"
           onClick={toggleLanguage}
-          title={
+          aria-label={
             isId
               ? "Beralih Bahasa (Sekarang: Indonesia)"
               : "Toggle Language (Current: English)"
@@ -127,7 +126,7 @@ export function AdminLoginSwoopSidebar({ className = "" }: AdminLoginSwoopSideba
         {/* Item 3: Return to Public Portfolio */}
         <Link
           href="/"
-          title={isId ? "Kembali ke Beranda" : "Return to Homepage"}
+          aria-label={isId ? "Kembali ke Beranda" : "Return to Homepage"}
           className="group relative w-9 h-9 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-all duration-200"
         >
           <Home className="w-4 h-4 transition-transform group-hover:scale-110" />
@@ -141,7 +140,7 @@ export function AdminLoginSwoopSidebar({ className = "" }: AdminLoginSwoopSideba
         {/* Item 4: Case Studies Link */}
         <Link
           href="/case-studies"
-          title={isId ? "Koleksi Proyek" : "Case Studies"}
+          aria-label={isId ? "Koleksi Proyek" : "Case Studies"}
           className="group relative w-9 h-9 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-all duration-200"
         >
           <FolderGit2 className="w-4 h-4 transition-transform group-hover:scale-110" />
@@ -155,7 +154,7 @@ export function AdminLoginSwoopSidebar({ className = "" }: AdminLoginSwoopSideba
         {/* Item 5: Engineering Process Link */}
         <Link
           href="/process"
-          title={isId ? "Metodologi Rekayasa" : "Engineering Process"}
+          aria-label={isId ? "Metodologi Rekayasa" : "Engineering Process"}
           className="group relative w-9 h-9 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-all duration-200"
         >
           <Layers className="w-4 h-4 transition-transform group-hover:scale-110" />

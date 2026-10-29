@@ -65,21 +65,26 @@ export function SkillsCardView({
                 </h4>
                 <div className="flex items-center gap-1 shrink-0">
                   {onToggleFeatured && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleFeatured(s);
-                      }}
-                      title={s.isFeatured ? sDict.starUnfeaturedTooltip : sDict.starFeaturedTooltip}
-                      className={`p-1 rounded-md transition-colors ${
-                        s.isFeatured
-                          ? "text-amber-500 hover:text-amber-600 bg-amber-500/10"
-                          : "text-zinc-300 dark:text-zinc-600 hover:text-zinc-500"
-                      }`}
+                    <Tooltip
+                      content={s.isFeatured ? sDict.starUnfeaturedTooltip : sDict.starFeaturedTooltip}
+                      side="top"
                     >
-                      <Star className={`w-3.5 h-3.5 ${s.isFeatured ? "fill-current" : ""}`} />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFeatured(s);
+                        }}
+                        aria-label={s.isFeatured ? sDict.starUnfeaturedTooltip : sDict.starFeaturedTooltip}
+                        className={`p-1 rounded-md transition-colors cursor-pointer ${
+                          s.isFeatured
+                            ? "text-amber-500 hover:text-amber-600 bg-amber-500/10"
+                            : "text-zinc-300 dark:text-zinc-600 hover:text-zinc-500"
+                        }`}
+                      >
+                        <Star className={`w-3.5 h-3.5 ${s.isFeatured ? "fill-current" : ""}`} />
+                      </button>
+                    </Tooltip>
                   )}
                   <span className="text-[10px] font-geist font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#202025] text-zinc-500 border border-zinc-200/60 dark:border-white/5">
                     #{s.order}

@@ -2,10 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { exchangeGoogleCodeForUser } from "@/lib/google-auth";
 import prisma from "@/lib/prisma";
 import { createSession } from "@/lib/auth";
+import { recordAuditLog } from "@/lib/audit-log";
 
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
   const searchParams = request.nextUrl.searchParams;
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    "127.0.0.1";
+  const userAgent = request.headers.get("user-agent") || "Unknown";
 
   // 1. Tangani jika pengguna membatalkan izin di layar Google
   const errorParam = searchParams.get("error");
@@ -23,6 +28,14 @@ export async function GET(request: NextRequest) {
 
   // 2. Validasi CSRF state
   if (!code || !state || !storedState || state !== storedState) {
+    await recordAuditLog({
+      action: "OAUTH_FAILED",
+      email: "unknown",
+      ipAddress: clientIp,
+      userAgent,
+      details: "Invalid or expired OAuth state token (CSRF mismatch)",
+    });
+
     const res = NextResponse.redirect(
       new URL("/admin/login?error=csrf_detected", origin)
     );
@@ -41,6 +54,15 @@ export async function GET(request: NextRequest) {
     });
 
     if (!user || user.role !== "ADMIN") {
+      await recordAuditLog({
+        action: "OAUTH_FAILED",
+        email,
+        userId: user?.id ?? null,
+        ipAddress: clientIp,
+        userAgent,
+        details: "Google account is not registered as an administrator",
+      });
+
       const deniedUrl = new URL("/admin/login", origin);
       deniedUrl.searchParams.set("error", "unauthorized_google");
       deniedUrl.searchParams.set("email", email);
@@ -62,15 +84,25 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // 5. Terbitkan tiket sesi login JWT
+    // 5. Terbitkan tiket sesi login JWT dengan tokenVersion
     await createSession(
       {
         userId: user.id,
         email: user.email,
         role: user.role,
+        tokenVersion: user.tokenVersion ?? 1,
       },
       true // Default 30 hari untuk OAuth
     );
+
+    await recordAuditLog({
+      action: "OAUTH_SUCCESS",
+      email: user.email,
+      userId: user.id,
+      ipAddress: clientIp,
+      userAgent,
+      details: "Google OAuth 2.0 authentication successful",
+    });
 
     // 6. Alihkan ke dasbor admin dengan cookie state dibersihkan
     const successRes = NextResponse.redirect(new URL("/admin", origin));

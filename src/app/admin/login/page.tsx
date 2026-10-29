@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import {
@@ -8,7 +10,15 @@ import {
   AdminLoginWelcoming,
 } from "./components";
 
-export default function AdminLoginPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminLoginPage() {
+  // Jika sudah terautentikasi sebagai ADMIN, langsung arahkan ke dasbor
+  const session = await getSession();
+  if (session && session.role === "ADMIN") {
+    redirect("/admin");
+  }
+
   return (
     <div className="w-full min-h-screen relative flex flex-col justify-between items-center p-4 sm:p-6 lg:p-8 font-sans overflow-x-hidden selection:bg-violet-500 selection:text-white">
       {/* Dark Veil Live Reactive Background */}

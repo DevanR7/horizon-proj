@@ -6,6 +6,12 @@ import { headers } from "next/headers";
 import { createSession } from "@/lib/auth";
 import { checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { recordAuditLog } from "@/lib/audit-log";
+import {
+  create2FAChallengeToken,
+  verify2FAChallengeToken,
+  verifyTwoFactorCode,
+} from "@/lib/two-factor";
 
 export async function loginAdminAction(formData: FormData) {
   const email = (formData.get("email") as string)?.trim().toLowerCase();
@@ -19,14 +25,22 @@ export async function loginAdminAction(formData: FormData) {
     return { success: false, error: "Email dan kata sandi wajib diisi." };
   }
 
-  // Ambil Client IP
+  // Ambil Client IP dan User-Agent untuk audit & pembatasan
   const headerStore = await headers();
   const forwardedFor = headerStore.get("x-forwarded-for");
   const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "127.0.0.1";
+  const userAgent = headerStore.get("user-agent") || "Unknown";
 
   // 1. Validasi Keamanan CAPTCHA Cloudflare Turnstile
   const captchaCheck = await verifyTurnstileToken(turnstileToken, clientIp);
   if (!captchaCheck.success) {
+    await recordAuditLog({
+      action: "LOGIN_FAILED",
+      email,
+      ipAddress: clientIp,
+      userAgent,
+      details: "Turnstile CAPTCHA verification failed",
+    });
     return {
       success: false,
       error: captchaCheck.error || "Verifikasi CAPTCHA belum selesai atau gagal.",
@@ -39,6 +53,13 @@ export async function loginAdminAction(formData: FormData) {
   const rateCheck = checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000);
   if (!rateCheck.allowed) {
     const minutesLeft = Math.ceil(rateCheck.retryAfterSeconds / 60);
+    await recordAuditLog({
+      action: "LOGIN_FAILED",
+      email,
+      ipAddress: clientIp,
+      userAgent,
+      details: `Rate limit threshold exceeded (${rateCheck.retryAfterSeconds}s remaining)`,
+    });
     return {
       success: false,
       error: `Terlalu banyak percobaan gagal. Akses login ditangguhkan sementara selama ${minutesLeft} menit.`,
@@ -55,14 +76,40 @@ export async function loginAdminAction(formData: FormData) {
     const passwordHashToCompare = user ? user.password : DUMMY_HASH;
     const isMatch = await bcrypt.compare(password, passwordHashToCompare);
 
-    if (!user || !isMatch) {
+    if (!user || !isMatch || user.role !== "ADMIN") {
       recordFailedAttempt(rateLimitKey);
       const remaining = rateCheck.remainingAttempts - 1;
       const warningText =
         remaining <= 2 && remaining > 0 ? ` (Sisa ${remaining} kesempatan)` : "";
+
+      await recordAuditLog({
+        action: "LOGIN_FAILED",
+        email,
+        userId: user?.id ?? null,
+        ipAddress: clientIp,
+        userAgent,
+        details: !user ? "Account not found" : "Incorrect password or role mismatch",
+      });
+
       return {
         success: false,
         error: `Akses ditolak: Email atau kata sandi tidak sesuai.${warningText}`,
+      };
+    }
+
+    // 3. Jika pengguna mengaktifkan Two-Factor Authentication (2FA)
+    if (user.twoFactorEnabled && user.twoFactorSecret) {
+      const challengeToken = await create2FAChallengeToken(
+        user.id,
+        user.email,
+        remember
+      );
+
+      return {
+        success: true,
+        require2FA: true,
+        challengeToken,
+        email: user.email,
       };
     }
 
@@ -74,13 +121,106 @@ export async function loginAdminAction(formData: FormData) {
         userId: user.id,
         email: user.email,
         role: user.role,
+        tokenVersion: user.tokenVersion ?? 1,
       },
       remember
     );
 
-    return { success: true };
+    await recordAuditLog({
+      action: "LOGIN_SUCCESS",
+      email: user.email,
+      userId: user.id,
+      ipAddress: clientIp,
+      userAgent,
+      details: `Authentication successful (remember: ${remember})`,
+    });
+
+    return { success: true, require2FA: false };
   } catch (error) {
     console.error("Login error:", error);
-    return { success: false, error: "Terjadi kesalahan sistem saat memproses login. Silakan coba lagi." };
+    return {
+      success: false,
+      error: "Terjadi kesalahan sistem saat memproses login. Silakan coba lagi.",
+    };
+  }
+}
+
+/**
+ * Memvalidasi kode 2FA (TOTP 6-digit) dan menerbitkan tiket sesi login akhir.
+ */
+export async function verify2FALoginAction(challengeToken: string, code: string) {
+  const headerStore = await headers();
+  const forwardedFor = headerStore.get("x-forwarded-for");
+  const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "127.0.0.1";
+  const userAgent = headerStore.get("user-agent") || "Unknown";
+
+  const challenge = await verify2FAChallengeToken(challengeToken);
+  if (!challenge) {
+    return {
+      success: false,
+      error: "Sesi verifikasi 2FA telah kedaluwarsa. Silakan ulangi proses login dari awal.",
+    };
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: challenge.userId },
+    });
+
+    if (!user || !user.twoFactorSecret || !user.twoFactorEnabled) {
+      return {
+        success: false,
+        error: "Konfigurasi 2FA akun tidak valid.",
+      };
+    }
+
+    const isValid = verifyTwoFactorCode(user.twoFactorSecret, code);
+
+    if (!isValid) {
+      await recordAuditLog({
+        action: "LOGIN_FAILED",
+        email: user.email,
+        userId: user.id,
+        ipAddress: clientIp,
+        userAgent,
+        details: "Invalid 2FA TOTP code submitted",
+      });
+
+      return {
+        success: false,
+        error: "Kode autentikasi 2FA salah. Periksa aplikasi Authenticator Anda dan coba lagi.",
+      };
+    }
+
+    // Reset rate limit key
+    const rateLimitKey = `login:${clientIp}:${user.email}`;
+    resetRateLimit(rateLimitKey);
+
+    await createSession(
+      {
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+        tokenVersion: user.tokenVersion ?? 1,
+      },
+      challenge.remember
+    );
+
+    await recordAuditLog({
+      action: "LOGIN_SUCCESS",
+      email: user.email,
+      userId: user.id,
+      ipAddress: clientIp,
+      userAgent,
+      details: "Two-Factor Authentication (2FA) verification succeeded",
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("2FA Verification error:", error);
+    return {
+      success: false,
+      error: "Terjadi kesalahan sistem saat memverifikasi 2FA.",
+    };
   }
 }

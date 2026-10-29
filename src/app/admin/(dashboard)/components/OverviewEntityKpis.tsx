@@ -244,7 +244,7 @@ export function OverviewEntityKpis({
             <span>
               <Trans>{t.admin.overview.activeTelemetry}</Trans>
             </span>
-            <span className="text-amber-600 dark:text-amber-400 font-semibold font-geist">COUNTERS &rarr;</span>
+            <span className="text-amber-600 dark:text-amber-400 font-semibold font-geist">KELOLA &rarr;</span>
           </div>
         </Link>
 

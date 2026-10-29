@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { AdminLayoutShell } from "@/components/admin/AdminLayoutShell";
@@ -22,16 +23,15 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  let session = null;
+  // 1. Enforce strict administrator authentication guard
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    redirect("/admin/login");
+  }
+
   let unreadMessagesCount = 0;
   let profile: any = null;
   let recentMessages: any[] = [];
-
-  try {
-    session = await getSession();
-  } catch (err) {
-    console.warn("[AdminDashboardLayout] Failed to read admin session:", err);
-  }
 
   try {
     const [unread, prof, messages] = await Promise.all([
@@ -54,7 +54,7 @@ export default async function AdminDashboardLayout({
 
   return (
     <AdminLayoutShell
-      adminEmail={session?.email || profile?.email || "admin@portfolio.com"}
+      adminEmail={session.email || profile?.email || "admin@portfolio.com"}
       adminName={profile?.name || "Principal Admin"}
       avatarUrl={profile?.avatarUrl || null}
       unreadCount={unreadMessagesCount}

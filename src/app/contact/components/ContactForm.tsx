@@ -17,6 +17,8 @@ interface ContactFormProps {
   setCustomSubject: (v: string) => void;
   message: string;
   setMessage: (v: string) => void;
+  honeypot: string;
+  setHoneypot: (v: string) => void;
   isPending: boolean;
   isSubmitted: boolean;
   setIsSubmitted: (v: boolean) => void;
@@ -37,6 +39,8 @@ export function ContactForm({
   setCustomSubject,
   message,
   setMessage,
+  honeypot,
+  setHoneypot,
   isPending,
   isSubmitted,
   setIsSubmitted,
@@ -92,6 +96,24 @@ export function ContactForm({
               </p>
             </div>
 
+            {/* Honeypot trap field (hidden from humans, catches automated bots & scrapers) */}
+            <div
+              className="opacity-0 absolute -z-50 select-none pointer-events-none w-0 h-0 overflow-hidden"
+              aria-hidden="true"
+              tabIndex={-1}
+            >
+              <label htmlFor="website_hp">Leave this empty</label>
+              <input
+                id="website_hp"
+                type="text"
+                name="website_hp"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+
             {/* Project Type Underline Tab Selector */}
             <div className="space-y-2">
               <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block">
@@ -136,6 +158,7 @@ export function ContactForm({
                 <input
                   type="text"
                   required
+                  maxLength={60}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t.contactPage.namePlaceholder}
@@ -153,6 +176,7 @@ export function ContactForm({
                 <input
                   type="email"
                   required
+                  maxLength={100}
                   value={senderEmail}
                   onChange={(e) => setSenderEmail(e.target.value)}
                   placeholder={t.contactPage.emailPlaceholder}
@@ -174,6 +198,7 @@ export function ContactForm({
               </div>
               <input
                 type="text"
+                maxLength={120}
                 value={customSubject}
                 onChange={(e) => setCustomSubject(e.target.value)}
                 placeholder={t.contactPage.topicPlaceholder}
@@ -191,12 +216,17 @@ export function ContactForm({
               <textarea
                 required
                 rows={5}
+                maxLength={3000}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={t.contactPage.messagePlaceholder}
                 disabled={isPending}
                 className="w-full p-3 rounded-xl bg-stone-50 dark:bg-[#141211]/60 border border-stone-200 dark:border-[#2E2A27] text-xs text-[#1e1b19] dark:text-[#F5F2EB] placeholder:text-stone-400 focus:outline-hidden focus:border-[#C29B72] focus:ring-1 focus:ring-[#C29B72]/20 transition-all resize-y disabled:opacity-50"
               />
+              <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono px-0.5">
+                <span>{isId ? "Min. 3 kata & 15 karakter" : "Min. 3 words & 15 characters"}</span>
+                <span>{message.length} / 3000</span>
+              </div>
             </div>
 
             {/* Submit Row */}

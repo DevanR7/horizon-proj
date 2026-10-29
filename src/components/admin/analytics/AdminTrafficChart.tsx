@@ -24,6 +24,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { TabSwitcher } from "@/components/ui/Tabs";
+import { Tooltip } from "@/components/ui";
 import type { AnalyticsTimeframeData } from "@/lib/analytics-types";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 
@@ -107,7 +108,7 @@ export function AdminTrafficChart({
               <Trans>{t.admin.overview.chartTitle}</Trans>
             </h3>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <Trans>{t.admin.overview.liveTelemetryActive}</Trans>
             </span>
           </div>
@@ -155,21 +156,23 @@ export function AdminTrafficChart({
             />
 
             {/* Refresh Button */}
-            <button
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              title={t.admin.overview.refresh}
-              className="h-8 px-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-[#121216] dark:hover:bg-[#1f1f24] border border-zinc-200/80 dark:border-white/[0.08] text-zinc-600 hover:text-zinc-900 dark:text-[#a1a1aa] dark:hover:text-white transition-all shadow-xs flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${
-                  isRefreshing ? "animate-spin text-[#800020] dark:text-[#ffb2b6]" : ""
-                }`}
-              />
-              <span className="text-[11px] hidden md:inline">
-                <Trans>{t.admin.overview.refresh}</Trans>
-              </span>
-            </button>
+            <Tooltip content={t.admin.overview.refresh || "Segarkan Data"} side="top">
+              <button
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                aria-label={t.admin.overview.refresh || "Segarkan Data"}
+                className="h-8 px-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-[#121216] dark:hover:bg-[#1f1f24] border border-zinc-200/80 dark:border-white/[0.08] text-zinc-600 hover:text-zinc-900 dark:text-[#a1a1aa] dark:hover:text-white transition-all shadow-xs flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${
+                    isRefreshing ? "animate-spin text-[#800020] dark:text-[#ffb2b6]" : ""
+                  }`}
+                />
+                <span className="text-[11px] hidden md:inline">
+                  <Trans>{t.admin.overview.refresh}</Trans>
+                </span>
+              </button>
+            </Tooltip>
           </div>
         </div>
       </div>

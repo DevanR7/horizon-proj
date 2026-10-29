@@ -28,6 +28,7 @@ export function Tooltip({
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const tooltipElRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const [coords, setCoords] = useState<{
@@ -35,11 +36,15 @@ export function Tooltip({
     left: number;
     transform: string;
     computedSide: "top" | "bottom" | "left" | "right";
+    computedAlign: "start" | "center" | "end";
+    arrowStyle: React.CSSProperties;
   }>({
     top: 0,
     left: 0,
     transform: "",
     computedSide: side,
+    computedAlign: align,
+    arrowStyle: {},
   });
 
   useEffect(() => {
@@ -51,77 +56,144 @@ export function Tooltip({
     const rect = triggerRef.current.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) return;
 
-    // Auto flip if overflowing viewport boundaries
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const padding = 12;
+
+    // 1. Auto-flip side jika melebihi batas atas/bawah/kiri/kanan viewport
     let computedSide = side;
     if (side === "top" && rect.top < 45) {
       computedSide = "bottom";
-    } else if (side === "bottom" && window.innerHeight - rect.bottom < 45) {
+    } else if (side === "bottom" && viewportHeight - rect.bottom < 45) {
       computedSide = "top";
     } else if (side === "left" && rect.left < 80) {
       computedSide = "right";
-    } else if (side === "right" && window.innerWidth - rect.right < 80) {
+    } else if (side === "right" && viewportWidth - rect.right < 80) {
       computedSide = "left";
+    }
+
+    // 2. Ukuran tooltip (bisa diukur langsung dari DOM ref atau estimasi aman)
+    const measuredWidth = tooltipElRef.current?.getBoundingClientRect().width || 0;
+    const estimatedWidth = measuredWidth > 0 ? measuredWidth : 180;
+    const halfWidth = estimatedWidth / 2;
+
+    const triggerCenterX = rect.left + rect.width / 2;
+    const triggerCenterY = rect.top + rect.height / 2;
+
+    // 3. Fleksibilitas Posisi Kanan - Tengah - Kiri Mengikuti Canvas
+    let computedAlign = align;
+
+    if (computedSide === "top" || computedSide === "bottom") {
+      if (align === "center") {
+        // Jika mode default "center" tapi terpotong di tepi kanan canvas -> alihkan titik ke kanan (align: end)
+        if (triggerCenterX + halfWidth > viewportWidth - padding) {
+          computedAlign = "end";
+        }
+        // Jika terpotong di tepi kiri canvas -> alihkan titik ke kiri (align: start)
+        else if (triggerCenterX - halfWidth < padding) {
+          computedAlign = "start";
+        } else {
+          computedAlign = "center";
+        }
+      } else if (align === "end") {
+        // Jika diminta end tapi sisi kirinya melebihi canvas -> balik ke start jika ada ruang
+        if (rect.right - estimatedWidth < padding && triggerCenterX + halfWidth <= viewportWidth - padding) {
+          computedAlign = "start";
+        }
+      } else if (align === "start") {
+        // Jika diminta start tapi sisi kanannya melebihi canvas -> balik ke end jika ada ruang
+        if (rect.left + estimatedWidth > viewportWidth - padding && triggerCenterX - halfWidth >= padding) {
+          computedAlign = "end";
+        }
+      }
+    } else {
+      if (align === "center") {
+        if (triggerCenterY + 30 > viewportHeight - padding) {
+          computedAlign = "end";
+        } else if (triggerCenterY - 30 < padding) {
+          computedAlign = "start";
+        }
+      }
     }
 
     let top = 0;
     let left = 0;
     let transform = "";
+    let arrowStyle: React.CSSProperties = {};
 
-    if (computedSide === "top") {
-      top = rect.top - 8;
-      if (align === "start") {
-        left = rect.left;
-        transform = "translate(0, -100%)";
-      } else if (align === "end") {
-        left = rect.right;
-        transform = "translate(-100%, -100%)";
+    if (computedSide === "top" || computedSide === "bottom") {
+      top = computedSide === "top" ? rect.top - 8 : rect.bottom + 8;
+
+      if (computedAlign === "end") {
+        // Tooltip box berada di sebelah kiri pemicu, sisi kanannya sejajar dengan pemicu
+        left = Math.min(viewportWidth - padding, rect.right);
+        transform = computedSide === "top" ? "translate(-100%, -100%)" : "translate(-100%, 0)";
+        // Titik panah (caret) berada di sebelah kanan mengarah tepat ke tengah tombol
+        const arrowOffset = Math.max(12, Math.min(estimatedWidth - 12, left - triggerCenterX));
+        arrowStyle = {
+          right: `${arrowOffset}px`,
+          transform: "translateX(50%)",
+        };
+      } else if (computedAlign === "start") {
+        // Tooltip box berada di sebelah kanan pemicu, sisi kirinya sejajar dengan pemicu
+        left = Math.max(padding, rect.left);
+        transform = computedSide === "top" ? "translate(0, -100%)" : "translate(0, 0)";
+        // Titik panah (caret) berada di sebelah kiri mengarah tepat ke tengah tombol
+        const arrowOffset = Math.max(12, Math.min(estimatedWidth - 12, triggerCenterX - left));
+        arrowStyle = {
+          left: `${arrowOffset}px`,
+          transform: "translateX(-50%)",
+        };
       } else {
-        left = rect.left + rect.width / 2;
-        transform = "translate(-50%, -100%)";
+        // Tooltip box berada di tengah pemicu
+        left = Math.max(
+          padding + halfWidth,
+          Math.min(viewportWidth - padding - halfWidth, triggerCenterX)
+        );
+        transform = computedSide === "top" ? "translate(-50%, -100%)" : "translate(-50%, 0)";
+        const offsetFromCenter = triggerCenterX - left;
+        arrowStyle = {
+          left: `calc(50% + ${offsetFromCenter}px)`,
+          transform: "translateX(-50%)",
+        };
       }
-    } else if (computedSide === "bottom") {
-      top = rect.bottom + 8;
-      if (align === "start") {
-        left = rect.left;
-        transform = "translate(0, 0)";
-      } else if (align === "end") {
-        left = rect.right;
-        transform = "translate(-100%, 0)";
+    } else if (computedSide === "left" || computedSide === "right") {
+      left = computedSide === "left" ? rect.left - 8 : rect.right + 8;
+
+      if (computedAlign === "end") {
+        top = Math.min(viewportHeight - padding, rect.bottom);
+        transform = computedSide === "left" ? "translate(-100%, -100%)" : "translate(0, -100%)";
+        const arrowOffset = Math.max(10, top - triggerCenterY);
+        arrowStyle = {
+          bottom: `${arrowOffset}px`,
+          transform: "translateY(50%)",
+        };
+      } else if (computedAlign === "start") {
+        top = Math.max(padding, rect.top);
+        transform = computedSide === "left" ? "translate(-100%, 0)" : "translate(0, 0)";
+        const arrowOffset = Math.max(10, triggerCenterY - top);
+        arrowStyle = {
+          top: `${arrowOffset}px`,
+          transform: "translateY(-50%)",
+        };
       } else {
-        left = rect.left + rect.width / 2;
-        transform = "translate(-50%, 0)";
-      }
-    } else if (computedSide === "left") {
-      left = rect.left - 8;
-      if (align === "start") {
-        top = rect.top;
-        transform = "translate(-100%, 0)";
-      } else if (align === "end") {
-        top = rect.bottom;
-        transform = "translate(-100%, -100%)";
-      } else {
-        top = rect.top + rect.height / 2;
-        transform = "translate(-100%, -50%)";
-      }
-    } else if (computedSide === "right") {
-      left = rect.right + 8;
-      if (align === "start") {
-        top = rect.top;
-        transform = "translate(0, 0)";
-      } else if (align === "end") {
-        top = rect.bottom;
-        transform = "translate(0, -100%)";
-      } else {
-        top = rect.top + rect.height / 2;
-        transform = "translate(0, -50%)";
+        top = Math.max(padding + 20, Math.min(viewportHeight - padding - 20, triggerCenterY));
+        transform = computedSide === "left" ? "translate(-100%, -50%)" : "translate(0, -50%)";
+        arrowStyle = {
+          top: "50%",
+          transform: "translateY(-50%)",
+        };
       }
     }
 
-    // Viewport horizontal/vertical clamping so it never cuts off at screen borders
-    left = Math.max(12, Math.min(window.innerWidth - 12, left));
-    top = Math.max(8, Math.min(window.innerHeight - 8, top));
-
-    setCoords({ top, left, transform, computedSide });
+    setCoords({
+      top,
+      left,
+      transform,
+      computedSide,
+      computedAlign,
+      arrowStyle,
+    });
   }, [side, align]);
 
   const handleMouseEnter = () => {
@@ -168,13 +240,13 @@ export function Tooltip({
   }, [isOpen, updateCoords]);
 
   // Arrow orientation classes based on dynamically computed side
-  const arrowClasses = {
-    top: "top-full left-1/2 -translate-x-1/2 border-t-zinc-800 dark:border-t-zinc-700 border-x-transparent border-b-transparent border-t-[5px] border-x-[5px] border-b-0",
+  const arrowBaseClass = {
+    top: "top-full border-t-zinc-800 dark:border-t-zinc-700 border-x-transparent border-b-transparent border-t-[5px] border-x-[5px] border-b-0",
     bottom:
-      "bottom-full left-1/2 -translate-x-1/2 border-b-zinc-800 dark:border-b-zinc-700 border-x-transparent border-t-transparent border-b-[5px] border-x-[5px] border-t-0",
-    left: "left-full top-1/2 -translate-y-1/2 border-l-zinc-800 dark:border-l-zinc-700 border-y-transparent border-r-transparent border-l-[5px] border-y-[5px] border-r-0",
+      "bottom-full border-b-zinc-800 dark:border-b-zinc-700 border-x-transparent border-t-transparent border-b-[5px] border-x-[5px] border-t-0",
+    left: "left-full border-l-zinc-800 dark:border-l-zinc-700 border-y-transparent border-r-transparent border-l-[5px] border-y-[5px] border-r-0",
     right:
-      "right-full top-1/2 -translate-y-1/2 border-r-zinc-800 dark:border-r-zinc-700 border-y-transparent border-l-transparent border-r-[5px] border-y-[5px] border-r-0",
+      "right-full border-r-zinc-800 dark:border-r-zinc-700 border-y-transparent border-l-transparent border-r-[5px] border-y-[5px] border-r-0",
   }[coords.computedSide];
 
   return (
@@ -192,6 +264,7 @@ export function Tooltip({
 
       {mounted && isOpen && content && createPortal(
         <div
+          ref={tooltipElRef}
           role="tooltip"
           style={{
             position: "fixed",
@@ -204,11 +277,12 @@ export function Tooltip({
             contentClassName
           )}
         >
-          <div className="relative px-2.5 py-1 rounded-xl bg-zinc-900/95 dark:bg-[#15161a]/95 backdrop-blur-md border border-zinc-700/70 dark:border-zinc-800 text-zinc-100 shadow-xl shadow-black/40 text-[11px] leading-snug whitespace-nowrap font-medium">
+          <div className="relative px-2.5 py-1 rounded-md bg-zinc-900/95 dark:bg-[#15161a]/95 backdrop-blur-md border border-zinc-700/70 dark:border-zinc-800 text-zinc-100 shadow-xl shadow-black/40 text-[11px] leading-snug whitespace-nowrap font-medium">
             {content}
             {/* Arrow caret indicator */}
             <span
-              className={cn("absolute w-0 h-0 border-solid", arrowClasses)}
+              style={coords.arrowStyle}
+              className={cn("absolute w-0 h-0 border-solid pointer-events-none", arrowBaseClass)}
               aria-hidden="true"
             />
           </div>
@@ -267,7 +341,7 @@ export function FloatingTooltip({
         className
       )}
     >
-      <div className="relative px-3 py-1.5 rounded-xl bg-zinc-950/95 dark:bg-[#121316]/95 backdrop-blur-md border border-zinc-700/80 dark:border-zinc-800 text-white shadow-2xl shadow-black/60 text-[11px] leading-snug whitespace-nowrap">
+      <div className="relative px-3 py-1.5 rounded-md bg-zinc-950/95 dark:bg-[#121316]/95 backdrop-blur-md border border-zinc-700/80 dark:border-zinc-800 text-white shadow-2xl shadow-black/60 text-[11px] leading-snug whitespace-nowrap">
         {content}
         {/* Caret Arrow Indicator */}
         <span

@@ -2,23 +2,24 @@
 
 import React, { useState, useRef, useTransition, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { loginAdminAction } from "../actions";
+import { loginAdminAction, verify2FALoginAction } from "../actions";
 import {
   Mail,
   Lock,
   Eye,
   EyeOff,
   ArrowRight,
-  Terminal,
-  HelpCircle,
+  ShieldCheck,
+  ArrowLeft,
   KeyRound,
 } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
-import { Modal } from "@/components/ui/Modal";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { useLanguage } from "@/context/LanguageContext";
+import { maskEmail } from "@/lib/utils";
 import { TurnstileWidget, TurnstileWidgetRef } from "./TurnstileWidget";
 
 function GoogleIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -49,25 +50,34 @@ export function AdminLoginForm() {
   const searchParams = useSearchParams();
   const { language } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
-  const [showForgotModal, setShowForgotModal] = useState(false);
-  const [showHelpModal, setShowHelpModal] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
+  // 2FA Flow State
+  const [is2FAStep, setIs2FAStep] = useState(false);
+  const [twoFactorChallenge, setTwoFactorChallenge] = useState<{
+    challengeToken: string;
+    email: string;
+  } | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const otpRef = useRef<HTMLInputElement>(null);
   const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   const isId = language === "id";
 
-  // Focus email field gracefully on mount without browser autofocus contention
+  // Focus email field gracefully on mount
   useEffect(() => {
-    const timer = setTimeout(() => {
-      emailRef.current?.focus();
-    }, 150);
-    return () => clearTimeout(timer);
-  }, []);
+    if (!is2FAStep) {
+      const timer = setTimeout(() => {
+        emailRef.current?.focus();
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [is2FAStep]);
 
   // Periksa parameter error dari Google OAuth callback
   useEffect(() => {
@@ -76,10 +86,11 @@ export function AdminLoginForm() {
 
     if (errorParam) {
       if (errorParam === "unauthorized_google") {
+        const masked = emailParam ? maskEmail(emailParam) : null;
         setServerError(
           isId
-            ? `Akses ditolak: Akun Google (${emailParam || "ini"}) bukan pemilik portofolio.`
-            : `Access denied: Google account (${emailParam || "this"}) is not registered as the portfolio owner.`
+            ? `Akses ditolak: Akun Google (${masked || "ini"}) tidak terdaftar sebagai pengelola.`
+            : `Access denied: Google account (${masked || "this"}) is not registered as an administrator.`
         );
       } else if (errorParam === "google_unconfigured") {
         setServerError(
@@ -115,7 +126,7 @@ export function AdminLoginForm() {
     window.location.href = "/api/auth/google";
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handlePasswordSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setServerError(null);
     const formData = new FormData(e.currentTarget);
@@ -131,8 +142,17 @@ export function AdminLoginForm() {
           title: isId ? "Gagal Masuk" : "Login Failed",
         });
 
-        // Reset widget Turnstile agar token baru bisa dibuat untuk percobaan berikutnya
         turnstileRef.current?.reset();
+      } else if (res.require2FA && res.challengeToken) {
+        // Alihkan ke langkah 2FA
+        setIs2FAStep(true);
+        setTwoFactorChallenge({
+          challengeToken: res.challengeToken,
+          email: res.email || "",
+        });
+        setTimeout(() => {
+          otpRef.current?.focus();
+        }, 150);
       } else {
         toast.success(
           isId ? "Autentikasi berhasil. Mengalihkan..." : "Authentication successful. Redirecting...",
@@ -148,20 +168,36 @@ export function AdminLoginForm() {
     });
   };
 
+  const handle2FASubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!twoFactorChallenge || !otpCode) return;
+    setServerError(null);
+
+    startTransition(async () => {
+      const res = await verify2FALoginAction(twoFactorChallenge.challengeToken, otpCode);
+      if (!res.success) {
+        const errorMsg = res.error || (isId ? "Kode 2FA tidak valid." : "Invalid 2FA code.");
+        setServerError(errorMsg);
+        toast.error(errorMsg, {
+          title: isId ? "Verifikasi 2FA Gagal" : "2FA Verification Failed",
+        });
+      } else {
+        toast.success(
+          isId ? "Verifikasi 2FA berhasil. Mengalihkan..." : "2FA verification succeeded. Redirecting...",
+          {
+            title: isId ? "Akses Diterima" : "Access Granted",
+          }
+        );
+        setTimeout(() => {
+          router.push("/admin");
+          router.refresh();
+        }, 400);
+      }
+    });
+  };
+
   return (
     <div className="w-full flex flex-col justify-center h-full max-w-md mx-auto lg:mx-0">
-      {/* Clean & simple header without badges */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-geist">
-          {isId ? "Masuk ke Konsol" : "Sign In"}
-        </h1>
-        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-sans">
-          {isId
-            ? "Masukkan kredensial Anda untuk melanjutkan."
-            : "Enter your credentials to continue."}
-        </p>
-      </div>
-
       {/* Alert Error Component */}
       {serverError && (
         <Alert
@@ -172,214 +208,191 @@ export function AdminLoginForm() {
         />
       )}
 
-      {/* Form Login Email & Password */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 mt-1">
-        {/* Input Email */}
-        <Input
-          ref={emailRef}
-          id="admin-email"
-          name="email"
-          type="email"
-          required
-          autoComplete="username"
-          label={isId ? "Email Akun" : "Email Address"}
-          placeholder="admin@portfolio.com"
-          leftIcon={<Mail className="w-4 h-4" />}
-          addonVariant="inline"
-          wrapperClassName="bg-white/80 dark:bg-[#0e0e11]/80 border-zinc-200/90 dark:border-white/10 shadow-2xs dark:shadow-none"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              passwordRef.current?.focus();
-            }
-          }}
-        />
+      {/* TAMPILAN 1: Form Verifikasi 2FA (Jika diaktifkan) */}
+      {is2FAStep ? (
+        <div className="flex flex-col gap-4 animate-in fade-in duration-200">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0 border border-violet-500/20">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white font-geist">
+                {isId ? "Verifikasi Dua Langkah (2FA)" : "Two-Step Verification"}
+              </h1>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 font-sans">
+                {isId
+                  ? "Masukkan kode 6 digit dari aplikasi Authenticator Anda"
+                  : `Enter the 6-digit code from your Authenticator app`}
+              </p>
+            </div>
+          </div>
 
-        {/* Input Password */}
-        <div className="flex flex-col gap-1">
-          <Input
-            ref={passwordRef}
-            id="admin-password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            required
-            autoComplete="current-password"
-            label={isId ? "Kata Sandi" : "Password"}
-            placeholder={isId ? "Masukkan kata sandi" : "Enter password"}
-            leftIcon={<Lock className="w-4 h-4" />}
-            addonVariant="inline"
-            wrapperClassName="bg-white/80 dark:bg-[#0e0e11]/80 border-zinc-200/90 dark:border-white/10 shadow-2xs dark:shadow-none"
-            rightIcon={
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="p-1 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer"
-                aria-label={showPassword ? "Sembunyikan sandi" : "Lihat sandi"}
+          <form onSubmit={handle2FASubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="admin-otp-code"
+                className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
               >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
-            }
-          />
+                {isId ? "Kode Autentikasi 6-Digit" : "6-Digit Security Code"}
+              </label>
+              <input
+                ref={otpRef}
+                id="admin-otp-code"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={6}
+                required
+                autoComplete="one-time-code"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                placeholder="000000"
+                className="w-full text-center tracking-[0.4em] font-mono text-2xl font-bold py-3 px-4 rounded-xl border border-zinc-300 dark:border-white/10 bg-white/80 dark:bg-[#0e0e11]/80 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all shadow-2xs"
+              />
+            </div>
 
-          {/* Lupa Kata Sandi */}
-          <div className="flex justify-end pt-0.5">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              isLoading={isPending}
+              disabled={otpCode.length < 6}
+              className="w-full bg-[#6c35de] hover:bg-[#7b3fe4] dark:bg-[#6c35de] dark:hover:bg-[#7b3fe4] text-white font-semibold transition-all shadow-md shadow-[#6c35de]/25 border-transparent cursor-pointer justify-center h-11"
+            >
+              {isPending
+                ? isId
+                  ? "Memverifikasi..."
+                  : "Verifying..."
+                : isId
+                ? "Konfirmasi & Masuk"
+                : "Verify & Enter"}
+            </Button>
+
             <button
               type="button"
-              onClick={() => setShowForgotModal(true)}
-              className="text-xs text-zinc-500 hover:text-violet-600 dark:text-zinc-400 dark:hover:text-violet-300 transition-colors cursor-pointer"
+              onClick={() => {
+                setIs2FAStep(false);
+                setTwoFactorChallenge(null);
+                setOtpCode("");
+              }}
+              className="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white flex items-center justify-center gap-1.5 py-1.5 transition-colors cursor-pointer"
             >
-              {isId ? "Lupa kata sandi?" : "Forgot password?"}
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{isId ? "Kembali ke Login Password" : "Back to Password Login"}</span>
             </button>
-          </div>
+          </form>
         </div>
-
-        {/* Widget CAPTCHA Cloudflare Turnstile */}
-        <div className="pt-1">
-          <TurnstileWidget ref={turnstileRef} />
-        </div>
-
-        {/* Hidden Session Persistence */}
-        <input type="hidden" name="remember" value="on" />
-
-        {/* Action Buttons: Sign In (Primary) & Google (Icon-Only Split) */}
-        <div className="flex items-center gap-2.5 mt-2">
-          {/* Tombol Sign In */}
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            isLoading={isPending}
-            rightIcon={!isPending ? <ArrowRight className="w-4 h-4" /> : undefined}
-            className="flex-1 bg-[#6c35de] hover:bg-[#7b3fe4] dark:bg-[#6c35de] dark:hover:bg-[#7b3fe4] text-white font-semibold transition-all shadow-md shadow-[#6c35de]/25 border-transparent cursor-pointer justify-center h-11"
-          >
-            {isPending
-              ? isId
-                ? "Memverifikasi..."
-                : "Verifying..."
-              : "Sign In"}
-          </Button>
-
-          {/* Tombol Masuk Google (Icon-Only) */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={isGoogleLoading || isPending}
-            title={isId ? "Masuk dengan Google" : "Sign in with Google"}
-            aria-label={isId ? "Masuk dengan Google" : "Sign in with Google"}
-            className="w-11 h-11 shrink-0 rounded-xl border border-zinc-200/90 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 text-zinc-800 dark:text-zinc-100 flex items-center justify-center transition-all duration-200 shadow-2xs hover:shadow cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed select-none active:scale-[0.96]"
-          >
-            {isGoogleLoading ? (
-              <div className="w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <GoogleIcon className="w-5 h-5 shrink-0" />
-            )}
-          </button>
-        </div>
-
-        {/* Bantuan Akses */}
-        <div className="text-center mt-2 flex items-center justify-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 font-sans">
-          <span>{isId ? "Perlu panduan akses? " : "Need access guide? "}</span>
-          <button
-            type="button"
-            onClick={() => setShowHelpModal(true)}
-            className="font-medium text-zinc-900 hover:text-violet-600 dark:text-white dark:hover:text-violet-300 underline underline-offset-2 transition-colors cursor-pointer"
-          >
-            {isId ? "Bantuan Akses" : "Access Guide"}
-          </button>
-        </div>
-      </form>
-
-      {/* Modal 1: Panduan Reset Kata Sandi */}
-      <Modal
-        isOpen={showForgotModal}
-        onClose={() => setShowForgotModal(false)}
-        maxWidth="md"
-        title={
-          <div className="flex items-center gap-2.5 text-zinc-900 dark:text-white">
-            <KeyRound className="w-4 h-4 text-violet-500" />
-            <span className="font-semibold text-base">
-              {isId ? "Pemulihan Kredensial Admin" : "Credential Recovery"}
-            </span>
-          </div>
-        }
-        description={
-          isId
-            ? "Instruksi pemulihan kredensial mandiri untuk pemilik portofolio."
-            : "Self-hosted credential recovery instructions for portfolio owner."
-        }
-      >
-        <div className="space-y-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 font-sans">
-          <p>
-            {isId
-              ? "Jika Anda kehilangan akses password atau ingin masuk cepat, Anda dapat menggunakan opsi berikut:"
-              : "If you lost password access or want quick sign-in, you can use the following options:"}
-          </p>
-
-          <div className="p-3.5 rounded-xl bg-violet-500/5 border border-violet-500/20 text-xs">
-            <p className="font-medium text-violet-700 dark:text-violet-300 mb-1">
-              {isId ? "1. Masuk Menggunakan Google" : "1. Sign in using Google"}
-            </p>
-            <p className="text-zinc-600 dark:text-zinc-400 text-[11px]">
+      ) : (
+        /* TAMPILAN 2: Form Login Standar (Email + Password) */
+        <>
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-geist">
+              {isId ? "Masuk ke Konsol" : "Sign In"}
+            </h1>
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-sans">
               {isId
-                ? "Gunakan tombol 'Masuk dengan Google' jika email Google Anda sama dengan email admin yang terdaftar di basis data."
-                : "Use 'Continue with Google' if your Google email matches the registered admin email in the database."}
+                ? "Masukkan kredensial Anda untuk melanjutkan."
+                : "Enter your credentials to continue."}
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-zinc-100 dark:bg-[#18191f] border border-zinc-200 dark:border-neutral-800 font-mono text-[11px] sm:text-xs">
-            <div className="flex items-center gap-1.5 text-violet-600 dark:text-violet-400 font-semibold mb-1">
-              <Terminal className="w-3.5 h-3.5" />
-              <span>{isId ? "2. Reset Password via Terminal" : "2. Reset Password via Terminal"}</span>
+          <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-3.5 mt-1">
+            {/* Input Email */}
+            <Input
+              ref={emailRef}
+              id="admin-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="username"
+              label={isId ? "Email Akun" : "Email Address"}
+              placeholder="admin@portfolio.com"
+              leftIcon={<Mail className="w-4 h-4" />}
+              addonVariant="inline"
+              wrapperClassName="bg-white/80 dark:bg-[#0e0e11]/80 border-zinc-200/90 dark:border-white/10 shadow-2xs dark:shadow-none"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  passwordRef.current?.focus();
+                }
+              }}
+            />
+
+            {/* Input Password */}
+            <div className="flex flex-col gap-1">
+              <Input
+                ref={passwordRef}
+                id="admin-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                label={isId ? "Kata Sandi" : "Password"}
+                placeholder="••••••••"
+                leftIcon={<Lock className="w-4 h-4" />}
+                addonVariant="inline"
+                wrapperClassName="bg-white/80 dark:bg-[#0e0e11]/80 border-zinc-200/90 dark:border-white/10 shadow-2xs dark:shadow-none"
+                rightIcon={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="p-1 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer"
+                    aria-label={showPassword ? "Sembunyikan sandi" : "Lihat sandi"}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                }
+              />
             </div>
-            <code className="text-zinc-800 dark:text-zinc-200 block py-1">
-              npm run reset-admin &quot;email@anda.com&quot; &quot;passwordBaru123&quot;
-            </code>
-            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">
-              {isId
-                ? "Skrip ini akan langsung memperbarui email dan kata sandi admin di basis data PostgreSQL Anda."
-                : "This script will immediately update admin credentials in your PostgreSQL database."}
-            </p>
-          </div>
-        </div>
-      </Modal>
 
-      {/* Modal 2: Informasi Akses Administrator */}
-      <Modal
-        isOpen={showHelpModal}
-        onClose={() => setShowHelpModal(false)}
-        maxWidth="md"
-        title={
-          <div className="flex items-center gap-2.5 text-zinc-900 dark:text-white">
-            <HelpCircle className="w-4 h-4 text-violet-500" />
-            <span className="font-semibold text-base">
-              {isId ? "Informasi Akses Administrator" : "Administrator Access Information"}
-            </span>
-          </div>
-        }
-        description={
-          isId
-            ? "Mengenai kepemilikan dan hak akses panel CMS."
-            : "Regarding ownership and CMS panel access."
-        }
-      >
-        <div className="space-y-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 font-sans">
-          <p>
-            {isId
-              ? "Panel ini adalah konsol administratif privat untuk pemilik portofolio. Tidak ada formulir pendaftaran terbuka untuk umum."
-              : "This panel is a private administrative console for the portfolio owner. Public registration is closed."}
-          </p>
+            {/* Widget CAPTCHA Cloudflare Turnstile */}
+            <div className="pt-1">
+              <TurnstileWidget ref={turnstileRef} />
+            </div>
 
-          <p>
-            {isId
-              ? "Login dilindungi oleh enkripsi kata sandi bcrypt, token CAPTCHA Cloudflare Turnstile, serta validasi email Google OAuth secara ketat."
-              : "Authentication is secured by bcrypt password encryption, Cloudflare Turnstile CAPTCHA tokens, and strict Google OAuth email validation."}
-          </p>
-        </div>
-      </Modal>
+            {/* Hidden Session Persistence */}
+            <input type="hidden" name="remember" value="on" />
+
+            {/* Action Buttons: Sign In (Primary) & Google (Icon-Only Split) */}
+            <div className="flex items-center gap-2.5 mt-2">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                isLoading={isPending}
+                rightIcon={!isPending ? <ArrowRight className="w-4 h-4" /> : undefined}
+                className="flex-1 bg-[#6c35de] hover:bg-[#7b3fe4] dark:bg-[#6c35de] dark:hover:bg-[#7b3fe4] text-white font-semibold transition-all shadow-md shadow-[#6c35de]/25 border-transparent cursor-pointer justify-center h-11"
+              >
+                {isPending
+                  ? isId
+                    ? "Memverifikasi..."
+                    : "Verifying..."
+                  : "Sign In"}
+              </Button>
+
+              <Tooltip content={isId ? "Masuk dengan Google" : "Sign in with Google"} side="top">
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={isGoogleLoading || isPending}
+                  aria-label={isId ? "Masuk dengan Google" : "Sign in with Google"}
+                  className="w-11 h-11 shrink-0 rounded-xl border border-zinc-200/90 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.08] hover:border-zinc-300 dark:border-white/20 text-zinc-800 dark:text-zinc-100 flex items-center justify-center transition-all duration-200 shadow-2xs hover:shadow cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed select-none active:scale-[0.96]"
+                >
+                  {isGoogleLoading ? (
+                    <div className="w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <GoogleIcon className="w-5 h-5 shrink-0" />
+                  )}
+                </button>
+              </Tooltip>
+            </div>
+          </form>
+        </>
+      )}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { CustomSelect, SelectOption } from "@/components/ui/Select";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { PartnerTypeFilter, PartnerStatusFilter, PartnerSortOption } from "../types";
 
 const SORT_OPTIONS: SelectOption[] = [
@@ -85,12 +86,16 @@ export function PartnerFilterToolbar({
             className="w-full pl-9 pr-9 py-2 rounded-xl bg-zinc-50 dark:bg-[#202024] border border-zinc-200/90 dark:border-[#27272a] text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-purple-500 transition-colors"
           />
           {search && (
-            <button
-              onClick={() => onSearchChange("")}
-              className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            <Tooltip content="Hapus pencarian" side="top">
+              <button
+                type="button"
+                onClick={() => onSearchChange("")}
+                aria-label="Hapus pencarian"
+                className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </Tooltip>
           )}
         </div>
 
@@ -118,28 +123,34 @@ export function PartnerFilterToolbar({
 
           {/* View Switcher */}
           <div className="flex items-center gap-1 p-1 bg-zinc-100 dark:bg-[#202024] rounded-xl border border-zinc-200/70 dark:border-[#27272a]">
-            <button
-              onClick={() => onViewModeChange("grid")}
-              title="Tampilan Grid Kartu"
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
-                viewMode === "grid"
-                  ? "bg-white dark:bg-[#2a2a30] text-zinc-900 dark:text-white shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
-              }`}
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => onViewModeChange("table")}
-              title="Tampilan Tabel Data"
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
-                viewMode === "table"
-                  ? "bg-white dark:bg-[#2a2a30] text-zinc-900 dark:text-white shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
-              }`}
-            >
-              <List className="w-4 h-4" />
-            </button>
+            <Tooltip content="Tampilan Grid Kartu" side="top">
+              <button
+                type="button"
+                onClick={() => onViewModeChange("grid")}
+                aria-label="Tampilan Grid Kartu"
+                className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                  viewMode === "grid"
+                    ? "bg-white dark:bg-[#2a2a30] text-zinc-900 dark:text-white shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+                }`}
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+            </Tooltip>
+            <Tooltip content="Tampilan Tabel Data" side="top">
+              <button
+                type="button"
+                onClick={() => onViewModeChange("table")}
+                aria-label="Tampilan Tabel Data"
+                className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                  viewMode === "table"
+                    ? "bg-white dark:bg-[#2a2a30] text-zinc-900 dark:text-white shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+                }`}
+              >
+                <List className="w-4 h-4" />
+              </button>
+            </Tooltip>
           </div>
         </div>
       </div>

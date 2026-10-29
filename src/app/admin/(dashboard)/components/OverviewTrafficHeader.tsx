@@ -24,7 +24,7 @@ export function OverviewTrafficHeader() {
       </div>
       <div className="flex items-center gap-2">
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 font-geist">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           <Trans>{t.admin.overview.liveTelemetryActive}</Trans>
         </span>
       </div>

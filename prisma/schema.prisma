@@ -34,9 +34,30 @@ model User {
   email     String   @unique
   password  String   // Hashed password menggunakan bcrypt
   name      String?
-  role      String   @default("ADMIN")
+  role             String          @default("ADMIN")
+  tokenVersion     Int             @default(1)
+  twoFactorEnabled Boolean         @default(false)
+  twoFactorSecret  String?         // Base32 TOTP secret untuk Google Authenticator
+  auditLogs        AdminAuditLog[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Log Audit Keamanan & Riwayat Akses Admin
+model AdminAuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email     String
+  action    String   // LOGIN_SUCCESS, LOGIN_FAILED, LOGOUT, OAUTH_SUCCESS, OAUTH_FAILED, SESSION_REVOKED
+  ipAddress String?
+  userAgent String?
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([action])
+  @@index([createdAt])
 }
 
 // 2. Data Profil Pengembang & Ringkasan CV

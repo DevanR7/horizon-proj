@@ -484,7 +484,7 @@ export function ActivityForm({
                 <span className="text-xs font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
                   <span>{t.admin.activities.switchCurrentLabel}</span>
                   {isCurrent && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   )}
                 </span>
                 <span className="text-[11px] text-zinc-500 dark:text-zinc-400">

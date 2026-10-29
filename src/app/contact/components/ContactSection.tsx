@@ -59,6 +59,8 @@ export function ContactSection({
   const [selectedType, setSelectedType] = useState<string>("Web Application");
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [formLoadedAt, setFormLoadedAt] = useState<number>(() => Date.now());
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [lastSubmittedName, setLastSubmittedName] = useState("");
 
@@ -97,7 +99,8 @@ export function ContactSection({
     return () => clearInterval(interval);
   }, []);
 
-  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail.trim());
+  const isEmailValid =
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(senderEmail.trim());
 
   const handleCopyEmail = () => {
     if (!email) return;
@@ -123,8 +126,24 @@ export function ContactSection({
       return;
     }
 
+    const nameWordCount = name.trim().split(/\s+/).filter(Boolean).length;
+    if (nameWordCount > 6) {
+      toast.error(isId ? "Nama pengirim terlalu panjang (maksimal 6 kata)." : "Name is too long (max 6 words).");
+      return;
+    }
+
     if (!isEmailValid) {
       toast.error(t.contactPage.errorEmail);
+      return;
+    }
+
+    const messageWordCount = message.trim().split(/\s+/).filter(Boolean).length;
+    if (message.trim().length < 15 || messageWordCount < 3) {
+      toast.error(
+        isId
+          ? "Pesan terlalu singkat (minimal 3 kata & 15 karakter)."
+          : "Message is too short (min 3 words & 15 characters)."
+      );
       return;
     }
 
@@ -141,6 +160,8 @@ export function ContactSection({
         email: senderEmail,
         subject: fullSubject,
         message,
+        honeypot,
+        formLoadedAt,
       });
 
       if (res.success) {
@@ -154,6 +175,8 @@ export function ContactSection({
         setSenderEmail("");
         setCustomSubject("");
         setMessage("");
+        setHoneypot("");
+        setFormLoadedAt(Date.now());
       } else {
         toast.error(res.error || t.contactPage.errorGeneric, {
           title: isId ? "Gagal mengirim" : "Failed to send",
@@ -200,6 +223,8 @@ export function ContactSection({
           setCustomSubject={setCustomSubject}
           message={message}
           setMessage={setMessage}
+          honeypot={honeypot}
+          setHoneypot={setHoneypot}
           isPending={isPending}
           isSubmitted={isSubmitted}
           setIsSubmitted={setIsSubmitted}

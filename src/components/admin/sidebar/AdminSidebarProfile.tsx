@@ -4,8 +4,9 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { User, UserCheck, KeyRound, ExternalLink, LogOut, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { Tooltip } from "@/components/ui";
 import { useLanguage, Trans } from "@/context/LanguageContext";
-import { cn } from "@/lib/utils";
+import { cn, maskEmail } from "@/lib/utils";
 
 interface AdminSidebarProfileProps {
   adminName: string;
@@ -88,9 +89,9 @@ export function AdminSidebarProfile({
               isExpanded ? "left-3 right-3" : "left-3 w-60"
             )}
           >
-            {/* Subtle Ambient Backlight Glow */}
-            <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-rose-500/10 dark:bg-[#800020]/25 blur-2xl pointer-events-none" />
-            <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-purple-500/10 dark:bg-purple-900/20 blur-xl pointer-events-none" />
+            
+            
+            
 
             {/* Profile Card Header */}
             <div className="relative z-10 p-2 pb-3 border-b border-zinc-100 dark:border-[#27272a] flex items-center gap-2.5">
@@ -106,10 +107,12 @@ export function AdminSidebarProfile({
                   <span className="text-xs font-bold text-zinc-900 dark:text-white truncate">
                     {adminName}
                   </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="Active Session" />
+                  <Tooltip content="Sesi Aktif" side="top">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 cursor-default" />
+                  </Tooltip>
                 </div>
                 <span className="text-[10px] text-zinc-500 dark:text-[#71717a] truncate max-w-[150px]">
-                  {adminEmail}
+                  {maskEmail(adminEmail)}
                 </span>
               </div>
             </div>
@@ -183,60 +186,68 @@ export function AdminSidebarProfile({
       </AnimatePresence>
 
       {/* Trigger Button: User Profile Card */}
-      <button
-        type="button"
-        onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-        aria-expanded={profileMenuOpen}
-        className={cn(
-          "w-full flex items-center h-12 px-2 rounded-xl border transition-all text-left group cursor-pointer active:scale-[0.98]",
-          profileMenuOpen
-            ? "bg-zinc-100 dark:bg-[#1f1f22] border-[#800020]/40 dark:border-[#ffb2b6]/50 shadow-md shadow-[#800020]/10"
-            : "bg-zinc-50 dark:bg-[#1b1b1e] border-zinc-200 dark:border-[#27272a] hover:bg-zinc-100 dark:hover:bg-[#1f1f22] hover:border-zinc-300 dark:hover:border-[#3f3f46]"
-        )}
+      <Tooltip
+        content={adminName}
+        side="right"
+        disabled={isExpanded || profileMenuOpen}
+        className="w-full block"
       >
-        {/* Avatar container centered at the exact icon column */}
-        <div className="w-10 h-10 flex items-center justify-center shrink-0">
-          <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-[#131316] border border-zinc-300 dark:border-[#ffb2b6]/40 flex items-center justify-center overflow-hidden shrink-0">
-            {avatarUrl ? (
-              <img src={avatarUrl} alt={adminName} className="w-full h-full object-cover" />
-            ) : (
-              <User className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
-            )}
+        <button
+          type="button"
+          onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+          aria-expanded={profileMenuOpen}
+          aria-label={adminName}
+          className={cn(
+            "w-full flex items-center h-12 px-2 rounded-xl border transition-all text-left group cursor-pointer active:scale-[0.98]",
+            profileMenuOpen
+              ? "bg-zinc-100 dark:bg-[#1f1f22] border-[#800020]/40 dark:border-[#ffb2b6]/50 shadow-md shadow-[#800020]/10"
+              : "bg-zinc-50 dark:bg-[#1b1b1e] border-zinc-200 dark:border-[#27272a] hover:bg-zinc-100 dark:hover:bg-[#1f1f22] hover:border-zinc-300 dark:hover:border-[#3f3f46]"
+          )}
+        >
+          {/* Avatar container centered at the exact icon column */}
+          <div className="w-10 h-10 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-[#131316] border border-zinc-300 dark:border-[#ffb2b6]/40 flex items-center justify-center overflow-hidden shrink-0">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={adminName} className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Profile name and email: smooth max-width expansion */}
-        <div
-          className={cn(
-            "flex flex-col min-w-0 overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out text-left",
-            isExpanded
-              ? "max-w-[120px] opacity-100 ml-1.5"
-              : "max-w-0 opacity-0 ml-0 pointer-events-none"
-          )}
-        >
-          <span className="text-xs font-semibold text-zinc-900 dark:text-white truncate group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors">
-            {adminName}
-          </span>
-          <span className="text-[10px] text-zinc-500 dark:text-[#71717a] truncate">
-            {adminEmail}
-          </span>
-        </div>
-
-        {/* Chevron icon with spring rotation */}
-        <div
-          className={cn(
-            "overflow-hidden transition-all duration-300 ease-in-out shrink-0",
-            isExpanded ? "max-w-[20px] opacity-100 ml-auto" : "max-w-0 opacity-0 ml-0 pointer-events-none"
-          )}
-        >
-          <motion.div
-            animate={{ rotate: profileMenuOpen ? 180 : 0 }}
-            transition={{ type: "spring", stiffness: 350, damping: 24 }}
+          {/* Profile name and email: smooth max-width expansion */}
+          <div
+            className={cn(
+              "flex flex-col min-w-0 overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out text-left flex-1",
+              isExpanded
+                ? "max-w-[145px] opacity-100 ml-1.5"
+                : "max-w-0 opacity-0 ml-0 pointer-events-none"
+            )}
           >
-            <ChevronUp className="w-4 h-4 text-zinc-400 dark:text-[#71717a] group-hover:text-zinc-700 dark:group-hover:text-white" />
-          </motion.div>
-        </div>
-      </button>
+            <span className="text-xs font-semibold text-zinc-900 dark:text-white truncate group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors">
+              {adminName}
+            </span>
+            <span className="text-[10px] text-zinc-500 dark:text-[#71717a] truncate">
+              Administrator
+            </span>
+          </div>
+
+          {/* Chevron icon with spring rotation */}
+          <div
+            className={cn(
+              "overflow-hidden transition-all duration-300 ease-in-out shrink-0 ml-auto",
+              isExpanded ? "max-w-[20px] opacity-100" : "max-w-0 opacity-0 pointer-events-none"
+            )}
+          >
+            <motion.div
+              animate={{ rotate: profileMenuOpen ? 180 : 0 }}
+              transition={{ type: "spring", stiffness: 350, damping: 24 }}
+            >
+              <ChevronUp className="w-4 h-4 text-zinc-400 dark:text-[#71717a] group-hover:text-zinc-700 dark:group-hover:text-white" />
+            </motion.div>
+          </div>
+        </button>
+      </Tooltip>
     </div>
   );
 }

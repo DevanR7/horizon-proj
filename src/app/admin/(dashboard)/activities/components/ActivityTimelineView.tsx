@@ -27,6 +27,7 @@ import {
   TimelineConnector,
   TimelineContent,
   Button,
+  Tooltip,
 } from "@/components/ui";
 import { AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
@@ -358,7 +359,7 @@ function ActivityTimelineCard({
 
                 {item.isCurrent && (
                   <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-200 dark:border-emerald-800/40 gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     {t.admin.activities.activeStatus}
                   </span>
                 )}
@@ -484,29 +485,44 @@ function ActivityTimelineCard({
                 {item.isCurrent ? t.admin.activities.markCompleted : t.admin.activities.markActive}
               </button>
 
-              <button
-                type="button"
-                onClick={() => onToggleFeatured(item)}
-                title={item.isFeatured ? t.admin.activities.removeFromFeatured : t.admin.activities.addToFeatured}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+              <Tooltip
+                content={
                   item.isFeatured
-                    ? "text-amber-500 bg-amber-50 dark:bg-amber-950/30"
-                    : "text-zinc-400 hover:text-amber-500 hover:bg-zinc-100 dark:hover:bg-[#25252a]"
-                }`}
+                    ? t.admin.activities.removeFromFeatured
+                    : t.admin.activities.addToFeatured
+                }
+                side="top"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleFeatured(item)}
+                  aria-label={
+                    item.isFeatured
+                      ? t.admin.activities.removeFromFeatured
+                      : t.admin.activities.addToFeatured
+                  }
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer inline-flex ${
+                    item.isFeatured
+                      ? "text-amber-500 bg-amber-50 dark:bg-amber-950/30"
+                      : "text-zinc-400 hover:text-amber-500 hover:bg-zinc-100 dark:hover:bg-[#25252a]"
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                </button>
+              </Tooltip>
             </div>
 
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => onEdit(item)}
-                title={t.admin.activities.editTooltip}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors cursor-pointer"
-              >
-                <Edit2 className="w-3.5 h-3.5" />
-              </button>
+              <Tooltip content={t.admin.activities.editTooltip} side="top">
+                <button
+                  type="button"
+                  onClick={() => onEdit(item)}
+                  aria-label={t.admin.activities.editTooltip}
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors cursor-pointer inline-flex"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                </button>
+              </Tooltip>
 
               <AdminActionMenu
                 mode="dots"

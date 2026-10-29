@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Admin Login | Horizon",
-  description: "Secure Administrator Enclave Authentication",
+  description: "Secure Administrator Authentication",
   robots: {
     index: false,
     follow: false,

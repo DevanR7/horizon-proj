@@ -17,7 +17,7 @@ import {
   Cpu,
   Key,
 } from "lucide-react";
-import { Button, Input, toast } from "@/components/ui";
+import { Button, Input, Tooltip, toast } from "@/components/ui";
 import { useCertificateReader } from "@/lib/certificate-reader/useCertificateReader";
 import { ExtractedCertificateData } from "@/lib/certificate-reader/types";
 
@@ -118,15 +118,11 @@ export function SmartCertificateReaderBanner({
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-500/[0.07] via-indigo-500/[0.04] to-zinc-900/5 dark:to-zinc-950/40 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 shadow-sm">
-      {/* Decorative gradient blur background */}
-      <div className="absolute -top-16 -right-16 w-44 h-44 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-16 -left-16 w-44 h-44 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-
       {/* Header Bar */}
       <div className="flex items-center justify-between gap-3 relative z-10">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20 shadow-inner">
-            <Sparkles className="w-5 h-5 animate-pulse" />
+            <Sparkles className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -145,27 +141,32 @@ export function SmartCertificateReaderBanner({
 
         <div className="flex items-center gap-2">
           {/* Toggle Config Key */}
-          <button
-            type="button"
-            onClick={() => setIsConfigOpen((v) => !v)}
-            title="Pengaturan AI Vision"
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
-          >
-            <Sliders className="w-4 h-4" />
-          </button>
+          <Tooltip content="Pengaturan AI Vision" side="top">
+            <button
+              type="button"
+              onClick={() => setIsConfigOpen((v) => !v)}
+              aria-label="Pengaturan AI Vision"
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            >
+              <Sliders className="w-4 h-4" />
+            </button>
+          </Tooltip>
 
           {/* Minimize / Expand Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsExpanded((v) => !v)}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
-          >
-            {isExpanded ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
-          </button>
+          <Tooltip content={isExpanded ? "Sembunyikan Panel" : "Buka Panel"} side="top">
+            <button
+              type="button"
+              onClick={() => setIsExpanded((v) => !v)}
+              aria-label={isExpanded ? "Sembunyikan Panel" : "Buka Panel"}
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            >
+              {isExpanded ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </button>
+          </Tooltip>
         </div>
       </div>
 

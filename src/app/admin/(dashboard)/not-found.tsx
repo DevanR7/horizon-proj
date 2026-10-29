@@ -4,7 +4,7 @@ import { AdminErrorState } from "@/components/admin/AdminErrorState";
 
 export const metadata: Metadata = {
   title: "404 - Halaman Tidak Ditemukan",
-  description: "Rute admin atau direktori yang Anda tuju tidak ditemukan di Horizon Enclave.",
+  description: "Rute admin atau direktori yang Anda tuju tidak ditemukan di Horizon Admin Panel.",
 };
 
 export default function AdminNotFound() {

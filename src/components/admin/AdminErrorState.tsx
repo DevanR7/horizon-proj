@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 export type AdminErrorType = "404" | "403" | "500" | "database" | "custom";
 
@@ -239,18 +240,20 @@ export function AdminErrorState({
                 {effectivePath}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleCopyPath}
-              className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-              title="Salin path URL"
-            >
-              {pathCopied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-500" />
-              ) : (
-                <Copy className="w-3.5 h-3.5" />
-              )}
-            </button>
+            <Tooltip content={pathCopied ? "Path tersalin!" : "Salin path URL"} side="top">
+              <button
+                type="button"
+                onClick={handleCopyPath}
+                className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                aria-label="Salin path URL"
+              >
+                {pathCopied ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </Tooltip>
           </div>
         )}
 
@@ -282,7 +285,7 @@ export function AdminErrorState({
                 type="button"
                 onClick={handleCopyError}
                 className="inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors cursor-pointer"
-                title="Salin pesan error"
+                aria-label="Salin pesan error"
               >
                 {copied ? (
                   <>

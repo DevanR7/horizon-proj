@@ -142,7 +142,7 @@ export function ProfileStatsCards({
         <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-[#27272a]/70 flex items-center justify-between text-[11px] text-zinc-500 dark:text-[#a1a1aa]">
           <span>{pDict.statAvailabilityStatus}</span>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             {pDict.statLiveOpen}
           </span>
         </div>

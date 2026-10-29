@@ -29,3 +29,17 @@ export function isRichText(text?: string | null): boolean {
   if (!text) return false;
   return /<[a-z][\s\S]*>/i.test(text);
 }
+
+/**
+ * Masks an email address for privacy (e.g. devanramiro@gmail.com -> de••••o@gmail.com).
+ */
+export function maskEmail(email?: string | null): string {
+  if (!email || !email.includes("@")) return email || "";
+  const [localPart, domain] = email.split("@");
+  if (localPart.length <= 2) {
+    return `${localPart[0]}••••@${domain}`;
+  }
+  const start = localPart.slice(0, 2);
+  const end = localPart.length > 4 ? localPart.slice(-1) : "";
+  return `${start}••••${end}@${domain}`;
+}

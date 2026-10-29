@@ -394,26 +394,30 @@ function ActivityTablePure({
               <td className="py-3 px-4 hidden lg:table-cell whitespace-nowrap">
                 <div className="flex items-center gap-2">
                   {item.attachmentUrl && (
-                    <a
-                      href={item.attachmentUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={t.admin.activities.openProofTooltip}
-                      className="p-1 rounded-md text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/30"
-                    >
-                      <FileText className="w-4 h-4" />
-                    </a>
+                    <Tooltip content={t.admin.activities.openProofTooltip} side="top">
+                      <a
+                        href={item.attachmentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1 rounded-md text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/30"
+                        aria-label={t.admin.activities.openProofTooltip}
+                      >
+                        <FileText className="w-4 h-4" />
+                      </a>
+                    </Tooltip>
                   )}
                   {item.linkUrl && (
-                    <a
-                      href={item.linkUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={t.admin.activities.openDocLinkTooltip}
-                      className="p-1 rounded-md text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </a>
+                    <Tooltip content={t.admin.activities.openDocLinkTooltip} side="top">
+                      <a
+                        href={item.linkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1 rounded-md text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30"
+                        aria-label={t.admin.activities.openDocLinkTooltip}
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    </Tooltip>
                   )}
                   {!item.attachmentUrl && !item.linkUrl && (
                     <span className="text-zinc-400">-</span>
@@ -438,17 +442,31 @@ function ActivityTablePure({
 
               {/* Featured (Hidden < sm) */}
               <td className="py-3 px-4 text-center hidden sm:table-cell whitespace-nowrap">
-                <button
-                  type="button"
-                  onClick={() => onToggleFeatured(item)}
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer inline-flex ${
+                <Tooltip
+                  content={
                     item.isFeatured
-                      ? "text-amber-500 bg-amber-50 dark:bg-amber-950/30"
-                      : "text-zinc-300 hover:text-amber-500 dark:text-zinc-600"
-                  }`}
+                      ? t.admin.activities.removeFromFeatured
+                      : t.admin.activities.addToFeatured
+                  }
+                  side="top"
                 >
-                  <Sparkles className="w-4 h-4" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleFeatured(item)}
+                    aria-label={
+                      item.isFeatured
+                        ? t.admin.activities.removeFromFeatured
+                        : t.admin.activities.addToFeatured
+                    }
+                    className={`p-1.5 rounded-lg transition-colors cursor-pointer inline-flex ${
+                      item.isFeatured
+                        ? "text-amber-500 bg-amber-50 dark:bg-amber-950/30"
+                        : "text-zinc-300 hover:text-amber-500 dark:text-zinc-600"
+                    }`}
+                  >
+                    <Sparkles className="w-4 h-4" />
+                  </button>
+                </Tooltip>
               </td>
 
               {/* Actions */}

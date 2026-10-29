@@ -31,7 +31,7 @@ export function MetricCardView({
     if (index === 0) {
       return (
         <span className="inline-flex items-center gap-1.5 text-[10px] font-geist px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-semibold whitespace-nowrap">
-          <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
           {sDict.slotHero}
         </span>
       );

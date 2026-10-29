@@ -59,7 +59,7 @@ export function checkRateLimit(
 }
 
 /**
- * Increment failure counter for a specific rate-limit key.
+ * Increment failure/attempt counter for a specific rate-limit key.
  */
 export function recordFailedAttempt(
   key: string,
@@ -77,6 +77,11 @@ export function recordFailedAttempt(
     record.count += 1;
   }
 }
+
+/**
+ * Alias for general request rate limiting attempts.
+ */
+export const recordAttempt = recordFailedAttempt;
 
 /**
  * Reset failure counter upon successful authentication.

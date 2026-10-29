@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus, ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 export interface AdminFloatingActionButtonProps {
   /** Ikon utama FAB (default: Plus) */
@@ -90,7 +91,6 @@ export function AdminFloatingActionButton({
           : "gap-2.5 h-12 px-4 rounded-full text-xs sm:text-sm",
         variantStyles
       )}
-      title={label}
       aria-label={label}
     >
       <span className="shrink-0 flex items-center justify-center">{icon}</span>
@@ -115,6 +115,7 @@ export function AdminFloatingActionButton({
       {/* Optional Scroll To Top Button */}
       <AnimatePresence>
         {enableScrollTop && showScrollTop && (
+          <Tooltip content="Kembali ke atas" side="left">
           <motion.button
             type="button"
             initial={{ opacity: 0, scale: 0.8, x: 10 }}
@@ -123,10 +124,11 @@ export function AdminFloatingActionButton({
             transition={{ duration: 0.18 }}
             onClick={scrollToTop}
             className="w-10 h-10 rounded-full bg-white/90 dark:bg-[#1f1f23]/90 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-white/10 shadow-lg backdrop-blur-md flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer pointer-events-auto"
-            title="Kembali ke atas"
+            aria-label="Kembali ke atas"
           >
             <ArrowUp className="w-4 h-4" />
           </motion.button>
+          </Tooltip>
         )}
       </AnimatePresence>
 

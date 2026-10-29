@@ -12,7 +12,7 @@ import {
   MessageSquare,
   ShieldCheck,
 } from "lucide-react";
-import { Button, Badge } from "@/components/ui";
+import { Button, Badge, Tooltip } from "@/components/ui";
 import { AdminActionMenu } from "@/components/admin";
 import { MessageItem } from "../types";
 import { QuickReplySection } from "./QuickReplySection";
@@ -78,9 +78,6 @@ export function MessageReader({
   return (
     <div className="flex flex-col gap-5 font-sans">
       <div className="relative overflow-hidden rounded-2xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-[#18181b] p-6 sm:p-7 shadow-sm flex flex-col gap-6">
-        {/* Subtle decorative glow in top corner */}
-        <div className="absolute top-0 right-0 w-60 h-60 bg-[#800020]/5 dark:bg-[#ffb2b6]/5 rounded-full blur-3xl pointer-events-none" />
-
         {/* 1. Reader Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 pb-5 border-b border-zinc-100 dark:border-[#27272a]">
           <div className="flex items-start gap-4 min-w-0">
@@ -112,18 +109,27 @@ export function MessageReader({
                 >
                   {message.email}
                 </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="p-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-                  title={mDict.copyEmailSuccess}
+                <Tooltip
+                  content={
+                    copiedEmail
+                      ? (language === "id" ? "Email tersalin!" : "Email copied!")
+                      : (language === "id" ? "Salin alamat email" : "Copy email address")
+                  }
+                  side="top"
                 >
-                  {copiedEmail ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="p-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                    aria-label={mDict.copyEmailSuccess}
+                  >
+                    {copiedEmail ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </Tooltip>
               </div>
             </div>
           </div>

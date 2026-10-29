@@ -194,7 +194,7 @@ const ChartTooltipContent = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          "grid min-w-[8rem] items-start gap-1.5 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-white/95 dark:bg-[#1a1b1f]/95 px-3 py-2 text-xs shadow-xl backdrop-blur-md",
+          "grid min-w-[8rem] items-start gap-1.5 rounded-md border border-zinc-200 dark:border-[#27272a] bg-white/95 dark:bg-[#1a1b1f]/95 px-3 py-2 text-xs shadow-xl backdrop-blur-md",
           className
         )}
       >

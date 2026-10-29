@@ -6,6 +6,7 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import bcrypt from "bcryptjs";
 import { requireAdmin, createSession } from "@/lib/auth";
+import { recordAuditLog } from "@/lib/audit-log";
 
 export async function updateProfileAction(formData: FormData) {
   const name = (formData.get("name") as string)?.trim();
@@ -220,15 +221,28 @@ export async function updateAdminCredentialsAction(formData: FormData) {
 
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
-      data: updateData,
+      data: {
+        ...updateData,
+        ...(updateData.password ? { tokenVersion: { increment: 1 } } : {}),
+      },
     });
 
     // Refresh sesi JWT jika email berubah agar tidak terputus
-    if (updateData.email) {
+    if (updateData.email || updateData.password) {
       await createSession({
         userId: updatedUser.id,
         email: updatedUser.email,
         role: updatedUser.role,
+        tokenVersion: updatedUser.tokenVersion,
+      });
+    }
+
+    if (updateData.password) {
+      await recordAuditLog({
+        action: "PASSWORD_CHANGE",
+        email: updatedUser.email,
+        userId: updatedUser.id,
+        details: "Admin password updated; other active sessions invalidated",
       });
     }
 

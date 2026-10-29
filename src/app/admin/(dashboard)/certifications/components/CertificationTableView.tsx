@@ -253,20 +253,25 @@ export function CertificationTableView({
                 <td className="py-3 px-4 hidden lg:table-cell">
                   <div className="flex items-center gap-2">
                     {cert.credentialId && (
-                      <button
-                        type="button"
-                        onClick={(e) => handleCopyId(cert, e)}
-                        title={cT.copyIdTooltip}
-                        className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono border border-emerald-200 dark:border-emerald-800/40 hover:bg-emerald-100 transition-colors"
+                      <Tooltip
+                        content={copiedId === cert.id ? "ID Tersalin!" : cT.copyIdTooltip}
+                        side="top"
                       >
-                        <ShieldCheck className="w-3 h-3" />
-                        <span className="truncate max-w-[90px]">{cert.credentialId}</span>
-                        {copiedId === cert.id ? (
-                          <Check className="w-2.5 h-2.5" />
-                        ) : (
-                          <Copy className="w-2.5 h-2.5" />
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={(e) => handleCopyId(cert, e)}
+                          aria-label={cT.copyIdTooltip}
+                          className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono border border-emerald-200 dark:border-emerald-800/40 hover:bg-emerald-100 transition-colors cursor-pointer"
+                        >
+                          <ShieldCheck className="w-3 h-3" />
+                          <span className="truncate max-w-[90px]">{cert.credentialId}</span>
+                          {copiedId === cert.id ? (
+                            <Check className="w-2.5 h-2.5" />
+                          ) : (
+                            <Copy className="w-2.5 h-2.5" />
+                          )}
+                        </button>
+                      </Tooltip>
                     )}
 
                     {cert.fileUrl && (
@@ -301,18 +306,23 @@ export function CertificationTableView({
 
                 {/* Featured */}
                 <td className="py-3 px-4 text-center hidden sm:table-cell">
-                  <button
-                    type="button"
-                    onClick={() => onToggleFeatured(cert)}
-                    title={cert.isFeatured ? cT.unmarkFeaturedTooltip : cT.markFeaturedTooltip}
-                    className={`p-1.5 rounded-lg transition-colors inline-flex ${
-                      cert.isFeatured
-                        ? "text-amber-500 bg-amber-50 dark:bg-amber-950/30"
-                        : "text-zinc-300 hover:text-amber-500 dark:text-zinc-600"
-                    }`}
+                  <Tooltip
+                    content={cert.isFeatured ? cT.unmarkFeaturedTooltip : cT.markFeaturedTooltip}
+                    side="top"
                   >
-                    <Sparkles className="w-4 h-4" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleFeatured(cert)}
+                      aria-label={cert.isFeatured ? cT.unmarkFeaturedTooltip : cT.markFeaturedTooltip}
+                      className={`p-1.5 rounded-lg transition-colors inline-flex cursor-pointer ${
+                        cert.isFeatured
+                          ? "text-amber-500 bg-amber-50 dark:bg-amber-950/30"
+                          : "text-zinc-300 hover:text-amber-500 dark:text-zinc-600"
+                      }`}
+                    >
+                      <Sparkles className="w-4 h-4" />
+                    </button>
+                  </Tooltip>
                 </td>
 
                 {/* Actions */}

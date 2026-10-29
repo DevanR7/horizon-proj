@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Pin, PinOff, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface AdminSidebarHeaderProps {
@@ -58,28 +59,28 @@ export function AdminSidebarHeader({
           isExpanded ? "max-w-[40px] opacity-100 mr-1" : "max-w-0 opacity-0 pointer-events-none"
         )}
       >
-        <button
-          type="button"
-          onClick={toggleLock}
-          title={
-            isLocked
-              ? t.admin.nav.unpinSidebar
-              : t.admin.nav.pinSidebar
-          }
-          className={cn(
-            "p-1.5 rounded-lg text-xs transition-all flex items-center justify-center cursor-pointer",
-            isLocked
-              ? "text-[#800020] dark:text-[#ffb2b6] bg-rose-50 dark:bg-[#6b081e]/30 border border-rose-200 dark:border-[#800020]/40 hover:bg-rose-100 dark:hover:bg-[#6b081e]/50"
-              : "text-zinc-500 hover:text-zinc-900 dark:text-[#a1a1aa] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#1f1f22]"
-          )}
-          aria-label="Toggle sidebar lock"
+        <Tooltip
+          content={isLocked ? t.admin.nav.unpinSidebar : t.admin.nav.pinSidebar}
+          side="right"
         >
-          {isLocked ? (
-            <Pin className="w-4 h-4 fill-current rotate-45" />
-          ) : (
-            <PinOff className="w-4 h-4" />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={toggleLock}
+            className={cn(
+              "p-1.5 rounded-lg text-xs transition-all flex items-center justify-center cursor-pointer",
+              isLocked
+                ? "text-[#800020] dark:text-[#ffb2b6] bg-rose-50 dark:bg-[#6b081e]/30 border border-rose-200 dark:border-[#800020]/40 hover:bg-rose-100 dark:hover:bg-[#6b081e]/50"
+                : "text-zinc-500 hover:text-zinc-900 dark:text-[#a1a1aa] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#1f1f22]"
+            )}
+            aria-label={isLocked ? t.admin.nav.unpinSidebar : t.admin.nav.pinSidebar}
+          >
+            {isLocked ? (
+              <Pin className="w-4 h-4 fill-current rotate-45" />
+            ) : (
+              <PinOff className="w-4 h-4" />
+            )}
+          </button>
+        </Tooltip>
       </div>
 
       {/* Mobile Close Button */}

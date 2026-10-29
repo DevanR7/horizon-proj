@@ -18,7 +18,7 @@ import {
   Eye,
   CheckCircle2,
 } from "lucide-react";
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, Tooltip } from "@/components/ui";
 import { AdminActionMenu } from "@/components/admin";
 import { toast } from "@/components/ui/Toast";
 import { useLanguage } from "@/context/LanguageContext";
@@ -192,18 +192,23 @@ export function CertificationGridView({
                         {cert.credentialId}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => handleCopyId(cert, e)}
-                      title={cT.copyIdTooltip}
-                      className="text-zinc-400 hover:text-zinc-800 dark:hover:text-white p-1 transition-colors"
+                    <Tooltip
+                      content={copiedId === cert.id ? "ID Tersalin!" : cT.copyIdTooltip}
+                      side="top"
                     >
-                      {copiedId === cert.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleCopyId(cert, e)}
+                        aria-label={cT.copyIdTooltip}
+                        className="text-zinc-400 hover:text-zinc-800 dark:hover:text-white p-1 transition-colors cursor-pointer"
+                      >
+                        {copiedId === cert.id ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </Tooltip>
                   </div>
                 )}
               </div>
@@ -212,39 +217,48 @@ export function CertificationGridView({
               <div className="pt-3 mt-3 border-t border-zinc-100 dark:border-[#242428] flex items-center justify-between">
                 <div className="flex items-center gap-1">
                   {cert.credentialUrl && (
-                    <a
-                      href={cert.credentialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={cT.verifyOnlineTooltip}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                    <Tooltip content={cT.verifyOnlineTooltip} side="top">
+                      <a
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={cT.verifyOnlineTooltip}
+                        className="p-1.5 rounded-lg text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </Tooltip>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => onToggleFeatured(cert)}
-                    title={cert.isFeatured ? cT.unmarkFeaturedTooltip : cT.markFeaturedTooltip}
-                    className={`p-1.5 rounded-lg transition-colors ${
-                      cert.isFeatured
-                        ? "text-amber-500 bg-amber-50 dark:bg-amber-950/30"
-                        : "text-zinc-400 hover:text-amber-500 hover:bg-zinc-100 dark:hover:bg-[#25252a]"
-                    }`}
+                  <Tooltip
+                    content={cert.isFeatured ? cT.unmarkFeaturedTooltip : cT.markFeaturedTooltip}
+                    side="top"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleFeatured(cert)}
+                      aria-label={cert.isFeatured ? cT.unmarkFeaturedTooltip : cT.markFeaturedTooltip}
+                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                        cert.isFeatured
+                          ? "text-amber-500 bg-amber-50 dark:bg-amber-950/30"
+                          : "text-zinc-400 hover:text-amber-500 hover:bg-zinc-100 dark:hover:bg-[#25252a]"
+                      }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </button>
+                  </Tooltip>
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => onEdit(cert)}
-                    title={cT.editActionTooltip}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
+                  <Tooltip content={cT.editActionTooltip} side="top">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(cert)}
+                      aria-label={cT.editActionTooltip}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors cursor-pointer"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                  </Tooltip>
 
                   <AdminActionMenu
                     mode="dots"

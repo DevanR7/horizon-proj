@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Search, X, CheckSquare, Square, ArrowUpDown } from "lucide-react";
-import { Input, TabSwitcher, TabItem } from "@/components/ui";
+import { Input, TabSwitcher, TabItem, Tooltip } from "@/components/ui";
 import { FilterTab, SortOrder } from "../types";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -70,17 +70,19 @@ export function MessagesFilterBar({
         />
 
         {/* Sort Toggle */}
-        <button
-          type="button"
-          onClick={() =>
-            onSortOrderChange(sortOrder === "NEWEST" ? "OLDEST" : "NEWEST")
-          }
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#1e1e22] text-xs font-geist font-medium text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors cursor-pointer select-none"
-          title={mDict.sortToggleTitle}
-        >
-          <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400" />
-          <span>{sortOrder === "NEWEST" ? mDict.sortNewest : mDict.sortOldest}</span>
-        </button>
+        <Tooltip content={mDict.sortToggleTitle} side="top">
+          <button
+            type="button"
+            onClick={() =>
+              onSortOrderChange(sortOrder === "NEWEST" ? "OLDEST" : "NEWEST")
+            }
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#1e1e22] text-xs font-geist font-medium text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors cursor-pointer select-none"
+            aria-label={mDict.sortToggleTitle}
+          >
+            <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400" />
+            <span>{sortOrder === "NEWEST" ? mDict.sortNewest : mDict.sortOldest}</span>
+          </button>
+        </Tooltip>
       </div>
 
       {/* Search Input with Clear Button */}
@@ -93,14 +95,16 @@ export function MessagesFilterBar({
           className="w-full"
         />
         {search && (
-          <button
-            type="button"
-            onClick={() => onSearchChange("")}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer p-1"
-            aria-label={mDict.searchClearAria}
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
+          <Tooltip content={mDict.searchClearAria || "Hapus pencarian"} side="top">
+            <button
+              type="button"
+              onClick={() => onSearchChange("")}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer p-1"
+              aria-label={mDict.searchClearAria}
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </Tooltip>
         )}
       </div>
 

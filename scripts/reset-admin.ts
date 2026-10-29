@@ -26,6 +26,7 @@ async function resetAdmin() {
         data: {
           email: newEmail,
           password: hashedPassword,
+          tokenVersion: { increment: 1 },
         },
       });
       console.log("\n✅ BERHASIL: Kredensial admin berhasil diperbarui!");

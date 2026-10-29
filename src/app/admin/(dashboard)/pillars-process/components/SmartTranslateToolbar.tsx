@@ -77,7 +77,7 @@ export function SmartTranslateToolbar({
             <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Tersinkronisasi {formatTime(lastSyncedAt)} (
-              {sourceEngine === "gemini" ? "Gemini AI" : "Neural + EYD Lexicon"})
+              {sourceEngine === "gemini" ? "Gemini AI" : "Penerjemah EYD & Kamus Teknis"})
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-zinc-500">

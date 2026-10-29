@@ -129,7 +129,7 @@ export function ProcessStatsCards({
                 /process
               </span>
               <span className="inline-flex items-center gap-1 text-[10px] font-geist px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 {sDict.statLiveEnclave}
               </span>
             </div>

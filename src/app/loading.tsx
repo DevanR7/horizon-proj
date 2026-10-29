@@ -50,7 +50,7 @@ export default function RootLoading() {
           <div className="absolute inset-0 rounded-full border border-[#C29B72]/30 animate-ping opacity-30" />
           <div className="w-14 h-14 rounded-2xl bg-[#141211] bg-gradient-to-br from-[#C29B72]/20 to-[#9E7D63]/15 border border-[#C29B72]/30 flex items-center justify-center p-3 shadow-xl backdrop-blur-md">
             <img
-              src="/Horizon-Logo-White.png"
+              src="/Horizon-Logo-White.svg"
               alt="Horizon"
               className="w-8 h-8 object-contain filter drop-shadow-md animate-pulse"
             />

@@ -1,25 +1,23 @@
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT } from "jose";
 import { cookies } from "next/headers";
+import prisma from "@/lib/prisma";
+import {
+  COOKIE_NAME,
+  SessionPayload,
+  getSecretKey,
+  verifySessionToken,
+} from "./session-token";
 
-const secret = process.env.SESSION_SECRET;
-if (!secret && process.env.NODE_ENV === "production") {
-  console.error("FATAL SECURITY WARNING: SESSION_SECRET is not configured in production environment!");
-}
+export { COOKIE_NAME, getSecretKey, verifySessionToken };
+export type { SessionPayload };
 
-const SECRET_KEY = new TextEncoder().encode(
-  secret || "horizon-oxblood-enclave-master-key-32chars-min!"
-);
-
-const COOKIE_NAME = "admin_session";
-
-
-export interface SessionPayload {
-  userId: number;
-  email: string;
-  role: string;
-}
-
-export async function createSession(payload: SessionPayload, remember = false) {
+/**
+ * Membuat sesi JWT admin baru dan menyimpannya di httpOnly cookie.
+ */
+export async function createSession(
+  payload: SessionPayload,
+  remember = false
+): Promise<string> {
   const expiresIn = remember ? "30d" : "1d";
   const maxAge = remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24;
 
@@ -27,7 +25,7 @@ export async function createSession(payload: SessionPayload, remember = false) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(expiresIn)
-    .sign(SECRET_KEY);
+    .sign(getSecretKey());
 
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, token, {
@@ -41,34 +39,66 @@ export async function createSession(payload: SessionPayload, remember = false) {
   return token;
 }
 
+/**
+ * Membaca dan memvalidasi sesi administrator dari request cookie.
+ */
 export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
-
-  if (!token) return null;
-
-  try {
-    const { payload } = await jwtVerify(token, SECRET_KEY);
-    return payload as unknown as SessionPayload;
-  } catch {
-    return null;
-  }
+  return verifySessionToken(token);
 }
 
-export async function deleteSession() {
+/**
+ * Menghapus cookie sesi saat logout.
+ */
+export async function deleteSession(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(COOKIE_NAME);
 }
 
 /**
- * Enforce administrator session guard for Server Actions & API handlers.
- * Throws an error or returns the authenticated session payload.
+ * Mencabut seluruh sesi aktif pengguna dengan menaikkan tokenVersion di basis data.
  */
-export async function requireAdmin(): Promise<SessionPayload> {
+export async function revokeUserSessions(userId: number): Promise<void> {
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+  } catch (error) {
+    console.error("[Auth] Gagal mencabut sesi pengguna:", error);
+  }
+}
+
+/**
+ * Guard administrator untuk Server Actions & Route Handlers.
+ * Opsi verifyDatabase akan memvalidasi tokenVersion langsung ke basis data untuk memastikan sesi belum dicabut.
+ */
+export async function requireAdmin(
+  verifyDatabase = false
+): Promise<SessionPayload> {
   const session = await getSession();
   if (!session || session.role !== "ADMIN") {
     throw new Error("UNAUTHORIZED: Akses ditolak. Sesi administrator diperlukan.");
   }
+
+  if (verifyDatabase && session.userId) {
+    const user = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { role: true, tokenVersion: true },
+    });
+
+    if (
+      !user ||
+      user.role !== "ADMIN" ||
+      (session.tokenVersion && user.tokenVersion !== session.tokenVersion)
+    ) {
+      await deleteSession();
+      throw new Error(
+        "UNAUTHORIZED: Sesi administrator telah kedaluwarsa atau dicabut. Silakan login kembali."
+      );
+    }
+  }
+
   return session;
 }
-

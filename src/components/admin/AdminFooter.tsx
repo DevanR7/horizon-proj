@@ -51,7 +51,6 @@ export function AdminFooter({
               href="/"
               target="_blank"
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1b1b1e] dark:hover:bg-[#25252a] text-zinc-700 dark:text-zinc-300 text-[11px] font-medium transition-colors border border-zinc-200 dark:border-[#27272a] shadow-2xs"
-              title={t.admin.footer.publicSite}
             >
               <span><Trans>{t.admin.footer.publicSite}</Trans></span>
               <ExternalLink className="w-3 h-3 text-zinc-400 dark:text-[#71717a]" />

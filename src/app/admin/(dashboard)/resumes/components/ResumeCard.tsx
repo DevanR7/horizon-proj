@@ -10,7 +10,7 @@ import {
   Clock,
   HardDrive,
 } from "lucide-react";
-import { Button, Badge, ConfirmDialog, toast } from "@/components/ui";
+import { Button, Badge, ConfirmDialog, Tooltip, toast } from "@/components/ui";
 import { setPrimaryResumeAction, deleteResumeAction } from "../actions";
 
 export interface ResumeItem {
@@ -163,27 +163,31 @@ export function ResumeCard({ resume, onEdit, onRefresh }: ResumeCardProps) {
               <span>Pratinjau PDF</span>
             </a>
 
-            <Button
-              type="button"
-              variant="secondary"
-              size="xs"
-              onClick={() => onEdit(resume)}
-              leftIcon={<Edit2 className="w-3.5 h-3.5" />}
-              title="Edit Detail"
-            >
-              Edit
-            </Button>
+            <Tooltip content="Edit Informasi Versi CV" side="top">
+              <Button
+                type="button"
+                variant="secondary"
+                size="xs"
+                onClick={() => onEdit(resume)}
+                leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+                aria-label="Edit Informasi Versi CV"
+              >
+                Edit
+              </Button>
+            </Tooltip>
 
-            <Button
-              type="button"
-              variant="danger"
-              size="xs"
-              onClick={() => setShowConfirmDelete(true)}
-              leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-              title="Hapus Versi CV"
-            >
-              Hapus
-            </Button>
+            <Tooltip content="Hapus Versi CV" side="top">
+              <Button
+                type="button"
+                variant="danger"
+                size="xs"
+                onClick={() => setShowConfirmDelete(true)}
+                leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                aria-label="Hapus Versi CV"
+              >
+                Hapus
+              </Button>
+            </Tooltip>
           </div>
 
           {/* Set as Primary Button */}

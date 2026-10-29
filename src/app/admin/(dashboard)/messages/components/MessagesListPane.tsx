@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Inbox, CheckSquare, Square, Mail, MailOpen, Trash2 } from "lucide-react";
-import { Button, Pagination } from "@/components/ui";
+import { Button, Pagination, Tooltip } from "@/components/ui";
 import { AdminCard, AdminEmptyState } from "@/components/admin";
 import { MessageItem, FilterTab } from "../types";
 import { cn } from "@/lib/utils";
@@ -186,28 +186,35 @@ export function MessagesListPane({
 
               {/* Quick Hover Actions */}
               <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 self-center shrink-0">
-                <button
-                  type="button"
-                  onClick={(e) => onToggleRead(msg, e)}
-                  title={msg.isRead ? mDict.tooltipMarkUnread : mDict.tooltipMarkRead}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors"
+                <Tooltip
+                  content={msg.isRead ? mDict.tooltipMarkUnread : mDict.tooltipMarkRead}
+                  side="top"
                 >
-                  {msg.isRead ? (
-                    <Mail className="w-3.5 h-3.5" />
-                  ) : (
-                    <MailOpen className="w-3.5 h-3.5 text-emerald-500" />
-                  )}
-                </button>
-
-                {onQuickDelete && (
                   <button
                     type="button"
-                    onClick={(e) => onQuickDelete(msg, e)}
-                    title={mDict.tooltipDeleteMessage}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer transition-colors"
+                    onClick={(e) => onToggleRead(msg, e)}
+                    aria-label={msg.isRead ? mDict.tooltipMarkUnread : mDict.tooltipMarkRead}
+                    className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    {msg.isRead ? (
+                      <Mail className="w-3.5 h-3.5" />
+                    ) : (
+                      <MailOpen className="w-3.5 h-3.5 text-emerald-500" />
+                    )}
                   </button>
+                </Tooltip>
+
+                {onQuickDelete && (
+                  <Tooltip content={mDict.tooltipDeleteMessage} side="top">
+                    <button
+                      type="button"
+                      onClick={(e) => onQuickDelete(msg, e)}
+                      aria-label={mDict.tooltipDeleteMessage}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </Tooltip>
                 )}
               </div>
             </div>

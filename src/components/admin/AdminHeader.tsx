@@ -5,9 +5,11 @@ import Link from "next/link";
 import { Bell, Search, Menu, Clock, Inbox, ArrowUpRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { AdminTimeWidget } from "./AdminTimeWidget";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 import { useSidebar } from "./SidebarContext";
 import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { motion } from "motion/react";
 
 export interface NotificationItem {
@@ -86,19 +88,23 @@ export function AdminHeader({
         </button>
 
         {/* Desktop Collapse / Expand Toggle Button */}
-        <button
-          onClick={toggleCollapse}
-          type="button"
-          title={isCollapsed ? t.admin.nav.expandSidebar : t.admin.nav.collapseSidebar}
-          aria-label="Toggle sidebar collapse"
-          className="hidden lg:flex p-2 rounded-xl text-zinc-600 dark:text-[#a1a1aa] hover:bg-zinc-100 dark:hover:bg-[#1f1f22] hover:text-zinc-900 dark:hover:text-white transition-colors border border-zinc-200 dark:border-[#27272a] shrink-0 cursor-pointer"
+        <Tooltip
+          content={isCollapsed ? t.admin.nav.expandSidebar : t.admin.nav.collapseSidebar}
+          side="bottom"
         >
-          {isCollapsed ? (
-            <PanelLeftOpen className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
-          ) : (
-            <PanelLeftClose className="w-4 h-4" />
-          )}
-        </button>
+          <button
+            onClick={toggleCollapse}
+            type="button"
+            aria-label="Toggle sidebar collapse"
+            className="hidden lg:flex p-2 rounded-xl text-zinc-600 dark:text-[#a1a1aa] hover:bg-zinc-100 dark:hover:bg-[#1f1f22] hover:text-zinc-900 dark:hover:text-white transition-colors border border-zinc-200 dark:border-[#27272a] shrink-0 cursor-pointer"
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+        </Tooltip>
 
         <div className="flex items-center w-full h-9 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-100 dark:bg-[#1b1b1e] overflow-hidden focus-within:bg-white dark:focus-within:bg-[#1b1b1e] focus-within:border-[#800020] focus-within:ring-1 focus-within:ring-[#800020] transition-all">
           <div className="flex items-center justify-center px-2.5 h-full bg-zinc-200/50 dark:bg-[#16161a] border-r border-zinc-200 dark:border-[#27272a] text-zinc-400 dark:text-[#71717a] shrink-0">
@@ -112,8 +118,10 @@ export function AdminHeader({
         </div>
       </div>
 
-      {/* Right Tools: Database Status, Language Switcher, Theme Toggle, & Notification Bell */}
+      {/* Right Tools: Time Widget, Language Switcher, Theme Toggle, & Notification Bell */}
       <div className="flex items-center gap-2 sm:gap-3">
+        {/* Real-time Clock Widget */}
+        <AdminTimeWidget />
 
         {/* Language Switcher (EN / ID) */}
         <LanguageToggle variant="admin" />
@@ -123,26 +131,36 @@ export function AdminHeader({
 
         {/* Notifications Popover Trigger & Dropdown */}
         <div className="relative" ref={dropdownRef}>
-          <button
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Pusat Notifikasi"
-            aria-expanded={isOpen}
-            className={`relative p-2.5 rounded-xl transition-all flex items-center justify-center border ${
-              isOpen
-                ? "bg-zinc-100 dark:bg-[#1f1f22] text-zinc-900 dark:text-white border-zinc-300 dark:border-[#3f3f46] shadow-sm"
-                : "text-zinc-600 dark:text-[#a1a1aa] hover:bg-zinc-100 dark:hover:bg-[#1f1f22] hover:text-zinc-900 dark:hover:text-white border-transparent hover:border-zinc-200 dark:hover:border-[#27272a]"
-            }`}
+          <Tooltip
+            content={
+              unreadCount > 0
+                ? `${unreadCount} ${t.admin.header.notifications}`
+                : t.admin.header.notifications
+            }
+            side="bottom"
+            disabled={isOpen}
           >
-            <Bell className="w-4 h-4" />
-            {unreadCount > 0 ? (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#800020] text-white text-[10px] font-bold flex items-center justify-center border border-white dark:border-[#800020]/60 shadow-sm animate-pulse">
-                {unreadCount > 99 ? "99+" : unreadCount}
-              </span>
-            ) : (
-              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-[#27272a]" />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Pusat Notifikasi"
+              aria-expanded={isOpen}
+              className={`relative p-2.5 rounded-xl transition-all flex items-center justify-center border ${
+                isOpen
+                  ? "bg-zinc-100 dark:bg-[#1f1f22] text-zinc-900 dark:text-white border-zinc-300 dark:border-[#3f3f46] shadow-sm"
+                  : "text-zinc-600 dark:text-[#a1a1aa] hover:bg-zinc-100 dark:hover:bg-[#1f1f22] hover:text-zinc-900 dark:hover:text-white border-transparent hover:border-zinc-200 dark:hover:border-[#27272a]"
+              }`}
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 ? (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#800020] text-white text-[10px] font-bold flex items-center justify-center border border-white dark:border-[#800020]/60 shadow-sm">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              ) : (
+                <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-[#27272a]" />
+              )}
+            </button>
+          </Tooltip>
 
           {/* Interactive Popover Dropdown */}
           {isOpen && (
@@ -196,7 +214,7 @@ export function AdminHeader({
                       >
                         <div className="mt-1">
                           {!notif.isRead ? (
-                            <span className="w-2 h-2 rounded-full bg-[#800020] dark:bg-[#ffb2b6] animate-pulse block shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-[#800020] dark:bg-[#ffb2b6] block shrink-0" />
                           ) : (
                             <span className="w-2 h-2 rounded-full bg-zinc-300 dark:bg-[#3f3f46] block shrink-0" />
                           )}

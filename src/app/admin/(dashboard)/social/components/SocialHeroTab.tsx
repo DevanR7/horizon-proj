@@ -78,9 +78,6 @@ export function SocialHeroTab({
 
       {/* 2. Live Interactive Hero Preview Card with local Badge components */}
       <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-zinc-900 to-[#121216] text-white border border-zinc-800 shadow-xl flex flex-col items-center justify-center text-center gap-5 relative overflow-hidden">
-        {/* Background ambient lighting */}
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-48 bg-[#800020]/25 blur-3xl pointer-events-none rounded-full" />
-
         <Badge
           variant="burgundy"
           size="sm"

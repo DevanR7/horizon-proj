@@ -1,17 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { jwtVerify } from "jose";
-
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.SESSION_SECRET || "horizon-oxblood-enclave-master-key-32chars-min!"
-);
-
-const COOKIE_NAME = "admin_session";
+import { verifySessionToken, COOKIE_NAME } from "@/lib/session-token";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Bypass route logout agar tidak terjadi redirect loop
-  if (pathname === "/admin/logout") {
+  // Bypass rute logout dan recovery darurat agar tidak terjadi redirect loop
+  if (pathname === "/admin/logout" || pathname === "/admin/recovery") {
     return NextResponse.next();
   }
 
@@ -24,18 +18,8 @@ export async function proxy(request: NextRequest) {
   }
 
   const token = request.cookies.get(COOKIE_NAME)?.value;
-  let isAuthenticated = false;
-
-  if (token) {
-    try {
-      const { payload } = await jwtVerify(token, SECRET_KEY);
-      if (payload && payload.role === "ADMIN") {
-        isAuthenticated = true;
-      }
-    } catch {
-      isAuthenticated = false;
-    }
-  }
+  const session = await verifySessionToken(token);
+  const isAuthenticated = Boolean(session && session.role === "ADMIN");
 
   // Jika membuka halaman login tapi sudah login, redirect ke /admin
   if (pathname === "/admin/login") {
@@ -50,7 +34,10 @@ export async function proxy(request: NextRequest) {
     // Jika request ke API admin, kirim 401 Unauthorized JSON
     if (isAdminApiRoute) {
       return NextResponse.json(
-        { error: "Unauthorized: Admin session required." },
+        {
+          success: false,
+          error: "Unauthorized: Admin session required.",
+        },
         { status: 401 }
       );
     }

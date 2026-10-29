@@ -16,6 +16,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 // ============================================================================
 // TYPES & INTERFACES
@@ -123,6 +124,9 @@ export interface AdminActionMenuProps {
   /** Accessible aria-label for icon buttons */
   ariaLabel?: string;
 
+  /** Tooltip content for icon-only trigger buttons (mode="dots" | "dots-horizontal") */
+  tooltip?: ReactNode;
+
   /** Disable the entire menu trigger */
   disabled?: boolean;
 }
@@ -147,6 +151,7 @@ export function AdminActionMenu({
   className,
   menuClassName,
   ariaLabel = "Menu Aksi Admin",
+  tooltip,
   disabled = false,
 }: AdminActionMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -323,7 +328,7 @@ export function AdminActionMenu({
 
     if (mode === "dots" || mode === "dots-horizontal") {
       const IconComp = mode === "dots" ? MoreVertical : MoreHorizontal;
-      return (
+      const buttonNode = (
         <button
           ref={triggerRef}
           type="button"
@@ -342,6 +347,13 @@ export function AdminActionMenu({
         >
           <IconComp className={size === "xs" ? "w-3.5 h-3.5" : size === "sm" ? "w-4 h-4" : "w-4.5 h-4.5"} />
         </button>
+      );
+
+      const tooltipContent = tooltip ?? ariaLabel ?? "Menu Aksi";
+      return (
+        <Tooltip content={tooltipContent} side="top" disabled={isOpen || disabled}>
+          {buttonNode}
+        </Tooltip>
       );
     }
 
