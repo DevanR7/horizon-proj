@@ -3,6 +3,41 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   transpilePackages: ["motion", "framer-motion", "ogl", "three"],
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+      {
+        // Proteksi Berkas SVG: Cegah eksekusi script berbahaya (Stored XSS)
+        source: "/uploads/:path*.svg",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; style-src 'unsafe-inline'",
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       {
@@ -49,5 +84,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-// Updated configuration timestamp: 2026-10-07
 export default nextConfig;

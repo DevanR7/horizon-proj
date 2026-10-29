@@ -9,24 +9,45 @@ interface ContributionDay {
   level: 0 | 1 | 2 | 3 | 4;
 }
 
+// In-memory cache untuk melindungi dari batas 60 req/jam GitHub API
+let cachedData: {
+  username: string;
+  payload: any;
+  expiresAt: number;
+} | null = null;
+
+const CACHE_DURATION_MS = 15 * 60 * 1000; // 15 menit
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    let username = searchParams.get("username");
+    let rawUsername = searchParams.get("username")?.trim();
 
     // Ambil default dari database jika tidak ada parameter
-    if (!username) {
+    if (!rawUsername) {
       const profile = await prisma.profile.findFirst().catch(() => null);
-      username = (profile as any)?.githubUsername || "DevanR7";
+      rawUsername = (profile as any)?.githubUsername || "DevanR7";
     }
 
-    if (!username) {
-      username = "DevanR7";
+    // Validasi format username GitHub untuk mencegah parameter injection / SSRF
+    const username = /^[a-zA-Z0-9-]{1,39}$/.test(rawUsername || "")
+      ? rawUsername!
+      : "DevanR7";
+
+    const now = Date.now();
+    // Gunakan in-memory cache jika masih valid
+    if (cachedData && cachedData.username === username && now < cachedData.expiresAt) {
+      return NextResponse.json(cachedData.payload, {
+        headers: {
+          "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=86400",
+          "X-Cache": "HIT",
+        },
+      });
     }
 
     // Fetch profil, repos, dan kontribusi secara paralel dengan timeout pengaman
     const [userRes, reposRes, contribRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${username}`, {
+      fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
         headers: {
           "User-Agent": "Horizon-Portfolio-Engine",
           Accept: "application/vnd.github.v3+json",
@@ -36,7 +57,7 @@ export async function GET(req: NextRequest) {
       }).catch(() => null),
 
       fetch(
-        `https://api.github.com/users/${username}/repos?sort=pushed&per_page=30`,
+        `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=pushed&per_page=30`,
         {
           headers: {
             "User-Agent": "Horizon-Portfolio-Engine",
@@ -48,13 +69,24 @@ export async function GET(req: NextRequest) {
       ).catch(() => null),
 
       fetch(
-        `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
+        `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
         {
           next: { revalidate: 3600 },
           signal: AbortSignal.timeout(6000),
         }
       ).catch(() => null),
     ]);
+
+    // Jika GitHub terkena rate limit (403), gunakan cache lama jika tersedia
+    if (userRes && userRes.status === 403 && cachedData) {
+      console.warn("[GitHub API] Rate limit hit (403). Serving stale cache.");
+      return NextResponse.json(cachedData.payload, {
+        headers: {
+          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+          "X-Cache": "STALE",
+        },
+      });
+    }
 
     const userData = userRes && userRes.ok ? await userRes.json().catch(() => null) : null;
     const reposData: any[] = reposRes && reposRes.ok ? await reposRes.json().catch(() => []) : [];
@@ -106,35 +138,47 @@ export async function GET(req: NextRequest) {
       updatedAt: r.pushed_at || r.updated_at,
     }));
 
-    return NextResponse.json(
-      {
-        success: true,
-        username,
-        profile: {
-          name: userData?.name || username,
-          bio: userData?.bio || "",
-          avatarUrl: userData?.avatar_url || `https://github.com/${username}.png`,
-          publicRepos: userData?.public_repos || reposData.length,
-          followers: userData?.followers || 0,
-          url: userData?.html_url || `https://github.com/${username}`,
-        },
-        stats: {
-          totalContributions,
-          totalStars,
-          publicRepos: userData?.public_repos || reposData.length,
-          topLanguages,
-        },
-        contributions,
-        recentRepos,
+    const responsePayload = {
+      success: true,
+      username,
+      profile: {
+        name: userData?.name || username,
+        bio: userData?.bio || "",
+        avatarUrl: userData?.avatar_url || `https://github.com/${username}.png`,
+        publicRepos: userData?.public_repos || reposData.length,
+        followers: userData?.followers || 0,
+        url: userData?.html_url || `https://github.com/${username}`,
       },
-      {
-        headers: {
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        },
-      }
-    );
+      stats: {
+        totalContributions,
+        totalStars,
+        publicRepos: userData?.public_repos || reposData.length,
+        topLanguages,
+      },
+      contributions,
+      recentRepos,
+    };
+
+    // Simpan ke in-memory cache
+    cachedData = {
+      username,
+      payload: responsePayload,
+      expiresAt: now + CACHE_DURATION_MS,
+    };
+
+    return NextResponse.json(responsePayload, {
+      headers: {
+        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+        "X-Cache": "MISS",
+      },
+    });
   } catch (error: any) {
     console.error("GitHub stats API error:", error);
+    if (cachedData) {
+      return NextResponse.json(cachedData.payload, {
+        headers: { "X-Cache": "FALLBACK" },
+      });
+    }
     return NextResponse.json(
       { success: false, error: "Gagal mengambil data GitHub: " + error.message },
       { status: 500 }

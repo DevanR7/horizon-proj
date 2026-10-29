@@ -4,7 +4,12 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { requireAdmin } from "@/lib/auth";
-import { checkRateLimit, recordAttempt } from "@/lib/rate-limit";
+import {
+  consumeRateLimit,
+  acquireInFlightLock,
+  releaseInFlightLock,
+  isDuplicatePayload,
+} from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
 // Daftar domain email sementara (disposable/fake email) yang sering digunakan bot/spammer
@@ -99,7 +104,19 @@ export async function sendMessageAction(data: SendMessageInput) {
     // Abaikan jika dieksekusi di luar konteks request Next.js
   }
 
-  // 1. Honeypot Trap: Bot otomatis biasanya mengisi semua input di form
+  // 1. In-Flight Mutex Concurrency Lock:
+  // Mencegah request ganda/paralel dieksekusi bersamaan pada milidetik yang sama
+  const inFlightKey = `flight_${clientIp}_${(email || "anon").toLowerCase()}`;
+  if (!acquireInFlightLock(inFlightKey)) {
+    console.warn(`[AntiSpam] Concurrent in-flight request blocked for key: ${inFlightKey}`);
+    return {
+      success: false,
+      error: "Permintaan pengiriman sebelumnya sedang diproses. Mohon tunggu sesaat sebelum mencoba kembali.",
+    };
+  }
+
+  try {
+    // 2. Honeypot Trap: Bot otomatis biasanya mengisi semua input di form
   if (honeypot && honeypot.length > 0) {
     console.warn(`[AntiSpam] Honeypot triggered from IP: ${clientIp}`);
     // Silent drop: Return success true agar bot scraper tidak mengubah taktiknya
@@ -121,9 +138,16 @@ export async function sendMessageAction(data: SendMessageInput) {
     return { success: false, error: "Input mengandung karakter baris baru yang tidak diperbolehkan." };
   }
 
-  // 4. IP Rate Limiting: Maksimal 5 pesan per 10 menit per IP
+  // 5. Payload Deduplication Guard: Mencegah spam pesan identik dalam interval 30 detik
+  const payloadFingerprint = `${clientIp}:${(email || "").toLowerCase()}:${message.slice(0, 80)}`;
+  if (isDuplicatePayload(payloadFingerprint, 30 * 1000)) {
+    console.warn(`[AntiSpam] Duplicate message payload suppressed from IP: ${clientIp}`);
+    return { success: true }; // Silent drop duplicate identical requests
+  }
+
+  // 6. Atomic IP Rate Limiting: Maksimal 5 pesan per 10 menit per IP (Check & Consume Atomik)
   const ipRateKey = `msg_ip_${clientIp}`;
-  const ipLimit = checkRateLimit(ipRateKey, 5, 10 * 60 * 1000);
+  const ipLimit = consumeRateLimit(ipRateKey, 5, 10 * 60 * 1000);
   if (!ipLimit.allowed) {
     return {
       success: false,
@@ -133,11 +157,11 @@ export async function sendMessageAction(data: SendMessageInput) {
     };
   }
 
-  // 5. Email Rate Limiting (dengan Normalisasi Alias Plus)
+  // 7. Atomic Email Rate Limiting (dengan Normalisasi Alias Plus)
   if (email) {
     const normalizedEmail = normalizeEmailForRateLimit(email);
     const emailRateKey = `msg_email_${normalizedEmail}`;
-    const emailLimit = checkRateLimit(emailRateKey, 3, 15 * 60 * 1000);
+    const emailLimit = consumeRateLimit(emailRateKey, 3, 15 * 60 * 1000);
     if (!emailLimit.allowed) {
       return {
         success: false,
@@ -160,8 +184,8 @@ export async function sendMessageAction(data: SendMessageInput) {
   }
 
   // 7. Validasi Kolom Wajib Dasar
-  if (!name || !email || !message) {
-    return { success: false, error: "Nama, email, dan pesan wajib diisi." };
+  if (!name || !email || !message || !subject) {
+    return { success: false, error: "Nama, email, subjek, dan pesan wajib diisi." };
   }
 
   // 8. Validasi & Pembatasan Nama (Karakter, Kata, & URL Check)
@@ -266,26 +290,24 @@ export async function sendMessageAction(data: SendMessageInput) {
     return { success: false, error: "Nama dan pesan wajib mengandung teks yang valid." };
   }
 
-  try {
-    await prisma.message.create({
-      data: {
-        name: cleanName,
-        email,
-        subject: cleanSubject,
-        message: cleanMessage,
-      },
-    });
+  await prisma.message.create({
+    data: {
+      name: cleanName,
+      email,
+      subject: cleanSubject,
+      message: cleanMessage,
+    },
+  });
 
-    // Catat counter rate limit setelah pesan berhasil disimpan
-    recordAttempt(ipRateKey, 10 * 60 * 1000);
-    recordAttempt(`msg_email_${normalizeEmailForRateLimit(email)}`, 15 * 60 * 1000);
-
-    safeRevalidate(["/admin/messages", "/admin"]);
-    return { success: true };
-  } catch (error: any) {
-    console.error("Send message error:", error);
-    return { success: false, error: "Gagal mengirim pesan: " + error.message };
-  }
+  safeRevalidate(["/admin/messages", "/admin"]);
+  return { success: true };
+} catch (error: any) {
+  console.error("Send message error:", error);
+  return { success: false, error: "Gagal mengirim pesan: " + error.message };
+} finally {
+  // Selalu lepaskan lock in-flight agar request selanjutnya dapat diproses
+  releaseInFlightLock(inFlightKey);
+}
 }
 
 export async function markAsReadAction(id: number, isRead: boolean) {

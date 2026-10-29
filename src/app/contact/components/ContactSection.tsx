@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition, useEffect } from "react";
+import { useState, useTransition, useEffect, useRef } from "react";
 import { sendMessageAction } from "@/app/admin/(dashboard)/messages/actions";
-import { toast } from "@/components/ui/Toast";
+import { PublicAlertModal } from "@/components/ui/PublicAlertModal";
 import { useLanguage } from "@/context/LanguageContext";
 import { parseSocialLinks } from "@/types/social";
 import type { ContactSectionProps } from "../types";
@@ -14,7 +14,7 @@ import {
 } from "../constants";
 import { ContactHeroHeader } from "./ContactHeroHeader";
 import { ContactProfileCard } from "./ContactProfileCard";
-import { ContactForm } from "./ContactForm";
+import { ContactForm, type ContactFormErrors } from "./ContactForm";
 import { ContactCollaborationSteps } from "./ContactCollaborationSteps";
 
 export function ContactSection({
@@ -64,6 +64,22 @@ export function ContactSection({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [lastSubmittedName, setLastSubmittedName] = useState("");
 
+  // Field-level Validation Errors
+  const [errors, setErrors] = useState<ContactFormErrors>({});
+
+  // System Modal Alert State (for rate limit, server connection, or fatal issues)
+  const [systemAlert, setSystemAlert] = useState<{
+    isOpen: boolean;
+    type: "error" | "warning" | "info";
+    title: string;
+    message: React.ReactNode;
+  }>({
+    isOpen: false,
+    type: "error",
+    title: "",
+    message: "",
+  });
+
   // Copy States
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedDiscord, setCopiedDiscord] = useState(false);
@@ -71,6 +87,7 @@ export function ContactSection({
   // Real-time Clock
   const [currentTime, setCurrentTime] = useState("");
   const [isPending, startTransition] = useTransition();
+  const isSubmittingRef = useRef(false);
 
   const projectTypes = isId ? PROJECT_TYPES_ID : PROJECT_TYPES_EN;
   const collaborationNotes = isId ? COLLABORATION_NOTES_ID : COLLABORATION_NOTES_EN;
@@ -106,7 +123,6 @@ export function ContactSection({
     if (!email) return;
     navigator.clipboard.writeText(email);
     setCopiedEmail(true);
-    toast.success(isId ? "Alamat email berhasil disalin" : "Email copied to clipboard");
     setTimeout(() => setCopiedEmail(false), 2000);
   };
 
@@ -114,38 +130,100 @@ export function ContactSection({
     if (!discordUserId) return;
     navigator.clipboard.writeText(discordUserId);
     setCopiedDiscord(true);
-    toast.success(isId ? "Discord ID disalin" : "Discord ID copied");
     setTimeout(() => setCopiedDiscord(false), 2000);
+  };
+
+  const handleClearError = (field: keyof ContactFormErrors) => {
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[field];
+      if (field !== "general") {
+        delete next.general;
+      }
+      return next;
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim() || !senderEmail.trim() || !message.trim()) {
-      toast.error(t.contactPage.errorRequired);
-      return;
+    // Double-submit protection: cegah spam klik ganda sebelum state selesai diproses
+    if (isPending || isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+
+    const newErrors: ContactFormErrors = {};
+
+    // 1. Validate Name
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      newErrors.name = isId ? "Nama lengkap wajib diisi." : "Please enter your name.";
+    } else if (trimmedName.length < 2 || trimmedName.length > 60) {
+      newErrors.name = isId
+        ? "Nama pengirim harus antara 2 hingga 60 karakter."
+        : "Name must be between 2 and 60 characters.";
+    } else {
+      const nameWordCount = trimmedName.split(/\s+/).filter(Boolean).length;
+      if (nameWordCount > 6) {
+        newErrors.name = isId
+          ? "Nama pengirim terlalu panjang (maksimal 6 kata)."
+          : "Name is too long (max 6 words).";
+      }
     }
 
-    const nameWordCount = name.trim().split(/\s+/).filter(Boolean).length;
-    if (nameWordCount > 6) {
-      toast.error(isId ? "Nama pengirim terlalu panjang (maksimal 6 kata)." : "Name is too long (max 6 words).");
-      return;
+    // 2. Validate Email
+    const trimmedEmail = senderEmail.trim();
+    if (!trimmedEmail) {
+      newErrors.email = isId ? "Alamat email wajib diisi." : "Please enter your email.";
+    } else if (!isEmailValid) {
+      newErrors.email = isId
+        ? "Format alamat email tidak valid (contoh: nama@domain.com)."
+        : "Please enter a valid email address (e.g. name@domain.com).";
     }
 
-    if (!isEmailValid) {
-      toast.error(t.contactPage.errorEmail);
-      return;
+    // 3. Validate Subject (Mandatory)
+    const trimmedSubject = customSubject.trim();
+    if (!trimmedSubject) {
+      newErrors.subject = isId ? "Subjek pesan wajib diisi." : "Subject is required.";
+    } else if (trimmedSubject.length < 3) {
+      newErrors.subject = isId
+        ? "Subjek terlalu singkat (minimal 3 karakter)."
+        : "Subject is too short (min 3 characters).";
+    } else if (trimmedSubject.length > 120) {
+      newErrors.subject = isId
+        ? "Subjek terlalu panjang (maksimal 120 karakter)."
+        : "Subject is too long (max 120 characters).";
     }
 
-    const messageWordCount = message.trim().split(/\s+/).filter(Boolean).length;
-    if (message.trim().length < 15 || messageWordCount < 3) {
-      toast.error(
-        isId
+    // 4. Validate Message
+    const trimmedMessage = message.trim();
+    if (!trimmedMessage) {
+      newErrors.message = isId ? "Pesan wajib diisi." : "Please enter your message.";
+    } else {
+      const messageWordCount = trimmedMessage.split(/\s+/).filter(Boolean).length;
+      if (trimmedMessage.length < 15 || messageWordCount < 3) {
+        newErrors.message = isId
           ? "Pesan terlalu singkat (minimal 3 kata & 15 karakter)."
-          : "Message is too short (min 3 words & 15 characters)."
-      );
+          : "Message is too short (min 3 words & 15 characters).";
+      }
+    }
+
+    // If client validation failed, show field-level errors & auto-scroll
+    if (Object.keys(newErrors).length > 0) {
+      isSubmittingRef.current = false;
+      newErrors.general = isId
+        ? "Terdapat kolom formulir yang belum sesuai. Silakan periksa kolom yang ditandai merah."
+        : "Some fields require your attention. Please review the highlighted fields below.";
+      setErrors(newErrors);
+
+      const formElement = document.getElementById("contact-public-form");
+      if (formElement) {
+        formElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
       return;
     }
+
+    // Clear previous errors before submission
+    setErrors({});
 
     const fullSubject = [
       selectedType,
@@ -155,32 +233,46 @@ export function ContactSection({
       .join(" ");
 
     startTransition(async () => {
-      const res = await sendMessageAction({
-        name,
-        email: senderEmail,
-        subject: fullSubject,
-        message,
-        honeypot,
-        formLoadedAt,
-      });
+      try {
+        const res = await sendMessageAction({
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: fullSubject,
+          message: trimmedMessage,
+          honeypot,
+          formLoadedAt,
+        });
 
-      if (res.success) {
-        toast.success(t.contactPage.successDesc, {
-          title: t.contactPage.successTitle,
-          duration: 4500,
-        });
-        setLastSubmittedName(name);
-        setIsSubmitted(true);
-        setName("");
-        setSenderEmail("");
-        setCustomSubject("");
-        setMessage("");
-        setHoneypot("");
-        setFormLoadedAt(Date.now());
-      } else {
-        toast.error(res.error || t.contactPage.errorGeneric, {
-          title: isId ? "Gagal mengirim" : "Failed to send",
-        });
+        if (res.success) {
+          setLastSubmittedName(trimmedName);
+          setIsSubmitted(true);
+          setName("");
+          setSenderEmail("");
+          setCustomSubject("");
+          setMessage("");
+          setHoneypot("");
+          setFormLoadedAt(Date.now());
+          setErrors({});
+        } else {
+          const errorText = res.error || t.contactPage.errorGeneric;
+
+          // Differentiate rate-limit / spam protection vs general server error
+          const isRateLimit =
+            errorText.includes("Terlalu banyak permintaan") ||
+            errorText.includes("baru saja mengirimkan") ||
+            errorText.toLowerCase().includes("rate limit");
+
+          setSystemAlert({
+            isOpen: true,
+            type: isRateLimit ? "warning" : "error",
+            title: isRateLimit
+              ? (isId ? "Batas Pengiriman Tercapai" : "Submission Limit Reached")
+              : (isId ? "Gagal Mengirim Pesan" : "Failed to Send Message"),
+            message: errorText,
+          });
+        }
+      } finally {
+        isSubmittingRef.current = false;
       }
     });
   };
@@ -231,8 +323,20 @@ export function ContactSection({
           lastSubmittedName={lastSubmittedName}
           onSubmit={handleSubmit}
           isId={isId}
+          errors={errors}
+          onClearError={handleClearError}
         />
       </div>
+
+      {/* Prominent Modal Dialog for System / Rate-Limit / Connection Errors */}
+      <PublicAlertModal
+        isOpen={systemAlert.isOpen}
+        onClose={() => setSystemAlert((prev) => ({ ...prev, isOpen: false }))}
+        type={systemAlert.type}
+        title={systemAlert.title}
+        message={systemAlert.message}
+        actionText={isId ? "Saya Mengerti" : "Got It"}
+      />
     </div>
   );
 }

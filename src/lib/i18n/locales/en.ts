@@ -179,7 +179,7 @@ export const en: Translations = {
     submittingBtn: "Sending...",
     successTitle: "Message Received",
     successDesc: "Thank you for getting in touch. Your message has been received and I'll get back to you shortly.",
-    errorRequired: "Please fill in your Name, Email, and Message.",
+    errorRequired: "Please fill in your Name, Email, Subject, and Message.",
     errorEmail: "Please provide a valid email address.",
     errorGeneric: "Failed to send message. Please try again.",
     availabilityStatus: "Available for select freelance & contract work",

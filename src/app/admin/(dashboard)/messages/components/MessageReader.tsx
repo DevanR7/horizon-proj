@@ -104,7 +104,7 @@ export function MessageReader({
 
               <div className="flex items-center gap-2 text-xs">
                 <a
-                  href={`mailto:${message.email}`}
+                  href={`mailto:${encodeURIComponent(message.email)}`}
                   className="text-zinc-600 dark:text-[#a1a1aa] hover:text-[#800020] dark:hover:text-[#ffb2b6] hover:underline font-sans truncate"
                 >
                   {message.email}
@@ -160,7 +160,7 @@ export function MessageReader({
                 {
                   label: language === "id" ? "Kirim Email Langsung" : "Open Mail Client",
                   icon: <Mail className="w-4 h-4" />,
-                  href: `mailto:${message.email}?subject=Re:%20${encodeURIComponent(message.subject || "Message")}`,
+                  href: `mailto:${encodeURIComponent(message.email)}?subject=Re:%20${encodeURIComponent(message.subject || "Message")}`,
                   external: true,
                 },
                 {

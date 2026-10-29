@@ -59,6 +59,86 @@ export function checkRateLimit(
 }
 
 /**
+ * Atomic Check-and-Consume:
+ * Memeriksa kuota rate-limit dan langsung menaikkan (consume) counter secara atomik.
+ * Mencegah Race Condition (TOCTOU) saat beberapa request paralel masuk bersamaan.
+ */
+export function consumeRateLimit(
+  key: string,
+  maxAttempts: number = 5,
+  windowMs: number = 15 * 60 * 1000
+): { allowed: boolean; remainingAttempts: number; retryAfterSeconds: number } {
+  const now = Date.now();
+  const record = rateLimitStore.get(key);
+
+  if (!record || now > record.resetAt) {
+    rateLimitStore.set(key, {
+      count: 1,
+      resetAt: now + windowMs,
+    });
+    return {
+      allowed: true,
+      remainingAttempts: maxAttempts - 1,
+      retryAfterSeconds: 0,
+    };
+  }
+
+  if (record.count >= maxAttempts) {
+    const retryAfterSeconds = Math.max(1, Math.ceil((record.resetAt - now) / 1000));
+    return {
+      allowed: false,
+      remainingAttempts: 0,
+      retryAfterSeconds,
+    };
+  }
+
+  record.count += 1;
+  return {
+    allowed: true,
+    remainingAttempts: maxAttempts - record.count,
+    retryAfterSeconds: 0,
+  };
+}
+
+// In-Flight Request Mutex: Mengunci request yang sedang aktif diproses
+const inFlightRequests = new Set<string>();
+
+/**
+ * Coba mengunci pemrosesan request untuk key tertentu (IP atau Email).
+ * Mengembalikan true jika berhasil mengunci, false jika sedang ada request aktif berjalan.
+ */
+export function acquireInFlightLock(key: string): boolean {
+  if (inFlightRequests.has(key)) {
+    return false;
+  }
+  inFlightRequests.add(key);
+  return true;
+}
+
+/**
+ * Melepaskan kunci request in-flight setelah selesai.
+ */
+export function releaseInFlightLock(key: string): void {
+  inFlightRequests.delete(key);
+}
+
+// Cache Deduplikasi Payload Terakhir (Mencegah spam duplicate identik dalam hitungan detik)
+const recentPayloadStore = new Map<string, number>();
+
+/**
+ * Cek apakah payload identik dari IP/pengirim yang sama baru saja dikirim dalam cooldown period.
+ */
+export function isDuplicatePayload(fingerprint: string, cooldownMs: number = 30 * 1000): boolean {
+  const now = Date.now();
+  const expiresAt = recentPayloadStore.get(fingerprint);
+  if (expiresAt && now < expiresAt) {
+    return true;
+  }
+  recentPayloadStore.set(fingerprint, now + cooldownMs);
+  return false;
+}
+
+/**
  * Increment failure/attempt counter for a specific rate-limit key.
  */
 export function recordFailedAttempt(

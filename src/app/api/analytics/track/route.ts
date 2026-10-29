@@ -6,11 +6,13 @@ import {
   getCountryInfo,
   hashIp,
 } from "@/lib/analytics";
+import { consumeRateLimit, isDuplicatePayload } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const path = typeof body.path === "string" ? body.path : "/";
+    const rawPath = typeof body.path === "string" ? body.path.trim() : "/";
+    const path = rawPath.startsWith("/") ? rawPath.slice(0, 255) : `/${rawPath.slice(0, 254)}`;
     const rawReferrer = typeof body.referrer === "string" ? body.referrer : "";
 
     // Ignore admin paths or automated bot crawls from polluting public visitor stats
@@ -24,6 +26,25 @@ export async function POST(req: NextRequest) {
     const rawIp = forwarded ? forwarded.split(",")[0].trim() : realIp || "127.0.0.1";
     const ipHash = hashIp(rawIp);
 
+    // 1. Bot & Scraper Filter: Abaikan request dari scraper/script
+    const uaString = req.headers.get("user-agent") || "";
+    if (/bot|crawl|spider|slurp|curl|wget|python|headless|postman/i.test(uaString)) {
+      return NextResponse.json({ ok: true, ignoredBot: true });
+    }
+
+    // 2. Rate Limiting: Maksimal 30 tracking hits per menit per IP
+    const rateLimitKey = `analytics_${rawIp}`;
+    const limit = consumeRateLimit(rateLimitKey, 30, 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json({ ok: true, rateLimited: true });
+    }
+
+    // 3. Deduplikasi Kunjungan: Abaikan jika pengunjung/IP yang sama merefresh path yang sama dalam 10 detik
+    const dedupeKey = `view_${ipHash}_${path}`;
+    if (isDuplicatePayload(dedupeKey, 10 * 1000)) {
+      return NextResponse.json({ ok: true, deduplicated: true });
+    }
+
     // Country detection
     const countryCode = (
       req.headers.get("x-vercel-ip-country") ||
@@ -35,14 +56,13 @@ export async function POST(req: NextRequest) {
     const countryInfo = getCountryInfo(countryCode);
 
     // User-Agent detection
-    const uaString = req.headers.get("user-agent") || "";
     const { browser, os, device } = parseUserAgent(uaString);
     const referrer = parseReferrer(rawReferrer);
 
     // Store in Prisma database
     await prisma.pageView.create({
       data: {
-        path: path.slice(0, 255),
+        path,
         ipHash,
         country: countryCode,
         countryName: countryInfo.name,

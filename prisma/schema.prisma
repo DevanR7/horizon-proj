@@ -152,6 +152,10 @@ model Message {
   message   String   @db.Text
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([isRead])
+  @@index([email])
 }
 
 // 7. Tech Stack & Keahlian (Ditampilkan di Hero Running Ribbon & Portofolio)

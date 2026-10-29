@@ -10,6 +10,7 @@ export * from "./Select";
 export * from "./ImageCropperModal";
 export * from "./Dropzone";
 export * from "./Toast";
+export * from "./PublicAlertModal";
 export * from "./InteractiveDotGrid";
 export * from "./ScrollReveal";
 export * from "./TechIcons";

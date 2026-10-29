@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { headers } from "next/headers";
 import { recordAuditLog } from "@/lib/audit-log";
 import { checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
@@ -49,7 +50,7 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
     };
   }
 
-  // 2. Rate Limiting: 5 percobaan per 15 menit
+  // 2. Rate Limiting: Maksimal 5 percobaan per 15 menit
   const rateLimitKey = `recovery:${clientIp}:${email}`;
   const rateCheck = checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000);
   if (!rateCheck.allowed) {
@@ -60,12 +61,29 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
     };
   }
 
-  // 3. Verifikasi Recovery Key (Normalisasi karakter strip & spasi)
-  const configuredMasterKey =
-    process.env.RECOVERY_MASTER_KEY || "HZREC-7892-A8K4-M2P9-W5Q1";
+  // 3. Verifikasi Recovery Key dengan Constant-Time Comparison
+  // Keamanan Kritis: Tidak menggunakan fallback default key yang terekspos di repo
+  const configuredMasterKey = process.env.RECOVERY_MASTER_KEY;
+  if (!configuredMasterKey || configuredMasterKey.trim().length === 0) {
+    console.error("[Recovery Alert] RECOVERY_MASTER_KEY is not defined in environment variables!");
+    return {
+      success: false,
+      error: "Fitur pemulihan darurat sedang tidak aktif (kunci master belum dikonfigurasi di server).",
+    };
+  }
 
   const normalize = (k: string) => k.replace(/[\s-]/g, "").toUpperCase();
-  if (normalize(recoveryKey) !== normalize(configuredMasterKey)) {
+  const userKeyNorm = normalize(recoveryKey);
+  const masterKeyNorm = normalize(configuredMasterKey);
+
+  // Mencegah timing attack dengan crypto.timingSafeEqual
+  const userBuffer = Buffer.from(userKeyNorm, "utf-8");
+  const masterBuffer = Buffer.from(masterKeyNorm, "utf-8");
+  const isMatch =
+    userBuffer.length === masterBuffer.length &&
+    crypto.timingSafeEqual(userBuffer, masterBuffer);
+
+  if (!isMatch) {
     recordFailedAttempt(rateLimitKey);
     await recordAuditLog({
       action: "LOGIN_FAILED",

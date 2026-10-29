@@ -179,7 +179,7 @@ export const id: Translations = {
     submittingBtn: "Mengirimkan...",
     successTitle: "Pesan Berhasil Terkirim",
     successDesc: "Terima kasih telah menghubungi. Pesan Anda telah diterima dan akan segera saya balas.",
-    errorRequired: "Mohon isi Nama, Email, dan Pesan Anda.",
+    errorRequired: "Mohon isi Nama, Email, Subjek, dan Pesan Anda.",
     errorEmail: "Format alamat email tidak valid.",
     errorGeneric: "Gagal mengirim pesan. Silakan coba kembali.",
     availabilityStatus: "Terbuka untuk proyek lepas (freelance) & kontrak",

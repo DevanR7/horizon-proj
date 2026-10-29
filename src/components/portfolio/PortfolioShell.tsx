@@ -12,6 +12,7 @@ import { GradientWavesBackground } from "@/components/portfolio/GradientWavesBac
 import { NoiseOverlay } from "@/components/portfolio/NoiseOverlay";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { PublicSiteIntro } from "@/components/portfolio/PublicSiteIntro";
+import { PublicAlertHost } from "@/components/ui/PublicAlertModal";
 
 interface PortfolioShellProps {
   children: ReactNode;
@@ -68,6 +69,7 @@ export async function PortfolioShell({
 
       {/* Draggable Floating Contact Button (Default: Bottom-Right) */}
       <FloatingContactButton />
+      <PublicAlertHost />
 
       {/* Shared Footer */}
       <Footer
