@@ -8,9 +8,14 @@ import {
   AdminPageHeader,
   TabSwitcher,
   PageHeaderCard,
-  PageHeaderModal,
   AdminFloatingActionButton,
 } from "@/components/admin";
+import dynamic from "next/dynamic";
+
+const PageHeaderModal = dynamic(
+  () => import("@/components/admin/PageHeaderModal").then((m) => m.PageHeaderModal),
+  { ssr: false }
+);
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem, StepItem } from "./types";
 import { PageHeaderItem } from "@/lib/page-headers-types";
@@ -138,26 +143,30 @@ export function PillarsProcessClient({
         mobileRound={true}
       />
 
-      {/* Page Header Customization Modals */}
-      <PageHeaderModal
-        isOpen={isAboutHeaderModalOpen}
-        onClose={() => setIsAboutHeaderModalOpen(false)}
-        pageKey="about"
-        pageTitle={sDict.aboutModalTitle}
-        initialHeader={aboutHeader}
-        onSuccess={(updated) => setAboutHeader(updated)}
-        hasBadge={true}
-      />
+      {/* Page Header Customization Modals (Lazy-Loaded) */}
+      {isAboutHeaderModalOpen && (
+        <PageHeaderModal
+          isOpen={isAboutHeaderModalOpen}
+          onClose={() => setIsAboutHeaderModalOpen(false)}
+          pageKey="about"
+          pageTitle={sDict.aboutModalTitle}
+          initialHeader={aboutHeader}
+          onSuccess={(updated) => setAboutHeader(updated)}
+          hasBadge={true}
+        />
+      )}
 
-      <PageHeaderModal
-        isOpen={isProcessHeaderModalOpen}
-        onClose={() => setIsProcessHeaderModalOpen(false)}
-        pageKey="process"
-        pageTitle={sDict.processModalTitle}
-        initialHeader={processHeader}
-        onSuccess={(updated) => setProcessHeader(updated)}
-        hasBadge={true}
-      />
+      {isProcessHeaderModalOpen && (
+        <PageHeaderModal
+          isOpen={isProcessHeaderModalOpen}
+          onClose={() => setIsProcessHeaderModalOpen(false)}
+          pageKey="process"
+          pageTitle={sDict.processModalTitle}
+          initialHeader={processHeader}
+          onSuccess={(updated) => setProcessHeader(updated)}
+          hasBadge={true}
+        />
+      )}
     </div>
   );
 }

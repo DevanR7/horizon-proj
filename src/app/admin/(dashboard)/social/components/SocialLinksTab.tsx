@@ -33,10 +33,13 @@ import {
 import { useLanguage } from "@/context/LanguageContext";
 import dynamic from "next/dynamic";
 import type { SocialLinkSaveData } from "./SocialLinkModal";
-import { SocialDetailModal } from "./SocialDetailModal";
 
 const SocialLinkModal = dynamic(
   () => import("./SocialLinkModal").then((m) => m.SocialLinkModal),
+  { ssr: false }
+);
+const SocialDetailModal = dynamic(
+  () => import("./SocialDetailModal").then((m) => m.SocialDetailModal),
   { ssr: false }
 );
 
@@ -416,21 +419,25 @@ export function SocialLinksTab({
       )}
 
       {/* Show / Detail Preview Modal */}
-      <SocialDetailModal
-        isOpen={Boolean(detailItem)}
-        onClose={() => setDetailItem(null)}
-        item={detailItem}
-        onEdit={(target) => handleOpenEdit(target)}
-      />
+      {Boolean(detailItem) && (
+        <SocialDetailModal
+          isOpen={Boolean(detailItem)}
+          onClose={() => setDetailItem(null)}
+          item={detailItem}
+          onEdit={(target) => handleOpenEdit(target)}
+        />
+      )}
 
       {/* Add / Edit Modal */}
-      <SocialLinkModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        editingItem={editingItem}
-        initialPresetKey={presetKey}
-        onSave={handleSaveModal}
-      />
+      {modalOpen && (
+        <SocialLinkModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          editingItem={editingItem}
+          initialPresetKey={presetKey}
+          onSave={handleSaveModal}
+        />
+      )}
 
       {/* Standardized Confirm Dialog */}
       <ConfirmDialog

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { RefreshCw, Trash2, Search, UserCheck, Eye, EyeOff } from "lucide-react";
+import { RefreshCw, Trash2, Search, UserCheck, Eye, EyeOff, Pencil } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { maskEmail } from "@/lib/utils";
@@ -12,6 +12,7 @@ interface UsersTableViewProps {
   currentUserId: number;
   search: string;
   onSearchChange: (value: string) => void;
+  onEditUser: (user: UserItem) => void;
   onRevokeSession: (user: UserItem) => void;
   onDeleteUser: (user: UserItem) => void;
 }
@@ -21,6 +22,7 @@ export function UsersTableView({
   currentUserId,
   search,
   onSearchChange,
+  onEditUser,
   onRevokeSession,
   onDeleteUser,
 }: UsersTableViewProps) {
@@ -168,6 +170,17 @@ export function UsersTableView({
                     {/* Aksi Column */}
                     <td className="py-3.5 px-5 text-right">
                       <div className="flex items-center justify-end gap-1">
+                        <Tooltip content={isSelf ? "Edit Akun Saya" : "Edit Akun Pengelola"} side="top">
+                          <button
+                            type="button"
+                            onClick={() => onEditUser(u)}
+                            aria-label={isSelf ? "Edit Akun Saya" : "Edit Akun Pengelola"}
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-colors cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        </Tooltip>
+
                         <Tooltip content="Cabut Seluruh Sesi Login Aktif" side="top">
                           <button
                             type="button"

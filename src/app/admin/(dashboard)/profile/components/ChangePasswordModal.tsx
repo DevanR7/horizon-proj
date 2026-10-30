@@ -1,8 +1,8 @@
-"use client";
+/*  */"use client";
 
 import React, { useState, useTransition, useEffect, useMemo } from "react";
-import { Modal, Button, Alert, toast } from "@/components/ui";
-import { Lock, KeyRound, Mail, Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react";
+import { Modal, Button, Alert, toast, PasswordInput } from "@/components/ui";
+import { Lock, KeyRound, Mail, CheckCircle2, AlertCircle } from "lucide-react";
 import { updateAdminCredentialsAction } from "../actions";
 import { AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
 
@@ -24,10 +24,6 @@ export function ChangePasswordModal({
   onClose,
   currentEmail,
 }: ChangePasswordModalProps) {
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const [email, setEmail] = useState(currentEmail || "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -89,9 +85,6 @@ export function ChangePasswordModal({
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
-    setShowCurrentPassword(false);
-    setShowNewPassword(false);
-    setShowConfirmPassword(false);
     clearAllErrors();
   };
 
@@ -236,159 +229,85 @@ export function ChangePasswordModal({
         <div className="h-px bg-zinc-200/70 dark:bg-[#27272a] my-1" />
 
         {/* 2. New Password (Optional if only changing email) */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="new-password-input" className="text-[11px] font-bold font-geist text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
-              Password Baru (Opsional)
-            </label>
-            <span className="text-[10px] text-zinc-400">
-              Kosongkan jika hanya ingin ganti email
-            </span>
-          </div>
-          <div className="relative flex items-center">
-            <div className="absolute left-3.5 text-zinc-400">
-              <KeyRound className="w-4 h-4" />
-            </div>
-            <input
-              id="new-password-input"
-              type={showNewPassword ? "text" : "password"}
-              value={newPassword}
-              onChange={(e) => {
-                setNewPassword(e.target.value);
-                clearError("newPassword");
-              }}
-              placeholder="Minimal 8 karakter..."
-              className={`w-full h-11 pl-10 pr-10 rounded-xl border bg-zinc-50 dark:bg-[#18181b] text-zinc-900 dark:text-white text-xs placeholder:text-zinc-400 focus:outline-none transition-all ${
-                errors.newPassword
-                  ? "border-rose-500 ring-1 ring-rose-500/40"
-                  : "border-zinc-200 dark:border-[#27272a] focus:border-[#800020] dark:focus:border-[#ffb2b6] focus:ring-1 focus:ring-[#800020] dark:focus:ring-[#ffb2b6]"
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowNewPassword(!showNewPassword)}
-              className="absolute right-3 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-            >
-              {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-          {errors.newPassword && (
-            <p className="text-[11px] text-rose-500 font-medium font-sans flex items-center gap-1">
-              <span>•</span> {errors.newPassword}
-            </p>
-          )}
-        </div>
+        <PasswordInput
+          id="new-password-input"
+          label="Password Baru (Opsional)"
+          placeholder="Minimal 8 karakter..."
+          value={newPassword}
+          onChange={(e) => {
+            setNewPassword(e.target.value);
+            clearError("newPassword");
+          }}
+          error={errors.newPassword}
+          leftIcon={<KeyRound className="w-4 h-4" />}
+          addonVariant="inline"
+          showStrengthMeter={true}
+          showRequirements={true}
+          helperText="Kosongkan jika hanya ingin memperbarui email login."
+        />
 
         {/* 3. Confirm New Password */}
         {hasPasswordInput && (
           <div className="flex flex-col gap-1.5 animate-in fade-in-50 duration-150">
-            <label htmlFor="confirm-password-input" className="text-[11px] font-bold font-geist text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
-              Konfirmasi Password Baru
-            </label>
-            <div className="relative flex items-center">
-              <div className="absolute left-3.5 text-zinc-400">
-                <Lock className="w-4 h-4" />
-              </div>
-              <input
-                id="confirm-password-input"
-                type={showConfirmPassword ? "text" : "password"}
-                value={confirmPassword}
-                onChange={(e) => {
-                  setConfirmPassword(e.target.value);
-                  clearError("confirmPassword");
-                }}
-                placeholder="Ulangi password baru..."
-                className={`w-full h-11 pl-10 pr-10 rounded-xl border bg-zinc-50 dark:bg-[#18181b] text-zinc-900 dark:text-white text-xs placeholder:text-zinc-400 focus:outline-none transition-all ${
-                  errors.confirmPassword
-                    ? "border-rose-500 ring-1 ring-rose-500/40"
-                    : "border-zinc-200 dark:border-[#27272a] focus:border-[#800020] dark:focus:border-[#ffb2b6] focus:ring-1 focus:ring-[#800020] dark:focus:ring-[#ffb2b6]"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-              >
-                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            {errors.confirmPassword && (
-              <p className="text-[11px] text-rose-500 font-medium font-sans flex items-center gap-1">
-                <span>•</span> {errors.confirmPassword}
-              </p>
-            )}
+            <PasswordInput
+              id="confirm-password-input"
+              label="Konfirmasi Password Baru"
+              placeholder="Ulangi password baru..."
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                clearError("confirmPassword");
+              }}
+              error={errors.confirmPassword}
+              leftIcon={<Lock className="w-4 h-4" />}
+              addonVariant="inline"
+              showStrengthMeter={false}
+              showRequirements={false}
+            />
 
-            {/* Checklist Password Baru */}
-            <div className="p-3 rounded-xl bg-zinc-100/70 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-1.5 text-[11px] mt-1">
-              <div className="flex items-center gap-2">
-                {isMinLength ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                ) : (
-                  <AlertCircle className="w-3.5 h-3.5 text-zinc-400" />
-                )}
-                <span className={isMinLength ? "text-emerald-600 dark:text-emerald-400 font-medium" : "text-zinc-500"}>
-                  Panjang minimal 8 karakter ({newPassword.length}/8)
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
+            {/* Matching Indicator */}
+            {confirmPassword.length > 0 && (
+              <div className="flex items-center gap-1.5 text-[11px] px-1 mt-0.5">
                 {isMatching ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                      Konfirmasi password sesuai
+                    </span>
+                  </>
                 ) : (
-                  <AlertCircle className="w-3.5 h-3.5 text-zinc-400" />
+                  <>
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <span className="text-rose-500 font-medium">
+                      Konfirmasi password belum cocok
+                    </span>
+                  </>
                 )}
-                <span className={isMatching ? "text-emerald-600 dark:text-emerald-400 font-medium" : "text-zinc-500"}>
-                  Konfirmasi password sesuai
-                </span>
               </div>
-            </div>
+            )}
           </div>
         )}
 
         <div className="h-px bg-zinc-200/70 dark:bg-[#27272a] my-1" />
 
         {/* 4. Current Password Field (Wajib untuk otorisasi) */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="current-password-input" className="text-[11px] font-bold font-geist text-[#800020] dark:text-[#ffb2b6] uppercase tracking-wider">
-              Password Saat Ini (Wajib) <span className="text-rose-500">*</span>
-            </label>
-            <span className="text-[10px] text-zinc-400">
-              Konfirmasi otorisasi pemilik akun
-            </span>
-          </div>
-          <div className="relative flex items-center">
-            <div className="absolute left-3.5 text-zinc-400">
-              <Lock className="w-4 h-4" />
-            </div>
-            <input
-              id="current-password-input"
-              type={showCurrentPassword ? "text" : "password"}
-              value={currentPassword}
-              onChange={(e) => {
-                setCurrentPassword(e.target.value);
-                clearError("currentPassword");
-              }}
-              placeholder="Masukkan password saat ini..."
-              className={`w-full h-11 pl-10 pr-10 rounded-xl border bg-zinc-50 dark:bg-[#18181b] text-zinc-900 dark:text-white text-xs placeholder:text-zinc-400 focus:outline-none transition-all ${
-                errors.currentPassword
-                  ? "border-rose-500 ring-1 ring-rose-500/40"
-                  : "border-zinc-200 dark:border-[#27272a] focus:border-[#800020] dark:focus:border-[#ffb2b6] focus:ring-1 focus:ring-[#800020] dark:focus:ring-[#ffb2b6]"
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-              className="absolute right-3 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-            >
-              {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-          {errors.currentPassword && (
-            <p className="text-[11px] text-rose-500 font-medium font-sans flex items-center gap-1">
-              <span>•</span> {errors.currentPassword}
-            </p>
-          )}
-        </div>
+        <PasswordInput
+          id="current-password-input"
+          required
+          label="Password Saat Ini (Wajib)"
+          placeholder="Masukkan password saat ini..."
+          value={currentPassword}
+          onChange={(e) => {
+            setCurrentPassword(e.target.value);
+            clearError("currentPassword");
+          }}
+          error={errors.currentPassword}
+          leftIcon={<Lock className="w-4 h-4" />}
+          addonVariant="inline"
+          showStrengthMeter={false}
+          showRequirements={false}
+          helperText="Konfirmasi otorisasi pemilik akun sebelum menyimpan perubahan."
+        />
 
         {/* Modal Actions */}
         <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-200/80 dark:border-[#27272a]">

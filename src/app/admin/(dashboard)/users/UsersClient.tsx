@@ -11,16 +11,31 @@ import {
   revokeUserSessionsAction,
   setupMy2FAAction,
 } from "./actions";
+import dynamic from "next/dynamic";
 import { UserItem, UsersClientProps, TwoFactorSetupData } from "./types";
 import {
   UsersStatsCards,
   UsersTwoFactorBanner,
   UsersTableView,
-  UserCreateModal,
-  UserTwoFactorSetupModal,
-  UserTwoFactorDisableModal,
   EmergencyRecoveryKeyCard,
 } from "./components";
+
+const UserCreateModal = dynamic(
+  () => import("./components/UserCreateModal").then((m) => m.UserCreateModal),
+  { ssr: false }
+);
+const UserEditModal = dynamic(
+  () => import("./components/UserEditModal").then((m) => m.UserEditModal),
+  { ssr: false }
+);
+const UserTwoFactorSetupModal = dynamic(
+  () => import("./components/UserTwoFactorSetupModal").then((m) => m.UserTwoFactorSetupModal),
+  { ssr: false }
+);
+const UserTwoFactorDisableModal = dynamic(
+  () => import("./components/UserTwoFactorDisableModal").then((m) => m.UserTwoFactorDisableModal),
+  { ssr: false }
+);
 
 export function UsersClient({
   initialUsers,
@@ -34,6 +49,8 @@ export function UsersClient({
 
   // Modal Dialog States
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [userToEdit, setUserToEdit] = useState<UserItem | null>(null);
   const [show2FASetupModal, setShow2FASetupModal] = useState(false);
   const [show2FADisableModal, setShow2FADisableModal] = useState(false);
   const [setupData, setSetupData] = useState<TwoFactorSetupData | null>(null);
@@ -59,6 +76,13 @@ export function UsersClient({
         createdAt: new Date().toISOString(),
       },
     ]);
+  };
+
+  // Handle Admin Updated
+  const handleUserUpdated = (updatedUser: UserItem) => {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === updatedUser.id ? { ...u, ...updatedUser } : u))
+    );
   };
 
   // Start 2FA Setup
@@ -167,31 +191,55 @@ export function UsersClient({
         currentUserId={currentUserId}
         search={search}
         onSearchChange={setSearch}
+        onEditUser={(user) => {
+          setUserToEdit(user);
+          setShowEditModal(true);
+        }}
         onRevokeSession={(user) => setUserToRevoke(user)}
         onDeleteUser={(user) => setUserToDelete(user)}
       />
 
       {/* MODAL 1: Tambah Pengelola Baru */}
-      <UserCreateModal
-        isOpen={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
-        onSuccess={handleUserCreated}
-      />
+      {showCreateModal && (
+        <UserCreateModal
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={handleUserCreated}
+        />
+      )}
+
+      {/* MODAL 1.5: Edit Pengelola */}
+      {showEditModal && (
+        <UserEditModal
+          isOpen={showEditModal}
+          onClose={() => {
+            setShowEditModal(false);
+            setUserToEdit(null);
+          }}
+          user={userToEdit}
+          currentUserId={currentUserId}
+          onSuccess={handleUserUpdated}
+        />
+      )}
 
       {/* MODAL 2: Setup 2FA (Scan QR Code) */}
-      <UserTwoFactorSetupModal
-        isOpen={show2FASetupModal}
-        onClose={() => setShow2FASetupModal(false)}
-        setupData={setupData}
-        onSuccess={handle2FAActivated}
-      />
+      {show2FASetupModal && (
+        <UserTwoFactorSetupModal
+          isOpen={show2FASetupModal}
+          onClose={() => setShow2FASetupModal(false)}
+          setupData={setupData}
+          onSuccess={handle2FAActivated}
+        />
+      )}
 
       {/* MODAL 3: Konfirmasi Nonaktifkan 2FA */}
-      <UserTwoFactorDisableModal
-        isOpen={show2FADisableModal}
-        onClose={() => setShow2FADisableModal(false)}
-        onSuccess={handle2FADisabled}
-      />
+      {show2FADisableModal && (
+        <UserTwoFactorDisableModal
+          isOpen={show2FADisableModal}
+          onClose={() => setShow2FADisableModal(false)}
+          onSuccess={handle2FADisabled}
+        />
+      )}
 
       {/* DIALOG: Konfirmasi Hapus Akun Admin */}
       <ConfirmDialog

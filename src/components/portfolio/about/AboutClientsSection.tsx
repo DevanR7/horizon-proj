@@ -74,6 +74,8 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
                       <img
                         src={partner.logoUrl}
                         alt={partner.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-contain"
                       />
                     ) : (

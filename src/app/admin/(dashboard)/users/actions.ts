@@ -79,6 +79,103 @@ export async function createAdminUserAction(formData: FormData) {
 }
 
 /**
+ * Perbarui Data Akun Administrator (Nama, Email, dan/atau Password).
+ */
+export async function updateAdminUserAction(formData: FormData) {
+  const currentSession = await requireAdmin();
+  const targetIdStr = formData.get("id") as string;
+  const targetUserId = parseInt(targetIdStr, 10);
+  const name = (formData.get("name") as string)?.trim();
+  const email = (formData.get("email") as string)?.trim().toLowerCase();
+  const password = (formData.get("password") as string)?.trim();
+
+  if (isNaN(targetUserId)) {
+    return { success: false, error: "ID pengguna tidak valid." };
+  }
+
+  if (!email) {
+    return { success: false, error: "Alamat email wajib diisi." };
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return { success: false, error: "Format email tidak valid." };
+  }
+
+  if (password && password.length < 8) {
+    return { success: false, error: "Kata sandi baru minimal harus 8 karakter." };
+  }
+
+  try {
+    const targetUser = await prisma.user.findUnique({
+      where: { id: targetUserId },
+    });
+
+    if (!targetUser) {
+      return { success: false, error: "Pengguna tidak ditemukan." };
+    }
+
+    // Check if email is already taken by another user
+    if (email !== targetUser.email.toLowerCase()) {
+      const existing = await prisma.user.findUnique({
+        where: { email },
+      });
+      if (existing && existing.id !== targetUserId) {
+        return { success: false, error: "Alamat email ini sudah digunakan oleh akun lain." };
+      }
+    }
+
+    const updateData: {
+      name: string | null;
+      email: string;
+      password?: string;
+    } = {
+      name: name || null,
+      email,
+    };
+
+    if (password) {
+      updateData.password = await bcrypt.hash(password, 10);
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: targetUserId },
+      data: updateData,
+    });
+
+    const headerStore = await headers();
+    const clientIp = getClientIp(headerStore);
+    const userAgent = headerStore.get("user-agent") || "Unknown";
+
+    await recordAuditLog({
+      action: password ? "PASSWORD_CHANGE" : "USER_UPDATED",
+      email: currentSession.email,
+      userId: currentSession.userId,
+      ipAddress: clientIp,
+      userAgent,
+      details: `Updated admin user #${targetUserId}: ${email} (${name || "No name"})${password ? " [Password updated]" : ""}`,
+    });
+
+    revalidatePath("/admin/users");
+    return {
+      success: true,
+      user: {
+        id: updatedUser.id,
+        email: updatedUser.email,
+        name: updatedUser.name,
+        role: updatedUser.role,
+        twoFactorEnabled: updatedUser.twoFactorEnabled,
+        tokenVersion: updatedUser.tokenVersion,
+        createdAt: updatedUser.createdAt.toISOString(),
+      },
+    };
+  } catch (error: any) {
+    console.error("Update user error:", error);
+    return { success: false, error: "Gagal memperbarui pengguna: " + error.message };
+  }
+}
+
+/**
  * Hapus Akun Administrator.
  */
 export async function deleteAdminUserAction(targetUserId: number) {

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import prisma from "@/lib/prisma";
 import { PageHeaderItem, DEFAULT_PAGE_HEADERS } from "./page-headers-types";
 
@@ -5,8 +6,9 @@ export * from "./page-headers-types";
 
 /**
  * Retrieve page header data with fallback to defaults
+ * Deduplicated per-request via React cache() across generateMetadata() and Page rendering.
  */
-export async function getPageHeader(pageKey: string): Promise<PageHeaderItem> {
+export const getPageHeader = cache(async (pageKey: string): Promise<PageHeaderItem> => {
   const fallback = DEFAULT_PAGE_HEADERS[pageKey] || { pageKey };
 
   try {
@@ -42,7 +44,7 @@ export async function getPageHeader(pageKey: string): Promise<PageHeaderItem> {
     console.error(`Failed to load page header for ${pageKey}:`, err);
     return fallback;
   }
-}
+});
 
 /**
  * Retrieve all page headers for the CMS admin panel

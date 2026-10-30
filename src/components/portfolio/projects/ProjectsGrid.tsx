@@ -8,7 +8,12 @@ import type { ProjectCardData, ProjectsGridProps } from "./types";
 import { ProjectsFilterToolbar } from "./ProjectsFilterToolbar";
 import { ProjectGridCard } from "./ProjectGridCard";
 import { ProjectShowcaseCard } from "./ProjectShowcaseCard";
-import { ProjectDetailModal } from "./ProjectDetailModal";
+import dynamic from "next/dynamic";
+
+const ProjectDetailModal = dynamic(
+  () => import("./ProjectDetailModal").then((m) => m.ProjectDetailModal),
+  { ssr: false }
+);
 
 export function ProjectsGrid({ projects }: ProjectsGridProps) {
   const { t } = useLanguage();
@@ -281,7 +286,8 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
         )}
       </AnimatePresence>
 
-      {/* 3. Project Detail Modal */}
+      {/* 3. Project Detail Modal (Lazy-Loaded) */}
+      {Boolean(activeProject || cachedProject) && (
       <ProjectDetailModal
         project={activeProject || cachedProject}
         isOpen={Boolean(activeProject)}
@@ -291,6 +297,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
         copiedLink={copiedLink}
         onCopyLink={handleCopyProjectLink}
       />
+      )}
     </div>
   );
 }

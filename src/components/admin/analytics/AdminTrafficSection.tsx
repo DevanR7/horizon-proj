@@ -3,7 +3,19 @@
 import { useState } from "react";
 import type { AnalyticsTimeframeData } from "@/lib/analytics-types";
 import { AdminKpiCards } from "./AdminKpiCards";
-import { AdminTrafficChart } from "./AdminTrafficChart";
+import dynamic from "next/dynamic";
+
+const AdminTrafficChart = dynamic(
+  () => import("./AdminTrafficChart").then((m) => m.AdminTrafficChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-80 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/80 dark:border-[#27272a] animate-pulse flex items-center justify-center">
+        <span className="text-xs text-zinc-400 font-mono">Loading telemetry graph...</span>
+      </div>
+    ),
+  }
+);
 import { AdminCountryDistribution } from "./AdminCountryDistribution";
 import { AdminDeviceBreakdown } from "./AdminDeviceBreakdown";
 import { AdminTopPages } from "./AdminTopPages";

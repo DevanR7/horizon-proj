@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useLanguage } from "@/context/LanguageContext";
-import { Grainient } from "@/components/ui/Grainient";
 import { AdminLoginSwoopSidebar } from "./AdminLoginSwoopSidebar";
+
+const Grainient = dynamic(
+  () => import("@/components/ui/Grainient").then((m) => m.Grainient),
+  { ssr: false }
+);
 
 /**
  * ==============================================================================

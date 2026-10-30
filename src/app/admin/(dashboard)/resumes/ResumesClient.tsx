@@ -13,9 +13,17 @@ import {
 import { Button, Input, Chip } from "@/components/ui";
 import { AdminEmptyState, AdminPageHeader } from "@/components/admin";
 import { ResumeCard, ResumeItem } from "./components/ResumeCard";
-import { ResumeUploadModal } from "./components/ResumeUploadModal";
-import { ResumeEditModal } from "./components/ResumeEditModal";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+
+const ResumeUploadModal = dynamic(
+  () => import("./components/ResumeUploadModal").then((m) => m.ResumeUploadModal),
+  { ssr: false }
+);
+const ResumeEditModal = dynamic(
+  () => import("./components/ResumeEditModal").then((m) => m.ResumeEditModal),
+  { ssr: false }
+);
 
 interface ResumesClientProps {
   initialResumes: ResumeItem[];
@@ -197,19 +205,23 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
       )}
 
       {/* Upload Modal */}
-      <ResumeUploadModal
-        isOpen={isUploadOpen}
-        onClose={() => setIsUploadOpen(false)}
-        onSuccess={handleRefresh}
-      />
+      {isUploadOpen && (
+        <ResumeUploadModal
+          isOpen={isUploadOpen}
+          onClose={() => setIsUploadOpen(false)}
+          onSuccess={handleRefresh}
+        />
+      )}
 
       {/* Edit Modal */}
-      <ResumeEditModal
-        isOpen={Boolean(editingResume)}
-        onClose={() => setEditingResume(null)}
-        resume={editingResume}
-        onSuccess={handleRefresh}
-      />
+      {Boolean(editingResume) && (
+        <ResumeEditModal
+          isOpen={Boolean(editingResume)}
+          onClose={() => setEditingResume(null)}
+          resume={editingResume}
+          onSuccess={handleRefresh}
+        />
+      )}
     </div>
   );
 }

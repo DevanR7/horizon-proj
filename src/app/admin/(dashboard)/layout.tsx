@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { getProfile } from "@/lib/profile";
 import { AdminLayoutShell } from "@/components/admin/AdminLayoutShell";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function AdminDashboardLayout({
   try {
     const [unread, prof, messages] = await Promise.all([
       prisma.message.count({ where: { isRead: false } }),
-      prisma.profile.findFirst(),
+      getProfile(),
       prisma.message.findMany({
         take: 5,
         orderBy: { createdAt: "desc" },

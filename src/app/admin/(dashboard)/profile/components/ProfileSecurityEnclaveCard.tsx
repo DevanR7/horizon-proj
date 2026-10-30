@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   ShieldCheck,
   KeyRound,
@@ -9,11 +10,17 @@ import {
   Mail,
   Eye,
   EyeOff,
+  ArrowRight,
 } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 import { maskEmail } from "@/lib/utils";
-import { ChangePasswordModal } from "./ChangePasswordModal";
+import dynamic from "next/dynamic";
+
+const ChangePasswordModal = dynamic(
+  () => import("./ChangePasswordModal").then((m) => m.ChangePasswordModal),
+  { ssr: false }
+);
 
 interface ProfileSecurityEnclaveCardProps {
   adminEmail?: string | null;
@@ -110,11 +117,28 @@ export function ProfileSecurityEnclaveCard({
         </div>
       </div>
 
-      <ChangePasswordModal
-        isOpen={isPasswordModalOpen}
-        onClose={() => setIsPasswordModalOpen(false)}
-        currentEmail={adminEmail}
-      />
+      <div className="px-5 py-3.5 bg-zinc-50/50 dark:bg-[#121216]/40 border-t border-zinc-200/80 dark:border-[#27272a] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+        <span>
+          {isEn
+            ? "Looking to manage multi-admin access or TOTP Two-Factor Authentication?"
+            : "Ingin mengelola akun pengelola tambahan atau proteksi 2FA TOTP?"}
+        </span>
+        <Link
+          href="/admin/users"
+          className="inline-flex items-center gap-1 font-semibold text-[#800020] dark:text-[#ffb2b6] hover:underline shrink-0"
+        >
+          <span>{isEn ? "Go to User Access Management" : "Buka Manajemen Akses Admin"}</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
+
+      {isPasswordModalOpen && (
+        <ChangePasswordModal
+          isOpen={isPasswordModalOpen}
+          onClose={() => setIsPasswordModalOpen(false)}
+          currentEmail={adminEmail}
+        />
+      )}
     </div>
   );
 }

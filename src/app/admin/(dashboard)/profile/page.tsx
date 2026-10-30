@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { getPageHeader } from "@/lib/page-headers";
 import { getSession } from "@/lib/auth";
 import { ProfileOverviewClient } from "./ProfileOverviewClient";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function AdminProfilePage() {
   const [profile, aboutHeader, session] = await Promise.all([
-    prisma.profile.findFirst(),
+    getProfile(),
     getPageHeader("about"),
     getSession(),
   ]);

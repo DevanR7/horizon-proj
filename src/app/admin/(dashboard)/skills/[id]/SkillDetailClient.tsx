@@ -1,6 +1,6 @@
-import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
+import { sanitizeHtml } from "@/lib/sanitize";
 import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

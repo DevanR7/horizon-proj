@@ -1,6 +1,6 @@
-import { sanitizeHtml } from "@/lib/sanitize";
 "use client";
 
+import { sanitizeHtml } from "@/lib/sanitize";
 import React, { useMemo } from "react";
 import {
   BriefcaseBusiness,

@@ -12,7 +12,12 @@ import {
 import { CertificatesHeroHeader } from "./CertificatesHeroHeader";
 import { CertificatesSpotlight } from "./CertificatesSpotlight";
 import { CertificateCard } from "./CertificateCard";
-import { CertificateDetailModal } from "./CertificateDetailModal";
+import dynamic from "next/dynamic";
+
+const CertificateDetailModal = dynamic(
+  () => import("./CertificateDetailModal").then((m) => m.CertificateDetailModal),
+  { ssr: false }
+);
 
 // Re-export types for backward compatibility
 export type { PublicCertificationItem, ProfileDTO, CertificatesPublicClientProps };
@@ -209,12 +214,14 @@ export function CertificatesPublicClient({
         </>
       )}
 
-      {/* 5. INTERACTIVE CERTIFICATE DETAIL MODAL */}
+      {/* 5. INTERACTIVE CERTIFICATE DETAIL MODAL (Lazy-Loaded) */}
+      {previewCert && (
       <CertificateDetailModal
         previewCert={previewCert}
         onClose={() => setPreviewCert(null)}
         isId={isId}
       />
+      )}
     </div>
   );
 }

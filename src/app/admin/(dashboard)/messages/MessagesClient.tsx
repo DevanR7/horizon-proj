@@ -14,8 +14,13 @@ import {
   AdminFloatingBar,
   AdminBackButton,
   PageHeaderCard,
-  PageHeaderModal,
 } from "@/components/admin";
+import dynamic from "next/dynamic";
+
+const PageHeaderModal = dynamic(
+  () => import("@/components/admin/PageHeaderModal").then((m) => m.PageHeaderModal),
+  { ssr: false }
+);
 import { PageHeaderItem } from "@/lib/page-headers-types";
 import {
   markAsReadAction,
@@ -436,8 +441,8 @@ export function MessagesClient({
         enableKeyboardShortcut={false}
       />
 
-      {/* Contact Page Header Customization Modal */}
-      {contactHeader && (
+      {/* Contact Page Header Customization Modal (Lazy-Loaded) */}
+      {contactHeader && isContactHeaderModalOpen && (
         <PageHeaderModal
           isOpen={isContactHeaderModalOpen}
           onClose={() => setIsContactHeaderModalOpen(false)}

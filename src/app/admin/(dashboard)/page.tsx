@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { getAnalyticsData } from "@/lib/analytics-service";
 import { AdminTrafficSection } from "@/components/admin/analytics";
 import { OverviewHeader } from "./components/OverviewHeader";
@@ -17,6 +19,27 @@ export const metadata: Metadata = {
   title: "Overview",
 };
 
+async function AsyncTrafficSection() {
+  const analyticsData = await getAnalyticsData("7d");
+  return <AdminTrafficSection initialData={analyticsData} />;
+}
+
+function AdminTrafficSkeleton() {
+  return (
+    <div className="flex flex-col gap-6 w-full animate-pulse">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div
+            key={i}
+            className="h-28 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/80 dark:border-[#27272a]"
+          />
+        ))}
+      </div>
+      <div className="w-full h-80 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/80 dark:border-[#27272a]" />
+    </div>
+  );
+}
+
 export default async function AdminOverviewPage() {
   const [
     projectCount,
@@ -31,7 +54,6 @@ export default async function AdminOverviewPage() {
     recentProjects,
     recentMessages,
     profile,
-    analyticsData,
   ] = await Promise.all([
     prisma.project.count(),
     prisma.project.count({ where: { isFeatured: true } }),
@@ -50,8 +72,7 @@ export default async function AdminOverviewPage() {
       take: 4,
       orderBy: { createdAt: "desc" },
     }),
-    prisma.profile.findFirst(),
-    getAnalyticsData("7d"),
+    getProfile(),
   ]);
 
   return (
@@ -72,10 +93,12 @@ export default async function AdminOverviewPage() {
         totalMessagesCount={totalMessagesCount}
       />
 
-      {/* 3. Visitor Telemetry & Real-Time Analytics */}
+      {/* 3. Visitor Telemetry & Real-Time Analytics (Streamed via React Suspense) */}
       <div className="flex flex-col gap-4 font-sans">
         <OverviewTrafficHeader />
-        <AdminTrafficSection initialData={analyticsData} />
+        <Suspense fallback={<AdminTrafficSkeleton />}>
+          <AsyncTrafficSection />
+        </Suspense>
       </div>
 
       {/* 4. Operations Workspace */}

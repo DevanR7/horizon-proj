@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import { DarkVeil } from "@/components/ui/DarkVeil";
+
+const DarkVeil = dynamic(
+  () => import("@/components/ui/DarkVeil").then((m) => m.DarkVeil),
+  { ssr: false }
+);
 
 export function AdminLoginBackground() {
   const { theme } = useTheme();

@@ -9,7 +9,6 @@ import {
   AdminPageHeader,
   AdminEmptyState,
   PageHeaderCard,
-  PageHeaderModal,
   AdminFloatingActionButton,
 } from "@/components/admin";
 import { PageHeaderItem } from "@/lib/page-headers-types";
@@ -23,6 +22,11 @@ import {
 } from "./actions";
 import { useDebounce } from "@/hooks/useDebounce";
 import dynamic from "next/dynamic";
+
+const PageHeaderModal = dynamic(
+  () => import("@/components/admin/PageHeaderModal").then((m) => m.PageHeaderModal),
+  { ssr: false }
+);
 import { ExperienceStatsCards } from "./components/ExperienceStatsCards";
 import { ExperienceTimelineView } from "./components/ExperienceTimelineView";
 import { ExperienceTableView } from "./components/ExperienceTableView";
@@ -460,16 +464,18 @@ export function ExperienceClient({
         cancelText={t.admin.experience.cancelBtn}
       />
 
-      {/* 9. Experience Public Header Config Modal */}
-      <PageHeaderModal
-        isOpen={headerModalOpen}
-        onClose={() => setHeaderModalOpen(false)}
-        pageKey="experience"
-        pageTitle="Linimasa & Pengalaman (/experience)"
-        initialHeader={pageHeader}
-        onSuccess={(updated) => setPageHeader(updated)}
-        hasBadge={true}
-      />
+      {/* 9. Experience Public Header Config Modal (Lazy-Loaded) */}
+      {headerModalOpen && (
+        <PageHeaderModal
+          isOpen={headerModalOpen}
+          onClose={() => setHeaderModalOpen(false)}
+          pageKey="experience"
+          pageTitle="Linimasa & Pengalaman (/experience)"
+          initialHeader={pageHeader}
+          onSuccess={(updated) => setPageHeader(updated)}
+          hasBadge={true}
+        />
+      )}
 
       {/* Floating Action Button (FAB) for Quick Creation & Scroll-to-Top */}
       <AdminFloatingActionButton

@@ -3,7 +3,7 @@ export type Language = "en" | "id";
 export type TranslationSchema = Translations;
 export type TranslationDictionary = Translations;
 
-export interface Translations {
+export interface PublicTranslations {
   nav: {
     home: string;
     about: string;
@@ -225,7 +225,9 @@ export interface Translations {
     skipTitle: string;
     architectureEnclave: string;
   };
-  admin: {
+};
+
+export interface AdminTranslations {
     nav: {
       overview: string;
       dashboard: string;
@@ -2239,5 +2241,8 @@ export interface Translations {
       bannerFromProfileDesc: string;
       bannerFromProfileBtn: string;
     };
-  };
+};
+
+export interface Translations extends PublicTranslations {
+  admin: AdminTranslations;
 }

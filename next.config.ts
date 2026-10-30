@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   transpilePackages: ["motion", "framer-motion", "ogl", "three"],
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   compiler: {
     // Otomatis bersihkan console.log / console.info dari browser di mode production
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,

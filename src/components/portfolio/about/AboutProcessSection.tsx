@@ -6,7 +6,12 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useLanguage } from "@/context/LanguageContext";
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Layers, Sparkles } from "lucide-react";
 import { CardSwap, Card, CardSwapHandle } from "@/components/ui/CardSwap";
-import { ProcessFlipPopUp } from "./ProcessFlipPopUp";
+import dynamic from "next/dynamic";
+
+const ProcessFlipPopUp = dynamic(
+  () => import("./ProcessFlipPopUp").then((m) => m.ProcessFlipPopUp),
+  { ssr: false }
+);
 import { getStepIcon } from "@/app/process/components/step-helpers";
 
 export interface ProcessStepItem {
@@ -207,7 +212,8 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
         </div>
       </ScrollReveal>
 
-      {/* 3. 3D Flip Pop-Up Modal when Card is Clicked */}
+      {/* 3. 3D Flip Pop-Up Modal when Card is Clicked (Lazy-Loaded) */}
+      {selectedStepIdx !== null && activePopUpStep && (
       <ProcessFlipPopUp
         step={activePopUpStep}
         stepIndex={selectedStepIdx ?? 0}
@@ -217,6 +223,7 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
         onSelectStep={(nextIdx) => setSelectedStepIdx(nextIdx)}
         isId={isId}
       />
+      )}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { CertificatesPublicClient } from "./components";
 import type { PublicCertificationItem, ProfileDTO } from "./types";
@@ -17,13 +18,7 @@ export default async function CertificatesPage() {
     prisma.certification.findMany({
       orderBy: [{ order: "asc" }, { issueDate: "desc" }],
     }),
-    prisma.profile.findFirst({
-      select: {
-        name: true,
-        cvUrl: true,
-        email: true,
-      },
-    }),
+    getProfile(),
     getPageHeader("certificates"),
   ]);
 

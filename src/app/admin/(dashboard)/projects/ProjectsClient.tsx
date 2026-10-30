@@ -9,7 +9,6 @@ import {
   AdminPageHeader,
   AdminEmptyState,
   PageHeaderCard,
-  PageHeaderModal,
   AdminFloatingActionButton,
 } from "@/components/admin";
 import { PageHeaderItem } from "@/lib/page-headers-types";
@@ -23,6 +22,11 @@ import dynamic from "next/dynamic";
 import { useDebounce } from "@/hooks/useDebounce";
 import { ProjectStatsCards } from "./components/ProjectStatsCards";
 import { ProjectCardView } from "./components/ProjectCardView";
+
+const PageHeaderModal = dynamic(
+  () => import("@/components/admin/PageHeaderModal").then((m) => m.PageHeaderModal),
+  { ssr: false }
+);
 import { ProjectTableView } from "./components/ProjectTableView";
 import {
   ProjectFilterToolbar,
@@ -502,16 +506,18 @@ export function ProjectsClient({
         }
       />
 
-      {/* 9. Page Header Customization Modal */}
-      <PageHeaderModal
-        isOpen={headerModalOpen}
-        onClose={() => setHeaderModalOpen(false)}
-        pageKey="projects"
-        pageTitle="Katalog Proyek & Portofolio (/projects)"
-        initialHeader={pageHeader}
-        onSuccess={(updated) => setPageHeader(updated)}
-        hasBadge={true}
-      />
+      {/* 9. Page Header Customization Modal (Lazy-Loaded) */}
+      {headerModalOpen && (
+        <PageHeaderModal
+          isOpen={headerModalOpen}
+          onClose={() => setHeaderModalOpen(false)}
+          pageKey="projects"
+          pageTitle="Katalog Proyek & Portofolio (/projects)"
+          initialHeader={pageHeader}
+          onSuccess={(updated) => setPageHeader(updated)}
+          hasBadge={true}
+        />
+      )}
 
       {/* 10. Floating Action Button (FAB) for Quick Project Creation & Scroll-to-Top */}
       <AdminFloatingActionButton

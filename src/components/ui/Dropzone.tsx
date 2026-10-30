@@ -15,7 +15,13 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
-import { ImageCropperModal, CropShape } from "./ImageCropperModal";
+import dynamic from "next/dynamic";
+import type { CropShape } from "./ImageCropperModal";
+
+const ImageCropperModal = dynamic(
+  () => import("./ImageCropperModal").then((mod) => mod.ImageCropperModal),
+  { ssr: false }
+);
 import { toast } from "./Toast";
 
 export interface DropzoneProps {
@@ -586,7 +592,7 @@ export function Dropzone({
       ) : null}
 
       {/* Image Cropper Modal Integration */}
-      {enableCropper && (
+      {enableCropper && isCropperOpen && (
         <ImageCropperModal
           isOpen={isCropperOpen}
           imageSrc={cropperRawSrc}

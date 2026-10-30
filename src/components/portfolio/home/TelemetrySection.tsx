@@ -1,5 +1,22 @@
+"use client";
+
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { GitHubContributionHeatmap } from "@/components/portfolio/GitHubContributionHeatmap";
+import dynamic from "next/dynamic";
+
+const GitHubContributionHeatmap = dynamic(
+  () =>
+    import("@/components/portfolio/GitHubContributionHeatmap").then(
+      (m) => m.GitHubContributionHeatmap
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-44 rounded-2xl bg-zinc-100/60 dark:bg-zinc-900/40 animate-pulse border border-zinc-200/60 dark:border-zinc-800/60 flex items-center justify-center">
+        <span className="text-xs text-zinc-400 font-mono">Syncing Telemetry...</span>
+      </div>
+    ),
+  }
+);
 import { T } from "@/context/LanguageContext";
 
 export interface TelemetrySectionProps {

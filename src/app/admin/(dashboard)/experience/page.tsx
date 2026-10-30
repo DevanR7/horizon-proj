@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { getPageHeader } from "@/lib/page-headers";
 import { ExperienceClient } from "./ExperienceClient";
 
@@ -14,14 +15,7 @@ export default async function AdminExperiencePage() {
     prisma.experience.findMany({
       orderBy: [{ order: "asc" }, { startDate: "desc" }],
     }),
-    prisma.profile.findFirst({
-      select: {
-        experienceHeading: true,
-        experienceHeadingId: true,
-        experienceDesc: true,
-        experienceDescId: true,
-      },
-    }),
+    getProfile(),
     getPageHeader("experience"),
   ]);
 

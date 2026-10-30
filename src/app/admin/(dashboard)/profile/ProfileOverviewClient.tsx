@@ -17,8 +17,13 @@ import {
   AdminPageHeader,
   AdminEmptyState,
   PageHeaderCard,
-  PageHeaderModal,
 } from "@/components/admin";
+import dynamic from "next/dynamic";
+
+const PageHeaderModal = dynamic(
+  () => import("@/components/admin/PageHeaderModal").then((m) => m.PageHeaderModal),
+  { ssr: false }
+);
 import { PageHeaderItem } from "@/lib/page-headers-types";
 import { useLanguage } from "@/context/LanguageContext";
 import { ProfileHeroIdentityCard } from "./components/ProfileHeroIdentityCard";
@@ -286,16 +291,18 @@ export function ProfileOverviewClient({
         </div>
       </div>
 
-      {/* About Page Header Customization Modal */}
-      <PageHeaderModal
-        isOpen={headerModalOpen}
-        onClose={() => setHeaderModalOpen(false)}
-        pageKey="about"
-        pageTitle={isEn ? "About & Personal Profile (/about)" : "Tentang & Profil Pribadi (/about)"}
-        initialHeader={aboutHeader}
-        onSuccess={(updated) => setAboutHeader(updated)}
-        hasBadge={true}
-      />
+      {/* About Page Header Customization Modal (Lazy-Loaded) */}
+      {headerModalOpen && (
+        <PageHeaderModal
+          isOpen={headerModalOpen}
+          onClose={() => setHeaderModalOpen(false)}
+          pageKey="about"
+          pageTitle={isEn ? "About & Personal Profile (/about)" : "Tentang & Profil Pribadi (/about)"}
+          initialHeader={aboutHeader}
+          onSuccess={(updated) => setAboutHeader(updated)}
+          hasBadge={true}
+        />
+      )}
     </div>
   );
 }

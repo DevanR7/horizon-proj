@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { ActivitiesPublicClient } from "./components";
 import type { PublicActivityItem, ProfileDTO } from "./types";
@@ -17,13 +18,7 @@ export default async function ActivitiesPage() {
     prisma.activity.findMany({
       orderBy: [{ order: "asc" }, { startDate: "desc" }],
     }),
-    prisma.profile.findFirst({
-      select: {
-        name: true,
-        cvUrl: true,
-        email: true,
-      },
-    }),
+    getProfile(),
     getPageHeader("activities"),
   ]);
 

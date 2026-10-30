@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { MetricsClient } from "./MetricsClient";
 import { MetricItem } from "./components/MetricsStatsCards";
 
@@ -30,7 +31,7 @@ export default async function MetricsPage() {
     console.error("Error fetching metrics:", err);
   }
 
-  const profile = await prisma.profile.findFirst().catch(() => null);
+  const profile = await getProfile();
 
   return (
     <MetricsClient

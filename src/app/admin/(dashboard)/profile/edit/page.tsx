@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { ProfileEditClient } from "./ProfileEditClient";
 import { LoadingSpinner } from "@/components/ui/Loading";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminProfileEditPage() {
-  const profile = await prisma.profile.findFirst();
+  const profile = await getProfile();
 
   return (
     <Suspense

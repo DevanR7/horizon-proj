@@ -16,7 +16,12 @@ import { ActivitiesHeroHeader } from "./ActivitiesHeroHeader";
 import { ActivitiesSpotlight } from "./ActivitiesSpotlight";
 import { ActivitiesFilterBar } from "./ActivitiesFilterBar";
 import { PublicTimelineCard } from "./PublicTimelineCard";
-import { ActivityDetailModal } from "./ActivityDetailModal";
+import dynamic from "next/dynamic";
+
+const ActivityDetailModal = dynamic(
+  () => import("./ActivityDetailModal").then((m) => m.ActivityDetailModal),
+  { ssr: false }
+);
 import { ActivitiesCollaborationInvite } from "./ActivitiesCollaborationInvite";
 
 // Re-export types for backward compatibility
@@ -297,12 +302,14 @@ export function ActivitiesPublicClient({
         </>
       )}
 
-      {/* 6. INTERACTIVE ACTIVITY DETAIL MODAL */}
-      <ActivityDetailModal
-        previewActivity={previewActivity}
-        onClose={() => setPreviewActivity(null)}
-        isId={isId}
-      />
+      {/* 6. INTERACTIVE ACTIVITY DETAIL MODAL (Lazy-Loaded) */}
+      {previewActivity && (
+        <ActivityDetailModal
+          previewActivity={previewActivity}
+          onClose={() => setPreviewActivity(null)}
+          isId={isId}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { ExperiencePublicClient } from "./components";
 import type { ExperienceItemDTO, ProfileDTO } from "./types";
@@ -18,16 +19,7 @@ export default async function ExperiencePage() {
     prisma.experience.findMany({
       orderBy: [{ order: "asc" }, { startDate: "desc" }],
     }),
-    prisma.profile.findFirst({
-      select: {
-        cvUrl: true,
-        availability: true,
-        experienceHeading: true,
-        experienceHeadingId: true,
-        experienceDesc: true,
-        experienceDescId: true,
-      },
-    }),
+    getProfile(),
     getPageHeader("experience"),
   ]);
 

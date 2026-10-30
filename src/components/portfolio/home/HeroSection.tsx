@@ -156,6 +156,8 @@ export function HeroSection({ profile }: HeroSectionProps) {
               <img
                 src={profile?.avatarUrl || "/stitch/hero-portrait.png"}
                 alt={displayName}
+                fetchPriority="high"
+                decoding="async"
                 style={{
                   maskImage: "linear-gradient(to bottom, black 0%, black 85%, rgba(0,0,0,0.7) 93%, transparent 100%)",
                   WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, rgba(0,0,0,0.7) 93%, transparent 100%)",

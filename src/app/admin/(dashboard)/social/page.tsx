@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { SocialClient } from "./SocialClient";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 export default async function AdminSocialPage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
+  const profile = await getProfile();
 
   return <SocialClient initialProfile={profile as any} />;
 }
