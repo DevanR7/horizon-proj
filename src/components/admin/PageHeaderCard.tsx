@@ -12,6 +12,7 @@ interface PageHeaderCardProps {
   onEdit: () => void;
   publicPath?: string;
   className?: string;
+  showTag?: boolean;
 }
 
 export function PageHeaderCard({
@@ -20,11 +21,11 @@ export function PageHeaderCard({
   onEdit,
   publicPath,
   className = "",
+  showTag = pageKey !== "projects" && pageKey !== "certificates",
 }: PageHeaderCardProps) {
   const fallback = DEFAULT_PAGE_HEADERS[pageKey] || { pageKey };
 
   const tag = header.tagId || header.tag || fallback.tagId || fallback.tag;
-  const badge = header.badgeId || header.badge || fallback.badgeId || fallback.badge;
   const heading = header.headingId || header.heading || fallback.headingId || fallback.heading;
   const subheading = header.subheadingId || header.subheading || fallback.subheadingId || fallback.subheading;
 
@@ -33,17 +34,13 @@ export function PageHeaderCard({
       className={`p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all hover:border-zinc-300 dark:hover:border-zinc-700 ${className}`}
     >
       <div className="flex-1 min-w-0 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-sans text-zinc-500 dark:text-zinc-400">
-          <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-            {tag || "Header Publik"}
-          </span>
-          {badge && (
-            <>
-              <span className="text-zinc-300 dark:text-zinc-700">&bull;</span>
-              <span>{badge}</span>
-            </>
-          )}
-        </div>
+        {showTag && tag && (
+          <div className="flex flex-wrap items-center gap-2 text-xs font-sans text-zinc-500 dark:text-zinc-400">
+            <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+              {tag}
+            </span>
+          </div>
+        )}
 
         <h3 className="font-geist text-sm sm:text-base font-semibold text-zinc-900 dark:text-white line-clamp-1">
           {heading}

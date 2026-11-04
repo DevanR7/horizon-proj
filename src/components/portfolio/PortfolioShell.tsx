@@ -9,6 +9,7 @@ import {
 } from "@/components/portfolio/ColorBendsBackground";
 import { LightfallBackground } from "@/components/portfolio/LightfallBackground";
 import { GradientWavesBackground } from "@/components/portfolio/GradientWavesBackground";
+import { ScannerBackground } from "@/components/portfolio/ScannerBackground";
 import { NoiseOverlay } from "@/components/portfolio/NoiseOverlay";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { PublicSiteIntro } from "@/components/portfolio/PublicSiteIntro";
@@ -21,7 +22,9 @@ interface PortfolioShellProps {
   backgroundModel?: BackgroundModel;
   showLightfall?: boolean;
   showGradientWaves?: boolean;
+  showScanner?: boolean;
   showNoise?: boolean;
+  themeScheme?: "atelier" | "monochrome";
 }
 
 export async function PortfolioShell({
@@ -31,9 +34,12 @@ export async function PortfolioShell({
   backgroundModel,
   showLightfall = false,
   showGradientWaves = false,
+  showScanner = false,
   showNoise = true,
+  themeScheme = "monochrome",
 }: PortfolioShellProps) {
   const isColorBendsActive = showColorBends || showAurora;
+  const isMono = themeScheme === "monochrome";
   const [profile, featuredProjects] = await Promise.all([
     getProfile(),
     getFeaturedProjects(5),
@@ -41,7 +47,13 @@ export async function PortfolioShell({
   const displayName = profile?.name || "Horizon";
 
   return (
-    <div className="bg-[#fcfaf6] dark:bg-[#141211] font-sans text-[#1e1b19] dark:text-[#F5F2EB] antialiased selection:bg-[#C29B72]/30 selection:text-white relative min-h-screen overflow-x-hidden transition-colors duration-300">
+    <div
+      className={
+        isMono
+          ? "bg-mono-canvas font-sans text-mono-text-primary antialiased selection:bg-sky-500/30 selection:text-white relative min-h-screen overflow-x-hidden transition-colors duration-300"
+          : "bg-white dark:bg-[#0b0f17] font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-sky-500/30 selection:text-white relative min-h-screen overflow-x-hidden transition-colors duration-300"
+      }
+    >
       {/* Cinematic Public Web Entrance Intro (Logo construction + Glitch text + Flight to Floating Navbar) */}
       <PublicSiteIntro />
 
@@ -53,6 +65,9 @@ export async function PortfolioShell({
 
       {/* Gradient Waves Raymarched 3D Plasma Background */}
       {showGradientWaves && <GradientWavesBackground />}
+
+      {/* Scanner TS-TW WebGL Radar Background */}
+      {showScanner && <ScannerBackground themeScheme={themeScheme} />}
 
       {/* Tactile Analog Film Grain & Dotted Noise Overlay (Texture over reactive backgrounds) */}
       {showNoise && <NoiseOverlay />}
@@ -73,6 +88,7 @@ export async function PortfolioShell({
 
       {/* Shared Footer */}
       <Footer
+        themeScheme={themeScheme}
         displayName={displayName}
         location={profile?.location}
         email={profile?.email}

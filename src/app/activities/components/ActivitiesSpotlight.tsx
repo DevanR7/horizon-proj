@@ -1,125 +1,163 @@
 "use client";
 
 import React from "react";
-import {
-  Sparkles,
-  Building2,
-  MapPin,
-  ArrowRight,
-  ExternalLink,
-} from "lucide-react";
+import { Star, Check, ArrowUpRight, ExternalLink, MapPin } from "lucide-react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { type PublicActivityItem, formatDateRange, stripHtml } from "../types";
+import {
+  type PublicActivityItem,
+  formatYearRange,
+  parseDescriptionBullets,
+} from "../types";
 
 export interface ActivitiesSpotlightProps {
-  spotlightActivity: PublicActivityItem;
+  featuredActivities: PublicActivityItem[];
   isId: boolean;
   onPreview: (activity: PublicActivityItem) => void;
 }
 
 export function ActivitiesSpotlight({
-  spotlightActivity,
+  featuredActivities,
   isId,
   onPreview,
 }: ActivitiesSpotlightProps) {
+  if (!featuredActivities || featuredActivities.length === 0) return null;
+
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-6 sm:py-8 max-w-7xl 2xl:max-w-[1440px] mx-auto">
-      <ScrollReveal direction="up" distance={20} delay={80}>
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-stone-50 dark:from-[#181615] dark:via-[#181615] dark:to-[#12100f] p-6 sm:p-8 lg:p-10 border border-[#C29B72]/40 dark:border-[#C29B72]/30 shadow-xl">
-          {/* Subtle warm glow background */}
-          <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-[#C29B72]/10 blur-3xl pointer-events-none" />
-
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-            <div className="flex flex-col gap-3 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-amber-600 dark:text-amber-400 font-medium inline-flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span>{isId ? "Sorotan Unggulan" : "Featured Leadership"}</span>
-                </span>
-
-                {spotlightActivity.isCurrent && (
-                  <>
-                    <span className="text-stone-300 dark:text-stone-700">·</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-medium inline-flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      <span>{isId ? "Aktif Berlangsung" : "Currently Active"}</span>
-                    </span>
-                  </>
-                )}
-
-                <span className="text-stone-300 dark:text-stone-700">·</span>
-                <span className="font-mono text-stone-500 dark:text-stone-400">
-                  {formatDateRange(
-                    spotlightActivity.startDate,
-                    spotlightActivity.endDate,
-                    spotlightActivity.isCurrent,
-                    isId
-                  )}
-                </span>
-              </div>
-
-              <h2 className="font-geist text-2xl sm:text-3xl font-bold text-[#1e1b19] dark:text-white leading-tight">
-                {spotlightActivity.title}
-              </h2>
-
-              <div className="flex flex-wrap items-center gap-3 text-xs text-stone-600 dark:text-stone-300">
-                <span className="font-semibold text-[#8f663c] dark:text-[#e9bf93] flex items-center gap-1.5 text-sm">
-                  <Building2 className="w-4 h-4" />
-                  {spotlightActivity.organization}
-                </span>
-
-                {spotlightActivity.role && (
-                  <>
-                    <span className="text-stone-300 dark:text-stone-700">•</span>
-                    <span className="font-medium text-stone-700 dark:text-stone-200">
-                      {spotlightActivity.role}
-                    </span>
-                  </>
-                )}
-
-                {spotlightActivity.location && (
-                  <>
-                    <span className="text-stone-300 dark:text-stone-700">•</span>
-                    <span className="flex items-center gap-1 text-stone-400">
-                      <MapPin className="w-3.5 h-3.5 text-[#C29B72]" />
-                      {spotlightActivity.location}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              {spotlightActivity.description && stripHtml(spotlightActivity.description) && (
-                <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light mt-1 line-clamp-3">
-                  {stripHtml(spotlightActivity.description)}
-                </p>
-              )}
-            </div>
-
-            <div className="flex lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-3 shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-stone-200/60 dark:border-[#2E2A27]">
-              <button
-                type="button"
-                onClick={() => onPreview(spotlightActivity)}
-                className="px-5 py-2.5 rounded-xl bg-[#C29B72] hover:bg-[#d4ad84] text-[#141211] font-semibold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#C29B72]/20 flex items-center gap-1.5 cursor-pointer"
-              >
-                <span>{isId ? "Lihat Detail" : "View Details"}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-
-              {spotlightActivity.linkUrl && (
-                <a
-                  href={spotlightActivity.linkUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl bg-stone-100 dark:bg-[#201d1b] text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white text-xs font-medium flex items-center gap-1.5 border border-stone-200/80 dark:border-[#2E2A27] transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>{isId ? "Dokumentasi" : "Documentation"}</span>
-                </a>
-              )}
-            </div>
-          </div>
+    <section className="flex flex-col gap-5 sm:gap-6 font-sans text-mono-text-primary" id="featuredSection">
+      {/* Section Header */}
+      <div className="flex items-center justify-between pb-3 border-b border-mono-border-subtle">
+        <div className="flex items-center gap-2">
+          <Star className="w-4 h-4 text-mono-text-primary fill-mono-text-primary" />
+          <h2 className="text-lg sm:text-xl font-bold font-sans text-mono-text-primary tracking-tight">
+            {isId ? "Sorotan Kepemimpinan Utama" : "Key Leadership Highlights"}
+          </h2>
         </div>
-      </ScrollReveal>
+        <span className="font-mono text-xs text-mono-text-muted">
+          {featuredActivities.length} {isId ? "Posisi Terpilih" : "Selected Roles"}
+        </span>
+      </div>
+
+      {/* Featured Grid (1 or 2 columns based on Stitch reference) */}
+      <div
+        className={`grid gap-5 sm:gap-6 ${
+          featuredActivities.length > 1 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+        }`}
+      >
+        {featuredActivities.map((act, idx) => {
+          const bullets = parseDescriptionBullets(act.description);
+          const skillList = act.skills
+            ? act.skills.split(",").map((s) => s.trim()).filter(Boolean)
+            : [];
+          const yearStr = formatYearRange(act.startDate, act.endDate, act.isCurrent, isId);
+
+          return (
+            <ScrollReveal
+              key={act.id}
+              direction="up"
+              distance={16}
+              delay={idx * 50}
+              duration={400}
+              className="h-full"
+            >
+              <article
+                onClick={() => onPreview(act)}
+                className="activity-card group flex flex-col justify-between h-full p-6 sm:p-7 bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover rounded-xl shadow-xs hover:shadow-md transition-all duration-300 cursor-pointer"
+              >
+                <div className="flex flex-col gap-4">
+                  {/* Top Row: Badge + Year Range */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2.5 py-1 rounded bg-mono-text-primary text-mono-canvas font-mono text-xs font-semibold">
+                      {isId ? "Sorotan Pilihan" : "Featured Role"}
+                    </span>
+                    <span className="font-mono text-xs text-mono-text-secondary bg-mono-surface-muted px-2.5 py-0.5 rounded border border-mono-border-subtle">
+                      {yearStr}
+                    </span>
+                  </div>
+
+                  {/* Title & Organization */}
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-xl sm:text-2xl font-bold text-mono-text-primary group-hover:text-mono-accent transition-colors font-sans tracking-tight">
+                      {act.title}
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-mono-text-secondary font-medium font-sans">
+                      {act.organization}
+                    </p>
+
+                    {act.location && (
+                      <p className="flex items-center gap-1.5 text-xs text-mono-text-muted font-sans truncate max-w-xl">
+                        <MapPin className="w-3.5 h-3.5 shrink-0 text-mono-text-muted" />
+                        <span className="truncate">{act.location}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Bullet Responsibilities from Description */}
+                  {bullets.length > 0 && (
+                    <ul className="space-y-2 text-xs sm:text-sm text-mono-text-secondary border-t border-mono-border-subtle pt-3.5 leading-relaxed font-sans">
+                      {bullets.slice(0, 3).map((bullet, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-2.5">
+                          <Check className="w-3.5 h-3.5 text-mono-text-primary mt-1 shrink-0" />
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {/* Competency Skill Chips */}
+                  {skillList.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {skillList.slice(0, 5).map((skill, sIdx) => (
+                        <span
+                          key={sIdx}
+                          className="px-2 py-0.5 rounded bg-mono-surface-muted text-mono-text-secondary font-mono text-[11px] border border-mono-border-subtle"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Bottom Row: Actions */}
+                <div className="flex items-center justify-between gap-3 pt-4 mt-4 border-t border-mono-border-subtle">
+                  <div className="flex items-center gap-3">
+                    {act.attachmentUrl && (
+                      <a
+                        href={act.attachmentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 font-mono text-xs text-mono-text-primary hover:text-mono-accent transition-colors"
+                      >
+                        <span>{isId ? "Dokumentasi & Laporan" : "Documentation"}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+
+                    {act.linkUrl && (
+                      <a
+                        href={act.linkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 font-mono text-xs text-mono-text-secondary hover:text-mono-text-primary transition-colors"
+                      >
+                        <span>{isId ? "Publikasi Web" : "Web Release"}</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+
+                  <span className="font-mono text-xs text-mono-text-primary group-hover:text-mono-accent group-hover:translate-x-0.5 transition-all">
+                    {isId ? "Rincian →" : "Details →"}
+                  </span>
+                </div>
+              </article>
+            </ScrollReveal>
+          );
+        })}
+      </div>
     </section>
   );
 }

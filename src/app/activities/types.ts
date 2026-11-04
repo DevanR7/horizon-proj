@@ -41,6 +41,9 @@ export interface ActivitiesPublicClientProps {
   header?: PageHeaderItem;
 }
 
+export type ActivitySortCriteria = "latest" | "oldest" | "alpha";
+export type ActivityViewMode = "timeline" | "grid";
+
 export interface ActivityTypeMeta {
   labelId: string;
   labelEn: string;
@@ -54,64 +57,64 @@ export interface ActivityTypeMeta {
 
 export const TYPE_CONFIG: Record<string, ActivityTypeMeta> = {
   ORGANIZATION: {
-    labelId: "Organisasi Mahasiswa",
-    labelEn: "Student Organization",
-    descriptionId: "Badan Eksekutif Mahasiswa (BEM), Himpunan Mahasiswa (HIMA), Senat & Unit Kegiatan",
-    descriptionEn: "Student Executive Board, Student Associations, Senate & Student Activity Units",
+    labelId: "Organisasi Mahasiswa & Profesi",
+    labelEn: "Student & Professional Organizations",
+    descriptionId: "Tata kelola organisasi, himpunan mahasiswa, badan eksekutif, dan dewan pengurus",
+    descriptionEn: "Organizational governance, student associations, executive boards, and councils",
     icon: Users2,
-    color: "text-amber-600 dark:text-amber-400",
-    badgeBg: "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/40 text-amber-700 dark:text-amber-300",
-    dotBg: "border-amber-500 text-amber-500",
+    color: "text-mono-accent",
+    badgeBg: "bg-mono-surface-muted text-mono-text-primary border-mono-border-subtle",
+    dotBg: "bg-mono-text-primary",
   },
   CAMPUS_EVENT: {
     labelId: "Kepanitiaan & Event",
-    labelEn: "Committees & Events",
-    descriptionId: "Seminar Nasional, Workshop, Festival Kampus, Orientasi & Konferensi",
-    descriptionEn: "National Seminars, Workshops, Campus Festivals, Orientations & Conferences",
+    labelEn: "Committees & Programs",
+    descriptionId: "Kepanitiaan konferensi teknologi, summit nasional, hackathon, dan festival",
+    descriptionEn: "Tech conference committees, national summits, hackathons, and festivals",
     icon: Calendar,
-    color: "text-sky-600 dark:text-sky-400",
-    badgeBg: "bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/40 text-sky-700 dark:text-sky-300",
-    dotBg: "border-sky-500 text-sky-500",
+    color: "text-mono-accent",
+    badgeBg: "bg-mono-surface-muted text-mono-text-primary border-mono-border-subtle",
+    dotBg: "bg-mono-text-primary",
   },
   ACADEMIC: {
-    labelId: "Akademik & Lab",
-    labelEn: "Academic & Research Lab",
-    descriptionId: "Asisten Dosen, Asisten Laboratorium Komputer & Riset Mahasiswa",
-    descriptionEn: "Teaching Assistant, Computer Laboratory Assistant & Academic Research",
+    labelId: "Akademik & Riset",
+    labelEn: "Academic & Research",
+    descriptionId: "Asisten pengajaran, riset laboratorium komputer, dan publikasi ilmiah",
+    descriptionEn: "Teaching assistantships, computer lab research, and academic publications",
     icon: BookOpen,
-    color: "text-purple-600 dark:text-purple-400",
-    badgeBg: "bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800/40 text-purple-700 dark:text-purple-300",
-    dotBg: "border-purple-500 text-purple-500",
+    color: "text-mono-accent",
+    badgeBg: "bg-mono-surface-muted text-mono-text-primary border-mono-border-subtle",
+    dotBg: "bg-mono-text-primary",
   },
   VOLUNTEER: {
-    labelId: "Relawan & Sosial",
-    labelEn: "Volunteer & Community Outreach",
-    descriptionId: "Pengabdian Masyarakat, Bakti Sosial, Tanggap Bencana & Kemanusiaan",
-    descriptionEn: "Community Service, Social Action, Disaster Response & Humanitarian Causes",
+    labelId: "Komunitas & Relawan",
+    labelEn: "Community & Open Source",
+    descriptionId: "Inisiatif open source, pembinaan talenta digital, dan pengabdian masyarakat",
+    descriptionEn: "Open source initiatives, digital talent mentoring, and community service",
     icon: HeartHandshake,
-    color: "text-emerald-600 dark:text-emerald-400",
-    badgeBg: "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300",
-    dotBg: "border-emerald-500 text-emerald-500",
+    color: "text-mono-accent",
+    badgeBg: "bg-mono-surface-muted text-mono-text-primary border-mono-border-subtle",
+    dotBg: "bg-mono-text-primary",
   },
   COMPETITION: {
-    labelId: "Kompetisi & Prestasi",
+    labelId: "Kompetisi & Delegasi",
     labelEn: "Competitions & Delegations",
-    descriptionId: "Hackathon, Lomba Karya Tulis Ilmiah, Delegasi Prestasi Kampus",
-    descriptionEn: "Hackathons, Scientific Writing Competitions, Official Campus Delegations",
+    descriptionId: "Hackathon kompetitif, delegasi lomba nasional, dan tantangan inovasi",
+    descriptionEn: "Competitive hackathons, university delegations, and innovation challenges",
     icon: Trophy,
-    color: "text-rose-600 dark:text-rose-400",
-    badgeBg: "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300",
-    dotBg: "border-rose-500 text-rose-500",
+    color: "text-mono-accent",
+    badgeBg: "bg-mono-surface-muted text-mono-text-primary border-mono-border-subtle",
+    dotBg: "bg-mono-text-primary",
   },
   OTHER: {
-    labelId: "Kegiatan Lainnya",
+    labelId: "Aktivitas Lainnya",
     labelEn: "Other Initiatives",
     descriptionId: "Rekam jejak aktivitas, peran eksternal, dan inisiatif kepemimpinan lainnya",
     descriptionEn: "Activity records, external appointments, and other leadership initiatives",
     icon: Layers,
-    color: "text-stone-600 dark:text-stone-400",
-    badgeBg: "bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300",
-    dotBg: "border-stone-400 text-stone-500",
+    color: "text-mono-accent",
+    badgeBg: "bg-mono-surface-muted text-mono-text-primary border-mono-border-subtle",
+    dotBg: "bg-mono-text-primary",
   },
 };
 
@@ -188,6 +191,66 @@ export function formatDateRange(
   } catch {
     return "-";
   }
+}
+
+export function formatYearRange(
+  startStr: string,
+  endStr: string | null,
+  isCurrent: boolean,
+  isId: boolean
+): string {
+  try {
+    const startYear = new Date(startStr).getFullYear();
+    if (isCurrent) {
+      return `${startYear} — ${isId ? "Sekarang" : "Present"}`;
+    }
+    if (!endStr) return `${startYear}`;
+    const endYear = new Date(endStr).getFullYear();
+    if (startYear === endYear) return `${startYear}`;
+    return `${startYear} — ${endYear}`;
+  } catch {
+    return "-";
+  }
+}
+
+/**
+ * Split text or html description into individual bullet points for editorial monograph cards,
+ * automatically filtering out raw section header lines (e.g. "Tanggung Jawab, Uraian... (Deskripsi)").
+ */
+export function parseDescriptionBullets(description: string | null | undefined): string[] {
+  if (!description) return [];
+  // Strip tags but preserve line breaks
+  const raw = description
+    .replace(/<\/(li|p|div|h[1-6])>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .trim();
+
+  const lines = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0)
+    // Filter out obvious header/label lines that are not bullet items
+    .filter((l) => {
+      const trimmed = l.toLowerCase();
+      if (l.endsWith(":")) return false;
+      if (
+        trimmed.startsWith("tanggung jawab") ||
+        trimmed.startsWith("uraian program") ||
+        trimmed.startsWith("deskripsi") ||
+        trimmed.startsWith("job description") ||
+        trimmed.startsWith("responsibilities") ||
+        trimmed.includes("(deskripsi)")
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .map((l) => l.replace(/^[\s•\-\*–—▸✓\d\.\)]+/, "").trim())
+    .filter((l) => l.length > 0);
+
+  if (lines.length > 0) return lines;
+  return [raw];
 }
 
 export { stripHtml, isRichText } from "@/lib/utils";

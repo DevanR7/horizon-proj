@@ -2,14 +2,7 @@
 
 import React, { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  BriefcaseBusiness,
-  GraduationCap,
-  Users,
-  Sparkles,
-} from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import type {
   ExperienceItemDTO,
   ProfileDTO,
@@ -17,11 +10,8 @@ import type {
   TabKey,
 } from "../types";
 import { ExperienceHeroHeader } from "./ExperienceHeroHeader";
-import { WorkTimelineSection } from "./WorkTimelineSection";
-import { EducationTimelineSection } from "./EducationTimelineSection";
-import { OrganizationTimelineSection } from "./OrganizationTimelineSection";
+import { ExperienceTimelineSection } from "./ExperienceTimelineSection";
 
-// Re-export types for backward compatibility
 export type { ExperienceItemDTO, ProfileDTO, ExperiencePublicClientProps, TabKey };
 
 export function ExperiencePublicClient({
@@ -31,22 +21,37 @@ export function ExperiencePublicClient({
   profile,
   header,
 }: ExperiencePublicClientProps) {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const isId = language === "id";
 
-  const defaultTag = isId ? "Linimasa & Jejak Karir" : "Track Record & Pathway";
-  const defaultBadge = isId ? "Jalur Karir" : "Career Pathway";
+  // Dynamic Page Heading & Subheading from DB / PageHeader with fallback
   const defaultHeading = isId
-    ? (profile?.experienceHeadingId || profile?.experienceHeading || "Pengalaman rekayasa sistem produksi & pondasi akademik yang teruji.")
-    : (profile?.experienceHeading || "Production engineering & academic foundations built with discipline.");
-  const defaultDesc = isId
-    ? (profile?.experienceDescId || profile?.experienceDesc || "Linimasa kronologis perjalanan pengembangan perangkat lunak, arsitektur sistem, dan capaian akademik.")
-    : (profile?.experienceDesc || "A chronological timeline of hands-on software development, systems architecture, and academic milestones.");
+    ? (profile?.experienceHeadingId ||
+        profile?.experienceHeading ||
+        header?.headingId ||
+        header?.heading ||
+        "Pengalaman & Riwayat")
+    : (profile?.experienceHeading ||
+        header?.heading ||
+        "Experience & Trajectory");
 
-  const activeTag = isId ? (header?.tagId || header?.tag || defaultTag) : (header?.tag || defaultTag);
-  const activeBadge = isId ? (header?.badgeId || header?.badge || defaultBadge) : (header?.badge || defaultBadge);
-  const activeHeading = isId ? (header?.headingId || header?.heading || defaultHeading) : (header?.heading || defaultHeading);
-  const activeDesc = isId ? (header?.subheadingId || header?.subheading || defaultDesc) : (header?.subheading || defaultDesc);
+  const defaultDesc = isId
+    ? (profile?.experienceDescId ||
+        profile?.experienceDesc ||
+        header?.subheadingId ||
+        header?.subheading ||
+        "Rekam jejak spesifik dalam rekayasa perangkat lunak, arsitektur sistem terdistribusi, dan desain produk skala enterprise. Berfokus pada keandalan infrastruktur backend berlatensi rendah serta antarmuka berkinerja optimal dengan metrik dampak terukur.")
+    : (profile?.experienceDesc ||
+        header?.subheading ||
+        "Specialized track record in software engineering, distributed systems architecture, and enterprise product engineering. Focused on low-latency infrastructure and high-performance user interfaces.");
+
+  const activeHeading = isId
+    ? (header?.headingId || header?.heading || defaultHeading)
+    : (header?.heading || defaultHeading);
+
+  const activeDesc = isId
+    ? (header?.subheadingId || header?.subheading || defaultDesc)
+    : (header?.subheading || defaultDesc);
 
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   const [expandedCards, setExpandedCards] = useState<Set<number>>(new Set());
@@ -63,212 +68,285 @@ export function ExperiencePublicClient({
     });
   }, []);
 
-  const toggleCategory = useCallback((items: ExperienceItemDTO[]) => {
-    setExpandedCards((prev) => {
-      const next = new Set(prev);
-      const itemIds = items.map((i) => i.id);
-      const allExpanded = itemIds.length > 0 && itemIds.every((id) => next.has(id));
+  // Distinguish internships vs corporate full-time / contract work without duplicating
+  const internshipExperiences = useMemo(
+    () => workExperiences.filter((w) => w.employmentType === "INTERNSHIP"),
+    [workExperiences]
+  );
 
-      if (allExpanded) {
-        itemIds.forEach((id) => next.delete(id));
-      } else {
-        itemIds.forEach((id) => next.add(id));
-      }
-      return next;
-    });
-  }, []);
+  const corporateWorkExperiences = useMemo(() => {
+    return workExperiences.filter(
+      (w) => !w.employmentType || w.employmentType !== "INTERNSHIP"
+    );
+  }, [workExperiences]);
 
-  // Calculate career span metric across all valid experiences
+  const hasCorporateWork = corporateWorkExperiences.length > 0;
+  const hasInternships = internshipExperiences.length > 0;
+  const hasOrganizations = organizationExperiences.length > 0;
+  const totalCount =
+    workExperiences.length +
+    educationExperiences.length +
+    organizationExperiences.length;
+
+  // Calculate cumulative career span from real DB items
   const spanText = useMemo(() => {
     const allDates = [...workExperiences, ...educationExperiences]
       .map((e) => new Date(e.startDate).getFullYear())
       .filter((y) => !isNaN(y) && y > 1990);
 
-    if (allDates.length === 0) return "2020 – Present";
+    if (allDates.length === 0) return "01+";
     const earliestYear = Math.min(...allDates);
     const currentYear = new Date().getFullYear();
     const diff = Math.max(1, currentYear - earliestYear);
+    return `${String(diff).padStart(2, "0")}+`;
+  }, [workExperiences, educationExperiences]);
 
-    if (language === "id") {
-      return `${earliestYear} – Sekarang (${diff}+ Thn)`;
-    }
-    return `${earliestYear} – Present (${diff}+ Yrs)`;
-  }, [workExperiences, educationExperiences, language]);
-
-  // Determine latest or currently active production role
-  const latestRole = useMemo(() => {
-    const current = workExperiences.find((w) => w.isCurrent);
-    if (current) return current;
-    return workExperiences[0] || null;
-  }, [workExperiences]);
-
-  const hasOrganizations = organizationExperiences.length > 0;
-
-  // Tabs configuration
-  const tabs = useMemo(() => {
+  // Filter tabs configured cleanly based on actual records
+  const filterTabs = useMemo(() => {
     const list: Array<{
       key: TabKey;
       label: string;
-      badge?: number;
-      icon: React.ReactNode;
-      accentClass: string;
+      countLabel: string;
     }> = [
       {
         key: "all",
-        label: t.expPage.tabAll || "Semua Timeline",
-        icon: <Sparkles className="w-3.5 h-3.5" />,
-        accentClass: "text-[#8f663c] dark:text-[#e9bf93]",
-      },
-      {
-        key: "work",
-        label: t.expPage.tabWork || "Pengalaman Kerja",
-        badge: workExperiences.length,
-        icon: <BriefcaseBusiness className="w-3.5 h-3.5" />,
-        accentClass: "text-rose-600 dark:text-rose-400",
-      },
-      {
-        key: "education",
-        label: t.expPage.tabEdu || "Pendidikan",
-        badge: educationExperiences.length,
-        icon: <GraduationCap className="w-3.5 h-3.5" />,
-        accentClass: "text-sky-600 dark:text-sky-400",
+        label: isId ? "Semua" : "All",
+        countLabel: `${totalCount} ${isId ? "Rekam Jejak" : "Records"}`,
       },
     ];
+
+    if (hasCorporateWork) {
+      list.push({
+        key: "work",
+        label: isId ? "Pengalaman Kerja" : "Work History",
+        countLabel: `${corporateWorkExperiences.length} ${
+          isId ? "Peran Penuh Waktu" : "Work Roles"
+        }`,
+      });
+    }
+
+    if (hasInternships) {
+      list.push({
+        key: "internship",
+        label: isId ? "Magang / Riset" : "Internships",
+        countLabel: `${internshipExperiences.length} ${
+          isId ? "Posisi Magang" : "Internships"
+        }`,
+      });
+    }
+
+    if (educationExperiences.length > 0) {
+      list.push({
+        key: "education",
+        label: isId ? "Pendidikan" : "Education",
+        countLabel: `${educationExperiences.length} ${
+          isId ? "Jenjang Formal" : "Formal Degrees"
+        }`,
+      });
+    }
 
     if (hasOrganizations) {
       list.push({
         key: "organization",
-        label: t.expPage.tabOrg || "Organisasi",
-        badge: organizationExperiences.length,
-        icon: <Users className="w-3.5 h-3.5" />,
-        accentClass: "text-amber-600 dark:text-amber-400",
+        label: isId ? "Organisasi" : "Organizations",
+        countLabel: `${organizationExperiences.length} ${
+          isId ? "Posisi Organisasi" : "Leadership Roles"
+        }`,
       });
     }
 
     return list;
-  }, [workExperiences.length, educationExperiences.length, organizationExperiences.length, hasOrganizations, t.expPage]);
+  }, [
+    isId,
+    totalCount,
+    hasCorporateWork,
+    corporateWorkExperiences.length,
+    hasInternships,
+    internshipExperiences.length,
+    educationExperiences.length,
+    hasOrganizations,
+    organizationExperiences.length,
+  ]);
+
+  const activeTabMeta = filterTabs.find((t) => t.key === activeTab);
 
   return (
-    <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 sm:py-16">
-      {/* ─── Hero Header & Overview ────────────────────────────── */}
+    <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-12 flex flex-col font-sans">
+      {/* ─── Top Editorial Header ─── */}
       <ExperienceHeroHeader
-        activeTag={activeTag}
-        activeBadge={activeBadge}
         activeHeading={activeHeading}
         activeDesc={activeDesc}
         profile={profile}
+        spanText={spanText}
+        workCount={workExperiences.length}
+        eduCount={educationExperiences.length}
+        totalCount={totalCount}
       />
 
-      {/* ─── Segmented Interactive Filter Tabs ────────────────── */}
-      <ScrollReveal direction="up" distance={16} delay={90}>
-        <div className="flex items-center justify-between gap-4 mb-10 border-b border-zinc-200/80 dark:border-white/[0.08]">
-          {/* Underline Tabs Group */}
-          <div className="flex items-center gap-2 sm:gap-6 overflow-x-auto max-w-full scrollbar-none -mb-px">
-            {tabs.map((tab) => {
+      {/* ─── Interactive Category Filter Ribbon (Monochrome Editorial) ─── */}
+      <section className="sticky top-16 z-30 py-3 mb-8 bg-mono-canvas/85 backdrop-blur-md border-b border-mono-border-subtle">
+        <div className="flex items-center justify-between gap-4 overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {filterTabs.map((tab) => {
               const isActive = activeTab === tab.key;
               return (
                 <button
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`relative inline-flex items-center gap-2 pb-3.5 pt-1 px-1 sm:px-2 text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-150 cursor-pointer font-sans ${
                     isActive
-                      ? "text-zinc-900 dark:text-white font-semibold"
-                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-medium"
+                      ? "bg-mono-text-primary text-mono-canvas shadow-xs font-semibold"
+                      : "bg-mono-surface text-mono-text-secondary hover:text-mono-text-primary border border-mono-border-subtle hover:border-mono-border-hover"
                   }`}
                 >
-                  <span className={`transition-colors ${isActive ? tab.accentClass : "opacity-60"}`}>
-                    {tab.icon}
-                  </span>
-                  <span>{tab.label}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="public-experience-tab-underline"
-                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#C29B72] dark:bg-[#e9bf93] rounded-full shadow-[0_0_12px_rgba(194,155,114,0.5)] z-10"
-                    />
-                  )}
+                  {tab.label}
                 </button>
               );
             })}
           </div>
+
+          <div className="hidden sm:flex items-center gap-1.5 font-sans text-xs text-mono-text-muted shrink-0">
+            <span>{isId ? "Menampilkan" : "Showing"}</span>
+            <span className="font-semibold text-mono-text-primary">
+              {activeTabMeta?.countLabel}
+            </span>
+          </div>
         </div>
-      </ScrollReveal>
+      </section>
 
-      {/* ─── Timelines Display ─────────────────────────────────── */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.24, ease: "easeOut" }}
-          className="w-full"
-        >
-          {/* VIEW 1: "ALL" TAB -> SIDE-BY-SIDE 2-COLUMN SPLIT LAYOUT */}
-          {activeTab === "all" && (
-            <div className="space-y-16">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 xl:gap-14 items-start">
-                <WorkTimelineSection
-                  workExperiences={workExperiences}
-                  expandedCards={expandedCards}
-                  toggleCard={toggleCard}
-                  toggleCategory={toggleCategory}
-                  isWide={false}
-                />
-                <EducationTimelineSection
-                  educationExperiences={educationExperiences}
-                  expandedCards={expandedCards}
-                  toggleCard={toggleCard}
-                  toggleCategory={toggleCategory}
-                  isWide={false}
-                />
-              </div>
+      {/* ─── Main Timeline Content Stream ─── */}
+      <main className="flex flex-col gap-10 sm:gap-12" id="experience-container">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="flex flex-col gap-10 sm:gap-12 w-full"
+          >
+            {/* VIEW: ALL */}
+            {activeTab === "all" && (
+              <>
+                {hasCorporateWork && (
+                  <ExperienceTimelineSection
+                    title={
+                      isId
+                        ? "Pengalaman Kerja Penuh Waktu"
+                        : "Full-Time Work Experience"
+                    }
+                    items={corporateWorkExperiences}
+                    expandedCards={expandedCards}
+                    toggleCard={toggleCard}
+                    categoryKey="kerja"
+                  />
+                )}
 
-              {hasOrganizations && (
-                <OrganizationTimelineSection
-                  organizationExperiences={organizationExperiences}
-                  expandedCards={expandedCards}
-                  toggleCard={toggleCard}
-                  isWide={false}
-                />
-              )}
-            </div>
-          )}
+                {hasInternships && (
+                  <ExperienceTimelineSection
+                    title={
+                      isId
+                        ? "Pengalaman Magang & Riset Teknis"
+                        : "Internships & Technical Research"
+                    }
+                    items={internshipExperiences}
+                    expandedCards={expandedCards}
+                    toggleCard={toggleCard}
+                    categoryKey="intern"
+                  />
+                )}
 
-          {/* VIEW 2: "WORK" TAB (EXPANDED WIDE FOCUSED TIMELINE) */}
-          {activeTab === "work" && (
-            <WorkTimelineSection
-              workExperiences={workExperiences}
-              expandedCards={expandedCards}
-              toggleCard={toggleCard}
-              toggleCategory={toggleCategory}
-              isWide={true}
-            />
-          )}
+                {educationExperiences.length > 0 && (
+                  <ExperienceTimelineSection
+                    title={
+                      isId
+                        ? "Riwayat Pendidikan Formal"
+                        : "Formal Education History"
+                    }
+                    items={educationExperiences}
+                    categoryKey="pendidikan"
+                  />
+                )}
 
-          {/* VIEW 3: "EDUCATION" TAB (EXPANDED WIDE FOCUSED TIMELINE) */}
-          {activeTab === "education" && (
-            <EducationTimelineSection
-              educationExperiences={educationExperiences}
-              expandedCards={expandedCards}
-              toggleCard={toggleCard}
-              toggleCategory={toggleCategory}
-              isWide={true}
-            />
-          )}
+                {hasOrganizations && (
+                  <ExperienceTimelineSection
+                    title={
+                      isId
+                        ? "Riwayat Kepemimpinan & Organisasi"
+                        : "Leadership & Organizations"
+                    }
+                    items={organizationExperiences}
+                    expandedCards={expandedCards}
+                    toggleCard={toggleCard}
+                    categoryKey="organisasi"
+                  />
+                )}
+              </>
+            )}
 
-          {/* VIEW 4: "ORGANIZATION" TAB (WIDE FOCUSED TIMELINE) */}
-          {activeTab === "organization" && (
-            <OrganizationTimelineSection
-              organizationExperiences={organizationExperiences}
-              expandedCards={expandedCards}
-              toggleCard={toggleCard}
-              isWide={true}
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
+            {/* VIEW: WORK ONLY */}
+            {activeTab === "work" && hasCorporateWork && (
+              <ExperienceTimelineSection
+                title={
+                  isId
+                    ? "Pengalaman Kerja Penuh Waktu"
+                    : "Full-Time Work Experience"
+                }
+                items={corporateWorkExperiences}
+                expandedCards={expandedCards}
+                toggleCard={toggleCard}
+                categoryKey="kerja"
+              />
+            )}
+
+            {/* VIEW: INTERNSHIP ONLY */}
+            {activeTab === "internship" && hasInternships && (
+              <ExperienceTimelineSection
+                title={
+                  isId
+                    ? "Pengalaman Magang & Riset Teknis"
+                    : "Internships & Technical Research"
+                }
+                items={internshipExperiences}
+                expandedCards={expandedCards}
+                toggleCard={toggleCard}
+                categoryKey="intern"
+              />
+            )}
+
+            {/* VIEW: EDUCATION ONLY */}
+            {activeTab === "education" && educationExperiences.length > 0 && (
+              <ExperienceTimelineSection
+                title={
+                  isId
+                    ? "Riwayat Pendidikan Formal"
+                    : "Formal Education History"
+                }
+                items={educationExperiences}
+                categoryKey="pendidikan"
+              />
+            )}
+
+            {/* VIEW: ORGANIZATION ONLY */}
+            {activeTab === "organization" && hasOrganizations && (
+              <ExperienceTimelineSection
+                title={
+                  isId
+                    ? "Riwayat Kepemimpinan & Organisasi"
+                    : "Leadership & Organizations"
+                }
+                items={organizationExperiences}
+                expandedCards={expandedCards}
+                toggleCard={toggleCard}
+                categoryKey="organisasi"
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </main>
     </div>
   );
 }
+
+export default ExperiencePublicClient;

@@ -109,9 +109,9 @@ export const PARTNER_TYPE_BADGES: Record<
   },
   ORG: {
     label: "Institusi / Kampus",
-    bg: "bg-[#C29B72]/15 dark:bg-[#C29B72]/20",
-    text: "text-[#8f663c] dark:text-[#e9bf93]",
-    border: "border-[#C29B72]/30",
+    bg: "bg-sky-500/10 dark:bg-sky-400/10",
+    text: "text-sky-600 dark:text-sky-400",
+    border: "border-sky-500/30",
   },
   COLLABORATION: {
     label: "Kolaborasi Kreatif",

@@ -131,14 +131,16 @@ export function ProcessCardView({
               </h3>
               {language === "id" && s.titleId ? (
                 s.title && s.title !== s.titleId ? (
-                  <div className="text-xs font-sans text-zinc-400 mt-0.5">
-                    🇬🇧 {s.title}
+                  <div className="text-xs font-sans text-zinc-400 mt-0.5 flex items-center gap-1.5">
+                    <span className="font-mono text-[10px] text-zinc-400 font-semibold">[EN]</span>
+                    <span>{s.title}</span>
                   </div>
                 ) : null
               ) : (
                 s.titleId && (
-                  <div className="text-xs font-sans text-purple-600 dark:text-purple-400 mt-0.5">
-                    🇮🇩 {s.titleId}
+                  <div className="text-xs font-sans text-purple-600 dark:text-purple-400 mt-0.5 flex items-center gap-1.5">
+                    <span className="font-mono text-[10px] text-purple-500 font-semibold">[ID]</span>
+                    <span>{s.titleId}</span>
                   </div>
                 )
               )}

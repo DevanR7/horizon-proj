@@ -250,13 +250,13 @@ export function PublicSiteIntro() {
         phase === "landed" ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
       style={{
-        backgroundColor: "#141211",
+        backgroundColor: "#0b0f17",
       }}
       role="dialog"
       aria-label="Project Horizon Entrance"
     >
       {/* Background Ambient Aura */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-[#C29B72]/20 via-[#9E7D63]/15 to-transparent rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-sky-500/20 via-slate-800/25 to-transparent rounded-full blur-[140px] pointer-events-none" />
 
       {/* Cyber Grid Pattern Background */}
       <div
@@ -287,8 +287,8 @@ export function PublicSiteIntro() {
         {/* Animated Horizon Logo Vector Mark */}
         <div className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center shrink-0">
           {/* Neon Ring Glow Pulse */}
-          <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#C29B72]/30 to-[#9E7D63]/25 blur-md animate-pulse" />
-          <div className="absolute -inset-1 rounded-full border border-[#C29B72]/30 animate-ping opacity-30 pointer-events-none" />
+          <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-500/30 to-slate-700/25 blur-md animate-pulse" />
+          <div className="absolute -inset-1 rounded-full border border-sky-500/30 animate-ping opacity-30 pointer-events-none" />
 
           {/* High-res Horizon Vector Mark */}
           <svg
@@ -302,14 +302,14 @@ export function PublicSiteIntro() {
                 key={`stroke-${s.id}`}
                 d={s.d}
                 fill="none"
-                stroke="#e9bf93"
+                stroke="#38bdf8"
                 strokeWidth="55"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 className="anim-form-stroke"
                 style={{
                   animationDelay: s.delay,
-                  filter: "drop-shadow(0 0 8px rgba(194, 155, 114, 0.8))",
+                  filter: "drop-shadow(0 0 8px rgba(56, 189, 248, 0.8))",
                 }}
               />
             ))}
@@ -319,10 +319,10 @@ export function PublicSiteIntro() {
               <path
                 key={`fill-${s.id}`}
                 d={s.d}
-                fill="#F5F2EB"
+                fill="#f8fafc"
                 className="anim-form-fill"
                 style={{
-                  filter: "drop-shadow(0 0 12px rgba(245, 242, 235, 0.4))",
+                  filter: "drop-shadow(0 0 12px rgba(248, 250, 252, 0.4))",
                 }}
               />
             ))}
@@ -335,34 +335,34 @@ export function PublicSiteIntro() {
             {/* GLITCH TEXT WRAPPER */}
             <div className="glitch-wrapper relative inline-block">
               {/* Main Visible Text */}
-              <span className="font-sans font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-wider text-[#F5F2EB] flex items-center drop-shadow-[0_0_15px_rgba(245,242,235,0.3)]">
+              <span className="font-sans font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-wider text-[#f8fafc] flex items-center drop-shadow-[0_0_15px_rgba(248,250,252,0.3)]">
                 {displayText || TARGET_TEXT}
               </span>
 
-              {/* Cyan Glitch Clone Layer */}
+              {/* Cyan / Sky Glitch Clone Layer */}
               <span
                 aria-hidden="true"
-                className="glitch-layer-cyan font-sans font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-wider select-none text-[#e9bf93]"
+                className="glitch-layer-cyan font-sans font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-wider select-none text-sky-400"
               >
                 {displayText || TARGET_TEXT}
               </span>
 
-              {/* Magenta / Bronze Glitch Clone Layer */}
+              {/* Slate Glitch Clone Layer */}
               <span
                 aria-hidden="true"
-                className="glitch-layer-magenta font-sans font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-wider select-none text-[#9E7D63]"
+                className="glitch-layer-magenta font-sans font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-wider select-none text-slate-400"
               >
                 {displayText || TARGET_TEXT}
               </span>
             </div>
 
-            {/* ARC Badge in Atelier Accent */}
-            <span className="font-sans text-xs sm:text-sm text-[#e9bf93] font-bold tracking-widest px-1.5 py-0.5 rounded-sm bg-[#C29B72]/15 border border-[#C29B72]/35 shadow-[0_0_10px_rgba(194,155,114,0.3)]">
+            {/* ARC Badge in Sky / Slate Accent */}
+            <span className="font-sans text-xs sm:text-sm text-sky-400 font-bold tracking-widest px-1.5 py-0.5 rounded-sm bg-sky-950/40 border border-sky-500/35 shadow-[0_0_10px_rgba(56,189,248,0.25)]">
               ARC
             </span>
           </div>
 
-          <span className="font-sans text-[10px] sm:text-[11px] text-zinc-400 tracking-widest uppercase font-light mt-0.5">
+          <span className="font-sans text-[10px] sm:text-[11px] text-slate-400 tracking-widest uppercase font-light mt-0.5">
             {isId ? t?.intro?.architectureEnclave || "Enklave Arsitektur" : t?.intro?.architectureEnclave || "Architecture Enclave"}
           </span>
         </div>
@@ -378,33 +378,33 @@ export function PublicSiteIntro() {
         }`}
       >
         {/* Futuristic Laser Progress Track */}
-        <div className="w-full h-1 bg-stone-800/80 rounded-full overflow-hidden p-0 relative border border-white/5 shadow-inner">
+        <div className="w-full h-1 bg-slate-900/80 rounded-full overflow-hidden p-0 relative border border-slate-800 shadow-inner">
           <div
-            className="h-full bg-gradient-to-r from-[#9E7D63] via-[#C29B72] to-[#e9bf93] rounded-full transition-all duration-75 relative"
+            className="h-full bg-gradient-to-r from-slate-700 via-sky-500 to-sky-400 rounded-full transition-all duration-75 relative"
             style={{
               width: `${progress}%`,
-              boxShadow: "0 0 12px rgba(194, 155, 114, 0.7)",
+              boxShadow: "0 0 12px rgba(56, 189, 248, 0.7)",
             }}
           />
         </div>
 
         {/* Telemetry Status Line */}
-        <div className="w-full flex items-center justify-between text-[11px] font-geist font-medium tracking-wider text-stone-400">
-          <span className="flex items-center gap-1.5 text-stone-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C29B72] animate-ping" />
-            <span className="text-[10px] text-[#e9bf93] font-semibold">{telemetryStatus}</span>
+        <div className="w-full flex items-center justify-between text-[11px] font-geist font-medium tracking-wider text-slate-400">
+          <span className="flex items-center gap-1.5 text-slate-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping" />
+            <span className="text-[10px] text-sky-400 font-semibold">{telemetryStatus}</span>
           </span>
-          <span className="text-stone-500 font-bold">{progress}%</span>
+          <span className="text-slate-500 font-bold">{progress}%</span>
         </div>
 
         {/* Skip button */}
         <button
           onClick={finishIntro}
-          className="mt-4 text-[10px] font-sans uppercase tracking-widest text-zinc-500 hover:text-white px-3 py-1 rounded-full border border-white/5 hover:border-white/20 transition-all flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
+          className="mt-4 text-[10px] font-sans uppercase tracking-widest text-slate-400 hover:text-white px-3 py-1 rounded-full border border-slate-800 hover:border-slate-700 transition-all flex items-center gap-1.5 cursor-pointer backdrop-blur-sm"
           title={isId ? t?.intro?.skipTitle || "Lewati intro langsung ke profil (ESC)" : t?.intro?.skipTitle || "Skip intro directly to profile (ESC)"}
         >
           <span>{isId ? t?.intro?.skipIntro || "Lewati Intro" : t?.intro?.skipIntro || "Skip Intro"}</span>
-          <span className="text-[9px] text-zinc-600 bg-white/5 px-1 rounded">ESC</span>
+          <span className="text-[9px] text-slate-500 bg-white/5 px-1 rounded">ESC</span>
         </button>
       </div>
     </div>

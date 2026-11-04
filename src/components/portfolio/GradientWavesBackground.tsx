@@ -82,8 +82,8 @@ export function GradientWavesBackground({
   const isLight = theme === "light";
 
   // Palette tuned for Atelier Editorial design system (Project Horizon)
-  const activeHorizonColor = horizonColor ?? (isLight ? "#fcfaf6" : "#161311");
-  const activeWaveColor = waveColor ?? (isLight ? "#c29b72" : "#8c6239");
+  const activeHorizonColor = horizonColor ?? (isLight ? "#f8f9ff" : "#0b0f17");
+  const activeWaveColor = waveColor ?? (isLight ? "#0284c7" : "#38bdf8");
   const activeCrestColor = crestColor ?? (isLight ? "#ffffff" : "#f5d5b3");
   const activeOpacity = opacity ?? (isLight ? 0.65 : 0.94);
 
@@ -125,11 +125,11 @@ export function GradientWavesBackground({
       </SafeVisualBoundary>
 
       {/* Atmospheric Soft Ambient Radial Glows (Atelier Warm Bronze & Terracotta) */}
-      <div className="absolute top-[22%] left-1/4 w-[620px] h-[460px] bg-[#c29b72]/[0.10] dark:bg-[#c29b72]/[0.14] blur-[160px] rounded-full pointer-events-none" />
-      <div className="absolute top-[34%] right-1/4 w-[500px] h-[390px] bg-[#9e7d63]/[0.08] dark:bg-[#9e7d63]/[0.12] blur-[150px] rounded-full pointer-events-none" />
+      <div className="absolute top-[22%] left-1/4 w-[620px] h-[460px] bg-sky-500/[0.10] dark:bg-sky-500/[0.14] blur-[160px] rounded-full pointer-events-none" />
+      <div className="absolute top-[34%] right-1/4 w-[500px] h-[390px] bg-slate-700/[0.08] dark:bg-slate-700/[0.12] blur-[150px] rounded-full pointer-events-none" />
 
       {/* Subtle Vignette for deep espresso atmosphere in dark mode */}
-      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#161311]/15 to-[#161311]/75 pointer-events-none dark:block hidden" />
+      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#0b0f17]/15 to-[#0b0f17]/75 pointer-events-none dark:block hidden" />
     </div>
   );
 }

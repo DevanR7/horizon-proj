@@ -31,7 +31,7 @@ export interface ExperiencePublicClientProps {
   header?: PageHeaderItem;
 }
 
-export type TabKey = "all" | "work" | "education" | "organization";
+export type TabKey = "all" | "work" | "internship" | "education" | "organization";
 
 // Helper for formatting period
 export function formatExperiencePeriod(
@@ -52,7 +52,7 @@ export function formatExperiencePeriod(
   let endFormatted = "";
   if (isCurrent || !endDateStr) {
     if (type === "EDUCATION") {
-      endFormatted = lang === "id" ? "Sekarang (Sedang Berjalan)" : "Present (In Progress)";
+      endFormatted = lang === "id" ? "Sekarang" : "Present";
     } else {
       endFormatted = lang === "id" ? "Sekarang" : "Present";
     }
@@ -96,4 +96,133 @@ export function calculateDurationText(
     if (months === 0) return `${years} ${yrLabel}`;
     return `${years} ${yrLabel} ${months} ${moLabel}`;
   }
+}
+
+// Year span helper for section header (e.g. "2020 — Sekarang")
+export function getSectionYearSpan(items: ExperienceItemDTO[], isId = true): string {
+  if (items.length === 0) return "";
+  const startYears = items
+    .map((i) => new Date(i.startDate).getFullYear())
+    .filter((y) => !isNaN(y));
+  if (startYears.length === 0) return "";
+  const minYear = Math.min(...startYears);
+
+  const hasCurrent = items.some((i) => i.isCurrent || !i.endDate);
+  if (hasCurrent) {
+    return `${minYear} — ${isId ? "Sekarang" : "Present"}`;
+  }
+
+  const endYears = items
+    .map((i) => (i.endDate ? new Date(i.endDate).getFullYear() : minYear))
+    .filter((y) => !isNaN(y));
+  const maxYear = Math.max(...endYears);
+  return minYear === maxYear ? `${minYear}` : `${minYear} — ${maxYear}`;
+}
+
+// Common technology list for smart badge extraction
+const TECH_KEYWORDS = [
+  "Go (Golang)", "Golang", "Go", "TypeScript", "JavaScript", "React / Next.js", "React", "Next.js", "Vue",
+  "Node.js / Express", "Node.js", "Express", "NestJS", "Java", "Spring Boot", "Python", "FastAPI", "Django",
+  "PostgreSQL", "MySQL", "MongoDB", "Redis", "Kafka", "Apache Kafka", "Docker",
+  "Kubernetes", "AWS RDS", "AWS", "GCP", "Azure", "gRPC", "GraphQL", "REST API",
+  "Tailwind CSS", "Storybook", "CI/CD", "GitHub Actions", "Prisma", "Microservices",
+  "eBPF", "Elasticsearch", "RabbitMQ", "Linux", "Git", "Chart.js"
+];
+
+export function extractExperienceMetadata(item: ExperienceItemDTO, isId = true): {
+  tags: string[];
+  badge: string;
+} {
+  const rawText = `${item.position} ${item.institution} ${item.description || ""}`;
+  const foundTags: string[] = [];
+
+  for (const kw of TECH_KEYWORDS) {
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`\\b${escaped}\\b`, "i");
+    if (regex.test(rawText)) {
+      const display = kw === "Golang" ? "Go (Golang)" : kw;
+      if (!foundTags.includes(display)) {
+        foundTags.push(display);
+      }
+    }
+    if (foundTags.length >= 5) break;
+  }
+
+  // Derive contextual badge
+  let badge = "";
+  if (item.type === "EDUCATION") {
+    if (/cum laude/i.test(rawText)) badge = "Cum Laude";
+    else if (/sarjana|s\.kom|b\.s\.|bachelor/i.test(rawText)) badge = isId ? "Strata-1" : "Bachelor Degree";
+    else if (/magister|m\.s\.|master/i.test(rawText)) badge = isId ? "Strata-2" : "Master Degree";
+    else if (/sma|smk|high school/i.test(rawText)) badge = isId ? "Pendidikan Menengah" : "Secondary School";
+    else badge = isId ? "Pendidikan Formal" : "Formal Degree";
+  } else {
+    if (/lead|principal|head/i.test(item.position)) badge = "Leadership";
+    else if (/senior/i.test(item.position)) badge = "Senior";
+    else if (item.employmentType === "INTERNSHIP") badge = isId ? "Magang / Intern" : "Internship";
+    else if (item.employmentType === "CONTRACT") badge = isId ? "Kontrak" : "Contract";
+    else if (item.employmentType === "FREELANCE") badge = "Freelance";
+    else if (/core|backend|infrastructure|payment/i.test(rawText)) badge = "Core Systems";
+    else if (/frontend|web|ui/i.test(rawText)) badge = "Web Experience";
+    else badge = isId ? "Penuh Waktu" : "Full-time";
+  }
+
+  return { tags: foundTags, badge };
+}
+
+// Sanitization & cleaner for HTML rich-text
+export function cleanHtml(rawHtml: string | null | undefined): string {
+  if (!rawHtml) return "";
+  return rawHtml
+    .replace(/<source-(?:footnote|inline-chip|carousel-inline)[\s\S]*?<\/[^>]+>/gi, "")
+    .replace(/<source-(?:footnote|inline-chip|carousel-inline)[^>]*\/?>/gi, "")
+    .replace(/<sources-carousel-inline[\s\S]*?<\/sources-carousel-inline>/gi, "")
+    .replace(/<!---->/g, "")
+    .replace(/\s*(?:data-path-to-node|data-index-in-node|id)="[^"]*"/gi, "")
+    .replace(/\s*(?:_nghost-[^=]+|_ngcontent-[^=]+)="[^"]*"/gi, "")
+    // Strip foreign font-family overrides so typography stays cohesive (Plus Jakarta Sans / Geist)
+    .replace(/font-family\s*:\s*[^;"]+;?/gi, "")
+    .replace(/<p>\s*<\/p>/gi, "")
+    .replace(/<span>\s*<\/span>/gi, "")
+    .trim();
+}
+
+// Formatter to support both rich HTML and raw bullet plain texts
+export function formatDescriptionHtml(rawDesc: string | null | undefined): string {
+  const cleaned = cleanHtml(rawDesc);
+  if (!cleaned) return "";
+
+  // If already contains HTML paragraph or list tags, return as is
+  if (/<(p|ul|ol|li|div|blockquote)[\s>]/i.test(cleaned)) {
+    return cleaned;
+  }
+
+  // Format plain text with bullet points (- or * or •) into HTML
+  const lines = cleaned.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const htmlParts: string[] = [];
+  let inBulletList = false;
+
+  for (const line of lines) {
+    const isBullet = /^[•\-*]\s+/.test(line);
+    if (isBullet) {
+      if (!inBulletList) {
+        htmlParts.push("<ul>");
+        inBulletList = true;
+      }
+      const itemContent = line.replace(/^[•\-*]\s+/, "");
+      htmlParts.push(`<li>${itemContent}</li>`);
+    } else {
+      if (inBulletList) {
+        htmlParts.push("</ul>");
+        inBulletList = false;
+      }
+      htmlParts.push(`<p>${line}</p>`);
+    }
+  }
+
+  if (inBulletList) {
+    htmlParts.push("</ul>");
+  }
+
+  return htmlParts.join("");
 }

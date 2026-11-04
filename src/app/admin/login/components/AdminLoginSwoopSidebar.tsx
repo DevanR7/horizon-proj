@@ -137,17 +137,17 @@ export function AdminLoginSwoopSidebar({ className = "" }: AdminLoginSwoopSideba
           </span>
         </Link>
 
-        {/* Item 4: Case Studies Link */}
+        {/* Item 4: Projects Link */}
         <Link
-          href="/case-studies"
-          aria-label={isId ? "Koleksi Proyek" : "Case Studies"}
+          href="/projects"
+          aria-label={isId ? "Koleksi Proyek" : "Projects"}
           className="group relative w-9 h-9 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-all duration-200"
         >
           <FolderGit2 className="w-4 h-4 transition-transform group-hover:scale-110" />
 
           {/* Floating Tooltip */}
           <span className="absolute left-full ml-3 px-2.5 py-1 rounded-md bg-zinc-900/90 dark:bg-white/95 text-white dark:text-zinc-900 text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 shadow-lg z-50">
-            {isId ? "Studi Kasus" : "Case Studies"}
+            {isId ? "Koleksi Proyek" : "Projects"}
           </span>
         </Link>
 

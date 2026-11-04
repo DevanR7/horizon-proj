@@ -185,20 +185,20 @@ export function ProcessFlipPopUp({
               glare={true}
               glareOpacity={0.16}
               shadow={true}
-              background="var(--flip-bg, #1C1917)"
-              color="#F5F2EB"
+              background="var(--flip-bg, #0b0f17)"
+              color="#f8fafc"
               className="relative shadow-2xl shadow-black/70 cursor-pointer"
               front={
                 /* FRONT FACE: Sleek Cover of the Phase */
                 <div
                   onClick={() => setIsFlipped(true)}
-                  className="h-full w-full p-7 sm:p-8 flex flex-col justify-between bg-gradient-to-b from-[#24201D] to-[#171413] border border-stone-200/20 dark:border-[#38332E] rounded-[inherit] text-[#F5F2EB] cursor-pointer group"
+                  className="h-full w-full p-7 sm:p-8 flex flex-col justify-between bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-200/20 dark:border-slate-800 rounded-[inherit] text-slate-100 cursor-pointer group"
                 >
                   {/* Top: Step Number, Phase Eyebrow, Icon */}
                   <div>
                     <div className="flex items-center justify-between pb-4 border-b border-stone-200/15">
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[#e9bf93]">
+                        <span className="font-mono text-3xl sm:text-4xl font-extrabold text-sky-400">
                           {activeStep.stepNumber || `0${stepIndex + 1}`}
                         </span>
                         <span className="font-mono text-xs uppercase tracking-wider text-stone-400 font-medium px-2.5 py-0.5 rounded-md bg-stone-800/80 border border-stone-700/60">
@@ -207,7 +207,7 @@ export function ProcessFlipPopUp({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 rounded-xl bg-[#C29B72]/15 text-[#e9bf93] border border-[#C29B72]/30 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center">
                           <IconComp className="w-5 h-5" />
                         </div>
                         <button
@@ -225,7 +225,7 @@ export function ProcessFlipPopUp({
                     </div>
 
                     <div className="mt-8 space-y-3">
-                      <h3 className="font-geist text-2xl sm:text-3xl font-bold leading-tight text-[#F5F2EB] group-hover:text-[#e9bf93] transition-colors">
+                      <h3 className="font-geist text-2xl sm:text-3xl font-bold leading-tight text-slate-100 group-hover:text-sky-400 transition-colors">
                         {title}
                       </h3>
                       <p className="text-sm sm:text-base text-stone-300 font-light leading-relaxed">
@@ -238,7 +238,7 @@ export function ProcessFlipPopUp({
                   <div className="pt-4 border-t border-stone-200/15 space-y-3">
                     {deliverable && (
                       <div className="flex items-center gap-2 text-xs text-stone-300">
-                        <CheckCircle2 className="w-4 h-4 text-[#e9bf93] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />
                         <span className="font-medium truncate">{deliverable}</span>
                       </div>
                     )}
@@ -262,7 +262,7 @@ export function ProcessFlipPopUp({
                         <span>{isId ? "Prev" : "Prev"}</span>
                       </button>
 
-                      <span className="text-[11px] font-mono text-stone-400 opacity-75 group-hover:opacity-100 group-hover:text-[#e9bf93] transition-all">
+                      <span className="text-[11px] font-mono text-stone-400 opacity-75 group-hover:opacity-100 group-hover:text-sky-400 transition-all">
                         {stepIndex + 1} / {totalSteps} • {isId ? "Klik kartu untuk rincian ↷" : "Click card for details ↷"}
                       </span>
 
@@ -286,7 +286,7 @@ export function ProcessFlipPopUp({
               back={
                 /* BACK FACE: Detailed Explanations with Internal Safe Scroll */
                 <div
-                  className="h-full w-full p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-b from-[#1E1B18] to-[#141211] border border-stone-200/20 dark:border-[#38332E] rounded-[inherit] text-[#F5F2EB]"
+                  className="h-full w-full p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-200/20 dark:border-slate-800 rounded-[inherit] text-slate-100"
                 >
                   {/* Top Bar inside Back Face */}
                   <div className="flex items-center justify-between pb-3 border-b border-stone-200/15 shrink-0">
@@ -295,10 +295,10 @@ export function ProcessFlipPopUp({
                       onClick={() => setIsFlipped(false)}
                       title={isId ? "Klik untuk kembali ke cover" : "Click to return to cover"}
                     >
-                      <span className="font-mono text-2xl font-bold text-[#e9bf93]">
+                      <span className="font-mono text-2xl font-bold text-sky-400">
                         {activeStep.stepNumber || `0${stepIndex + 1}`}
                       </span>
-                      <span className="font-mono text-xs uppercase tracking-wider text-stone-400 group-hover/backtitle:text-[#e9bf93] font-medium transition-colors">
+                      <span className="font-mono text-xs uppercase tracking-wider text-stone-400 group-hover/backtitle:text-sky-400 font-medium transition-colors">
                         {phase}
                       </span>
                     </div>
@@ -322,7 +322,7 @@ export function ProcessFlipPopUp({
                     onTouchMove={(e) => e.stopPropagation()}
                   >
                     <div>
-                      <h4 className="font-geist text-lg sm:text-xl font-bold text-[#F5F2EB]">
+                      <h4 className="font-geist text-lg sm:text-xl font-bold text-slate-100">
                         {title}
                       </h4>
                       <p className="text-xs sm:text-sm text-stone-300 font-light leading-relaxed mt-1.5">
@@ -332,8 +332,8 @@ export function ProcessFlipPopUp({
 
                     {/* Deliverable Box */}
                     {deliverable && (
-                      <div className="p-3 rounded-xl bg-[#C29B72]/15 border border-[#C29B72]/30 space-y-1">
-                        <div className="flex items-center gap-1.5 text-[#e9bf93] font-semibold text-xs font-geist">
+                      <div className="p-3 rounded-xl bg-sky-500/15 border border-sky-500/30 space-y-1">
+                        <div className="flex items-center gap-1.5 text-sky-400 font-semibold text-xs font-geist">
                           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                           <span>{isId ? "Hasil Luaran / Deliverable" : "Tangible Deliverable"}</span>
                         </div>
@@ -347,7 +347,7 @@ export function ProcessFlipPopUp({
                     {practicesList && practicesList.length > 0 && (
                       <div className="space-y-2">
                         <div className="flex items-center gap-1.5 text-xs font-mono text-stone-400 uppercase tracking-wider font-medium">
-                          <Workflow className="w-3.5 h-3.5 text-[#e9bf93]" />
+                          <Workflow className="w-3.5 h-3.5 text-sky-400" />
                           <span>{isId ? "Aktivitas & Standar Eksekusi" : "Execution Activities"}</span>
                         </div>
 
@@ -357,7 +357,7 @@ export function ProcessFlipPopUp({
                               key={idx}
                               className="flex items-start gap-2 p-2 rounded-lg bg-stone-800/60 border border-stone-700/50 text-xs text-stone-200 leading-relaxed font-light"
                             >
-                              <span className="font-mono text-[11px] text-[#e9bf93] font-bold shrink-0 mt-0.5 w-3.5">
+                              <span className="font-mono text-[11px] text-sky-400 font-bold shrink-0 mt-0.5 w-3.5">
                                 {idx + 1}.
                               </span>
                               <span className="flex-1">{item}</span>

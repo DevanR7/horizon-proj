@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sliders, RefreshCw, Eye, ExternalLink, Sparkles } from "lucide-react";
+import { Sliders, RefreshCw, Eye, ExternalLink, Languages } from "lucide-react";
 import { Input, Textarea, Button, toast, Switch } from "@/components/ui";
 import { ProfileData } from "../types";
 import { useLanguage } from "@/context/LanguageContext";
@@ -102,7 +102,10 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
-            🇮🇩 Bahasa Indonesia (ID)
+            <span className="flex items-center gap-1.5">
+              <span className="font-mono font-bold text-[11px] opacity-80">ID</span>
+              <span>Bahasa Indonesia</span>
+            </span>
           </button>
           <button
             type="button"
@@ -113,7 +116,10 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
             }`}
           >
-            🇬🇧 English (EN)
+            <span className="flex items-center gap-1.5">
+              <span className="font-mono font-bold text-[11px] opacity-80">EN</span>
+              <span>English</span>
+            </span>
           </button>
         </div>
 
@@ -128,18 +134,18 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
       </div>
 
       {/* Smart Real-time Translation Toolbar */}
-      <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-500/[0.08] via-indigo-500/[0.04] to-emerald-500/[0.06] border border-purple-500/25 dark:border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+      <div className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 flex items-center justify-center shrink-0">
+            <Languages className="w-3.5 h-3.5" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-bold text-zinc-900 dark:text-white">
-                Penerjemah Cerdas Real-time
+                Penerjemah Otomatis
               </span>
-              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/20">
-                EYD & KBBI
+              <span className="text-[10px] font-mono text-zinc-400 font-medium">
+                ID ⇄ EN
               </span>
             </div>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight">
@@ -164,7 +170,7 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
               checked={autoTranslate}
               onChange={setAutoTranslate}
               size="sm"
-              color="purple"
+              
             />
           </div>
 
@@ -173,6 +179,7 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
             variant="secondary"
             size="sm"
             disabled={isTranslating}
+            leftIcon={<Languages className="w-3.5 h-3.5 text-zinc-400" />}
             onClick={() => {
               if (langTab === "id") {
                 translateAllFields(
@@ -200,12 +207,9 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
                 );
               }
             }}
-            className="text-xs h-7.5 px-2.5 gap-1.5 border-purple-500/20 text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 rounded-lg cursor-pointer"
+            className="h-8 px-3 text-xs font-medium border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 rounded-lg cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <Sparkles className="w-3 h-3 text-purple-500" />
-            <span>
-              {langTab === "id" ? "Translate ID ➜ EN" : "Translate EN ➜ ID"}
-            </span>
+            {langTab === "id" ? "Terjemahkan Semua ke EN" : "Terjemahkan Semua ke ID"}
           </Button>
         </div>
       </div>

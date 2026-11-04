@@ -124,14 +124,14 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
   className = "",
   contentClassName = "",
   edgeSensitivity = 10,
-  glowColor = "40 80 80",
+  glowColor = "199 89 48",
   backgroundColor,
   borderRadius = 16,
   glowRadius = 36,
   glowIntensity = 1.0,
   coneSpread = 30,
   animated = false,
-  colors = ["#c084fc", "#f472b6", "#38bdf8"],
+  colors = ["#38bdf8", "#0284c7", "#64748b"],
   fillOpacity = 0.35,
 }) => {
   const { theme } = useTheme();
@@ -142,7 +142,7 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
   const [sweepActive, setSweepActive] = useState(false);
 
   // Fallback to theme-aware background if not explicitly supplied
-  const effectiveBg = backgroundColor || (theme === "light" ? "#FFFFFF" : "#1C1917");
+  const effectiveBg = backgroundColor || (theme === "light" ? "#FFFFFF" : "#101726");
   const lightSurface = isLightColor(effectiveBg);
 
   const getCenterOfElement = useCallback((el: HTMLElement) => {

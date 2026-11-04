@@ -55,11 +55,11 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 sm:mb-10">
           <div>
             <div className="mb-2">
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-[#8f663c] dark:text-[#e9bf93] uppercase tracking-[0.2em]">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
                 {isId ? "Alur Kerja & Metodologi" : "Process & Methodology"}
               </span>
             </div>
-            <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] mb-2.5">
+            <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2.5">
               {isId ? "Bagaimana Saya Merancang & Membangun Sistem" : "How I Architect & Deliver Systems"}
             </h2>
             <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 font-light max-w-2xl leading-relaxed">
@@ -71,7 +71,7 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
 
           <Link
             href="/projects"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1917] dark:hover:bg-[#252220] border border-stone-200/90 dark:border-[#2E2A27] text-stone-700 dark:text-stone-200 text-xs font-sans font-medium transition-all group shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-sans font-medium transition-all group shrink-0"
           >
             <span>{isId ? "Lihat Proyek Pilihan" : "View Selected Works"}</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -119,13 +119,13 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
                 return (
                   <Card
                     key={step.id || idx}
-                    className="p-6 sm:p-7 flex flex-col justify-between h-full cursor-pointer transition-all hover:border-[#C29B72]/50 group"
+                    className="p-6 sm:p-7 flex flex-col justify-between h-full cursor-pointer transition-all hover:border-sky-500/50 group"
                   >
                     {/* Top Row: Number, Phase Eyebrow, Icon */}
                     <div>
-                      <div className="flex items-center justify-between pb-3 border-b border-stone-200/60 dark:border-[#2E2A27]/80">
+                      <div className="flex items-center justify-between pb-3 border-b border-slate-200/60 dark:border-slate-800">
                         <div className="flex items-center gap-2.5">
-                          <span className="font-mono text-2xl sm:text-3xl font-extrabold text-[#8f663c] dark:text-[#e9bf93]">
+                          <span className="font-mono text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">
                             {step.stepNumber || `0${idx + 1}`}
                           </span>
                           <span className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400 font-medium">
@@ -133,14 +133,14 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
                           </span>
                         </div>
 
-                        <div className="w-8 h-8 rounded-lg bg-stone-100 dark:bg-[#141211] border border-stone-200/70 dark:border-[#2E2A27] flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-stone-600 dark:text-stone-300 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                           <IconComp className="w-4 h-4" />
                         </div>
                       </div>
 
                       {/* Title & Short Teaser */}
                       <div className="mt-4 space-y-2">
-                        <h3 className="font-geist text-lg sm:text-xl font-bold leading-snug text-[#1e1b19] dark:text-[#F5F2EB] group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors">
+                        <h3 className="font-geist text-lg sm:text-xl font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                           {title}
                         </h3>
                         <p className="text-xs text-stone-600 dark:text-[#A8A29E] font-light leading-relaxed line-clamp-2">
@@ -150,9 +150,9 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
                     </div>
 
                     {/* Bottom Row: Deliverable Sneak Peek & Click Prompt */}
-                    <div className="pt-3 border-t border-stone-200/60 dark:border-[#2E2A27]/80 flex items-center justify-between text-xs">
+                    <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-1.5 text-stone-600 dark:text-stone-300 truncate max-w-[240px]">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#8f663c] dark:text-[#e9bf93] shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
                         <span className="truncate text-[11px] font-medium">{deliverable}</span>
                       </div>
 
@@ -162,7 +162,7 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
                           e.stopPropagation();
                           setSelectedStepIdx(idx);
                         }}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8f663c] dark:text-[#e9bf93] group-hover:translate-x-0.5 transition-transform shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform shrink-0 cursor-pointer"
                       >
                         <span>{isId ? "Buka Detail" : "Flip & View"}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -187,7 +187,7 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
               <button
                 type="button"
                 onClick={() => cardSwapRef.current?.prev()}
-                className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1917] dark:hover:bg-[#252220] border border-stone-200/80 dark:border-[#2E2A27] flex items-center justify-center text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
                 title={isId ? "Kartu Sebelumnya" : "Previous Card"}
                 aria-label="Previous card"
               >
@@ -201,7 +201,7 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
               <button
                 type="button"
                 onClick={() => cardSwapRef.current?.next()}
-                className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1917] dark:hover:bg-[#252220] border border-stone-200/80 dark:border-[#2E2A27] flex items-center justify-center text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
                 title={isId ? "Kartu Selanjutnya" : "Next Card"}
                 aria-label="Next card"
               >

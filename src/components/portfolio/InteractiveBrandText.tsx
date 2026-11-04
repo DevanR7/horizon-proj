@@ -56,9 +56,9 @@ export function InteractiveBrandText({
         const embossY = -(distY / radius) * 2.0;
 
         el.style.transform = `translateY(-${lift.toFixed(2)}px) translateZ(${Math.round(lift * 3)}px) scale(${scale.toFixed(3)})`;
-        // Double-layer shadow: Crisp light edge facing cursor + soft bronze shadow opposite
+        // Double-layer shadow: Crisp light edge facing cursor + soft sky/slate shadow opposite
         el.style.textShadow = `
-          ${embossX.toFixed(1)}px ${embossY.toFixed(1)}px 3px rgba(194, 155, 114, 0.45),
+          ${embossX.toFixed(1)}px ${embossY.toFixed(1)}px 3px rgba(56, 189, 248, 0.35),
           ${(-embossX * 0.5).toFixed(1)}px ${(-embossY * 0.5).toFixed(1)}px 1px rgba(255, 255, 255, 0.6)
         `;
         el.style.transition = "transform 0.08s ease-out, text-shadow 0.08s ease-out";
@@ -91,7 +91,7 @@ export function InteractiveBrandText({
     >
       <div className="flex items-baseline gap-1.5 pointer-events-auto">
         {/* Main Title: "PROJECT HORIZON" */}
-        <span className="font-sans font-semibold text-xs sm:text-sm tracking-wider text-[#1e1b19] dark:text-[#F5F2EB] flex items-center">
+        <span className="font-sans font-semibold text-xs sm:text-sm tracking-wider text-slate-900 dark:text-slate-100 flex items-center">
           {brandTitle.split("").map((char, i) => {
             if (char === " ") {
               return <span key={`space-${i}`} className="inline-block w-1.5" />;
@@ -117,7 +117,7 @@ export function InteractiveBrandText({
         </span>
 
         {/* ARC Badge: "ARC" */}
-        <span className="font-sans text-[9px] sm:text-[10px] text-[#8f663c] dark:text-[#e9bf93] font-bold tracking-wider flex items-center">
+        <span className="font-sans text-[9px] sm:text-[10px] text-sky-600 dark:text-sky-400 font-bold tracking-wider flex items-center">
           {badgeText.split("").map((char, i) => {
             const charIndex = globalCharIndex++;
             return (

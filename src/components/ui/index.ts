@@ -41,4 +41,13 @@ export * from "./DarkVeil";
 export { default as DarkVeil } from "./DarkVeil";
 export * from "./Grainient";
 export { default as Grainient } from "./Grainient";
-
+export * from "./FlagIcon";
+export { default as FlagIcon } from "./FlagIcon";
+export * from "./SpotlightCard";
+export { default as SpotlightCard } from "./SpotlightCard";
+export * from "./Magnet";
+export { default as Magnet } from "./Magnet";
+export * from "./BlurText";
+export { default as BlurText } from "./BlurText";
+export * from "./Scanner";
+export { default as Scanner } from "./Scanner";

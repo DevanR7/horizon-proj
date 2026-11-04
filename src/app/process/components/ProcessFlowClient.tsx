@@ -19,15 +19,6 @@ export function ProcessFlowClient({ steps, header }: ProcessFlowClientProps) {
   const isId = language === "id";
 
   const activeTag = isId ? (header?.tagId || header?.tag || t.processPage.tag) : (header?.tag || t.processPage.tag);
-  // Suppress hype badges so page remains clean and understated
-  const rawBadge = isId ? (header?.badgeId || header?.badge) : header?.badge;
-  const isHypeBadge =
-    rawBadge &&
-    (rawBadge.includes("4 Tahap") ||
-      rawBadge.includes("4-Stage") ||
-      rawBadge.includes("4 Fase") ||
-      rawBadge.includes("Universal Flow"));
-  const activeBadge = isHypeBadge ? undefined : (rawBadge || undefined);
   const activeHeading = isId ? (header?.headingId || header?.heading || t.processPage.heading) : (header?.heading || t.processPage.heading);
   const activeDesc = isId ? (header?.subheadingId || header?.subheading || t.processPage.desc) : (header?.subheading || t.processPage.desc);
 
@@ -39,7 +30,6 @@ export function ProcessFlowClient({ steps, header }: ProcessFlowClientProps) {
       {/* 1. Header Section */}
       <ProcessHeroHeader
         activeTag={activeTag}
-        activeBadge={activeBadge}
         activeHeading={activeHeading}
         activeDesc={activeDesc}
       />

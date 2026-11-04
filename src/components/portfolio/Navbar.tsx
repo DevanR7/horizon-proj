@@ -52,7 +52,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
 
   const navLinks = [
     { label: t.nav.about, href: "/about" },
-    { label: t.nav.projects || t.nav.caseStudies, href: "/projects" },
+    { label: t.nav.projects, href: "/projects" },
     { label: t.nav.experience, href: "/experience" },
     { label: t.nav.certificates, href: "/certificates" },
     { label: t.nav.activities, href: "/activities" },
@@ -98,21 +98,21 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
           }}
           className={`pointer-events-auto w-full flex items-center justify-between border transition-all ${
             isScrolled
-              ? "py-2 px-3 sm:px-6 backdrop-blur-2xl backdrop-saturate-150 bg-[#fcfaf6]/75 dark:bg-[#141211]/70 border-stone-200/70 dark:border-white/[0.12] dark:border-t-white/[0.22] shadow-[0_12px_36px_-6px_rgba(0,0,0,0.08),inset_0_1px_0_0_rgba(255,255,255,0.8)] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.14)]"
+              ? "py-2 px-3 sm:px-6 backdrop-blur-2xl backdrop-saturate-150 bg-white/80 dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-800 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.06),inset_0_1px_0_0_rgba(255,255,255,0.8)] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.06)]"
               : "py-4 sm:py-5 px-0 sm:px-2 backdrop-blur-none bg-transparent border-transparent shadow-none"
           }`}
         >
           {/* Brand Left: Logo + Responsive Brand Mark */}
           <div
             id="navbar-brand-target"
-            className="flex items-center gap-2 sm:gap-2.5 shrink-0 text-zinc-900 dark:text-white"
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 text-slate-900 dark:text-white"
           >
             <Link
               href="/"
               aria-label="Horizon Logo Home"
-              className="flex items-center justify-center p-1 -m-1 rounded-md text-zinc-900 dark:text-white hover:text-[#C29B72] dark:hover:text-[#e9bf93] transition-colors shrink-0"
+              className="flex items-center justify-center p-1 -m-1 rounded-md text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 transition-colors shrink-0"
             >
-              <AnimatedHorizonLogo size={26} className="text-zinc-900 dark:text-white" />
+              <AnimatedHorizonLogo size={26} className="text-slate-900 dark:text-white" />
             </Link>
 
             <Link
@@ -126,10 +126,10 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
               </div>
               {/* Sleek compact brand badge on mobile (< 640px) */}
               <div className="sm:hidden flex items-center gap-1.5 select-none">
-                <span className="font-sans font-bold text-xs tracking-wider text-[#1e1b19] dark:text-[#F5F2EB]">
+                <span className="font-sans font-bold text-xs tracking-wider text-slate-900 dark:text-slate-100">
                   HORIZON
                 </span>
-                <span className="font-sans text-[8px] font-extrabold text-[#8f663c] dark:text-[#e9bf93] tracking-widest px-1 py-0.5 rounded bg-[#C29B72]/15 dark:bg-[#C29B72]/20 border border-[#C29B72]/25">
+                <span className="font-sans text-[8px] font-extrabold text-sky-600 dark:text-sky-400 tracking-widest px-1 py-0.5 rounded bg-sky-500/10 dark:bg-sky-500/20 border border-sky-500/25">
                   ARC
                 </span>
               </div>
@@ -153,13 +153,13 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
                   href={link.href}
                   className={`relative px-2 lg:px-2.5 xl:px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors shrink-0 ${
                     isActive
-                      ? "text-zinc-900 dark:text-white font-semibold"
-                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                      ? "text-slate-900 dark:text-white font-semibold"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   <span className="whitespace-nowrap"><Trans>{link.label}</Trans></span>
                   {isActive && (
-                    <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-[#C29B72] dark:bg-[#e9bf93] rounded-full shadow-[0_0_8px_rgba(194,155,114,0.5)] transition-all" />
+                    <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-sky-500 dark:bg-sky-400 rounded-full shadow-[0_0_8px_rgba(56,189,248,0.5)] transition-all" />
                   )}
                 </Link>
               );
@@ -177,7 +177,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
             </div>
 
             {/* Light / Dark Mode Toggle (always visible on mobile & desktop) */}
-            <ThemeToggle className="p-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/5 border border-transparent hover:border-stone-200/60 dark:hover:border-white/10 shrink-0" />
+            <ThemeToggle className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 border border-transparent hover:border-slate-200 dark:hover:border-slate-800 shrink-0" />
 
             {/* Mobile Menu Toggle Button (Hamburger / Close with smooth morph) */}
             <button
@@ -185,8 +185,8 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className={`md:hidden p-2 rounded-xl transition-all shrink-0 cursor-pointer flex items-center justify-center ${
                 isScrolled
-                  ? "bg-[#fcfaf6]/60 dark:bg-[#1C1917]/70 backdrop-blur-md text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-stone-200/80 dark:border-white/10 shadow-xs hover:border-[#C29B72]/40 active:scale-95"
-                  : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 border border-transparent active:scale-95"
+                  ? "bg-white/70 dark:bg-slate-900/70 backdrop-blur-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-sky-500/40 active:scale-95"
+                  : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 border border-transparent active:scale-95"
               }`}
               aria-label="Toggle Navigation Menu"
               aria-expanded={mobileMenuOpen}
@@ -197,7 +197,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
                 className="flex items-center justify-center"
               >
                 {mobileMenuOpen ? (
-                  <X className="w-4 h-4 text-[#8f663c] dark:text-[#e9bf93]" />
+                  <X className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                 ) : (
                   <Menu className="w-4 h-4" />
                 )}
@@ -205,12 +205,12 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
             </button>
           </div>
 
-          {/* Smooth Bronze Shimmer Indicator on Language Change */}
+          {/* Smooth Shimmer Indicator on Language Change */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: isSwitching ? 1 : 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute bottom-0 left-4 right-4 h-[2px] bg-gradient-to-r from-transparent via-[#C29B72] dark:via-[#e9bf93] to-transparent pointer-events-none"
+            className="absolute bottom-0 left-4 right-4 h-[2px] bg-gradient-to-r from-transparent via-sky-500 dark:via-sky-400 to-transparent pointer-events-none"
           />
         </nav>
 
@@ -233,10 +233,10 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
                 stiffness: 350,
                 mass: 0.8,
               }}
-              className="pointer-events-auto md:hidden w-full max-w-xl mt-2 p-3 sm:p-4 rounded-3xl bg-[#fcfaf6]/92 dark:bg-[#141211]/92 backdrop-blur-2xl backdrop-saturate-150 border border-stone-200/80 dark:border-white/[0.12] dark:border-t-white/[0.22] shadow-[0_20px_50px_rgba(0,0,0,0.15)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] flex flex-col gap-1.5 z-50 overflow-hidden"
+              className="pointer-events-auto md:hidden w-full max-w-xl mt-2 p-3 sm:p-4 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl backdrop-saturate-150 border border-slate-200/80 dark:border-slate-800 shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.7)] flex flex-col gap-1.5 z-50 overflow-hidden"
             >
               {/* System telemetry indicator */}
-              <div className="flex items-center justify-between px-3 py-1 border-b border-stone-200/60 dark:border-white/[0.06] text-[10px] font-mono uppercase tracking-widest text-stone-400 dark:text-stone-500">
+              <div className="flex items-center justify-between px-3 py-1 border-b border-slate-200/60 dark:border-slate-800 text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500">
                 <span>Navigation Index</span>
                 <span className="flex items-center gap-1.5 text-emerald-500 font-semibold">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -267,15 +267,15 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
                         onClick={() => setMobileMenuOpen(false)}
                         className={`px-3.5 py-2.5 rounded-2xl text-xs font-medium transition-all flex items-center justify-between ${
                           isActive
-                            ? "text-[#8f663c] dark:text-[#e9bf93] font-semibold bg-[#C29B72]/15 dark:bg-[#C29B72]/20 shadow-xs border border-[#C29B72]/25"
-                            : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
+                            ? "text-sky-600 dark:text-sky-400 font-semibold bg-sky-500/10 dark:bg-sky-500/20 shadow-xs border border-sky-500/25"
+                            : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
                         }`}
                       >
                         <span className="tracking-wide"><Trans>{link.label}</Trans></span>
                         {isActive ? (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#C29B72] dark:bg-[#e9bf93] shadow-[0_0_8px_rgba(194,155,114,0.6)]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-sky-500 dark:bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]" />
                         ) : (
-                          <ArrowRight className="w-3.5 h-3.5 text-stone-400 dark:text-stone-600 opacity-60" />
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-600 opacity-60" />
                         )}
                       </Link>
                     </motion.div>

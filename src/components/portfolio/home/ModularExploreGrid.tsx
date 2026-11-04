@@ -13,8 +13,8 @@ import {
 
 export function ModularExploreGrid() {
   return (
-    <section className="relative z-20 w-full py-16 sm:py-24 bg-[#fcfaf6] dark:bg-[#141211]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+    <section className="relative z-20 w-full py-16 sm:py-24 bg-white dark:bg-[#0b0f17]">
+      <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
         <ScrollReveal direction="up" distance={20} delay={0}>
           <div className="flex flex-col items-center text-center mb-12">
             <h2 className="font-geist text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">
@@ -29,12 +29,12 @@ export function ModularExploreGrid() {
             <Card3D
               href="/about"
               glowColor="rgba(194, 155, 114, 0.25)"
-              className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-zinc-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/60 transition-colors duration-300 group flex flex-col justify-between h-full"
+              className="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
             >
               <div>
                 <div
                   style={{ transform: "translateZ(26px)" }}
-                  className="w-10 h-10 rounded-xl bg-[#C29B72]/10 border border-[#C29B72]/20 flex items-center justify-center text-[#C29B72] dark:text-[#e9bf93] mb-4 group-hover:scale-105 transition-transform"
+                  className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 mb-4 group-hover:scale-105 transition-transform"
                 >
                   <Cpu className="w-5 h-5" />
                 </div>
@@ -53,7 +53,7 @@ export function ModularExploreGrid() {
               </div>
               <div
                 style={{ transform: "translateZ(22px)" }}
-                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-[#C29B72] dark:text-[#e9bf93]"
+                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-sky-600 dark:text-sky-400"
               >
                 <span>
                   <T k="explore.learnMore" fallback="Learn More" />
@@ -68,7 +68,7 @@ export function ModularExploreGrid() {
             <Card3D
               href="/about#process"
               glowColor="rgba(14, 165, 233, 0.25)"
-              className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-zinc-200/80 dark:border-[#2E2A27] shadow-sm hover:border-sky-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
+              className="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
             >
               <div>
                 <div
@@ -107,7 +107,7 @@ export function ModularExploreGrid() {
             <Card3D
               href="/projects"
               glowColor="rgba(16, 185, 129, 0.25)"
-              className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-zinc-200/80 dark:border-[#2E2A27] shadow-sm hover:border-emerald-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
+              className="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
             >
               <div>
                 <div
@@ -146,7 +146,7 @@ export function ModularExploreGrid() {
             <Card3D
               href="/experience"
               glowColor="rgba(245, 158, 11, 0.25)"
-              className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-zinc-200/80 dark:border-[#2E2A27] shadow-sm hover:border-amber-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
+              className="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-amber-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
             >
               <div>
                 <div
@@ -185,12 +185,12 @@ export function ModularExploreGrid() {
             <Card3D
               href="/certificates"
               glowColor="rgba(194, 155, 114, 0.3)"
-              className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-zinc-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/60 transition-colors duration-300 group flex flex-col justify-between h-full"
+              className="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
             >
               <div>
                 <div
                   style={{ transform: "translateZ(26px)" }}
-                  className="w-10 h-10 rounded-xl bg-[#C29B72]/15 border border-[#C29B72]/30 flex items-center justify-center text-[#8f663c] dark:text-[#e9bf93] mb-4 group-hover:scale-105 transition-transform"
+                  className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 mb-4 group-hover:scale-105 transition-transform"
                 >
                   <Award className="w-5 h-5" />
                 </div>
@@ -209,7 +209,7 @@ export function ModularExploreGrid() {
               </div>
               <div
                 style={{ transform: "translateZ(22px)" }}
-                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-[#8f663c] dark:text-[#e9bf93]"
+                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-sky-600 dark:text-sky-400"
               >
                 <span>
                   <T k="explore.viewCerts" fallback="View Certificates" />
@@ -224,7 +224,7 @@ export function ModularExploreGrid() {
             <Card3D
               href="/activities"
               glowColor="rgba(168, 85, 247, 0.25)"
-              className="p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-zinc-200/80 dark:border-[#2E2A27] shadow-sm hover:border-purple-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
+              className="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-purple-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
             >
               <div>
                 <div

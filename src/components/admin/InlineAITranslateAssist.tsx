@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, Loader2, Languages, Check, ArrowRightLeft } from "lucide-react";
+import { Languages, Loader2, Check } from "lucide-react";
 import { toast, Tooltip } from "@/components/ui";
 
 interface InlineAITranslateAssistProps {
@@ -58,10 +58,10 @@ export function InlineAITranslateAssist({
       if (data.success && data.translatedText) {
         onApply(data.translatedText);
         if (actionName === "eyd") {
-          toast.success("Teks berhasil diselaraskan dengan EYD & KBBI!");
+          toast.success("Teks diselaraskan dengan standar EYD & KBBI");
         } else {
-          const targetName = targetLang === "id" ? "Bahasa Indonesia (EYD)" : "English";
-          toast.success(`Berhasil diterjemahkan ke ${targetName}!`);
+          const targetName = targetLang === "id" ? "Bahasa Indonesia (ID)" : "English (EN)";
+          toast.success(`Diterjemahkan ke ${targetName}`);
         }
       } else {
         throw new Error(data.error || "Gagal menerjemahkan teks.");
@@ -76,38 +76,38 @@ export function InlineAITranslateAssist({
   const isLoading = Boolean(loadingAction);
 
   return (
-    <div className={`inline-flex items-center gap-1.5 ${className}`}>
+    <div className={`inline-flex items-center gap-1.5 flex-wrap ${className}`}>
       {/* Translate EN -> ID */}
-      <Tooltip content="Terjemahkan teks ke Bahasa Indonesia (EYD)" side="top">
+      <Tooltip content="Terjemahkan ke Bahasa Indonesia (ID)" side="top">
         <button
           type="button"
-          aria-label="Terjemahkan teks ke Bahasa Indonesia (EYD)"
+          aria-label="Terjemahkan ke Bahasa Indonesia (ID)"
           disabled={isLoading || !value || value === "<p></p>"}
           onClick={() => handleTranslate("en", "id", "toId")}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/20 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none"
         >
           {loadingAction === "toId" ? (
-            <Loader2 className="w-2.5 h-2.5 animate-spin" />
+            <Loader2 className="w-2.5 h-2.5 animate-spin text-current" />
           ) : (
-            <Sparkles className="w-2.5 h-2.5 text-purple-500" />
+            <Languages className="w-2.5 h-2.5 text-zinc-400" />
           )}
           <span>EN ➜ ID</span>
         </button>
       </Tooltip>
 
       {/* Translate ID -> EN */}
-      <Tooltip content="Terjemahkan teks ke English" side="top">
+      <Tooltip content="Terjemahkan ke English (EN)" side="top">
         <button
           type="button"
-          aria-label="Terjemahkan teks ke English"
+          aria-label="Terjemahkan ke English (EN)"
           disabled={isLoading || !value || value === "<p></p>"}
           onClick={() => handleTranslate("id", "en", "toEn")}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/20 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none"
         >
           {loadingAction === "toEn" ? (
-            <Loader2 className="w-2.5 h-2.5 animate-spin" />
+            <Loader2 className="w-2.5 h-2.5 animate-spin text-current" />
           ) : (
-            <Languages className="w-2.5 h-2.5 text-sky-500" />
+            <Languages className="w-2.5 h-2.5 text-zinc-400" />
           )}
           <span>ID ➜ EN</span>
         </button>
@@ -115,16 +115,16 @@ export function InlineAITranslateAssist({
 
       {/* Selaraskan EYD */}
       {showPolishEyd && (
-        <Tooltip content="Selaraskan ejaan, kosakata teknis, dan standar KBBI/EYD" side="top">
+        <Tooltip content="Selaraskan ejaan sesuai EYD & KBBI" side="top">
           <button
             type="button"
-            aria-label="Selaraskan ejaan, kosakata teknis, dan standar KBBI/EYD"
+            aria-label="Selaraskan ejaan sesuai EYD & KBBI"
             disabled={isLoading || !value || value === "<p></p>"}
             onClick={() => handleTranslate("id", "id", "eyd")}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none"
           >
             {loadingAction === "eyd" ? (
-              <Loader2 className="w-2.5 h-2.5 animate-spin" />
+              <Loader2 className="w-2.5 h-2.5 animate-spin text-current" />
             ) : (
               <Check className="w-2.5 h-2.5 text-emerald-500" />
             )}
@@ -135,3 +135,5 @@ export function InlineAITranslateAssist({
     </div>
   );
 }
+
+export default InlineAITranslateAssist;

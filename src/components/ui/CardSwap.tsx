@@ -171,23 +171,23 @@ interface SwapApi {
 
 const THEMES: Record<"dark" | "light", Record<string, string>> = {
   dark: {
-    "--swap-tile": "linear-gradient(180deg, #1C1917 0%, #141211 100%)",
+    "--swap-tile": "linear-gradient(180deg, #101726 0%, #0b0f17 100%)",
     "--swap-tile-edge": "rgba(255, 255, 255, 0.08)",
-    "--swap-tile-highlight": "rgba(194, 155, 114, 0.18)",
+    "--swap-tile-highlight": "rgba(56, 189, 248, 0.18)",
     "--swap-shadow": "0 30px 60px -24px rgba(0, 0, 0, 0.75), 0 10px 24px -12px rgba(0, 0, 0, 0.5)",
     "--swap-media-edge": "rgba(255, 255, 255, 0.06)",
-    "--swap-ink": "#F5F2EB",
-    "--swap-badge": "rgba(194, 155, 114, 0.12)",
-    "--swap-shade": "#0c0a09",
+    "--swap-ink": "#f8fafc",
+    "--swap-badge": "rgba(56, 189, 248, 0.12)",
+    "--swap-shade": "#0b0f17",
   },
   light: {
-    "--swap-tile": "linear-gradient(180deg, #ffffff 0%, #FAF8F5 100%)",
+    "--swap-tile": "linear-gradient(180deg, #ffffff 0%, #f8f9ff 100%)",
     "--swap-tile-edge": "rgba(24, 24, 27, 0.08)",
     "--swap-tile-highlight": "rgba(255, 255, 255, 1)",
     "--swap-shadow": "0 30px 60px -28px rgba(24, 24, 27, 0.18), 0 10px 24px -14px rgba(24, 24, 27, 0.12)",
     "--swap-media-edge": "rgba(24, 24, 27, 0.06)",
-    "--swap-ink": "#1e1b19",
-    "--swap-badge": "rgba(194, 155, 114, 0.15)",
+    "--swap-ink": "#0b1c30",
+    "--swap-badge": "rgba(2, 132, 199, 0.15)",
     "--swap-shade": "#ffffff",
   },
 };

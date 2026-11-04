@@ -450,7 +450,6 @@ export function MessagesClient({
           pageTitle={language === "en" ? "Contact & Channels (/contact)" : "Halaman Kontak & Saluran (/contact)"}
           initialHeader={contactHeader}
           onSuccess={(updated) => setContactHeader(updated)}
-          hasBadge={true}
         />
       )}
     </div>

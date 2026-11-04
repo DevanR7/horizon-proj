@@ -77,7 +77,7 @@ const TYPE_CONFIG = {
     badgeBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
     glow: "shadow-[0_0_40px_-10px_rgba(245,158,11,0.3)]",
     defaultIcon: <AlertTriangle className="w-6 h-6" />,
-    buttonBg: "bg-[#C29B72] hover:bg-[#b08860] text-zinc-950 font-semibold shadow-[#C29B72]/20",
+    buttonBg: "bg-amber-600 hover:bg-amber-500 text-white font-semibold shadow-amber-600/20",
   },
   info: {
     containerBorder: "border-sky-500/30 dark:border-sky-500/30",
@@ -174,7 +174,7 @@ export function PublicAlertModal({
             }}
             className={cn(
               "relative w-full max-w-md rounded-2xl p-6 sm:p-7 overflow-hidden z-10",
-              "bg-[#fcfaf6] dark:bg-[#181615]",
+              "bg-white dark:bg-slate-900",
               "border shadow-2xl",
               currentTheme.containerBorder,
               currentTheme.glow

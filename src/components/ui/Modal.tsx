@@ -209,7 +209,7 @@ export function Modal({
             }
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "pointer-events-auto relative w-full bg-[#faf9fb] dark:bg-[#141211] border border-stone-200 dark:border-[#2E2A27] shadow-2xl flex flex-col will-change-transform overflow-hidden",
+              "pointer-events-auto relative w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col will-change-transform overflow-hidden",
               isBottomSheet
                 ? "max-h-[92vh] rounded-t-[28px] border-b-0"
                 : "max-h-[88vh] rounded-3xl m-auto",
@@ -237,7 +237,7 @@ export function Modal({
                   dragControls.start(e);
                 }}
                 className={cn(
-                  "sticky top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-3.5 sm:py-4 border-b border-stone-200/80 dark:border-[#2E2A27] bg-[#faf9fb]/90 dark:bg-[#141211]/90 backdrop-blur-xl shrink-0",
+                  "sticky top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shrink-0",
                   isBottomSheet && "cursor-grab active:cursor-grabbing touch-none select-none",
                   headerClassName
                 )}
@@ -245,7 +245,7 @@ export function Modal({
                 <div className="flex-1 min-w-0 pr-4">
                   {headerExtra && <div className="mb-1.5">{headerExtra}</div>}
                   {title && (
-                    <div className="text-base sm:text-lg font-bold text-[#1e1b19] dark:text-[#F5F2EB] tracking-tight font-geist">
+                    <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight font-geist">
                       {title}
                     </div>
                   )}
@@ -260,11 +260,11 @@ export function Modal({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="p-2 sm:p-2.5 rounded-full bg-stone-200/80 hover:bg-stone-300 dark:bg-[#292524] dark:hover:bg-[#3E3834] text-stone-700 dark:text-[#F5F2EB] hover:text-stone-900 dark:hover:text-white border border-stone-300/80 dark:border-[#3E3834] shadow-sm hover:scale-105 transition-all cursor-pointer shrink-0 flex items-center justify-center group"
+                    className="p-2 sm:p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer shrink-0 flex items-center justify-center group"
                     aria-label={closeButtonLabel}
                     title={`${closeButtonLabel} (Esc)`}
                   >
-                    <X className="w-4 h-4 sm:w-5 sm:h-5 text-stone-700 dark:text-[#F5F2EB] group-hover:rotate-90 transition-transform duration-200" />
+                    <X className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700 dark:text-slate-200 group-hover:rotate-90 transition-transform duration-200" />
                   </button>
                 )}
               </div>
@@ -285,7 +285,7 @@ export function Modal({
             {footer && (
               <div
                 className={cn(
-                  "sticky bottom-0 z-20 px-5 sm:px-8 py-3.5 sm:py-4 border-t border-stone-200/80 dark:border-[#2E2A27] bg-[#faf9fb]/95 dark:bg-[#141211]/95 backdrop-blur-xl shrink-0",
+                  "sticky bottom-0 z-20 px-5 sm:px-8 py-3.5 sm:py-4 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shrink-0",
                   isBottomSheet && "pb-[max(1.25rem,env(safe-area-inset-bottom))]",
                   footerClassName
                 )}

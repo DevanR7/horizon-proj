@@ -55,7 +55,7 @@ export function PublicSegmentedControl<T extends string = string>({
               isSm ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-xs sm:text-sm"
             } ${
               isSelected
-                ? "text-[#8f663c] dark:text-[#e9bf93] font-semibold"
+                ? "text-sky-600 dark:text-sky-400 font-semibold"
                 : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 font-medium"
             }`}
           >
@@ -63,7 +63,7 @@ export function PublicSegmentedControl<T extends string = string>({
               <motion.div
                 layoutId={layoutId}
                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-full bg-white dark:bg-[#252220] border border-stone-200/80 dark:border-[#3E3834] shadow-xs"
+                className="absolute inset-0 rounded-full bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs"
               />
             )}
 

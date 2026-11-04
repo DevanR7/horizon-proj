@@ -149,7 +149,6 @@ export async function updateProfileAction(formData: FormData) {
       "/contact",
       "/process",
       "/projects",
-      "/case-studies",
       "/experience",
     ]);
     return { success: true };

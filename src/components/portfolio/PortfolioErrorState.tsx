@@ -135,7 +135,7 @@ export function PortfolioErrorState({
       {/* Subtle Ambient Radial Glow */}
       <div
         aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[440px] h-[220px] sm:h-[280px] bg-[#C29B72]/[0.06] dark:bg-[#C29B72]/[0.08] blur-[100px] pointer-events-none rounded-full"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[440px] h-[220px] sm:h-[280px] bg-sky-500/[0.06] dark:bg-sky-400/[0.08] blur-[100px] pointer-events-none rounded-full"
       />
 
       {/* Clean Typography: Large Muted Number Header */}
@@ -144,7 +144,7 @@ export function PortfolioErrorState({
       </span>
 
       {/* Headline Title */}
-      <h1 className="font-geist text-2xl sm:text-4xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] mb-3 leading-snug">
+      <h1 className="font-geist text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-3 leading-snug">
         {effectiveTitle}
       </h1>
 
@@ -155,7 +155,7 @@ export function PortfolioErrorState({
 
       {/* Clean Attempted Route Display (Simple Monospace Text, not a noisy box) */}
       {is404 && effectivePath && (
-        <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-lg bg-stone-100/90 dark:bg-[#181615] border border-stone-200 dark:border-stone-800 text-xs font-mono text-stone-600 dark:text-stone-400 max-w-full">
+        <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-lg bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono text-stone-600 dark:text-stone-400 max-w-full">
           <span className="text-[11px] text-stone-400 select-none">URL:</span>
           <span className="truncate max-w-[200px] sm:max-w-sm font-medium text-stone-800 dark:text-stone-200">
             {effectivePath}
@@ -177,7 +177,7 @@ export function PortfolioErrorState({
 
       {/* Technical Error Snippet for 500 / Runtime Error */}
       {error?.message && (
-        <div className="w-full max-w-md mb-6 p-3 rounded-xl bg-stone-100/90 dark:bg-[#181615] border border-stone-200 dark:border-stone-800 text-left font-mono text-xs">
+        <div className="w-full max-w-md mb-6 p-3 rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left font-mono text-xs">
           <div className="flex items-center justify-between mb-1 text-[10px] text-stone-500 uppercase font-semibold">
             <span>{isId ? "Pesan Error:" : "Error Detail:"}</span>
             <button
@@ -211,7 +211,7 @@ export function PortfolioErrorState({
           <button
             type="button"
             onClick={() => reset()}
-            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[#C29B72] hover:bg-[#b58c63] text-[#141211] font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer active:scale-[0.98]"
+            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer active:scale-[0.98]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{isId ? "Coba Lagi" : "Try Again"}</span>
@@ -222,7 +222,7 @@ export function PortfolioErrorState({
         <button
           type="button"
           onClick={handleRefresh}
-          className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-stone-100 dark:bg-[#1C1917] hover:bg-stone-200 dark:hover:bg-[#2A2624] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-[#2E2A27] font-medium text-xs sm:text-sm transition-all cursor-pointer active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium text-xs sm:text-sm transition-all cursor-pointer active:scale-[0.98]"
         >
           <RotateCw className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" />
           <span>{isId ? "Muat Ulang" : "Refresh"}</span>
@@ -232,7 +232,7 @@ export function PortfolioErrorState({
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-stone-100 dark:bg-[#1C1917] hover:bg-stone-200 dark:hover:bg-[#2A2624] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-[#2E2A27] font-medium text-xs sm:text-sm transition-all cursor-pointer active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium text-xs sm:text-sm transition-all cursor-pointer active:scale-[0.98]"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" />
           <span>{isId ? "Kembali" : "Back"}</span>
@@ -244,8 +244,8 @@ export function PortfolioErrorState({
           className={cn(
             "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-[0.98]",
             !reset
-              ? "bg-[#C29B72] hover:bg-[#b58c63] text-[#141211] shadow-sm"
-              : "bg-stone-100 dark:bg-[#1C1917] hover:bg-stone-200 dark:hover:bg-[#2A2624] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-[#2E2A27]"
+              ? "bg-slate-900 hover:bg-slate-800 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 shadow-sm"
+              : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
           )}
         >
           <Home className="w-3.5 h-3.5" />

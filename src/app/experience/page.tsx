@@ -3,22 +3,54 @@ import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { ExperiencePublicClient } from "./components";
 import type { ExperienceItemDTO, ProfileDTO } from "./types";
-import { FALLBACK_WORKS, FALLBACK_EDUCATION } from "./constants";
 import { getPageHeader } from "@/lib/page-headers";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-export const metadata = {
-  title: "Experience & Timeline | Horizon",
-  description:
-    "Production track record, roles, systems engineering milestones, and academic credentials.",
-};
+export async function generateMetadata() {
+  try {
+    const pageHeader = await getPageHeader("experience");
+    return {
+      title: `${pageHeader.heading || "Experience & Trajectory"} | Horizon`,
+      description:
+        pageHeader.subheading ||
+        "Chronological documentation of production software engineering, systems architecture, and academic foundations.",
+    };
+  } catch {
+    return {
+      title: "Experience & Trajectory | Horizon",
+      description:
+        "Chronological documentation of production software engineering, systems architecture, and academic foundations.",
+    };
+  }
+}
 
 export default async function ExperiencePage() {
+  const fetchExperiences = async (): Promise<any[]> => {
+    try {
+      const queryPromise = prisma.experience.findMany({
+        orderBy: [{ order: "asc" }, { startDate: "desc" }],
+      });
+      // Safety timeout for remote database connection
+      const timeoutPromise = new Promise<any[]>((resolve) =>
+        setTimeout(() => {
+          console.warn("[ExperiencePage] Database query exceeded 12000ms timeout.");
+          resolve([]);
+        }, 12000)
+      );
+      return await Promise.race([queryPromise, timeoutPromise]);
+    } catch (error) {
+      console.warn(
+        "[ExperiencePage] Database query failed:",
+        error instanceof Error ? error.message : error
+      );
+      return [];
+    }
+  };
+
   const [experiences, profileData, pageHeader] = await Promise.all([
-    prisma.experience.findMany({
-      orderBy: [{ order: "asc" }, { startDate: "desc" }],
-    }),
+    fetchExperiences(),
     getProfile(),
     getPageHeader("experience"),
   ]);
@@ -61,13 +93,13 @@ export default async function ExperiencePage() {
   const rawEducation = allItems.filter((e) => e.type === "EDUCATION");
   const rawOrganization = allItems.filter((e) => e.type === "ORGANIZATION");
 
-  const workExperiences = rawWork.length > 0 ? rawWork : FALLBACK_WORKS;
-  const educationExperiences =
-    rawEducation.length > 0 ? rawEducation : FALLBACK_EDUCATION;
+  // Pure real data connected with DB & Admin panel
+  const workExperiences = rawWork;
+  const educationExperiences = rawEducation;
   const organizationExperiences = rawOrganization;
 
   return (
-    <PortfolioShell showGradientWaves={true}>
+    <PortfolioShell showScanner={true} themeScheme="monochrome">
       <ExperiencePublicClient
         header={pageHeader}
         workExperiences={workExperiences}

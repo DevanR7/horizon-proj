@@ -12,14 +12,12 @@ interface ProcessHeroHeaderProps {
 
 export function ProcessHeroHeader({
   activeTag,
-  activeBadge,
   activeHeading,
   activeDesc,
 }: ProcessHeroHeaderProps) {
   return (
     <PublicPageHeader
       tag={activeTag}
-      badge={activeBadge || undefined}
       title={activeHeading}
       description={activeDesc}
     />

@@ -154,7 +154,7 @@ export function AnimatedMetrics({
               )}
               <span className="tabular-nums font-geist">{formattedNumber}</span>
               {item.suffix && (
-                <span className="text-[#8f663c] dark:text-[#e9bf93] ml-0.5 transition-colors group-hover:text-[#C29B72]">
+                <span className="text-sky-600 dark:text-sky-400 ml-0.5 transition-colors group-hover:text-sky-500">
                   {item.suffix}
                 </span>
               )}

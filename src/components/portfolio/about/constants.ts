@@ -43,7 +43,7 @@ export const PILLAR_ICONS: Record<string, any> = {
 };
 
 export const PILLAR_COLORS = [
-  "text-[#8f663c] dark:text-[#e9bf93] bg-[#C29B72]/10 border-[#C29B72]/25",
+  "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/25",
   "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20",
   "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
   "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
@@ -54,7 +54,7 @@ export const DEFAULT_PILLARS = [
     icon: Cpu,
     title: "Systems & Business Workflow Analysis",
     titleId: "Analisis Alur Kerja Bisnis & Sistem",
-    color: "text-[#8f663c] dark:text-[#e9bf93] bg-[#C29B72]/10 border-[#C29B72]/25",
+    color: "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/25",
     description:
       "Dekomposisi proses bisnis kompleks menjadi alur kerja terstruktur (BPMN), perancangan relasi data efisien, dan eliminasi bottleneck operasional.",
     descriptionEn:

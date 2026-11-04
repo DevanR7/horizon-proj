@@ -15,7 +15,7 @@ import { hyphenateText } from "@/lib/syllabify";
 const PILLAR_BORDER_THEMES = [
   {
     // Systems & Business Workflow Analysis (Warm Bronze / Gold)
-    colors: ["#C29B72", "#e9bf93", "#8f663c"],
+    colors: ["#38bdf8", "#0284c7", "#64748b"],
     glowColor: "35 75 75",
   },
   {
@@ -75,11 +75,11 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
       <ScrollReveal direction="up" distance={16} delay={0}>
         <div className="mb-10 sm:mb-12">
           <div className="mb-2">
-            <span className="font-geist font-semibold text-[11px] sm:text-xs text-[#8f663c] dark:text-[#e9bf93] uppercase tracking-[0.2em]">
+            <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
               {isId ? "Fondasi & Kapabilitas Rekayasa" : "Architectural Foundations & Disciplines"}
             </span>
           </div>
-          <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] mb-3">
+          <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-3">
             {isId ? "4 Pilar Kapabilitas Multidisiplin" : "4 Multidisciplinary Engineering Pillars"}
           </h2>
           <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 font-light max-w-2xl leading-relaxed">
@@ -119,7 +119,7 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
                   >
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h3 className="font-geist text-lg sm:text-xl font-semibold text-[#1e1b19] dark:text-[#F5F2EB] mb-2.5">
+                  <h3 className="font-geist text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2.5">
                     {pillar.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light mb-6">
@@ -128,15 +128,15 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
                 </div>
 
                 {pillar.specs.length > 0 && (
-                  <div className="pt-4 border-t border-stone-200/70 dark:border-[#2E2A27] flex flex-wrap gap-2">
+                  <div className="pt-4 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap gap-2">
                     {pillar.specs.map((spec, sIdx) => (
                       <span
                         key={sIdx}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-100/90 dark:bg-[#141211] border border-stone-200/60 dark:border-[#2E2A27] text-[11px] font-sans font-medium text-stone-700 dark:text-stone-300"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800 text-[11px] font-sans font-medium text-slate-700 dark:text-slate-300"
                         style={{ hyphens: "manual", wordBreak: "normal" }}
                         lang={isId ? "id" : "en"}
                       >
-                        <CheckCircle2 className="w-3 h-3 text-[#8f663c] dark:text-[#e9bf93] shrink-0" />
+                        <CheckCircle2 className="w-3 h-3 text-sky-600 dark:text-sky-400 shrink-0" />
                         <span>{hyphenateText(spec)}</span>
                       </span>
                     ))}

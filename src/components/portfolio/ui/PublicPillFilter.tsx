@@ -79,7 +79,7 @@ export function PublicPillFilter({
           type="button"
           onClick={() => handleScroll(-200)}
           aria-label="Scroll left"
-          className="absolute left-0 z-20 p-1.5 rounded-full bg-white/90 dark:bg-[#181615]/90 backdrop-blur-md border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 shadow-md hover:text-[#8f663c] dark:hover:text-[#e9bf93] transition-all cursor-pointer"
+          className="absolute left-0 z-20 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-md hover:text-sky-600 dark:hover:text-sky-400 transition-all cursor-pointer"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
@@ -98,7 +98,7 @@ export function PublicPillFilter({
             onClick={() => onSelect(null)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-geist transition-all shrink-0 cursor-pointer ${
               selectedId === null
-                ? "bg-[#C29B72] text-[#141211] font-semibold shadow-xs"
+                ? "bg-slate-900 dark:bg-sky-400 text-white dark:text-slate-950 font-semibold shadow-xs"
                 : "bg-stone-100/80 dark:bg-stone-900/60 hover:bg-stone-200/80 dark:hover:bg-stone-800/80 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-800/60 font-medium"
             } ${chipClassName}`}
           >
@@ -107,7 +107,7 @@ export function PublicPillFilter({
               <span
                 className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
                   selectedId === null
-                    ? "bg-[#141211]/15 text-[#141211]"
+                    ? "bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950"
                     : "bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400"
                 }`}
               >
@@ -129,7 +129,7 @@ export function PublicPillFilter({
               onClick={() => onSelect(isSelected ? null : item.id)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-geist transition-all shrink-0 cursor-pointer ${
                 isSelected
-                  ? "bg-[#C29B72] text-[#141211] font-semibold shadow-xs"
+                  ? "bg-slate-900 dark:bg-sky-400 text-white dark:text-slate-950 font-semibold shadow-xs"
                   : "bg-stone-100/80 dark:bg-stone-900/60 hover:bg-stone-200/80 dark:hover:bg-stone-800/80 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-800/60 font-medium"
               } ${chipClassName}`}
             >
@@ -139,7 +139,7 @@ export function PublicPillFilter({
                 <span
                   className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
                     isSelected
-                      ? "bg-[#141211]/15 text-[#141211]"
+                      ? "bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950"
                       : "bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400"
                   }`}
                 >
@@ -157,7 +157,7 @@ export function PublicPillFilter({
           type="button"
           onClick={() => handleScroll(200)}
           aria-label="Scroll right"
-          className="absolute right-0 z-20 p-1.5 rounded-full bg-white/90 dark:bg-[#181615]/90 backdrop-blur-md border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 shadow-md hover:text-[#8f663c] dark:hover:text-[#e9bf93] transition-all cursor-pointer"
+          className="absolute right-0 z-20 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-md hover:text-sky-600 dark:hover:text-sky-400 transition-all cursor-pointer"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>

@@ -300,7 +300,6 @@ export function ProfileOverviewClient({
           pageTitle={isEn ? "About & Personal Profile (/about)" : "Tentang & Profil Pribadi (/about)"}
           initialHeader={aboutHeader}
           onSuccess={(updated) => setAboutHeader(updated)}
-          hasBadge={true}
         />
       )}
     </div>

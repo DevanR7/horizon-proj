@@ -177,7 +177,7 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
                 className="absolute -inset-16 sm:-inset-24 lg:-inset-28 pointer-events-auto z-0 flex items-center justify-center overflow-visible select-none"
               >
                 <PhotonKnot
-                  colors={["#C29B72", "#E9BF93"]}
+                  colors={["#38bdf8", "#0284c7"]}
                   shape="trefoil"
                   size={0.88}
                   glow={1.15}
@@ -224,13 +224,13 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
           <ScrollReveal direction="up" distance={20} delay={100}>
             {/* Eyebrow Tag: Clean typography, no beacon, no pill wrapper */}
             <div className="mb-3 flex justify-center lg:justify-start">
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-[#8f663c] dark:text-[#e9bf93] uppercase tracking-[0.2em]">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
                 {profileLabel}
               </span>
             </div>
 
             {/* Full Name Heading (Centered on mobile, left-aligned on desktop) */}
-            <h1 className="font-geist text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] leading-[1.15] mb-3 text-center lg:text-left">
+            <h1 className="font-geist text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-[1.15] mb-3 text-center lg:text-left">
               {name}
             </h1>
 
@@ -251,7 +251,7 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
                     className="inline-flex items-center"
                   >
                     <span
-                      className="hover:text-stone-900 dark:hover:text-[#F5F2EB] transition-colors leading-relaxed tracking-wide"
+                      className="hover:text-stone-900 dark:hover:text-white transition-colors leading-relaxed tracking-wide"
                       style={{
                         hyphens: "manual",
                         wordBreak: "normal",
@@ -263,7 +263,7 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
                     </span>
                     {!isLineEnd && (
                       <span
-                        className="mx-2.5 sm:mx-3 text-[#8f663c]/70 dark:text-[#C29B72]/70 select-none text-[11px] sm:text-xs font-semibold inline-flex items-center"
+                        className="mx-2.5 sm:mx-3 text-sky-600/70 dark:text-sky-400/70 select-none text-[11px] sm:text-xs font-semibold inline-flex items-center"
                         aria-hidden="true"
                       >
                         •
@@ -296,9 +296,9 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
                   href={profile.cvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1917] dark:hover:bg-[#252220] border border-stone-200/80 dark:border-[#2E2A27] text-stone-700 dark:text-stone-300 text-xs font-sans font-medium transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-sans font-medium transition-colors"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#8f663c] dark:text-[#e9bf93]" />
+                  <Download className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                   <span>
                     <T k="aboutPage.downloadCv" fallback="Download Verified CV" />
                   </span>

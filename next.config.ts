@@ -20,7 +20,11 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "X-Frame-Options",
-            value: "DENY",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'",
           },
           {
             key: "X-Content-Type-Options",
@@ -45,9 +49,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Anti-Caching & Anti-History Leak untuk Seluruh Rute Admin (Mencegah bfcache & kebocoran browser history)
+        // Anti-Caching, Anti-History Leak & Kunci Ketat Clickjacking untuk Seluruh Rute Admin
         source: "/admin/:path*",
         headers: [
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'",
+          },
           {
             key: "Cache-Control",
             value: "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",

@@ -42,6 +42,7 @@ export interface SpecularButtonProps
   autoAnimate?: boolean;
   embossed?: boolean;
   tilt3d?: boolean;
+  isDark?: boolean;
 }
 
 export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>(
@@ -54,8 +55,8 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
       tintOpacity = 0.88,
       blur = 16,
       textColor,
-      lineColor = "#e9bf93",
-      baseColor = "rgba(194, 155, 114, 0.25)",
+      lineColor = "#0284c7",
+      baseColor = "rgba(2, 132, 199, 0.25)",
       intensity = 1.15,
       idleIntensity = 0.35,
       thickness = 1.5,
@@ -66,6 +67,7 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
       autoAnimate = false,
       embossed = true,
       tilt3d = true,
+      isDark = true,
       disabled = false,
       onClick,
       className = "",
@@ -223,36 +225,59 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
     );
 
     // Multi-tier 3D Embossed Box Shadow Stack
-    // Combines top-edge light catch, inner concave depth, physical extruded base ridge, and floating ambient drop shadow
+    // Theme-aware: in Dark Mode, deep extruded ridge & contrast; in Light Mode, soft diffused elevation & ambient glow
     const embossedShadow = embossed
-      ? isPressed
+      ? isDark
+        ? isPressed
+          ? [
+              "0 0 0 1px rgba(2, 132, 199, 0.45)",
+              "inset 0 2.5px 3px 0 rgba(0, 0, 0, 0.75)",
+              "inset 0 -1px 2px 0 rgba(255, 255, 255, 0.15)",
+              "0 1px 0 0 rgba(11, 15, 23, 0.95)",
+              "0 2px 5px -1px rgba(0, 0, 0, 0.65)",
+              "0 6px 16px -3px rgba(0, 0, 0, 0.75)",
+            ].join(", ")
+          : [
+              // Outer crisp boundary & sky rim accent
+              "0 0 0 1px rgba(255, 255, 255, 0.08)",
+              "0 0 0 1.5px rgba(2, 132, 199, 0.35)",
+              // Top overhead bevel highlight (light catching top edge)
+              "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.25)",
+              // Bottom concave inner bevel (gives dome/embossed curvature)
+              "inset 0 -2.5px 3.5px 0 rgba(0, 0, 0, 0.7)",
+              // Internal subtle ambient glow
+              "inset 0 0 14px 0 rgba(2, 132, 199, 0.12)",
+              // Physical extruded 3D base ridge / bezel bottom
+              "0 2.5px 0 0 rgba(11, 15, 23, 0.95)",
+              "0 3.5px 1px 0 rgba(2, 132, 199, 0.28)",
+              // Contact shadow right underneath
+              "0 5px 8px -1px rgba(0, 0, 0, 0.55)",
+              // Deep floating drop shadow
+              "0 14px 28px -4px rgba(0, 0, 0, 0.75)",
+              // Subtle sky ambient underglow
+              "0 20px 40px -6px rgba(2, 132, 199, 0.2)",
+            ].join(", ")
+        : isPressed
         ? [
-            "0 0 0 1px rgba(194, 155, 114, 0.45)",
-            "inset 0 2.5px 3px 0 rgba(0, 0, 0, 0.75)",
-            "inset 0 -1px 2px 0 rgba(255, 255, 255, 0.15)",
-            "0 1px 0 0 rgba(14, 12, 11, 0.95)",
-            "0 2px 5px -1px rgba(0, 0, 0, 0.65)",
-            "0 6px 16px -3px rgba(0, 0, 0, 0.75)",
+            "0 0 0 1px rgba(2, 132, 199, 0.35)",
+            "inset 0 1.5px 2px 0 rgba(15, 23, 42, 0.08)",
+            "0 2px 4px -1px rgba(15, 23, 42, 0.08)",
+            "0 4px 10px -2px rgba(2, 132, 199, 0.15)",
           ].join(", ")
         : [
-            // Outer crisp boundary & bronze rim accent
-            "0 0 0 1px rgba(255, 255, 255, 0.08)",
-            "0 0 0 1.5px rgba(194, 155, 114, 0.35)",
+            // Outer crisp boundary & sky rim accent for light mode
+            "0 0 0 1px rgba(15, 23, 42, 0.05)",
+            "0 0 0 1.5px rgba(2, 132, 199, 0.25)",
             // Top overhead bevel highlight (light catching top edge)
-            "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.25)",
-            // Bottom concave inner bevel (gives dome/embossed curvature)
-            "inset 0 -2.5px 3.5px 0 rgba(0, 0, 0, 0.7)",
-            // Internal warm ambient glow
-            "inset 0 0 14px 0 rgba(194, 155, 114, 0.12)",
-            // Physical extruded 3D base ridge / bezel bottom
-            "0 2.5px 0 0 rgba(14, 12, 11, 0.95)",
-            "0 3.5px 1px 0 rgba(194, 155, 114, 0.28)",
-            // Contact shadow right underneath
-            "0 5px 8px -1px rgba(0, 0, 0, 0.55)",
-            // Deep floating drop shadow
-            "0 14px 28px -4px rgba(0, 0, 0, 0.75)",
-            // Warm bronze ambient underglow
-            "0 20px 40px -6px rgba(194, 155, 114, 0.25)",
+            "inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95)",
+            // Subtle internal sky glow
+            "inset 0 0 12px 0 rgba(2, 132, 199, 0.08)",
+            // Soft, natural diffuse contact shadow
+            "0 2px 5px -1px rgba(15, 23, 42, 0.07)",
+            // Smooth floating drop shadow (no harsh black)
+            "0 10px 22px -3px rgba(15, 23, 42, 0.11)",
+            // Soft sky ambient underglow
+            "0 16px 32px -4px rgba(2, 132, 199, 0.18)",
           ].join(", ")
       : undefined;
 

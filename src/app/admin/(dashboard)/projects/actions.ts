@@ -111,7 +111,6 @@ export async function saveProjectAction(formData: FormData) {
       "/admin",
       "/",
       "/projects",
-      "/case-studies",
     ]);
     return { success: true, id: savedId };
   } catch (error: any) {
@@ -168,7 +167,7 @@ export async function deleteProjectAction(id: number) {
     await prisma.project.delete({
       where: { id },
     });
-    safeRevalidate(["/admin/projects", "/admin", "/", "/projects", "/case-studies"]);
+    safeRevalidate(["/admin/projects", "/admin", "/", "/projects"]);
     return { success: true };
   } catch (error: any) {
     console.error("Delete project error:", error);
@@ -183,7 +182,7 @@ export async function toggleProjectFeaturedAction(id: number, isFeatured: boolea
       where: { id },
       data: { isFeatured },
     });
-    safeRevalidate(["/admin/projects", "/admin", "/", "/projects", "/case-studies"]);
+    safeRevalidate(["/admin/projects", "/admin", "/", "/projects"]);
     return { success: true };
   } catch (error: any) {
     console.error("Toggle featured project error:", error);
@@ -237,7 +236,7 @@ export async function duplicateProjectAction(id: number) {
       }
     }
 
-    safeRevalidate(["/admin/projects", "/admin", "/", "/projects", "/case-studies"]);
+    safeRevalidate(["/admin/projects", "/admin", "/", "/projects"]);
     return { success: true, project: duplicated };
   } catch (error: any) {
     console.error("Duplicate project error:", error);
@@ -256,7 +255,7 @@ export async function reorderProjectsAction(orderedIds: number[]) {
         })
       )
     );
-    safeRevalidate(["/admin/projects", "/admin", "/", "/projects", "/case-studies"]);
+    safeRevalidate(["/admin/projects", "/admin", "/", "/projects"]);
     return { success: true };
   } catch (error: any) {
     console.error("Reorder projects error:", error);

@@ -89,10 +89,10 @@ export function CardThreadsBackdrop({ text = 'DEVAN RAMIRO PUTRA, TJEN' }: { tex
       }}
     >
       {/* Deep atmospheric backdrop */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#231e1a_0%,#13100f_60%,#0c0a0a_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#131b2e_0%,#101726_60%,#0b0f17_100%)]" />
 
       {/* Warm Atelier ambient core glow */}
-      <div className="absolute top-[35%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-52 h-52 rounded-full bg-[#C29B72]/15 blur-3xl pointer-events-none" />
+      <div className="absolute top-[35%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-52 h-52 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
 
       {/* SVG Ribbons & Looping Typography */}
       <svg
@@ -107,14 +107,14 @@ export function CardThreadsBackdrop({ text = 'DEVAN RAMIRO PUTRA, TJEN' }: { tex
             <stop offset="0%" stopColor="#F59E0B" />
             <stop offset="35%" stopColor="#E11D48" />
             <stop offset="70%" stopColor="#9333EA" />
-            <stop offset="100%" stopColor="#C29B72" />
+            <stop offset="100%" stopColor="#38bdf8" />
           </linearGradient>
 
           {/* Deep Obsidian Gradient for Counter Ribbon */}
           <linearGradient id="cardThreadDarkGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#12100E" />
-            <stop offset="50%" stopColor="#251F1B" />
-            <stop offset="100%" stopColor="#12100E" />
+            <stop offset="0%" stopColor="#0b0f17" />
+            <stop offset="50%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b0f17" />
           </linearGradient>
 
           {/* Soft Physical Drop Shadow for 3D Ribbons */}
@@ -345,7 +345,7 @@ const SHADE_STYLE: CSSProperties = {
 
 const ROOT = 'relative w-[340px] max-w-full touch-pan-y [perspective:1000px] [-webkit-tap-highlight-color:transparent]';
 const BODY =
-  'relative flex flex-col overflow-hidden rounded-[calc(var(--pc-radius)+4px)] border border-white/[0.12] bg-[#141211]/90 backdrop-blur-xl will-change-transform [box-shadow:0_22px_44px_-16px_rgba(0,0,0,0.8),0_6px_16px_-8px_rgba(0,0,0,0.5)] [transform:rotateX(var(--pc-rotate-x))_rotateY(var(--pc-rotate-y))]';
+  'relative flex flex-col overflow-hidden rounded-[calc(var(--pc-radius)+4px)] border border-white/[0.12] bg-[#101726]/90 backdrop-blur-xl will-change-transform [box-shadow:0_22px_44px_-16px_rgba(0,0,0,0.8),0_6px_16px_-8px_rgba(0,0,0,0.5)] [transform:rotateX(var(--pc-rotate-x))_rotateY(var(--pc-rotate-y))]';
 const TILE =
   'relative isolate aspect-[4/5] w-full overflow-hidden [background:var(--pc-backdrop)]';
 const LAYER = 'pointer-events-none absolute inset-0 rounded-[inherit]';
@@ -356,7 +356,7 @@ const INFO = 'absolute bottom-[18px] left-5 right-5 text-white z-10';
 const NAME = 'm-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-[inherit]';
 const TITLE = 'mx-0 mb-0 mt-1 text-[14px] leading-[1.45] text-white/78';
 const TILE_RIM = `${LAYER} [box-shadow:inset_0_1px_0_rgba(255,255,255,0.15)]`;
-const FOOTER = 'flex min-w-0 items-center gap-3 px-4 py-3 bg-[#0e0c0b]/95 border-t border-white/[0.08]';
+const FOOTER = 'flex min-w-0 items-center gap-3 px-4 py-3 bg-[#0b0f17]/95 border-t border-white/[0.08]';
 const AVATAR =
   "relative h-9 w-9 flex-none overflow-hidden rounded-full [background:var(--pc-tile)] after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] after:[box-shadow:inset_0_0_0_1px_var(--pc-tile-edge)]";
 const AVATAR_IMAGE = 'block h-full w-full object-cover object-top';

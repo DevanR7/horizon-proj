@@ -56,8 +56,8 @@ export interface LightfallBackgroundProps extends Partial<LightfallProps> {
 
 export function LightfallBackground({
   className = "",
-  colors = ["#C29B72", "#e9bf93", "#9E7D63"],
-  backgroundColor = "#141211",
+  colors = ["#38bdf8", "#0284c7", "#64748b"],
+  backgroundColor = "#0b0f17",
   speed = 0.5,
   streakCount = 3,
   streakWidth = 1.1,
@@ -107,11 +107,11 @@ export function LightfallBackground({
       </SafeVisualBoundary>
 
       {/* Atmospheric Soft Ambient Lighting Highlights */}
-      <div className="absolute top-[20%] left-1/4 w-[600px] h-[450px] bg-[#C29B72]/[0.08] dark:bg-[#C29B72]/[0.15] blur-[160px] rounded-full pointer-events-none" />
-      <div className="absolute top-[32%] right-1/4 w-[480px] h-[380px] bg-[#9E7D63]/[0.06] dark:bg-[#e9bf93]/[0.1] blur-[150px] rounded-full pointer-events-none" />
+      <div className="absolute top-[20%] left-1/4 w-[600px] h-[450px] bg-sky-500/[0.08] dark:bg-sky-500/[0.15] blur-[160px] rounded-full pointer-events-none" />
+      <div className="absolute top-[32%] right-1/4 w-[480px] h-[380px] bg-sky-400/[0.06] dark:bg-sky-400/[0.1] blur-[150px] rounded-full pointer-events-none" />
 
       {/* Subtle Vignette for cinematic depth */}
-      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#141211]/10 to-[#141211]/60 pointer-events-none dark:block hidden" />
+      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#0b0f17]/10 to-[#0b0f17]/60 pointer-events-none dark:block hidden" />
     </div>
   );
 }

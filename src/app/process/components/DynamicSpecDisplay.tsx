@@ -27,7 +27,7 @@ export function DynamicSpecDisplay({
 
     return (
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs pb-1.5 border-b border-stone-200/60 dark:border-[#2E2A27]">
+        <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-200/60 dark:border-slate-800">
           <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 font-medium tracking-wide">
             {category}
           </span>
@@ -42,7 +42,7 @@ export function DynamicSpecDisplay({
           {list.slice(0, deepDive ? undefined : 3).map((item: string, idx: number) => (
             <div
               key={idx}
-              className="flex items-start gap-2 p-2 rounded-xl bg-stone-50/70 dark:bg-[#141211]/50 border border-stone-200/60 dark:border-[#2E2A27]/80 text-xs text-stone-700 dark:text-stone-300 leading-relaxed font-light"
+              className="flex items-start gap-2 p-2 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/60 dark:border-slate-800 text-xs text-stone-700 dark:text-stone-300 leading-relaxed font-light"
             >
               <span className="font-mono text-[11px] text-stone-400 dark:text-stone-500 shrink-0 mt-0.5 w-3.5">
                 {idx + 1}.
@@ -65,7 +65,7 @@ export function DynamicSpecDisplay({
     if (lines.length > 0) {
       return (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs pb-1.5 border-b border-stone-200/60 dark:border-[#2E2A27]">
+          <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-200/60 dark:border-slate-800">
             <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 font-medium tracking-wide">
               {isId ? "Aktivitas Utama" : "Key Activities"}
             </span>
@@ -75,7 +75,7 @@ export function DynamicSpecDisplay({
             {lines.slice(0, deepDive ? undefined : 3).map((item: string, idx: number) => (
               <div
                 key={idx}
-                className="flex items-start gap-2 p-2 rounded-xl bg-stone-50/70 dark:bg-[#141211]/50 border border-stone-200/60 dark:border-[#2E2A27]/80 text-xs text-stone-700 dark:text-stone-300 leading-relaxed font-light"
+                className="flex items-start gap-2 p-2 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/60 dark:border-slate-800 text-xs text-stone-700 dark:text-stone-300 leading-relaxed font-light"
               >
                 <span className="font-mono text-[11px] text-stone-400 dark:text-stone-500 shrink-0 mt-0.5 w-3.5">
                   {idx + 1}.
@@ -89,7 +89,7 @@ export function DynamicSpecDisplay({
     }
 
     return (
-      <div className="p-3 rounded-xl bg-stone-50/70 dark:bg-[#141211]/50 border border-stone-200/70 dark:border-[#2E2A27] text-xs text-stone-600 dark:text-stone-400 leading-relaxed font-light">
+      <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800 text-xs text-stone-600 dark:text-stone-400 leading-relaxed font-light">
         {data.rawText}
       </div>
     );

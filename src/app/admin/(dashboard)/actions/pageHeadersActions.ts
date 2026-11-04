@@ -32,11 +32,10 @@ export async function updatePageHeaderAction(data: PageHeaderItem) {
     });
 
     // Revalidate relevant public and admin paths
-    const publicPath = pageKey === "case-studies" || pageKey === "projects" ? "/projects" : `/${pageKey}`;
+    const publicPath = pageKey === "projects" ? "/projects" : `/${pageKey}`;
     try {
       revalidatePath(publicPath);
       revalidatePath("/projects");
-      revalidatePath("/case-studies");
       revalidatePath("/");
       revalidatePath("/admin/pillars-process");
       revalidatePath("/admin/projects");

@@ -44,12 +44,12 @@ export function ProcessRoadmapGrid({
         return (
           <div
             key={step.stepNumber || idx}
-            className="rounded-3xl p-7 sm:p-8 bg-white/90 dark:bg-[#1C1917]/80 backdrop-blur-xl border border-stone-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/50 hover:shadow-lg hover:shadow-[#C29B72]/5 transition-all flex flex-col justify-between group"
+            className="rounded-3xl p-7 sm:p-8 bg-white/90 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/50 hover:shadow-lg hover:shadow-sky-500/5 transition-all flex flex-col justify-between group"
           >
             <div className="space-y-5">
               {/* Step Number & Phase Label */}
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-2xl sm:text-3xl font-bold text-[#8f663c] dark:text-[#e9bf93] tracking-tight">
+                <span className="font-mono text-2xl sm:text-3xl font-bold text-sky-600 dark:text-sky-400 tracking-tight">
                   {step.stepNumber}
                 </span>
                 <span className="font-mono text-[11px] tracking-wider uppercase text-stone-400 dark:text-stone-500 font-medium">
@@ -59,10 +59,10 @@ export function ProcessRoadmapGrid({
 
               {/* Title & Icon */}
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-[#C29B72]/10 text-[#8f663c] dark:text-[#e9bf93] border border-[#C29B72]/25 shrink-0 group-hover:scale-105 transition-transform">
+                <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25 shrink-0 group-hover:scale-105 transition-transform">
                   <Icon className="w-5 h-5" />
                 </div>
-                <h2 className="font-geist text-xl sm:text-2xl font-bold text-[#1e1b19] dark:text-[#F5F2EB] leading-snug">
+                <h2 className="font-geist text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-snug">
                   {title}
                 </h2>
               </div>
@@ -78,7 +78,7 @@ export function ProcessRoadmapGrid({
                   {tagsList.map((tag, tIdx) => (
                     <span
                       key={tIdx}
-                      className="px-2.5 py-0.5 rounded-md text-[10px] font-mono tracking-wide bg-stone-100 dark:bg-[#141211] border border-stone-200/80 dark:border-[#2E2A27] text-stone-600 dark:text-stone-300"
+                      className="px-2.5 py-0.5 rounded-md text-[10px] font-mono tracking-wide bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-stone-600 dark:text-stone-300"
                     >
                       {tag}
                     </span>
@@ -95,21 +95,21 @@ export function ProcessRoadmapGrid({
             </div>
 
             {/* Card Bottom: Deliverable Box & Direct Deep-Dive Action */}
-            <div className="pt-5 mt-6 border-t border-stone-200/60 dark:border-[#2E2A27] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="pt-5 mt-6 border-t border-slate-200/60 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-[#57534E] dark:text-[#A8A29E] truncate">
-                <CheckCircle2 className="w-4 h-4 text-[#C29B72] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-sky-500 shrink-0" />
                 <span className="truncate">
                   <span className="text-stone-400 dark:text-stone-500 font-geist">
                     <Trans>{t.processPage.deliverableLabel}</Trans>
                   </span>{" "}
-                  <span className="font-medium text-[#1e1b19] dark:text-[#F5F2EB]">{deliverable}</span>
+                  <span className="font-medium text-slate-900 dark:text-slate-100">{deliverable}</span>
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={() => setActiveTab(step.stepNumber)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8f663c] dark:text-[#e9bf93] hover:text-[#C29B72] dark:hover:text-[#f5d5b3] transition-colors shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors shrink-0 cursor-pointer"
               >
                 <span>{isId ? "Detail Fase" : "Explore Phase"}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

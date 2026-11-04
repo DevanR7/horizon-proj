@@ -106,7 +106,7 @@ export function RouteProgressBar() {
     >
       {/* Glow Effect Bar */}
       <div
-        className="h-[3px] bg-gradient-to-r from-[#9E7D63] via-[#C29B72] to-[#e9bf93] transition-all duration-300 ease-out shadow-[0_0_12px_rgba(233,191,147,0.8),0_0_4px_#9E7D63]"
+        className="h-[3px] bg-gradient-to-r from-sky-600 via-sky-400 to-sky-300 transition-all duration-300 ease-out shadow-[0_0_12px_rgba(56,189,248,0.8),0_0_4px_#0284c7]"
         style={{
           width: `${progress}%`,
         }}

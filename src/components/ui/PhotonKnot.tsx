@@ -403,7 +403,7 @@ void main() {
 export const PhotonKnot = forwardRef<PhotonKnotHandle, PhotonKnotProps>(
   function PhotonKnot(
     {
-      colors = ['#C29B72', '#E9BF93'],
+      colors = ['#0284c7', '#38bdf8'],
       backgroundColor = 'transparent',
       shape = 'trefoil',
       size = 0.72,

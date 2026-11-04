@@ -21,8 +21,8 @@ export const DEFAULT_PAGE_HEADERS: Record<string, PageHeaderItem> = {
       "Multidisciplinary professional specializing in systems analysis, modern web engineering, and digital growth strategy. Experienced in transforming operational complexity into streamlined workflows while designing creative campaigns that drive measurable impact.",
     subheadingId:
       "Profesional multidisiplin yang berspesialisasi dalam analisis sistem, rekayasa web modern, dan strategi pertumbuhan digital. Berpengalaman mengubah kompleksitas operasional menjadi alur kerja yang terstruktur dan berdampak nyata.",
-    badge: "Personal Profile",
-    badgeId: "Profil Pribadi",
+    badge: null,
+    badgeId: null,
   },
   process: {
     pageKey: "process",
@@ -39,29 +39,29 @@ export const DEFAULT_PAGE_HEADERS: Record<string, PageHeaderItem> = {
   },
   projects: {
     pageKey: "projects",
-    tag: "Selected Works & Showcase",
-    tagId: "Koleksi Karya & Portofolio",
-    heading: "Crafted for real-world impact. Engineered with precision.",
-    headingId: "Dirancang untuk dampak nyata. Direkayasa dengan presisi tinggi.",
+    tag: null,
+    tagId: null,
+    heading: "Selected Works & Systems Archive",
+    headingId: "Arsip Sistem & Karya Terpilih",
     subheading:
-      "A curated exhibition of web systems, digital marketing campaigns, and creative prototypes engineered for measurable impact.",
+      "Systematic documentation of digital products, enterprise software architectures, and resilient high-throughput interfaces engineered with methodological precision.",
     subheadingId:
-      "Eksibisi terkurasi dari sistem aplikasi web, kampanye pemasaran digital, dan prototipe antarmuka interaktif teruji.",
-    badge: "Verified Production",
-    badgeId: "Produksi Terverifikasi",
+      "Dokumentasi sistematis perancangan produk digital, arsitektur sistem skala enterprise, dan eksplorasi antarmuka berdaya tahan tinggi. Setiap proyek dirancang dengan ketelitian metodologis dan integritas teknik.",
+    badge: null,
+    badgeId: null,
   },
   "case-studies": {
     pageKey: "case-studies",
-    tag: "Selected Works & Showcase",
-    tagId: "Koleksi Karya & Portofolio",
-    heading: "Crafted for real-world impact. Engineered with precision.",
-    headingId: "Dirancang untuk dampak nyata. Direkayasa dengan presisi tinggi.",
+    tag: null,
+    tagId: null,
+    heading: "Selected Works & Systems Archive",
+    headingId: "Arsip Sistem & Karya Terpilih",
     subheading:
-      "A curated exhibition of web systems, digital marketing campaigns, and creative prototypes engineered for measurable impact.",
+      "Systematic documentation of digital products, enterprise software architectures, and resilient high-throughput interfaces engineered with methodological precision.",
     subheadingId:
-      "Eksibisi terkurasi dari sistem aplikasi web, kampanye pemasaran digital, dan prototipe antarmuka interaktif teruji.",
-    badge: "Verified Production",
-    badgeId: "Produksi Terverifikasi",
+      "Dokumentasi sistematis perancangan produk digital, arsitektur sistem skala enterprise, dan eksplorasi antarmuka berdaya tahan tinggi. Setiap proyek dirancang dengan ketelitian metodologis dan integritas teknik.",
+    badge: null,
+    badgeId: null,
   },
   experience: {
     pageKey: "experience",
@@ -73,8 +73,8 @@ export const DEFAULT_PAGE_HEADERS: Record<string, PageHeaderItem> = {
       "A chronological timeline of hands-on software development, systems architecture, and academic milestones.",
     subheadingId:
       "Linimasa kronologis perjalanan pengembangan perangkat lunak, arsitektur sistem, dan capaian akademik.",
-    badge: "Career Pathway",
-    badgeId: "Jalur Karir",
+    badge: null,
+    badgeId: null,
   },
   contact: {
     pageKey: "contact",
@@ -86,21 +86,21 @@ export const DEFAULT_PAGE_HEADERS: Record<string, PageHeaderItem> = {
       "Get in touch for systems architecture consulting, technical advisory, full-stack web engineering, or direct project collaboration.",
     subheadingId:
       "Hubungi untuk konsultasi arsitektur sistem, saran teknis, pengembangan web full-stack, atau kolaborasi proyek langsung.",
-    badge: "Active Inquiries",
-    badgeId: "Inquiry Terbuka",
+    badge: null,
+    badgeId: null,
   },
   certificates: {
     pageKey: "certificates",
-    tag: "Curated Registry // Folio 03",
-    tagId: "Registri Terkurasi // Folio 03",
+    tag: null,
+    tagId: null,
     heading: "Certifications & Professional Honors",
     headingId: "Sertifikasi & Lisensi Profesional",
     subheading:
       "A rigorous manifest of lifelong learning, architectural standards, and verified domain mastery audited by global and national institutions.",
     subheadingId:
       "Manifestasi pembelajaran seumur hidup, rigor intelektual, dan penguasaan keahlian yang diaudit oleh institusi kredibel global dan nasional.",
-    badge: "Verified Registry",
-    badgeId: "Registri Terverifikasi",
+    badge: null,
+    badgeId: null,
   },
   activities: {
     pageKey: "activities",
@@ -112,7 +112,7 @@ export const DEFAULT_PAGE_HEADERS: Record<string, PageHeaderItem> = {
       "A continuum of student governance, technical mentorship, community organizing, and academic symposium contributions.",
     subheadingId:
       "Meniti jejak kepemimpinan, kontribusi tata kelola organisasi, kepanitiaan strategis, dan pengabdian masyarakat.",
-    badge: "Active Initiatives",
-    badgeId: "Inisiatif Aktif",
+    badge: null,
+    badgeId: null,
   },
 };

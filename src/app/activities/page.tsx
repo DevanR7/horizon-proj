@@ -5,19 +5,36 @@ import { ActivitiesPublicClient } from "./components";
 import type { PublicActivityItem, ProfileDTO } from "./types";
 import { getPageHeader } from "@/lib/page-headers";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata = {
-  title: "Activity & Leadership | Horizon Monograph",
+  title: "Organisasi & Aktivitas | Horizon Monograph",
   description:
-    "Chronicle of student governance, technical community organizing, academic symposia, and public leadership initiatives.",
+    "Arsip kurasi kepemimpinan struktural, organisasi kemahasiswaan, kepanitiaan program, dan aktivitas komunitas yang terintegrasi langsung dengan database.",
 };
 
 export default async function ActivitiesPage() {
+  const fetchActivities = async (): Promise<any[]> => {
+    try {
+      const queryPromise = prisma.activity.findMany({
+        orderBy: [{ order: "asc" }, { startDate: "desc" }],
+      });
+      const timeoutPromise = new Promise<any[]>((resolve) =>
+        setTimeout(() => {
+          console.warn("[ActivitiesPage] Database query exceeded 12000ms timeout, returning empty array.");
+          resolve([]);
+        }, 12000)
+      );
+      return await Promise.race([queryPromise, timeoutPromise]);
+    } catch (error) {
+      console.warn("[ActivitiesPage] Failed to fetch activities from database:", error instanceof Error ? error.message : error);
+      return [];
+    }
+  };
+
   const [dbActivities, profileData, pageHeader] = await Promise.all([
-    prisma.activity.findMany({
-      orderBy: [{ order: "asc" }, { startDate: "desc" }],
-    }),
+    fetchActivities(),
     getProfile(),
     getPageHeader("activities"),
   ]);
@@ -57,7 +74,7 @@ export default async function ActivitiesPage() {
   }));
 
   return (
-    <PortfolioShell showGradientWaves={true}>
+    <PortfolioShell showScanner={true} themeScheme="monochrome">
       <ActivitiesPublicClient
         activities={activities}
         profile={profile}

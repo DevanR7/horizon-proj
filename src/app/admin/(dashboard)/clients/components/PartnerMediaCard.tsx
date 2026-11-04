@@ -197,7 +197,7 @@ export function PartnerMediaCard({
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center text-zinc-400 p-4 text-center">
-                  <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/60 flex items-center justify-center mb-2 font-bold text-base text-[#8f663c] dark:text-[#e9bf93] shadow-xs">
+                  <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/60 flex items-center justify-center mb-2 font-bold text-base text-sky-600 dark:text-sky-400 shadow-xs">
                     {name ? name.slice(0, 2).toUpperCase() : "LG"}
                   </div>
                   <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">

@@ -98,7 +98,7 @@ export function PartnerCardView({
                       className="w-full h-full object-contain p-2"
                     />
                   ) : (
-                    <span className="font-bold text-sm text-[#8f663c] dark:text-[#e9bf93]">
+                    <span className="font-bold text-sm text-sky-600 dark:text-sky-400">
                       {partner.name.slice(0, 2).toUpperCase()}
                     </span>
                   )}
@@ -191,7 +191,7 @@ export function PartnerCardView({
               </Link>
 
               {partner.industry && (
-                <p className="text-xs font-mono text-[#8f663c] dark:text-[#e9bf93] line-clamp-1 mb-3">
+                <p className="text-xs font-mono text-sky-600 dark:text-sky-400 line-clamp-1 mb-3">
                   {partner.industry}
                 </p>
               )}

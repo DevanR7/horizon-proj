@@ -174,7 +174,7 @@ const inkOn = (color: string): string => {
     const c = v / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#161311' : '#ffffff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#0f172a' : '#ffffff';
 };
 
 export const TextLoop = ({
@@ -192,7 +192,7 @@ export const TextLoop = ({
   uppercase = true,
   color,
   ribbon = true,
-  ribbonColor = '#C29B72',
+  ribbonColor = '#0284c7',
   ribbonGradient,
   ribbonWidth = 72,
   edgeFade = 0.15,
@@ -206,7 +206,7 @@ export const TextLoop = ({
   outline = false,
   outlineWidth = 1.5,
   glow = true,
-  glowColor = 'rgba(194, 155, 114, 0.4)',
+  glowColor = 'rgba(56, 189, 248, 0.4)',
   className = '',
   style = {},
 }: TextLoopProps) => {

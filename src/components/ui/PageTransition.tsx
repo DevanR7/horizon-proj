@@ -37,7 +37,7 @@ export function PageTransition({ children }: PageTransitionProps) {
         style={{ opacity: navigating ? 1 : 0 }}
       >
         <div
-          className="h-full bg-gradient-to-r from-[#9E7D63] via-[#C29B72] to-[#e9bf93] shadow-[0_0_10px_rgba(194,155,114,0.7)]"
+          className="h-full bg-gradient-to-r from-sky-600 via-sky-400 to-sky-300 shadow-[0_0_10px_rgba(56,189,248,0.7)]"
           style={{
             width: navigating ? "100%" : "0%",
             transition: navigating ? "width 0.4s cubic-bezier(0.16, 1, 0.3, 1)" : "none",

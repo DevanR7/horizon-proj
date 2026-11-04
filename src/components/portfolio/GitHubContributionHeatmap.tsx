@@ -217,22 +217,22 @@ export function GitHubContributionHeatmap({
   const getLevelColorClass = (level: number) => {
     switch (level) {
       case 1:
-        return "bg-[#C29B72]/20 border-[#C29B72]/30 hover:border-[#C29B72]/60";
+        return "bg-sky-500/20 border-sky-500/30 hover:border-sky-500/60";
       case 2:
-        return "bg-[#C29B72]/45 border-[#C29B72]/55 hover:border-[#e9bf93] shadow-xs";
+        return "bg-sky-500/45 border-sky-500/55 hover:border-sky-400 shadow-xs";
       case 3:
-        return "bg-[#C29B72]/80 border-[#C29B72] hover:border-[#f5d5b3] shadow-xs";
+        return "bg-sky-500/80 border-sky-500 hover:border-sky-300 shadow-xs";
       case 4:
-        return "bg-[#e9bf93] border-[#f5d5b3] hover:border-white shadow-sm shadow-[#C29B72]/50";
+        return "bg-sky-400 border-sky-300 hover:border-white shadow-sm shadow-sky-500/50";
       default:
-        return "bg-zinc-200/70 dark:bg-[#131417] border-zinc-300/60 dark:border-zinc-800/60 hover:border-zinc-400 dark:hover:border-zinc-700";
+        return "bg-zinc-200/70 dark:bg-[#131417] border-zinc-300/60 dark:border-slate-800/80 hover:border-zinc-400 dark:hover:border-zinc-700";
     }
   };
 
   return (
-    <div className="w-full rounded-3xl bg-white dark:bg-[#141211] border border-stone-200 dark:border-[#2E2A27] p-6 sm:p-8 shadow-xl relative overflow-hidden">
+    <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xl relative overflow-hidden">
       {/* Decorative gradient glow background */}
-      <div className="absolute -top-24 -right-24 w-72 h-72 bg-[#C29B72]/10 dark:bg-[#C29B72]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-24 -right-24 w-72 h-72 bg-sky-500/10 dark:bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-600/10 dark:bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Top Header & Telemetry Status */}
@@ -242,7 +242,7 @@ export function GitHubContributionHeatmap({
             <img
               src={data?.profile?.avatarUrl || `https://github.com/${username}.png`}
               alt={username}
-              className="w-12 h-12 rounded-2xl border-2 border-[#C29B72]/40 object-cover shadow-sm bg-zinc-900"
+              className="w-12 h-12 rounded-2xl border-2 border-sky-500/40 object-cover shadow-sm bg-zinc-900"
             />
             {/* Live Discord Status Indicator or Pulse Dot */}
             <span
@@ -269,7 +269,7 @@ export function GitHubContributionHeatmap({
                 href={`https://github.com/${username}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-geist font-medium text-zinc-400 hover:text-[#8f663c] dark:hover:text-[#e9bf93] transition-colors"
+                className="inline-flex items-center gap-1 text-[11px] font-geist font-medium text-zinc-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
               >
                 @{username}
                 <ExternalLink className="w-3 h-3" />
@@ -299,7 +299,7 @@ export function GitHubContributionHeatmap({
 
         {/* Action / Sync Tag */}
         <div className="flex items-center gap-2 self-start md:self-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C29B72]/10 dark:bg-[#C29B72]/15 border border-[#C29B72]/25 text-[#8f663c] dark:text-[#e9bf93] text-xs font-geist font-semibold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 dark:bg-sky-500/15 border border-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-geist font-semibold">
             <Radio className="w-3 h-3 animate-pulse" />
             Live GitHub Feed
           </div>
@@ -308,9 +308,9 @@ export function GitHubContributionHeatmap({
 
       {/* Metric Counters Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 my-6 relative z-10">
-        <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#111216] border border-zinc-200/80 dark:border-zinc-800/60 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-slate-950/60 border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between">
           <span className="text-xs font-sans font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-[#C29B72]" />
+            <Calendar className="w-3.5 h-3.5 text-sky-500" />
             1-Year Contributions
           </span>
           <span className="text-2xl sm:text-3xl font-geist font-bold text-zinc-900 dark:text-white mt-1">
@@ -319,7 +319,7 @@ export function GitHubContributionHeatmap({
           <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-sans mt-0.5">commits &amp; pull requests</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#111216] border border-zinc-200/80 dark:border-zinc-800/60 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-slate-950/60 border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between">
           <span className="text-xs font-sans font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
             <Code2 className="w-3.5 h-3.5 text-blue-500" />
             Public Repositories
@@ -330,7 +330,7 @@ export function GitHubContributionHeatmap({
           <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-sans mt-0.5">repositories open-source</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#111216] border border-zinc-200/80 dark:border-zinc-800/60 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-slate-950/60 border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between">
           <span className="text-xs font-sans font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
             <Star className="w-3.5 h-3.5 text-amber-500" />
             Stars Earned
@@ -341,7 +341,7 @@ export function GitHubContributionHeatmap({
           <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-sans mt-0.5">repo community stargazers</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#111216] border border-zinc-200/80 dark:border-zinc-800/60 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-slate-950/60 border border-zinc-200/80 dark:border-slate-800/80 flex flex-col justify-between">
           <span className="text-xs font-sans font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
             <Activity className="w-3.5 h-3.5 text-emerald-500" />
             Active Frequency
@@ -354,10 +354,10 @@ export function GitHubContributionHeatmap({
       </div>
 
       {/* HEATMAP CALENDAR VISUALIZATION */}
-      <div className="p-5 rounded-2xl bg-zinc-50/80 dark:bg-[#101115] border border-zinc-200/80 dark:border-zinc-800/60 flex flex-col gap-3 relative z-10">
+      <div className="p-5 rounded-2xl bg-zinc-50/80 dark:bg-[#101115] border border-zinc-200/80 dark:border-slate-800/80 flex flex-col gap-3 relative z-10">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#C29B72]" />
+            <Sparkles className="w-3.5 h-3.5 text-sky-500" />
             Commit Heatmap Matrix (Past 365 Days)
           </span>
           <span className="text-xs font-sans text-zinc-500 dark:text-zinc-400">
@@ -399,10 +399,10 @@ export function GitHubContributionHeatmap({
             <div className="flex items-center justify-end gap-1.5 mt-2 text-[10px] font-geist font-medium text-zinc-400">
               <span>Kurang</span>
               <div className="w-[10px] h-[10px] rounded-[2px] bg-zinc-200 dark:bg-[#131417] border border-zinc-300 dark:border-zinc-800" />
-              <div className="w-[10px] h-[10px] rounded-[2px] bg-[#C29B72]/20 border border-[#C29B72]/30" />
-              <div className="w-[10px] h-[10px] rounded-[2px] bg-[#C29B72]/45 border border-[#C29B72]/55" />
-              <div className="w-[10px] h-[10px] rounded-[2px] bg-[#C29B72]/80 border border-[#C29B72]" />
-              <div className="w-[10px] h-[10px] rounded-[2px] bg-[#e9bf93] border border-[#f5d5b3]" />
+              <div className="w-[10px] h-[10px] rounded-[2px] bg-sky-500/20 border border-sky-500/30" />
+              <div className="w-[10px] h-[10px] rounded-[2px] bg-sky-500/45 border border-sky-500/55" />
+              <div className="w-[10px] h-[10px] rounded-[2px] bg-sky-500/80 border border-sky-500" />
+              <div className="w-[10px] h-[10px] rounded-[2px] bg-sky-400 border border-sky-300" />
               <span>Sering</span>
             </div>
           </div>
@@ -492,7 +492,7 @@ export function GitHubContributionHeatmap({
               href={`https://github.com/${username}?tab=repositories`}
               target="_blank"
               rel="noreferrer"
-              className="text-xs font-sans font-medium text-[#8f663c] dark:text-[#e9bf93] hover:underline flex items-center gap-1"
+              className="text-xs font-sans font-medium text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1"
             >
               Lihat Semua Repositori
               <ExternalLink className="w-3 h-3" />
@@ -506,14 +506,14 @@ export function GitHubContributionHeatmap({
                 href={repo.url}
                 target="_blank"
                 rel="noreferrer"
-                className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-[#111216] border border-zinc-200/80 dark:border-zinc-800/60 hover:border-[#C29B72]/40 transition-all flex flex-col justify-between group"
+                className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-slate-950/60 border border-zinc-200/80 dark:border-slate-800/80 hover:border-sky-500/40 transition-all flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors font-geist truncate">
+                    <h4 className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors font-geist truncate">
                       {repo.name}
                     </h4>
-                    <ExternalLink className="w-3 h-3 text-zinc-400 group-hover:text-[#C29B72] shrink-0" />
+                    <ExternalLink className="w-3 h-3 text-zinc-400 group-hover:text-sky-500 shrink-0" />
                   </div>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1 font-sans">
                     {repo.description}

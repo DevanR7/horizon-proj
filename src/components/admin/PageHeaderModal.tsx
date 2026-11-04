@@ -6,15 +6,11 @@ import {
   Languages,
   RefreshCw,
   Eye,
-  Sparkles,
   CheckCircle2,
-  AlertCircle,
-  ExternalLink,
-  Laptop,
+  Loader2,
   Check,
-  Globe,
 } from "lucide-react";
-import { Modal, Button, Input, Textarea, toast, Switch } from "@/components/ui";
+import { Modal, Button, Input, Textarea, toast, Switch, Tooltip } from "@/components/ui";
 import { PageHeaderItem, DEFAULT_PAGE_HEADERS } from "@/lib/page-headers-types";
 import { updatePageHeaderAction } from "@/app/admin/(dashboard)/actions/pageHeadersActions";
 import { useSmartTranslate } from "@/app/admin/(dashboard)/pillars-process/hooks/useSmartTranslate";
@@ -36,7 +32,8 @@ interface PageHeaderModalProps {
   pageTitle?: string;
   initialHeader: PageHeaderItem;
   onSuccess?: (updated: PageHeaderItem) => void;
-  hasBadge?: boolean;
+  hasBadge?: boolean; // Deprecated, preserved for backward compatibility
+  hasTag?: boolean;
 }
 
 export function PageHeaderModal({
@@ -46,7 +43,7 @@ export function PageHeaderModal({
   pageTitle,
   initialHeader,
   onSuccess,
-  hasBadge = false,
+  hasTag = pageKey !== "projects" && pageKey !== "case-studies" && pageKey !== "certificates",
 }: PageHeaderModalProps) {
   const [langTab, setLangTab] = useState<"id" | "en">("id");
   const [previewTab, setPreviewTab] = useState<"id" | "en">("id");
@@ -67,15 +64,13 @@ export function PageHeaderModal({
 
   const fallback = DEFAULT_PAGE_HEADERS[pageKey] || { pageKey };
 
-  // Form states
+  // Form states (Tag, Heading, Subheading/Desc)
   const [headingEn, setHeadingEn] = useState(initialHeader.heading || "");
   const [headingId, setHeadingId] = useState(initialHeader.headingId || "");
   const [descEn, setDescEn] = useState(initialHeader.subheading || "");
   const [descId, setDescId] = useState(initialHeader.subheadingId || "");
   const [tagEn, setTagEn] = useState(initialHeader.tag || "");
   const [tagId, setTagId] = useState(initialHeader.tagId || "");
-  const [badgeEn, setBadgeEn] = useState(initialHeader.badge || "");
-  const [badgeId, setBadgeId] = useState(initialHeader.badgeId || "");
 
   useEffect(() => {
     if (isOpen) {
@@ -85,8 +80,6 @@ export function PageHeaderModal({
       setDescId(initialHeader.subheadingId || fallback.subheadingId || "");
       setTagEn(initialHeader.tag || fallback.tag || "");
       setTagId(initialHeader.tagId || fallback.tagId || "");
-      setBadgeEn(initialHeader.badge || fallback.badge || "");
-      setBadgeId(initialHeader.badgeId || fallback.badgeId || "");
       setPreviewTab(langTab);
     }
   }, [isOpen, initialHeader, fallback]);
@@ -101,13 +94,11 @@ export function PageHeaderModal({
       setHeadingId(fallback.headingId || "");
       setDescId(fallback.subheadingId || "");
       setTagId(fallback.tagId || "");
-      setBadgeId(fallback.badgeId || "");
       toast.info("Teks Bahasa Indonesia direset ke default template.");
     } else {
       setHeadingEn(fallback.heading || "");
       setDescEn(fallback.subheading || "");
       setTagEn(fallback.tag || "");
-      setBadgeEn(fallback.badge || "");
       toast.info("Teks English direset ke default template.");
     }
   };
@@ -116,14 +107,14 @@ export function PageHeaderModal({
     startTransition(async () => {
       const payload: PageHeaderItem = {
         pageKey,
-        tag: tagEn.trim() || null,
-        tagId: tagId.trim() || null,
+        tag: hasTag ? (tagEn.trim() || null) : null,
+        tagId: hasTag ? (tagId.trim() || null) : null,
         heading: headingEn.trim() || null,
         headingId: headingId.trim() || null,
         subheading: descEn.trim() || null,
         subheadingId: descId.trim() || null,
-        badge: badgeEn.trim() || null,
-        badgeId: badgeId.trim() || null,
+        badge: null,
+        badgeId: null,
       };
 
       const res = await updatePageHeaderAction(payload);
@@ -141,7 +132,6 @@ export function PageHeaderModal({
   const previewHeading = previewTab === "id" ? (headingId || headingEn) : (headingEn || headingId);
   const previewDesc = previewTab === "id" ? (descId || descEn) : (descEn || descId);
   const previewTag = previewTab === "id" ? (tagId || tagEn) : (tagEn || tagId);
-  const previewBadge = previewTab === "id" ? (badgeId || badgeEn) : (badgeEn || badgeId);
 
   const isIdComplete = Boolean(headingId.trim() && descId.trim());
   const isEnComplete = Boolean(headingEn.trim() && descEn.trim());
@@ -166,7 +156,7 @@ export function PageHeaderModal({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 flex items-center justify-center shrink-0">
             <Sliders className="w-4 h-4" />
           </div>
           <div>
@@ -174,12 +164,12 @@ export function PageHeaderModal({
               <span className="font-bold text-zinc-900 dark:text-white font-geist text-base sm:text-lg">
                 Kustomisasi Header & Sub Header
               </span>
-              <span className="font-mono text-xs px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-purple-600 dark:text-purple-400 border border-zinc-200 dark:border-white/10 font-medium">
+              <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 font-medium">
                 /{pageKey}
               </span>
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 font-normal">
-              Kelola judul utama (H1), deskripsi naratif, dan label kategori publik dengan dukungan terjemahan cerdas real-time.
+              Kelola judul utama, deskripsi naratif, dan label kategori dalam dwibahasa (ID / EN).
             </p>
           </div>
         </div>
@@ -194,82 +184,93 @@ export function PageHeaderModal({
           <div className="lg:col-span-7 flex flex-col gap-5">
             
             {/* Top Toolbar: Language Switcher Tabs & Reset */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl bg-zinc-100 dark:bg-[#141418] border border-zinc-200/90 dark:border-white/10">
-              <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-3 p-1 rounded-xl bg-zinc-100/80 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+              <div className="flex items-center gap-1 min-w-0">
                 <button
                   type="button"
                   onClick={() => setLangTab("id")}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer select-none ${
                     langTab === "id"
-                      ? "bg-white dark:bg-zinc-800 text-purple-700 dark:text-purple-300 shadow-xs border border-zinc-200/80 dark:border-white/10"
-                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                      ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-semibold shadow-xs border border-zinc-200/80 dark:border-zinc-700"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium"
                   }`}
                 >
-                  <span className="text-sm leading-none">🇮🇩</span>
-                  <span>Bahasa Indonesia (ID)</span>
+                  <span className="font-mono font-bold text-[11px] text-zinc-500 dark:text-zinc-400">ID</span>
+                  <span>Bahasa Indonesia</span>
                   {isIdComplete && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="Konten ID Lengkap" />
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={() => setLangTab("en")}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer select-none ${
                     langTab === "en"
-                      ? "bg-white dark:bg-zinc-800 text-purple-700 dark:text-purple-300 shadow-xs border border-zinc-200/80 dark:border-white/10"
-                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                      ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-semibold shadow-xs border border-zinc-200/80 dark:border-zinc-700"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium"
                   }`}
                 >
-                  <span className="text-sm leading-none">🇬🇧</span>
-                  <span>English (EN)</span>
+                  <span className="font-mono font-bold text-[11px] text-zinc-500 dark:text-zinc-400">EN</span>
+                  <span>English</span>
                   {isEnComplete && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="Konten EN Lengkap" />
                   )}
                 </button>
               </div>
 
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleResetToDefault}
-                leftIcon={<RefreshCw className="w-3 h-3 text-zinc-400" />}
-                className="text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 h-8 px-2.5 rounded-lg"
-              >
-                Reset Default
-              </Button>
+              <Tooltip content="Reset teks ke template default" side="top">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleResetToDefault}
+                  leftIcon={<RefreshCw className="w-3 h-3 text-zinc-400" />}
+                  className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 h-7 px-2.5 rounded-lg shrink-0"
+                >
+                  Reset Default
+                </Button>
+              </Tooltip>
             </div>
 
-            {/* Smart Real-time Translation Toolbar */}
-            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-500/[0.08] via-indigo-500/[0.04] to-emerald-500/[0.06] border border-purple-500/25 dark:border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-3.5 h-3.5" />
+            {/* Translation Utility Bar (Quiet & Informational - Anti AI Slop) */}
+            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 flex items-center justify-center shrink-0">
+                  <Languages className="w-3.5 h-3.5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-zinc-900 dark:text-white">
-                      Penerjemah Cerdas Real-time
+                    <span className="text-xs font-semibold text-zinc-900 dark:text-white">
+                      Penerjemah Otomatis
                     </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/20">
-                      EYD & KBBI
+                    <span className="text-[10px] font-mono text-zinc-400 font-medium">
+                      ID ⇄ EN
                     </span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight">
-                    {isTranslating
-                      ? "Menyelaraskan teks secara cerdas..."
-                      : lastSyncedAt
-                      ? `Tersinkronisasi (${sourceEngine === "gemini" ? "Gemini AI" : "Neural EYD"})`
-                      : autoTranslate
-                      ? "Otomatis menerjemahkan bahasa lawan saat Anda mengetik"
-                      : "Mode manual via tombol terjemahan per kolom"}
-                  </p>
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {isTranslating ? (
+                      <span className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 font-medium">
+                        <Loader2 className="w-3 h-3 animate-spin text-zinc-500" />
+                        <span>Menerjemahkan teks...</span>
+                      </span>
+                    ) : lastSyncedAt ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span>Tersinkronisasi ({sourceEngine === "gemini" ? "AI" : "Kamus EYD"})</span>
+                      </span>
+                    ) : autoTranslate ? (
+                      <span>Sinkron otomatis aktif saat mengetik</span>
+                    ) : (
+                      <span>Mode manual via tombol terjemahan</span>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/70 dark:bg-zinc-900/60 border border-zinc-200/70 dark:border-white/10">
-                  <label htmlFor="header-auto-sync" className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
+              {/* Action Controls Group: Auto-Sync Switch + Batch Button neatly clustered */}
+              <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <div className="h-8 flex items-center gap-2 px-2.5 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shrink-0">
+                  <label htmlFor="header-auto-sync" className="text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
                     Auto-Sync
                   </label>
                   <Switch
@@ -277,7 +278,6 @@ export function PageHeaderModal({
                     checked={autoTranslate}
                     onChange={setAutoTranslate}
                     size="sm"
-                    color="purple"
                   />
                 </div>
 
@@ -285,48 +285,44 @@ export function PageHeaderModal({
                   type="button"
                   variant="secondary"
                   size="sm"
+                  leftIcon={<Languages className="w-3.5 h-3.5 text-zinc-400" />}
                   disabled={isTranslating}
                   onClick={() => {
                     if (langTab === "id") {
+                      const fieldsToTranslate = [
+                        ...(hasTag ? [{ key: "tag", text: tagId, fieldType: "badge" as const }] : []),
+                        { key: "heading", text: headingId, fieldType: "heading" as const },
+                        { key: "desc", text: descId, fieldType: "subheading" as const },
+                      ];
                       translateAllFields(
-                        [
-                          { key: "tag", text: tagId, fieldType: "badge" },
-                          { key: "badge", text: badgeId, fieldType: "badge" },
-                          { key: "heading", text: headingId, fieldType: "heading" },
-                          { key: "desc", text: descId, fieldType: "subheading" },
-                        ],
+                        fieldsToTranslate,
                         "id",
                         (map) => {
                           if (map.tag !== undefined) setTagEn(map.tag);
-                          if (map.badge !== undefined) setBadgeEn(map.badge);
                           if (map.heading !== undefined) setHeadingEn(map.heading);
                           if (map.desc !== undefined) setDescEn(map.desc);
                         }
                       );
                     } else {
+                      const fieldsToTranslate = [
+                        ...(hasTag ? [{ key: "tag", text: tagEn, fieldType: "badge" as const }] : []),
+                        { key: "heading", text: headingEn, fieldType: "heading" as const },
+                        { key: "desc", text: descEn, fieldType: "subheading" as const },
+                      ];
                       translateAllFields(
-                        [
-                          { key: "tag", text: tagEn, fieldType: "badge" },
-                          { key: "badge", text: badgeEn, fieldType: "badge" },
-                          { key: "heading", text: headingEn, fieldType: "heading" },
-                          { key: "desc", text: descEn, fieldType: "subheading" },
-                        ],
+                        fieldsToTranslate,
                         "en",
                         (map) => {
                           if (map.tag !== undefined) setTagId(map.tag);
-                          if (map.badge !== undefined) setBadgeId(map.badge);
                           if (map.heading !== undefined) setHeadingId(map.heading);
                           if (map.desc !== undefined) setDescId(map.desc);
                         }
                       );
                     }
                   }}
-                  className="text-xs h-7.5 px-2.5 gap-1.5 border-purple-500/20 text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 rounded-lg cursor-pointer"
+                  className="h-8 px-3 text-xs font-medium border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg cursor-pointer shrink-0 inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
-                  <Sparkles className="w-3 h-3 text-purple-500" />
-                  <span>
-                    {langTab === "id" ? "Translate ID ➜ EN" : "Translate EN ➜ ID"}
-                  </span>
+                  {langTab === "id" ? "Terjemahkan Semua ke EN" : "Terjemahkan Semua ke ID"}
                 </Button>
               </div>
             </div>
@@ -335,12 +331,12 @@ export function PageHeaderModal({
             <div className="space-y-4">
               {langTab === "id" ? (
                 <>
-                  {/* Tag & Badge (ID) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Tag (ID) - Conditional on hasTag */}
+                  {hasTag && (
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                          Label Tag Atas (ID)
+                      <div className="min-h-[24px] flex items-center justify-between mb-1.5 gap-2">
+                        <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 truncate">
+                          Label Tag (ID)
                         </label>
                         <FieldTranslateButton
                           sourceLang="id"
@@ -361,53 +357,25 @@ export function PageHeaderModal({
                         helperText="Label kecil huruf kapital di atas judul utama."
                       />
                     </div>
-
-                    {hasBadge && (
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                            Pill Badge Status (ID)
-                          </label>
-                          <FieldTranslateButton
-                            sourceLang="id"
-                            isLoading={activeTranslatingField === "badge"}
-                            onClick={() =>
-                              translateSingleField("badge", badgeId, "id", setBadgeEn, "badge")
-                            }
-                          />
-                        </div>
-                        <Input
-                          placeholder={fallback.badgeId || "e.g. Alur Kerja 4 Tahap"}
-                          value={badgeId}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setBadgeId(val);
-                            debouncedTranslateField("badge", val, "id", setBadgeEn, "badge");
-                          }}
-                          helperText="Teks badge kapsul di samping tag."
-                        />
-                      </div>
-                    )}
-                  </div>
+                  )}
 
                   {/* Heading (ID) */}
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                        Judul Utama / Heading (ID) <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-zinc-400 font-mono">
-                          {headingId.length} kar
+                    <div className="min-h-[24px] flex items-center justify-between mb-1.5 gap-2">
+                      <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 min-w-0">
+                        <span className="truncate">Judul Utama / Heading (ID)</span>
+                        <span className="text-rose-500 shrink-0">*</span>
+                        <span className="text-[10px] text-zinc-400 font-mono font-normal shrink-0">
+                          ({headingId.length} kar)
                         </span>
-                        <FieldTranslateButton
-                          sourceLang="id"
-                          isLoading={activeTranslatingField === "heading"}
-                          onClick={() =>
-                            translateSingleField("heading", headingId, "id", setHeadingEn, "heading")
-                          }
-                        />
-                      </div>
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="id"
+                        isLoading={activeTranslatingField === "heading"}
+                        onClick={() =>
+                          translateSingleField("heading", headingId, "id", setHeadingEn, "heading")
+                        }
+                      />
                     </div>
                     <Input
                       placeholder={fallback.headingId || "Masukkan judul utama halaman..."}
@@ -424,22 +392,21 @@ export function PageHeaderModal({
 
                   {/* Subheading (ID) */}
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                        Sub Header / Deskripsi Lengkap (ID) <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-zinc-400 font-mono">
-                          {descId.length} kar
+                    <div className="min-h-[24px] flex items-center justify-between mb-1.5 gap-2">
+                      <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 min-w-0">
+                        <span className="truncate">Sub Header / Deskripsi (ID)</span>
+                        <span className="text-rose-500 shrink-0">*</span>
+                        <span className="text-[10px] text-zinc-400 font-mono font-normal shrink-0">
+                          ({descId.length} kar)
                         </span>
-                        <FieldTranslateButton
-                          sourceLang="id"
-                          isLoading={activeTranslatingField === "desc"}
-                          onClick={() =>
-                            translateSingleField("desc", descId, "id", setDescEn, "subheading")
-                          }
-                        />
-                      </div>
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="id"
+                        isLoading={activeTranslatingField === "desc"}
+                        onClick={() =>
+                          translateSingleField("desc", descId, "id", setDescEn, "subheading")
+                        }
+                      />
                     </div>
                     <Textarea
                       placeholder={fallback.subheadingId || "Masukkan paragraf pengantar halaman..."}
@@ -458,11 +425,11 @@ export function PageHeaderModal({
                 </>
               ) : (
                 <>
-                  {/* Tag & Badge (EN) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Tag (EN) - Conditional on hasTag */}
+                  {hasTag && (
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      <div className="min-h-[24px] flex items-center justify-between mb-1.5 gap-2">
+                        <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 truncate">
                           Top Tag Label (EN)
                         </label>
                         <FieldTranslateButton
@@ -484,53 +451,25 @@ export function PageHeaderModal({
                         helperText="Small uppercase tag label above the main heading."
                       />
                     </div>
-
-                    {hasBadge && (
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                            Pill Badge Status (EN)
-                          </label>
-                          <FieldTranslateButton
-                            sourceLang="en"
-                            isLoading={activeTranslatingField === "badge"}
-                            onClick={() =>
-                              translateSingleField("badge", badgeEn, "en", setBadgeId, "badge")
-                            }
-                          />
-                        </div>
-                        <Input
-                          placeholder={fallback.badge || "e.g. 4-Stage Iterative Framework"}
-                          value={badgeEn}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setBadgeEn(val);
-                            debouncedTranslateField("badge", val, "en", setBadgeId, "badge");
-                          }}
-                          helperText="Status badge text rendered beside the tag."
-                        />
-                      </div>
-                    )}
-                  </div>
+                  )}
 
                   {/* Heading (EN) */}
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                        Main Heading (EN) <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-zinc-400 font-mono">
-                          {headingEn.length} chars
+                    <div className="min-h-[24px] flex items-center justify-between mb-1.5 gap-2">
+                      <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 min-w-0">
+                        <span className="truncate">Main Heading (EN)</span>
+                        <span className="text-rose-500 shrink-0">*</span>
+                        <span className="text-[10px] text-zinc-400 font-mono font-normal shrink-0">
+                          ({headingEn.length} chars)
                         </span>
-                        <FieldTranslateButton
-                          sourceLang="en"
-                          isLoading={activeTranslatingField === "heading"}
-                          onClick={() =>
-                            translateSingleField("heading", headingEn, "en", setHeadingId, "heading")
-                          }
-                        />
-                      </div>
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="en"
+                        isLoading={activeTranslatingField === "heading"}
+                        onClick={() =>
+                          translateSingleField("heading", headingEn, "en", setHeadingId, "heading")
+                        }
+                      />
                     </div>
                     <Input
                       placeholder={fallback.heading || "Enter main page heading..."}
@@ -547,22 +486,21 @@ export function PageHeaderModal({
 
                   {/* Subheading (EN) */}
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                        Sub Header / Narrative Description (EN) <span className="text-rose-500">*</span>
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-zinc-400 font-mono">
-                          {descEn.length} chars
+                    <div className="min-h-[24px] flex items-center justify-between mb-1.5 gap-2">
+                      <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 min-w-0">
+                        <span className="truncate">Sub Header / Narrative Description (EN)</span>
+                        <span className="text-rose-500 shrink-0">*</span>
+                        <span className="text-[10px] text-zinc-400 font-mono font-normal shrink-0">
+                          ({descEn.length} chars)
                         </span>
-                        <FieldTranslateButton
-                          sourceLang="en"
-                          isLoading={activeTranslatingField === "desc"}
-                          onClick={() =>
-                            translateSingleField("desc", descEn, "en", setDescId, "subheading")
-                          }
-                        />
-                      </div>
+                      </label>
+                      <FieldTranslateButton
+                        sourceLang="en"
+                        isLoading={activeTranslatingField === "desc"}
+                        onClick={() =>
+                          translateSingleField("desc", descEn, "en", setDescId, "subheading")
+                        }
+                      />
                     </div>
                     <Textarea
                       placeholder={fallback.subheading || "Enter intro paragraph..."}
@@ -599,14 +537,14 @@ export function PageHeaderModal({
                   </span>
                 </div>
 
-                {/* Preview Language Toggle */}
-                <div className="flex items-center bg-zinc-900 border border-zinc-700/60 rounded-lg p-0.5">
+                {/* Preview Language Toggle (ISO Standard) */}
+                <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-md p-0.5 text-xs font-mono">
                   <button
                     type="button"
                     onClick={() => setPreviewTab("id")}
-                    className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-all cursor-pointer ${
+                    className={`px-2.5 py-0.5 rounded text-[10px] font-bold transition-colors cursor-pointer ${
                       previewTab === "id"
-                        ? "bg-purple-600 text-white"
+                        ? "bg-zinc-700 text-white"
                         : "text-zinc-400 hover:text-white"
                     }`}
                   >
@@ -615,9 +553,9 @@ export function PageHeaderModal({
                   <button
                     type="button"
                     onClick={() => setPreviewTab("en")}
-                    className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-all cursor-pointer ${
+                    className={`px-2.5 py-0.5 rounded text-[10px] font-bold transition-colors cursor-pointer ${
                       previewTab === "en"
-                        ? "bg-purple-600 text-white"
+                        ? "bg-zinc-700 text-white"
                         : "text-zinc-400 hover:text-white"
                     }`}
                   >
@@ -628,16 +566,13 @@ export function PageHeaderModal({
 
               {/* Simulator Content Canvas */}
               <div className="p-5 sm:p-6 bg-gradient-to-b from-[#18181b] via-[#121215] to-[#0d0d0f] flex flex-col gap-3 min-h-[220px]">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-[11px] font-bold text-purple-400 uppercase tracking-widest">
-                    {previewTag || "LABEL TAG"}
-                  </span>
-                  {hasBadge && previewBadge && (
-                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 font-semibold border border-purple-500/30">
-                      {previewBadge}
+                {hasTag && (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-[11px] font-bold text-zinc-400 uppercase tracking-widest">
+                      {previewTag || "LABEL TAG"}
                     </span>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 <h3 className="font-geist text-lg sm:text-xl font-extrabold text-white leading-snug tracking-tight">
                   {previewHeading || "Judul Utama Halaman..."}
@@ -648,7 +583,7 @@ export function PageHeaderModal({
                 </p>
 
                 <div className="mt-auto pt-3 border-t border-zinc-800/80 flex items-center justify-between text-[10px] text-zinc-500">
-                  <span className="flex items-center gap-1 text-purple-400">
+                  <span className="flex items-center gap-1 text-zinc-400">
                     <Eye className="w-3 h-3" />
                     <span>Live Preview ({previewTab.toUpperCase()})</span>
                   </span>
@@ -657,59 +592,58 @@ export function PageHeaderModal({
               </div>
             </div>
 
-            {/* Bilingual Health & Completeness Checklist Card */}
-            <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#141418] border border-zinc-200/90 dark:border-white/10 flex flex-col gap-2.5">
-              <span className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-purple-500" />
-                Status Kelengkapan Dwibahasa
-              </span>
+            {/* Bilingual Health & Completeness Checklist Card (Quiet & Clean - Anti AI Slop) */}
+            <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col gap-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-zinc-900 dark:text-white flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-zinc-400" />
+                  <span>Status Kelengkapan Dwibahasa</span>
+                </span>
+                <span className="text-[10px] font-mono text-zinc-400">ISO 639-1</span>
+              </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 {/* ID Status */}
-                <div className={`p-2.5 rounded-xl border flex items-center justify-between ${
-                  isIdComplete
-                    ? "bg-emerald-500/5 border-emerald-500/25 text-emerald-800 dark:text-emerald-300"
-                    : "bg-amber-500/5 border-amber-500/25 text-amber-800 dark:text-amber-300"
-                }`}>
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm">🇮🇩</span>
-                    <span className="font-medium">Indonesia</span>
+                    <span className="font-mono font-bold text-[11px] text-zinc-500">ID</span>
+                    <span className="font-medium text-xs text-zinc-800 dark:text-zinc-200">Indonesia</span>
                   </div>
                   {isIdComplete ? (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                       Lengkap
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                       Perlu Diisi
                     </span>
                   )}
                 </div>
 
                 {/* EN Status */}
-                <div className={`p-2.5 rounded-xl border flex items-center justify-between ${
-                  isEnComplete
-                    ? "bg-emerald-500/5 border-emerald-500/25 text-emerald-800 dark:text-emerald-300"
-                    : "bg-amber-500/5 border-amber-500/25 text-amber-800 dark:text-amber-300"
-                }`}>
+                <div className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm">🇬🇧</span>
-                    <span className="font-medium">English</span>
+                    <span className="font-mono font-bold text-[11px] text-zinc-500">EN</span>
+                    <span className="font-medium text-xs text-zinc-800 dark:text-zinc-200">English</span>
                   </div>
                   {isEnComplete ? (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                       Lengkap
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                       Perlu Diisi
                     </span>
                   )}
                 </div>
               </div>
 
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight">
-                💡 Header yang memiliki kedua bahasa memastikan pengunjung internasional maupun lokal mendapatkan pengalaman navigasi yang konsisten.
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal">
+                Header dwibahasa memastikan pengunjung internasional maupun lokal melihat konten yang relevan.
               </p>
             </div>
 
@@ -738,7 +672,7 @@ export function PageHeaderModal({
               variant="primary"
               onClick={handleSave}
               isLoading={isPending}
-              leftIcon={<Sparkles className="w-4 h-4" />}
+              leftIcon={<Check className="w-4 h-4" />}
               className="cursor-pointer font-semibold shadow-xs"
             >
               Simpan Perubahan

@@ -2,6 +2,7 @@ import type { PageHeaderItem } from "@/lib/page-headers-types";
 import { formatSmartDateHuman } from "@/lib/date-utils";
 
 export type CredentialType = "CERTIFICATION" | "COURSE" | "BOOTCAMP" | "WORKSHOP";
+export type CertificateViewMode = "grid" | "list" | "table";
 
 export interface PublicCertificationItem {
   id: number;
@@ -38,6 +39,46 @@ export function formatYear(dateStr: string): string {
     return new Date(dateStr).getFullYear().toString();
   } catch {
     return "2024";
+  }
+}
+
+export function formatMonthYear(dateStr: string, isId: boolean): string {
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const monthsId = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const month = isId ? monthsId[d.getMonth()] : monthsEn[d.getMonth()];
+    return `${month} ${d.getFullYear()}`;
+  } catch {
+    return dateStr;
+  }
+}
+
+export function formatValidityPeriod(
+  issueDateStr: string,
+  expiryDateStr: string | null,
+  doesNotExpire: boolean,
+  isId: boolean
+): string {
+  const issue = formatMonthYear(issueDateStr, isId);
+  if (doesNotExpire || !expiryDateStr) {
+    return `${issue} (${isId ? "Permanen" : "Permanent"})`;
+  }
+  const expiry = formatMonthYear(expiryDateStr, isId);
+  return `${issue} — ${expiry}`;
+}
+
+export function isCertificationActive(
+  expiryDateStr: string | null,
+  doesNotExpire: boolean
+): boolean {
+  if (doesNotExpire || !expiryDateStr) return true;
+  try {
+    const expiry = new Date(expiryDateStr);
+    return !isNaN(expiry.getTime()) && expiry >= new Date();
+  } catch {
+    return true;
   }
 }
 
@@ -94,5 +135,5 @@ export function getCertificationFileType(fileUrl?: string | null): "pdf" | "imag
   ) {
     return "image";
   }
-  return "pdf"; // fallback default for credential attachments
+  return "pdf";
 }

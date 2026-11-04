@@ -9,6 +9,8 @@ import {
   type PublicActivityItem,
   type ProfileDTO,
   type ActivitiesPublicClientProps,
+  type ActivitySortCriteria,
+  type ActivityViewMode,
   TYPE_CONFIG,
   TYPE_ORDER,
 } from "../types";
@@ -22,7 +24,6 @@ const ActivityDetailModal = dynamic(
   () => import("./ActivityDetailModal").then((m) => m.ActivityDetailModal),
   { ssr: false }
 );
-import { ActivitiesCollaborationInvite } from "./ActivitiesCollaborationInvite";
 
 // Re-export types for backward compatibility
 export type { PublicActivityItem, ProfileDTO, ActivitiesPublicClientProps };
@@ -36,12 +37,13 @@ export function ActivitiesPublicClient({
 
   const [selectedType, setSelectedType] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [sortCriteria, setSortCriteria] = useState<ActivitySortCriteria>("latest");
+  const [viewMode, setViewMode] = useState<ActivityViewMode>("timeline");
   const [previewActivity, setPreviewActivity] = useState<PublicActivityItem | null>(null);
 
-  // Featured activity (if any is marked isFeatured in DB)
-  const spotlightActivity = useMemo(() => {
-    if (activities.length === 0) return null;
-    return activities.find((a) => a.isFeatured) || null;
+  // Featured activities for Spotlight Section
+  const featuredActivities = useMemo(() => {
+    return activities.filter((a) => a.isFeatured);
   }, [activities]);
 
   // Dynamically populated filter categories based on actual items in DB
@@ -74,9 +76,9 @@ export function ActivitiesPublicClient({
     return categoriesList;
   }, [activities, isId]);
 
-  // Filtered activities
-  const filteredActivities = useMemo(() => {
-    return activities.filter((act) => {
+  // Filtered and Sorted activities
+  const filteredAndSortedActivities = useMemo(() => {
+    const filtered = activities.filter((act) => {
       const matchesType =
         selectedType === "ALL" ||
         act.type?.toUpperCase() === selectedType.toUpperCase();
@@ -88,45 +90,75 @@ export function ActivitiesPublicClient({
         act.organization.toLowerCase().includes(q) ||
         (act.role && act.role.toLowerCase().includes(q)) ||
         (act.skills && act.skills.toLowerCase().includes(q)) ||
-        (act.location && act.location.toLowerCase().includes(q));
+        (act.location && act.location.toLowerCase().includes(q)) ||
+        (act.description && act.description.toLowerCase().includes(q));
 
       return matchesType && matchesSearch;
     });
-  }, [activities, selectedType, searchQuery]);
 
-  // Separated activities: Organisasi, Kepanitiaan, and Lainnya
-  const separatedSections = useMemo(() => {
+    return [...filtered].sort((a, b) => {
+      if (sortCriteria === "latest") {
+        const timeA = new Date(a.startDate).getTime();
+        const timeB = new Date(b.startDate).getTime();
+        return timeB - timeA;
+      }
+      if (sortCriteria === "oldest") {
+        const timeA = new Date(a.startDate).getTime();
+        const timeB = new Date(b.startDate).getTime();
+        return timeA - timeB;
+      }
+      if (sortCriteria === "alpha") {
+        return a.title.localeCompare(b.title);
+      }
+      return 0;
+    });
+  }, [activities, selectedType, searchQuery, sortCriteria]);
+
+  // Stitch 3-Section Partitioning:
+  // BAGIAN 01: Organisasi Formal & Dewan Pengurus (ORGANIZATION)
+  // BAGIAN 02: Kepanitiaan & Program Khusus (CAMPUS_EVENT / COMPETITION)
+  // BAGIAN 03: Aktivitas Sosial, Pengabdian & Komunitas Terbuka (VOLUNTEER / ACADEMIC / OTHER)
+  const categorizedSections = useMemo(() => {
     if (selectedType !== "ALL") {
+      const activeMeta = TYPE_CONFIG[selectedType] || TYPE_CONFIG.OTHER;
       return [
         {
           key: selectedType,
-          title: "",
-          subtitle: "",
-          items: filteredActivities,
+          sectionNumber: "01",
+          title: isId ? activeMeta.labelId : activeMeta.labelEn,
+          subtitle: isId ? activeMeta.descriptionId : activeMeta.descriptionEn,
+          items: filteredAndSortedActivities,
         },
       ];
     }
 
     const sections = [];
-    const orgItems = filteredActivities.filter(
+
+    const orgItems = filteredAndSortedActivities.filter(
       (a) => a.type?.toUpperCase() === "ORGANIZATION"
     );
-    const eventItems = filteredActivities.filter(
-      (a) => a.type?.toUpperCase() === "CAMPUS_EVENT"
+    const eventItems = filteredAndSortedActivities.filter(
+      (a) =>
+        a.type?.toUpperCase() === "CAMPUS_EVENT" ||
+        a.type?.toUpperCase() === "COMPETITION"
     );
-    const otherItems = filteredActivities.filter(
+    const communityItems = filteredAndSortedActivities.filter(
       (a) =>
         a.type?.toUpperCase() !== "ORGANIZATION" &&
-        a.type?.toUpperCase() !== "CAMPUS_EVENT"
+        a.type?.toUpperCase() !== "CAMPUS_EVENT" &&
+        a.type?.toUpperCase() !== "COMPETITION"
     );
 
     if (orgItems.length > 0) {
       sections.push({
         key: "ORGANIZATION",
-        title: isId ? "Organisasi Kemahasiswaan" : "Student Organizations",
+        sectionNumber: "01",
+        title: isId
+          ? "Organisasi Formal & Dewan Pengurus"
+          : "Formal Organizations & Executive Boards",
         subtitle: isId
-          ? "Kepengurusan struktural organisasi, himpunan mahasiswa, dan dewan perwakilan."
-          : "Structural leadership across student organizations, associations, and councils.",
+          ? "Kepemimpinan struktural dalam organisasi kemahasiswaan, himpunan jurusan, dan lembaga perwakilan mahasiswa."
+          : "Structural governance and executive leadership across student councils, departmental associations, and boards.",
         items: orgItems,
       });
     }
@@ -134,73 +166,78 @@ export function ActivitiesPublicClient({
     if (eventItems.length > 0) {
       sections.push({
         key: "CAMPUS_EVENT",
-        title: isId ? "Kepanitiaan & Program Event" : "Committees & Events",
+        sectionNumber: "02",
+        title: isId
+          ? "Kepanitiaan & Program Khusus"
+          : "Committees & Special Programs",
         subtitle: isId
-          ? "Inisiatif kepanitiaan acara, festival kampus, seminar, dan proyek terarah."
-          : "Event committees, project initiatives, symposiums, and campus programs.",
+          ? "Inisiatif pengarah kepanitiaan acara berskala besar, festival teknologi, seminar nasional, dan program kompetisi."
+          : "Steering committee leadership for technical symposiums, hackathons, and strategic campus initiatives.",
         items: eventItems,
       });
     }
 
-    if (otherItems.length > 0) {
+    if (communityItems.length > 0) {
       sections.push({
-        key: "OTHER",
-        title: isId ? "Aktivitas & Inisiatif Lainnya" : "Other Activities & Engagements",
+        key: "COMMUNITY",
+        sectionNumber: "03",
+        title: isId
+          ? "Aktivitas Sosial, Pengabdian & Komunitas Terbuka"
+          : "Community, Outreach & Volunteering",
         subtitle: isId
-          ? "Asistensi pengajaran akademik, aksi kerelawanan, dan kontribusi non-struktural."
-          : "Academic teaching assistance, volunteering, and other non-structural contributions.",
-        items: otherItems,
+          ? "Dedikasi sosial kemasyarakatan, aksi relawan terbuka, asistensi akademik, dan kontribusi non-struktural."
+          : "Social outreach, community volunteerism, academic teaching assistance, and open initiatives.",
+        items: communityItems,
       });
     }
 
     return sections;
-  }, [filteredActivities, selectedType, isId]);
+  }, [filteredAndSortedActivities, selectedType, isId]);
 
-  // Page Header Text
+  // Page Header Text from PageHeaders DB table
   const pageTag = isId
-    ? header?.tagId || header?.tag || "REKAM JEJAK KEPEMIMPINAN // 04"
+    ? header?.tagId || header?.tag || "KEPEMIMPINAN & INISIATIF // 04"
     : header?.tag || "LEADERSHIP & INITIATIVES // 04";
 
   const pageHeading = isId
-    ? header?.headingId || header?.heading || "Aktivitas, Organisasi & Jejak Kepemimpinan"
-    : header?.heading || "Activities, Organizations & Leadership Footprints";
+    ? header?.headingId || header?.heading || "Organisasi & Aktivitas"
+    : header?.heading || "Organizations & Activities";
 
   const pageSubheading = isId
     ? header?.subheadingId ||
       header?.subheading ||
-      "Rekam jejak kontribusi struktural, dedikasi organisasi kemahasiswaan, kepanitiaan inisiatif, dan tanggung jawab kepemimpinan yang terintegrasi langsung dengan database sistem."
+      "Arsip rekam jejak kepemimpinan, kepengurusan organisasi kemahasiswaan, kepanitiaan terarah, dan kontribusi komunitas yang tersinkronisasi langsung dari database sistem."
     : header?.subheading ||
-      "A chronicle of structural governance, student leadership, initiative committees, and technical responsibilities synchronized directly from the database system.";
+      "Curated archive of executive leadership, student governance, specialized committees, and community stewardship synchronized directly from the database system.";
 
   return (
-    <div className="w-full text-[#1e1b19] dark:text-[#F5F2EB] selection:bg-[#C29B72]/30 selection:text-white">
-      {/* 1. HERO EDITORIAL HEADER */}
+    <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-12 flex flex-col gap-8 sm:gap-10 font-sans text-mono-text-primary selection:bg-mono-accent selection:text-mono-canvas">
+      {/* 1. HERO EDITORIAL HEADER (Standardized typography matching projects, experience, certif) */}
       <ActivitiesHeroHeader
         pageTag={pageTag}
         pageHeading={pageHeading}
         pageSubheading={pageSubheading}
-        activitiesCount={activities.length}
         isId={isId}
       />
 
-      {/* EMPTY STATE (If no activities in DB) */}
+      {/* ZERO-DATA STATE: If database has 0 activities */}
       {activities.length === 0 ? (
-        <section className="w-full px-4 sm:px-6 lg:px-10 max-w-3xl mx-auto py-16 sm:py-24 text-center">
-          <div className="p-8 sm:p-12 rounded-3xl bg-white/80 dark:bg-[#181615] border border-stone-200/80 dark:border-[#2E2A27] shadow-xl flex flex-col items-center">
-            <div className="w-16 h-16 rounded-2xl bg-[#C29B72]/15 border border-[#C29B72]/30 flex items-center justify-center text-[#8f663c] dark:text-[#e9bf93] mb-5">
-              <Users2 className="w-8 h-8" />
+        <section className="w-full max-w-2xl mx-auto py-12 sm:py-16 text-center">
+          <div className="p-8 sm:p-10 rounded-2xl bg-mono-surface border border-mono-border-subtle shadow-xs flex flex-col items-center">
+            <div className="w-12 h-12 rounded-xl bg-mono-surface-muted border border-mono-border-subtle flex items-center justify-center text-mono-text-primary mb-4">
+              <Users2 className="w-6 h-6" />
             </div>
-            <h3 className="font-geist text-xl sm:text-2xl font-bold text-stone-900 dark:text-white mb-2">
+            <h3 className="font-sans text-lg sm:text-xl font-bold text-mono-text-primary mb-2">
               {isId ? "Belum Ada Data Kegiatan" : "No Activities Registered"}
             </h3>
-            <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light max-w-md mb-6">
+            <p className="text-xs sm:text-sm text-mono-text-secondary leading-relaxed font-sans max-w-md mb-6">
               {isId
                 ? "Data organisasi, kepanitiaan event, dan rekam jejak kepemimpinan belum ditambahkan ke database. Anda dapat menambahkannya melalui modul Admin Kegiatan."
                 : "No activities, organizations, or leadership footprints have been registered in the database yet. You can manage and add them via the Admin Panel."}
             </p>
             <Link
               href="/admin/activities"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#C29B72] hover:bg-[#d4ad84] text-[#141211] font-semibold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#C29B72]/20"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mono-text-primary text-mono-canvas hover:opacity-90 font-mono text-xs uppercase tracking-wider transition-opacity shadow-xs"
             >
               <Plus className="w-4 h-4" />
               <span>{isId ? "Buka Modul Admin Kegiatan" : "Open Admin Activities"}</span>
@@ -209,96 +246,118 @@ export function ActivitiesPublicClient({
         </section>
       ) : (
         <>
-          {/* 2. SPOTLIGHT FEATURED ACTIVITY (IF MARKED FEATURED IN DB) */}
-          {spotlightActivity && (
+          {/* 2. CONTROLS & FILTER TOOLBAR (Placed directly under header, matching Stitch) */}
+          <ActivitiesFilterBar
+            isId={isId}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            sortCriteria={sortCriteria}
+            setSortCriteria={setSortCriteria}
+            filterCategories={filterCategories}
+            selectedType={selectedType}
+            setSelectedType={setSelectedType}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            filteredCount={filteredAndSortedActivities.length}
+            featuredCount={featuredActivities.length}
+          />
+
+          {/* 3. SPOTLIGHT FEATURED ACTIVITIES (Matching Stitch "Sorotan Kepemimpinan Utama") */}
+          {selectedType === "ALL" && !searchQuery && featuredActivities.length > 0 && (
             <ActivitiesSpotlight
-              spotlightActivity={spotlightActivity}
+              featuredActivities={featuredActivities}
               isId={isId}
               onPreview={setPreviewActivity}
             />
           )}
 
-          {/* 3. ACTIVITY TIMELINE MAIN SECTION */}
-          <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-14 max-w-7xl 2xl:max-w-[1440px] mx-auto">
-            <div className="flex flex-col gap-8 sm:gap-10">
-              <ActivitiesFilterBar
-                isId={isId}
-                viewMode="stream"
-                setViewMode={() => {}}
-                filterCategories={filterCategories}
-                selectedType={selectedType}
-                setSelectedType={setSelectedType}
-                searchQuery={searchQuery}
-                setSearchQuery={setSearchQuery}
-              />
-
-              {/* TIMELINE RENDER */}
-              {filteredActivities.length === 0 ? (
-                <div className="py-16 text-center rounded-2xl bg-white/60 dark:bg-[#1C1917]/60 border border-stone-200 dark:border-[#2E2A27]">
-                  <Users2 className="w-10 h-10 mx-auto text-stone-400 mb-3" />
-                  <p className="text-sm text-stone-600 dark:text-stone-400">
-                    {isId
-                      ? "Tidak ada kegiatan yang sesuai dengan kriteria filter."
-                      : "No activities match your query."}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedType("ALL");
-                      setSearchQuery("");
-                    }}
-                    className="mt-4 px-4 py-1.5 rounded-xl bg-[#C29B72]/20 text-[#8f663c] dark:text-[#e9bf93] text-xs font-medium cursor-pointer"
-                  >
-                    {isId ? "Reset Filter" : "Reset Filter"}
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-12 sm:gap-16">
-                  {separatedSections.map((sec) => (
-                    <section key={sec.key} className="flex flex-col gap-4">
-                      {sec.title && (
-                        <div className="flex flex-col gap-1 pb-3 border-b border-stone-200/80 dark:border-[#2E2A27]">
-                          <div className="flex items-center gap-2.5">
-                            <h3 className="font-geist text-lg sm:text-xl font-bold text-stone-900 dark:text-white">
-                              {sec.title}
-                            </h3>
-                            <span className="text-xs text-stone-400 font-mono">
-                              ({sec.items.length})
-                            </span>
-                          </div>
-                          {sec.subtitle && (
-                            <p className="text-xs text-stone-500 dark:text-[#A8A29E] font-light">
-                              {sec.subtitle}
-                            </p>
-                          )}
-                        </div>
-                      )}
-
-                      <Timeline size="md" className="py-2">
-                        {sec.items.map((item, index) => {
-                          const config = TYPE_CONFIG[item.type] || TYPE_CONFIG.OTHER;
-                          return (
-                            <PublicTimelineCard
-                              key={item.id}
-                              item={item}
-                              groupMeta={config}
-                              IconComp={config.icon}
-                              isLast={index === sec.items.length - 1}
-                              isId={isId}
-                              onPreview={setPreviewActivity}
-                            />
-                          );
-                        })}
-                      </Timeline>
-                    </section>
-                  ))}
-                </div>
-              )}
+          {/* 4. MAIN ACTIVITIES LISTING (SECTIONED TIMELINE / BENTO GRID) */}
+          {filteredAndSortedActivities.length === 0 ? (
+            /* EMPTY STATE: Search/Filter yielded 0 results */
+            <div className="py-16 text-center rounded-2xl bg-mono-surface border border-mono-border-subtle p-8">
+              <Users2 className="w-10 h-10 mx-auto text-mono-text-muted mb-3" />
+              <p className="text-sm text-mono-text-secondary font-sans mb-1">
+                {isId
+                  ? "Tidak ada kegiatan yang sesuai dengan kriteria filter atau pencarian Anda."
+                  : "No activities match your current filter or search criteria."}
+              </p>
+              <p className="text-xs text-mono-text-muted font-mono mb-5">
+                Query: &quot;{searchQuery || selectedType}&quot;
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedType("ALL");
+                  setSearchQuery("");
+                  setSortCriteria("latest");
+                }}
+                className="px-4 py-2 rounded-lg bg-mono-surface-muted hover:bg-mono-border-subtle text-mono-text-primary text-xs font-mono border border-mono-border-subtle cursor-pointer transition-colors"
+              >
+                {isId ? "Reset Filter & Pencarian" : "Reset Filter & Search"}
+              </button>
             </div>
-          </section>
+          ) : (
+            /* SECTIONS RENDER */
+            <div className="flex flex-col gap-10 sm:gap-14">
+              {categorizedSections.map((sec) => (
+                <section key={sec.key} className="flex flex-col gap-4">
+                  {/* Section Header: e.g. "BAGIAN 01 — ORGANISASI FORMAL" */}
+                  {sec.title && (
+                    <div className="flex items-center justify-between pb-3 border-b border-mono-border-subtle">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-mono-text-primary shrink-0" />
+                        <h2 className="font-sans text-lg sm:text-xl font-bold text-mono-text-primary tracking-tight">
+                          {sec.title}
+                        </h2>
+                      </div>
+                      <span className="font-mono text-xs text-mono-text-muted">
+                        BAGIAN {sec.sectionNumber}
+                      </span>
+                    </div>
+                  )}
 
-          {/* 5. COLLABORATION INQUIRY INVITE SECTION */}
-          <ActivitiesCollaborationInvite isId={isId} />
+                  {/* Content Render: Switch between Timeline and Bento Grid View */}
+                  {viewMode === "timeline" ? (
+                    <Timeline size="md" className="py-2">
+                      {sec.items.map((item, index) => {
+                        const config = TYPE_CONFIG[item.type] || TYPE_CONFIG.OTHER;
+                        return (
+                          <PublicTimelineCard
+                            key={item.id}
+                            item={item}
+                            groupMeta={config}
+                            IconComp={config.icon}
+                            isLast={index === sec.items.length - 1}
+                            isId={isId}
+                            onPreview={setPreviewActivity}
+                            viewMode="timeline"
+                          />
+                        );
+                      })}
+                    </Timeline>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                      {sec.items.map((item, index) => {
+                        const config = TYPE_CONFIG[item.type] || TYPE_CONFIG.OTHER;
+                        return (
+                          <PublicTimelineCard
+                            key={item.id}
+                            item={item}
+                            groupMeta={config}
+                            IconComp={config.icon}
+                            isLast={index === sec.items.length - 1}
+                            isId={isId}
+                            onPreview={setPreviewActivity}
+                            viewMode="grid"
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              ))}
+            </div>
+          )}
         </>
       )}
 

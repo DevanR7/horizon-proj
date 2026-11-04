@@ -65,12 +65,12 @@ export function ExperienceMetricsHud({
         </div>
 
         {/* Metric 3: Career Span */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-[#C29B72]/40 transition-all">
+        <div className="p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-sky-500/40 transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
               <T k="expPage.careerSpan" fallback="Track Record Span" />
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#C29B72]/10 text-[#8f663c] dark:text-[#e9bf93] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>

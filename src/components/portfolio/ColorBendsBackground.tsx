@@ -710,7 +710,7 @@ export function ColorBendsBackground({
       />
 
       {/* 4. Subtle Vignette Depth Mask */}
-      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#141211]/15 to-[#141211]/80 pointer-events-none dark:block hidden" />
+      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#0b0f17]/15 to-[#0b0f17]/80 pointer-events-none dark:block hidden" />
     </div>
   );
 }

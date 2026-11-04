@@ -37,7 +37,7 @@ export function PublicSearchBar({
     <div
       className={`group relative flex items-center w-full transition-all duration-200 ${className}`}
     >
-      <div className="absolute left-3.5 flex items-center pointer-events-none text-stone-400 group-focus-within:text-[#8f663c] dark:group-focus-within:text-[#e9bf93] transition-colors">
+      <div className="absolute left-3.5 flex items-center pointer-events-none text-stone-400 group-focus-within:text-sky-600 dark:group-focus-within:text-sky-400 transition-colors">
         <Search className="w-4 h-4" />
       </div>
 
@@ -48,7 +48,7 @@ export function PublicSearchBar({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        className="w-full pl-10 pr-9 py-2 sm:py-2.5 rounded-full bg-stone-100/80 dark:bg-stone-900/60 backdrop-blur-md border border-stone-200/70 dark:border-stone-800/70 text-xs sm:text-sm text-stone-800 dark:text-stone-200 placeholder:text-stone-400 focus:outline-none focus:bg-white dark:focus:bg-[#181615] focus:border-[#C29B72]/60 focus:ring-3 focus:ring-[#C29B72]/15 shadow-2xs focus:shadow-sm transition-all"
+        className="w-full pl-10 pr-9 py-2 sm:py-2.5 rounded-full bg-stone-100/80 dark:bg-stone-900/60 backdrop-blur-md border border-stone-200/70 dark:border-stone-800/70 text-xs sm:text-sm text-stone-800 dark:text-stone-200 placeholder:text-stone-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500/60 focus:ring-3 focus:ring-sky-500/15 shadow-2xs focus:shadow-sm transition-all"
       />
 
       {value && (

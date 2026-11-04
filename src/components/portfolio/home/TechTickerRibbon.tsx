@@ -13,9 +13,9 @@ export interface TechTickerRibbonProps {
 export function TechTickerRibbon({ items }: TechTickerRibbonProps) {
   return (
     <div className="animate-ribbon-enter relative z-20 w-full -mt-6 sm:-mt-10 md:-mt-14">
-      <div className="relative w-full overflow-hidden border-y border-zinc-200/80 dark:border-[#2E2A27] bg-white/70 dark:bg-[#141211]/90 backdrop-blur-xl py-3 sm:py-3.5 shadow-sm">
+      <div className="relative w-full overflow-hidden border-y border-zinc-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl py-3 sm:py-3.5 shadow-sm">
         {/* Subtle luminous accent hairline at the top boundary */}
-        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#C29B72]/40 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-sky-500/35 to-transparent pointer-events-none" />
         <div
           className="relative w-full overflow-hidden"
           style={{
@@ -23,13 +23,13 @@ export function TechTickerRibbon({ items }: TechTickerRibbonProps) {
             WebkitMaskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
           }}
         >
-          <div className="animate-ticker-slow flex items-center font-geist font-medium text-xs tracking-wider text-zinc-700 dark:text-[#E7E2D8]">
+          <div className="animate-ticker-slow flex items-center font-geist font-medium text-xs tracking-wider text-zinc-700 dark:text-slate-200">
             {/* Loop Set 1 */}
             <div className="flex items-center shrink-0">
               {items.map((item, idx) => (
                 <div
                   key={`tech-1-${idx}`}
-                  className="inline-flex items-center gap-2.5 px-5 py-1 text-zinc-700 dark:text-[#E7E2D8] hover:text-[#C29B72] dark:hover:text-[#e9bf93] transition-colors cursor-default select-none group"
+                  className="inline-flex items-center gap-2.5 px-5 py-1 text-zinc-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-default select-none group"
                 >
                   <TechIcon
                     name={item.iconName}
@@ -49,7 +49,7 @@ export function TechTickerRibbon({ items }: TechTickerRibbonProps) {
               {items.map((item, idx) => (
                 <div
                   key={`tech-2-${idx}`}
-                  className="inline-flex items-center gap-2.5 px-5 py-1 text-zinc-700 dark:text-[#E7E2D8] hover:text-[#C29B72] dark:hover:text-[#e9bf93] transition-colors cursor-default select-none group"
+                  className="inline-flex items-center gap-2.5 px-5 py-1 text-zinc-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-default select-none group"
                 >
                   <TechIcon
                     name={item.iconName}

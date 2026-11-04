@@ -48,7 +48,7 @@ export function ProfileAvatarUpload({
         <button
           type="button"
           onClick={() => setShowManualUrl(!showManualUrl)}
-          className="text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-semibold cursor-pointer"
+          className="text-xs text-sky-600 dark:text-sky-400 hover:underline font-semibold cursor-pointer"
         >
           {showManualUrl ? pDict.avatarCloseManualUrl : pDict.avatarToggleManualUrl}
         </button>
@@ -57,7 +57,7 @@ export function ProfileAvatarUpload({
       <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
         {/* Cutout Frame */}
         <div className="shrink-0 flex flex-col items-center gap-2">
-          <div className="w-32 h-40 sm:w-36 sm:h-44 rounded-2xl bg-gradient-to-b from-[#141211] to-[#0a0908] border-2 border-[#800020]/30 dark:border-[#ffb2b6]/25 p-2 flex items-end justify-center overflow-hidden shadow-md relative group">
+          <div className="w-32 h-40 sm:w-36 sm:h-44 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-sky-500/30 dark:border-sky-400/25 p-2 flex items-end justify-center overflow-hidden shadow-md relative group">
             {previewAvatar ? (
               <img
                 src={previewAvatar}
@@ -70,7 +70,7 @@ export function ProfileAvatarUpload({
                 <span className="text-[10px] font-sans mt-1 opacity-60">{pDict.avatarNoPhoto}</span>
               </div>
             )}
-            <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-xs text-[9px] font-geist font-bold text-[#ffb2b6] border border-[#800020]/40">
+            <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-xs text-[9px] font-geist font-bold text-sky-400 border border-sky-500/40">
               {pDict.avatarCutoutBadge}
             </span>
           </div>

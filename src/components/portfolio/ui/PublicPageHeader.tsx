@@ -43,13 +43,13 @@ export function PublicPageHeader({
         >
           <div className="flex items-center gap-2.5">
             {tag && (
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-[#8f663c] dark:text-[#e9bf93] uppercase tracking-[0.2em]">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
                 {tag}
               </span>
             )}
 
             {badge && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#C29B72]/10 dark:bg-[#C29B72]/15 text-[#8f663c] dark:text-[#e9bf93] border border-[#C29B72]/20">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-sky-500/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
                 {badge}
               </span>
             )}
@@ -64,7 +64,7 @@ export function PublicPageHeader({
 
         {/* Main Heading & Description */}
         <div className={`max-w-4xl ${isCenter ? "mx-auto text-center" : ""}`}>
-          <h1 className="font-geist text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] leading-[1.12] mb-4">
+          <h1 className="font-geist text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-[1.12] mb-4">
             {title}
           </h1>
 

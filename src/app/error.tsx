@@ -37,7 +37,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#fcfaf6] dark:bg-[#141211] text-[#1e1b19] dark:text-[#F5F2EB] px-4 font-sans relative selection:bg-[#C29B72]/30 selection:text-white">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#f8f9ff] dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100 px-4 font-sans relative selection:bg-sky-500/30 selection:text-white">
       <PortfolioErrorState type="500" error={error} reset={reset} />
     </div>
   );

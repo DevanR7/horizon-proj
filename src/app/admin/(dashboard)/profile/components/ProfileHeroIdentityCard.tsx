@@ -71,7 +71,7 @@ export function ProfileHeroIdentityCard({
         {/* Avatar + Main Details */}
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#800020]/10 via-zinc-100 to-zinc-200 dark:from-[#800020]/25 dark:via-[#161311] dark:to-zinc-900 border-2 border-zinc-300 dark:border-[#2e2a27] overflow-hidden flex items-center justify-center shadow-md">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-sky-500/10 via-slate-100 to-slate-200 dark:from-sky-500/20 dark:via-slate-900 dark:to-slate-950 border-2 border-slate-300 dark:border-slate-800 overflow-hidden flex items-center justify-center shadow-md">
               {profile?.avatarUrl ? (
                 <Image
                   src={profile.avatarUrl}

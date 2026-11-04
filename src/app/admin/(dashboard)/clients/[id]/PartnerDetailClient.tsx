@@ -223,7 +223,7 @@ export function PartnerDetailClient({
                     className="w-full h-full object-contain"
                   />
                 ) : (
-                  <span className="font-bold text-2xl text-[#8f663c] dark:text-[#e9bf93]">
+                  <span className="font-bold text-2xl text-sky-600 dark:text-sky-400">
                     {partner.name.slice(0, 2).toUpperCase()}
                   </span>
                 )}
@@ -244,7 +244,7 @@ export function PartnerDetailClient({
                 </div>
 
                 {partner.industry && (
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#8f663c] dark:text-[#e9bf93]">
+                  <div className="flex items-center gap-2 text-xs font-mono text-sky-600 dark:text-sky-400">
                     <Compass className="w-3.5 h-3.5 shrink-0" />
                     <span>{partner.industry}</span>
                   </div>

@@ -140,7 +140,7 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
                 key={m.id || idx}
                 className="flex-1 min-w-[130px] sm:min-w-[160px] max-w-[220px] py-2 px-2 text-center group transition-transform duration-300 hover:-translate-y-0.5"
               >
-                <div className="font-geist text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1e1b19] dark:text-[#F5F2EB] flex items-baseline justify-center tracking-tight">
+                <div className="font-geist text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-slate-100 flex items-baseline justify-center tracking-tight">
                   {m.prefix && (
                     <span className="text-stone-400 dark:text-stone-500 mr-0.5 font-normal text-2xl sm:text-3xl">
                       {m.prefix}
@@ -148,7 +148,7 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
                   )}
                   <span className="tabular-nums font-geist">{formattedVal}</span>
                   {m.suffix && (
-                    <span className="text-[#8f663c] dark:text-[#e9bf93] ml-0.5 transition-colors group-hover:text-[#C29B72]">
+                    <span className="text-sky-600 dark:text-sky-400 ml-0.5 transition-colors group-hover:text-sky-500">
                       {m.suffix}
                     </span>
                   )}

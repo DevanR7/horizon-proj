@@ -1,156 +1,236 @@
 "use client";
 
-import React from "react";
-import { Award, ArrowRight, FileText, BookOpen, Terminal, GraduationCap } from "lucide-react";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import React, { useState } from "react";
+import {
+  Award,
+  BookOpen,
+  Terminal,
+  GraduationCap,
+  Cloud,
+  Database,
+  ArrowUpRight,
+  ExternalLink,
+  Copy,
+  Check,
+} from "lucide-react";
 import {
   type PublicCertificationItem,
-  formatYear,
-  getCertificationFileType,
-  stripHtml,
+  formatValidityPeriod,
+  isCertificationActive,
 } from "../types";
 
 export interface CertificateCardProps {
   cert: PublicCertificationItem;
-  idx: number;
   isId: boolean;
   onPreview: (cert: PublicCertificationItem) => void;
 }
 
-export function CertificateCard({
-  cert,
-  idx,
-  isId,
-  onPreview,
-}: CertificateCardProps) {
-  const year = formatYear(cert.issueDate);
-  const fileType = getCertificationFileType(cert.fileUrl);
-  const cleanDescription = stripHtml(cert.description);
-  const skillTags = cert.skills
-    ? cert.skills.split(",").map((s) => s.trim())
+export function CertificateCard({ cert, isId, onPreview }: CertificateCardProps) {
+  const [copied, setCopied] = useState(false);
+
+  const isActive = isCertificationActive(cert.expiryDate, cert.doesNotExpire);
+  const validityText = formatValidityPeriod(
+    cert.issueDate,
+    cert.expiryDate,
+    cert.doesNotExpire,
+    isId
+  );
+
+  const skillsList = cert.skills
+    ? cert.skills
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
     : [];
 
+  const handleCopyId = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (cert.credentialId && typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(cert.credentialId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const renderIcon = () => {
+    const textLower = `${cert.name} ${cert.issuer} ${cert.category || ""}`.toLowerCase();
+    if (textLower.includes("cloud") || textLower.includes("aws") || textLower.includes("gcp") || textLower.includes("azure")) {
+      return <Cloud className="w-3.5 h-3.5" />;
+    }
+    if (textLower.includes("database") || textLower.includes("sql") || textLower.includes("postgres")) {
+      return <Database className="w-3.5 h-3.5" />;
+    }
+    if (cert.type === "COURSE") {
+      return <BookOpen className="w-3.5 h-3.5" />;
+    }
+    if (cert.type === "BOOTCAMP") {
+      return <Terminal className="w-3.5 h-3.5" />;
+    }
+    if (cert.type === "WORKSHOP") {
+      return <GraduationCap className="w-3.5 h-3.5" />;
+    }
+    return <Award className="w-3.5 h-3.5" />;
+  };
+
+  const categoryLabel =
+    cert.category?.trim() ||
+    (cert.type === "CERTIFICATION"
+      ? (isId ? "Sertifikasi Profesi" : "Professional Certification")
+      : cert.type === "COURSE"
+      ? (isId ? "Kursus & Spesialisasi" : "Course & Specialization")
+      : cert.type === "BOOTCAMP"
+      ? "Bootcamp"
+      : "Workshop");
+
   return (
-    <ScrollReveal direction="up" distance={20} delay={idx * 60}>
-      <article className="group flex flex-col justify-between bg-white dark:bg-[#181615] rounded-2xl p-6 sm:p-7 border border-stone-200/80 dark:border-[#2E2A27] transition-all duration-300 hover:border-[#C29B72]/50 hover:shadow-xl hover:-translate-y-1 h-full">
-        <div className="flex flex-col gap-4">
-          {/* Header row: clean type and year */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center flex-wrap gap-2 text-xs">
-              <span className="font-medium text-stone-600 dark:text-stone-300">
-                {cert.type === "COURSE"
-                  ? (isId ? "Kursus" : "Course")
-                  : cert.type === "BOOTCAMP"
-                  ? "Bootcamp"
-                  : cert.type === "WORKSHOP"
-                  ? "Workshop"
-                  : (isId ? "Sertifikasi" : "Sertifikasi")}
-              </span>
-              <span className="text-stone-300 dark:text-stone-700">·</span>
-              <span className="text-stone-500 dark:text-stone-400 font-mono">
-                {year}
-              </span>
-              {cert.isFeatured && (
-                <>
-                  <span className="text-stone-300 dark:text-stone-700">·</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-medium">
-                    ★ {isId ? "Unggulan" : "Featured"}
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="w-8 h-8 rounded-full bg-stone-100 dark:bg-[#201d1b] flex items-center justify-center text-[#8f663c] dark:text-[#e9bf93] shrink-0">
-              {cert.type === "COURSE" ? (
-                <BookOpen className="w-4 h-4" />
-              ) : cert.type === "BOOTCAMP" ? (
-                <Terminal className="w-4 h-4" />
-              ) : cert.type === "WORKSHOP" ? (
-                <GraduationCap className="w-4 h-4" />
-              ) : (
-                <Award className="w-4 h-4" />
-              )}
-            </div>
-          </div>
-
-          {/* Certificate visual preview */}
-          <div
-            onClick={() => onPreview(cert)}
-            className="w-full aspect-[16/10] rounded-xl overflow-hidden bg-gradient-to-br from-[#1C1917] to-[#12100f] border border-stone-200/60 dark:border-[#2E2A27] relative p-4 flex flex-col justify-center items-center select-none cursor-pointer"
-          >
-            {fileType === "image" ? (
-              <img
-                src={cert.fileUrl!}
-                alt={cert.name}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            ) : (
-              <div className="text-center relative z-10 py-2">
-                <div className="w-10 h-10 rounded-xl bg-stone-800/80 border border-stone-700/60 flex items-center justify-center text-[#e9bf93] mx-auto mb-2 group-hover:scale-105 transition-transform">
-                  <FileText className="w-5 h-5" />
-                </div>
-                <span className="font-serif italic text-xs text-stone-400 block line-clamp-1">
-                  {cert.issuer}
-                </span>
-                <span className="text-[11px] font-semibold text-white/90 line-clamp-1 mt-0.5">
-                  {cert.name}
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Content text */}
-          <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-stone-400 dark:text-stone-500">
-              {cert.issuer}
+    <article
+      onClick={() => onPreview(cert)}
+      className="cert-card flex flex-col justify-between bg-mono-surface border border-mono-border-subtle rounded-xl p-5 sm:p-6 hover:border-mono-border-hover transition-all group cursor-pointer shadow-xs"
+    >
+      <div>
+        {/* Thumbnail / Document Ribbon Top Bar */}
+        <div className="flex items-center justify-between pb-3 mb-4 border-b border-mono-border-subtle/60">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-6 h-6 rounded-md bg-mono-surface-muted flex items-center justify-center text-mono-text-primary shrink-0">
+              {renderIcon()}
             </span>
-            <h3
-              onClick={() => onPreview(cert)}
-              className="font-geist text-base sm:text-lg font-bold text-[#1e1b19] dark:text-white group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors line-clamp-2 cursor-pointer"
-            >
-              {cert.name}
-            </h3>
-            {cleanDescription && (
-              <p className="text-xs text-stone-600 dark:text-[#A8A29E] leading-relaxed line-clamp-3 font-light mt-1">
-                {cleanDescription}
-              </p>
-            )}
+            <span className="font-sans text-xs font-semibold tracking-wide text-mono-text-muted uppercase truncate">
+              {categoryLabel}
+            </span>
           </div>
 
-          {/* Skill Tags */}
-          {skillTags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {skillTags.slice(0, 3).map((s, sIdx) => (
-                <span
-                  key={sIdx}
-                  className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-[#201d1b] border border-stone-200/60 dark:border-[#2E2A27] text-[10px] font-mono text-stone-600 dark:text-stone-300"
-                >
-                  {s}
-                </span>
-              ))}
-              {skillTags.length > 3 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-stone-400">
-                  +{skillTags.length - 3}
-                </span>
-              )}
-            </div>
+          {/* Status Badge */}
+          {cert.doesNotExpire ? (
+            <span className="inline-flex items-center gap-1 font-sans text-xs font-medium text-mono-text-secondary bg-mono-surface-muted px-2.5 py-0.5 rounded border border-mono-border-subtle shrink-0">
+              {isId ? "Seumur Hidup" : "Lifetime"}
+            </span>
+          ) : isActive ? (
+            <span className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded border border-emerald-500/25 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
+              <span>{isId ? "Aktif" : "Active"}</span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 font-sans text-xs font-medium text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded border border-rose-500/25 shrink-0">
+              <span>{isId ? "Kedaluwarsa" : "Expired"}</span>
+            </span>
           )}
         </div>
 
-        {/* Card Footer */}
-        <div className="pt-4 mt-5 border-t border-stone-200/80 dark:border-[#2E2A27] flex items-center justify-between">
-          <span className="text-xs font-mono text-stone-400 dark:text-stone-500">
-            {cert.credentialId ? `ID: ${cert.credentialId}` : ""}
+        {/* Title & Issuer */}
+        <div className="flex flex-col gap-1 mb-3.5">
+          <span className="font-sans text-xs sm:text-sm font-medium text-mono-text-muted tracking-normal">
+            {cert.issuer}
           </span>
-          <button
-            type="button"
-            onClick={() => onPreview(cert)}
-            className="text-xs font-semibold uppercase tracking-wider text-[#8f663c] dark:text-[#e9bf93] group-hover:underline flex items-center gap-1 cursor-pointer ml-auto"
-          >
-            <span>{isId ? "Lihat Dokumen" : "View Document"}</span>
-            <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-          </button>
+          <h2 className="font-geist text-base sm:text-lg font-bold tracking-tight text-mono-text-primary group-hover:text-mono-accent transition-colors line-clamp-2 leading-snug">
+            {cert.name}
+          </h2>
         </div>
-      </article>
-    </ScrollReveal>
+
+        {/* Credential Metadata Grid */}
+        <div className="grid grid-cols-2 gap-2 py-2 px-3 mb-4 rounded-lg bg-mono-surface-muted/60 border border-mono-border-subtle/50 text-left">
+          <div className="flex flex-col min-w-0">
+            <span className="font-sans text-[10px] font-semibold text-mono-text-muted uppercase tracking-wider">
+              {isId ? "ID Kredensial" : "Credential ID"}
+            </span>
+            <span className="font-sans text-xs font-semibold text-mono-text-primary truncate select-all">
+              {cert.credentialId || "—"}
+            </span>
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className="font-sans text-[10px] font-semibold text-mono-text-muted uppercase tracking-wider">
+              {cert.doesNotExpire ? (isId ? "Diterbitkan" : "Issued") : (isId ? "Masa Berlaku" : "Validity Period")}
+            </span>
+            <span className="font-sans text-xs font-medium text-mono-text-secondary truncate">
+              {validityText}
+            </span>
+          </div>
+        </div>
+
+        {/* Skills / Competencies Tags */}
+        {skillsList.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-5">
+            {skillsList.slice(0, 5).map((skill, sIdx) => (
+              <span
+                key={sIdx}
+                className="font-sans text-xs font-medium bg-mono-surface-muted text-mono-text-secondary px-2.5 py-0.5 rounded border border-mono-border-subtle/40"
+              >
+                {skill}
+              </span>
+            ))}
+            {skillsList.length > 5 && (
+              <span className="font-sans text-xs font-medium text-mono-text-muted px-1.5 py-0.5">
+                +{skillsList.length - 5}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Footer Actions */}
+      <div className="flex items-center justify-between pt-3 border-t border-mono-border-subtle/70 text-xs font-sans">
+        {/* Document Action */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onPreview(cert);
+          }}
+          className="inline-flex items-center gap-1 text-mono-text-primary hover:text-mono-accent hover:underline underline-offset-4 transition-colors cursor-pointer font-medium"
+        >
+          <span>
+            {cert.fileUrl
+              ? isId
+                ? "Dokumen PDF"
+                : "PDF Document"
+              : isId
+              ? "Rincian Kredensial"
+              : "Credential Detail"}
+          </span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </button>
+
+        {/* Verification & Copy Action */}
+        <div className="flex items-center gap-3">
+          {cert.credentialUrl && (
+            <a
+              href={cert.credentialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1 text-mono-text-muted hover:text-mono-text-primary transition-colors cursor-pointer font-medium"
+              title={isId ? "Buka Tautan Verifikasi Resmi" : "Open Official Verification Link"}
+            >
+              <span>{isId ? "Verifikasi" : "Verify"}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+
+          {cert.credentialId && (
+            <button
+              type="button"
+              onClick={handleCopyId}
+              className={`inline-flex items-center gap-1 transition-colors cursor-pointer font-sans text-xs font-medium ${
+                copied
+                  ? "text-emerald-600 dark:text-emerald-400 font-semibold"
+                  : "text-mono-text-muted hover:text-mono-text-primary"
+              }`}
+              title={isId ? "Salin ID Kredensial" : "Copy Credential ID"}
+            >
+              {copied ? (
+                <>
+                  <span>{isId ? "Tersalin!" : "Copied!"}</span>
+                  <Check className="w-3 h-3" />
+                </>
+              ) : (
+                <>
+                  <span>{isId ? "Salin ID" : "Copy ID"}</span>
+                  <Copy className="w-3 h-3" />
+                </>
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

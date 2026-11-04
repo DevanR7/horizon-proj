@@ -37,11 +37,11 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 sm:mb-10">
           <div>
             <div className="mb-2">
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-[#8f663c] dark:text-[#e9bf93] uppercase tracking-[0.2em]">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
                 {isId ? "Rekam Jejak & Klien Nyata" : "Production Engagements & Clients"}
               </span>
             </div>
-            <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] mb-2.5">
+            <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2.5">
               {isId ? "Klien, Mitra & Kolaborasi Terpercaya" : "Trusted Clients & Industry Collaborations"}
             </h2>
             <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 font-light max-w-2xl leading-relaxed">
@@ -53,7 +53,7 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
 
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1917] dark:hover:bg-[#252220] border border-stone-200/90 dark:border-[#2E2A27] text-stone-700 dark:text-stone-200 text-xs font-sans font-medium transition-all group shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-sans font-medium transition-all group shrink-0"
           >
             <span>{isId ? "Mulai Kolaborasi Baru" : "Inquire Partnership"}</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -65,11 +65,11 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {activePartners.map((partner, idx) => (
           <ScrollReveal key={partner.id} direction="up" distance={14} delay={idx * 60}>
-            <div className="p-5 sm:p-6 rounded-2xl bg-white/80 dark:bg-[#1C1917]/75 backdrop-blur-md border border-stone-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/50 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between h-full group">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/50 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between h-full group">
               <div>
                 {/* Logo & Category */}
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-[#141211] border border-stone-200/70 dark:border-[#2E2A27] flex items-center justify-center p-2 overflow-hidden shrink-0 group-hover:border-[#C29B72]/40 transition-colors">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center p-2 overflow-hidden shrink-0 group-hover:border-sky-500/40 transition-colors">
                     {partner.logoUrl ? (
                       <img
                         src={partner.logoUrl}
@@ -79,13 +79,13 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
                         className="w-full h-full object-contain"
                       />
                     ) : (
-                      <span className="font-bold text-sm text-[#8f663c] dark:text-[#e9bf93]">
+                      <span className="font-bold text-sm text-sky-600 dark:text-sky-400">
                         {partner.name.slice(0, 2).toUpperCase()}
                       </span>
                     )}
                   </div>
 
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-100/90 dark:bg-[#141211] text-stone-500 dark:text-stone-400 border border-stone-200/60 dark:border-[#2E2A27]">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800">
                     {partner.type === "CLIENT"
                       ? isId ? "Klien" : "Client"
                       : partner.type === "PARTNER"
@@ -97,13 +97,13 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
                 </div>
 
                 {/* Company Name */}
-                <h3 className="font-bold text-base text-stone-900 dark:text-[#F5F2EB] group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors line-clamp-1 mb-1">
+                <h3 className="font-bold text-base text-slate-900 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors line-clamp-1 mb-1">
                   {partner.name}
                 </h3>
 
                 {/* Industry */}
                 {partner.industry && (
-                  <p className="text-xs font-mono text-[#8f663c] dark:text-[#e9bf93] mb-3">
+                  <p className="text-xs font-mono text-sky-600 dark:text-sky-400 mb-3">
                     {partner.industry}
                   </p>
                 )}

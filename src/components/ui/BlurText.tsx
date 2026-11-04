@@ -1,9 +1,9 @@
 "use client";
 
 import { type Easing, motion, type Transition } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
-interface BlurTextProps {
+export interface BlurTextProps {
   text?: string;
   delay?: number;
   className?: string;
@@ -16,6 +16,7 @@ interface BlurTextProps {
   easing?: Easing | Easing[];
   onAnimationComplete?: () => void;
   stepDuration?: number;
+  as?: "p" | "h1" | "h2" | "h3" | "span" | "div";
 }
 
 const buildKeyframes = (
@@ -31,7 +32,7 @@ const buildKeyframes = (
   return keyframes;
 };
 
-const BlurText: React.FC<BlurTextProps> = ({
+export const BlurText: React.FC<BlurTextProps> = ({
   text = "",
   delay = 200,
   className = "",
@@ -44,10 +45,11 @@ const BlurText: React.FC<BlurTextProps> = ({
   easing = (t: number) => t,
   onAnimationComplete,
   stepDuration = 0.35,
+  as: Component = "p",
 }) => {
   const elements = animateBy === "words" ? text.split(" ") : text.split("");
   const [inView, setInView] = useState(false);
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!ref.current) {
@@ -95,8 +97,10 @@ const BlurText: React.FC<BlurTextProps> = ({
     stepCount === 1 ? 0 : i / (stepCount - 1),
   );
 
+  const Comp = Component as any;
+
   return (
-    <p className={`blur-text ${className} flex flex-wrap`} ref={ref}>
+    <Comp className={`blur-text ${className} flex flex-wrap`} ref={ref}>
       {elements.map((segment, index) => {
         const animateKeyframes = buildKeyframes(fromSnapshot, toSnapshots);
 
@@ -124,7 +128,7 @@ const BlurText: React.FC<BlurTextProps> = ({
           </motion.span>
         );
       })}
-    </p>
+    </Comp>
   );
 };
 

@@ -456,6 +456,15 @@ export function CertificationDetailClient({
                           <span className="flex items-center gap-1 text-rose-500 font-medium">
                             <FileText className="w-3.5 h-3.5" /> Dokumen PDF Tersemat
                           </span>
+                          <a
+                            href={certification.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white flex items-center gap-1 text-xs font-sans transition-colors"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span>Buka di Tab Baru</span>
+                          </a>
                         </div>
                       </div>
                     );

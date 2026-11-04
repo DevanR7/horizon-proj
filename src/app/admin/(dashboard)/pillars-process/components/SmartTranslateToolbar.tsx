@@ -38,23 +38,23 @@ export function SmartTranslateToolbar({
   };
 
   return (
-    <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-500/[0.07] via-sky-500/[0.04] to-emerald-500/[0.07] border border-purple-500/20 dark:border-purple-500/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       {/* Left: Info & Auto-Translate Switch */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-600 dark:text-zinc-400 shrink-0">
             {isTranslating ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Sparkles className="w-4 h-4" />
+              <Languages className="w-3.5 h-3.5" />
             )}
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                Penerjemah Cerdas Real-time (EYD & Kosakata Teknis)
+                Penerjemah Otomatis
               </span>
-              <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+              <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full text-zinc-400">
                 EN ⇄ ID
               </span>
             </div>
@@ -67,8 +67,8 @@ export function SmartTranslateToolbar({
         {/* Live Status indicator */}
         <div className="flex items-center gap-2 pl-10.5 text-[11px]">
           {isTranslating ? (
-            <span className="inline-flex items-center gap-1.5 text-purple-600 dark:text-purple-400 font-medium animate-pulse">
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0" />
               {activeTranslatingField === "all"
                 ? "Menerjemahkan seluruh kolom secara batch..."
                 : `Menyelaraskan ${activeTranslatingField || "konten"} dengan EYD...`}
@@ -100,7 +100,7 @@ export function SmartTranslateToolbar({
             checked={autoTranslate}
             onChange={onAutoTranslateChange}
             size="sm"
-            color="purple"
+            
           />
         </div>
 
@@ -110,11 +110,11 @@ export function SmartTranslateToolbar({
           variant="secondary"
           size="sm"
           onClick={onTranslateAllToId}
+          leftIcon={<Languages className="w-3.5 h-3.5 text-zinc-400" />}
           disabled={isTranslating || !hasEnContent}
-          className="text-xs gap-1.5 border-purple-500/20 hover:border-purple-500/40 hover:bg-purple-500/5 text-purple-700 dark:text-purple-300"
+          className="text-xs gap-1.5 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200"
         >
-          <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-          <span>Translate EN ➜ ID</span>
+          Translate EN ➜ ID
         </Button>
 
         {/* Batch Translate: ID -> EN */}
@@ -123,11 +123,11 @@ export function SmartTranslateToolbar({
           variant="secondary"
           size="sm"
           onClick={onTranslateAllToEn}
+          leftIcon={<Languages className="w-3.5 h-3.5 text-zinc-400" />}
           disabled={isTranslating || !hasIdContent}
-          className="text-xs gap-1.5 border-sky-500/20 hover:border-sky-500/40 hover:bg-sky-500/5 text-sky-700 dark:text-sky-300"
+          className="text-xs gap-1.5 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200"
         >
-          <Languages className="w-3.5 h-3.5 text-sky-500" />
-          <span>Translate ID ➜ EN</span>
+          Translate ID ➜ EN
         </Button>
       </div>
     </div>

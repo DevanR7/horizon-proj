@@ -304,10 +304,8 @@ export function ProjectsClient({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 1. Page Header */}
+      {/* 1. Page Header (Eyebrow text removed) */}
       <AdminPageHeader
-        category={t.admin.projects.category}
-        badgeText={t.admin.projects.badge}
         title={t.admin.projects.pageTitle}
         subtitle={t.admin.projects.pageSubtitle}
         actions={
@@ -332,10 +330,11 @@ export function ProjectsClient({
         }
       />
 
-      {/* Page Header Customization for /projects */}
+      {/* Page Header Customization for /projects (Eyebrow Tag removed) */}
       <PageHeaderCard
         pageKey="projects"
         header={pageHeader}
+        showTag={false}
         onEdit={() => setHeaderModalOpen(true)}
         publicPath="/projects"
       />
@@ -514,8 +513,8 @@ export function ProjectsClient({
           pageKey="projects"
           pageTitle="Katalog Proyek & Portofolio (/projects)"
           initialHeader={pageHeader}
+          hasTag={false}
           onSuccess={(updated) => setPageHeader(updated)}
-          hasBadge={true}
         />
       )}
 

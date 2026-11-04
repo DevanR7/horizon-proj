@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, useTransition, useEffect, useRef } from "react";
+import React, { useState, useTransition, useEffect, useRef } from "react";
 import { sendMessageAction } from "@/app/admin/(dashboard)/messages/actions";
 import { PublicAlertModal } from "@/components/ui/PublicAlertModal";
 import { useLanguage } from "@/context/LanguageContext";
 import { parseSocialLinks } from "@/types/social";
 import type { ContactSectionProps } from "../types";
 import {
-  PROJECT_TYPES_EN,
-  PROJECT_TYPES_ID,
-  COLLABORATION_NOTES_EN,
-  COLLABORATION_NOTES_ID,
+  CONTACT_TOPICS_EN,
+  CONTACT_TOPICS_ID,
+  COLLABORATION_FAQ_EN,
+  COLLABORATION_FAQ_ID,
 } from "../constants";
 import { ContactHeroHeader } from "./ContactHeroHeader";
 import { ContactProfileCard } from "./ContactProfileCard";
@@ -27,24 +27,23 @@ export function ContactSection({
   githubUsername = "DevanR7",
   linkedinUrl,
   socialLinks,
-  discordUserId = "388961975494770689",
+  phone,
+  discordUserId,
   availability,
+  pgpKey,
+  appSla,
+  bio,
+  heroDesc,
   header,
 }: ContactSectionProps) {
   const { t, language } = useLanguage();
   const isId = language === "id";
 
-  const defaultTag = isId ? "Saluran Komunikasi & Kolaborasi" : "Direct Channels & Collaboration";
-  const defaultBadge = isId ? "Inquiry Terbuka" : "Active Inquiries";
-  const defaultHeading = isId
-    ? "Mari bangun sistem andal yang mendorong pertumbuhan nyata."
-    : "Let's build scalable systems that drive real growth.";
+  const defaultHeading = isId ? "Hubungi & Kolaborasi" : "Contact & Collaboration";
   const defaultDesc = isId
-    ? "Hubungi untuk konsultasi arsitektur sistem, saran teknis, pengembangan web full-stack, atau kolaborasi proyek langsung."
-    : "Get in touch for systems architecture consulting, technical advisory, full-stack web engineering, or direct project collaboration.";
+    ? "Saya terbuka untuk berdiskusi bersama perekrut eksekutif, rekayasawan senior, dan pendiri teknologi mengenai posisi kepemimpinan teknis (Staff/Principal Engineer), konsultasi arsitektur sistem skala besar, ulasan kode independen, maupun peran penasihat strategis (Technical Advisor). Silakan hubungi melalui saluran prioritas di bawah ini atau kirimkan pesan langsung untuk menjadwalkan penelaahan teknis."
+    : "Open for discussions with executive recruiters, engineering leads, and technical founders regarding principal engineering roles, high-scale distributed systems advisory, code audits, or strategic technology consultation. Reach out directly below.";
 
-  const activeTag = isId ? (header?.tagId || header?.tag || defaultTag) : (header?.tag || defaultTag);
-  const activeBadge = isId ? (header?.badgeId || header?.badge || defaultBadge) : (header?.badge || defaultBadge);
   const activeHeading = isId ? (header?.headingId || header?.heading || defaultHeading) : (header?.heading || defaultHeading);
   const activeDesc = isId ? (header?.subheadingId || header?.subheading || defaultDesc) : (header?.subheading || defaultDesc);
 
@@ -56,7 +55,9 @@ export function ContactSection({
   // Form States
   const [name, setName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
-  const [selectedType, setSelectedType] = useState<string>("Web Application");
+  const topics = isId ? CONTACT_TOPICS_ID : CONTACT_TOPICS_EN;
+  const [selectedTopic, setSelectedTopic] = useState<string>(topics[0].label);
+  const [company, setCompany] = useState("");
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -80,58 +81,17 @@ export function ContactSection({
     message: "",
   });
 
-  // Copy States
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedDiscord, setCopiedDiscord] = useState(false);
-
-  // Real-time Clock
-  const [currentTime, setCurrentTime] = useState("");
   const [isPending, startTransition] = useTransition();
   const isSubmittingRef = useRef(false);
 
-  const projectTypes = isId ? PROJECT_TYPES_ID : PROJECT_TYPES_EN;
-  const collaborationNotes = isId ? COLLABORATION_NOTES_ID : COLLABORATION_NOTES_EN;
+  const faqItems = isId ? COLLABORATION_FAQ_ID : COLLABORATION_FAQ_EN;
 
   useEffect(() => {
-    setSelectedType(isId ? PROJECT_TYPES_ID[0] : PROJECT_TYPES_EN[0]);
+    setSelectedTopic(isId ? CONTACT_TOPICS_ID[0].label : CONTACT_TOPICS_EN[0].label);
   }, [isId]);
-
-  useEffect(() => {
-    const updateTime = () => {
-      try {
-        const now = new Date();
-        const formatted = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Jakarta",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }).format(now);
-        setCurrentTime(formatted);
-      } catch {
-        setCurrentTime("Active");
-      }
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   const isEmailValid =
     /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(senderEmail.trim());
-
-  const handleCopyEmail = () => {
-    if (!email) return;
-    navigator.clipboard.writeText(email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
-  };
-
-  const handleCopyDiscord = () => {
-    if (!discordUserId) return;
-    navigator.clipboard.writeText(discordUserId);
-    setCopiedDiscord(true);
-    setTimeout(() => setCopiedDiscord(false), 2000);
-  };
 
   const handleClearError = (field: keyof ContactFormErrors) => {
     setErrors((prev) => {
@@ -147,7 +107,7 @@ export function ContactSection({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Double-submit protection: cegah spam klik ganda sebelum state selesai diproses
+    // Double-submit protection
     if (isPending || isSubmittingRef.current) return;
     isSubmittingRef.current = true;
 
@@ -180,15 +140,15 @@ export function ContactSection({
         : "Please enter a valid email address (e.g. name@domain.com).";
     }
 
-    // 3. Validate Subject (Mandatory)
-    const trimmedSubject = customSubject.trim();
-    if (!trimmedSubject) {
+    // 3. Validate Subject
+    const trimmedCustomSubject = customSubject.trim();
+    if (!trimmedCustomSubject) {
       newErrors.subject = isId ? "Subjek pesan wajib diisi." : "Subject is required.";
-    } else if (trimmedSubject.length < 3) {
+    } else if (trimmedCustomSubject.length < 3) {
       newErrors.subject = isId
         ? "Subjek terlalu singkat (minimal 3 karakter)."
         : "Subject is too short (min 3 characters).";
-    } else if (trimmedSubject.length > 120) {
+    } else if (trimmedCustomSubject.length > 120) {
       newErrors.subject = isId
         ? "Subjek terlalu panjang (maksimal 120 karakter)."
         : "Subject is too long (max 120 characters).";
@@ -207,7 +167,7 @@ export function ContactSection({
       }
     }
 
-    // If client validation failed, show field-level errors & auto-scroll
+    // If client validation failed, show field-level errors
     if (Object.keys(newErrors).length > 0) {
       isSubmittingRef.current = false;
       newErrors.general = isId
@@ -215,9 +175,9 @@ export function ContactSection({
         : "Some fields require your attention. Please review the highlighted fields below.";
       setErrors(newErrors);
 
-      const formElement = document.getElementById("contact-public-form");
+      const formElement = document.getElementById("contact-form-container");
       if (formElement) {
-        formElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        formElement.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       return;
     }
@@ -226,8 +186,9 @@ export function ContactSection({
     setErrors({});
 
     const fullSubject = [
-      selectedType,
-      customSubject.trim() ? `— ${customSubject.trim()}` : "",
+      `[${selectedTopic}]`,
+      company.trim() ? `[${company.trim()}]` : "",
+      trimmedCustomSubject,
     ]
       .filter(Boolean)
       .join(" ");
@@ -248,13 +209,14 @@ export function ContactSection({
           setIsSubmitted(true);
           setName("");
           setSenderEmail("");
+          setCompany("");
           setCustomSubject("");
           setMessage("");
           setHoneypot("");
           setFormLoadedAt(Date.now());
           setErrors({});
         } else {
-          const errorText = res.error || t.contactPage.errorGeneric;
+          const errorText = res.error || (isId ? "Gagal mengirim pesan. Silakan coba kembali." : "Failed to send message. Please try again.");
 
           // Differentiate rate-limit / spam protection vs general server error
           const isRateLimit =
@@ -278,29 +240,20 @@ export function ContactSection({
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto font-sans relative">
+    <div className="w-full flex flex-col">
       <ContactHeroHeader
-        activeTag={activeTag}
-        activeBadge={activeBadge}
         activeHeading={activeHeading}
         activeDesc={activeDesc}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start pb-16">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start w-full">
         <ContactProfileCard
-          profileName={profileName}
-          profileTitle={profileTitle}
-          avatarUrl={avatarUrl}
           email={email}
-          location={location}
-          discordUserId={discordUserId}
-          availability={availability}
+          githubUrl={githubUrl}
+          githubUsername={githubUsername}
+          linkedinUrl={linkedinUrl}
           activeSocialLinks={activeSocialLinks}
-          currentTime={currentTime}
-          copiedEmail={copiedEmail}
-          copiedDiscord={copiedDiscord}
-          onCopyEmail={handleCopyEmail}
-          onCopyDiscord={handleCopyDiscord}
+          isId={isId}
         />
 
         <ContactForm
@@ -308,9 +261,11 @@ export function ContactSection({
           setName={setName}
           senderEmail={senderEmail}
           setSenderEmail={setSenderEmail}
-          selectedType={selectedType}
-          setSelectedType={setSelectedType}
-          projectTypes={projectTypes}
+          selectedTopic={selectedTopic}
+          setSelectedTopic={setSelectedTopic}
+          topics={topics}
+          company={company}
+          setCompany={setCompany}
           customSubject={customSubject}
           setCustomSubject={setCustomSubject}
           message={message}
@@ -328,6 +283,8 @@ export function ContactSection({
         />
       </div>
 
+      <ContactCollaborationSteps faqItems={faqItems} isId={isId} />
+
       {/* Prominent Modal Dialog for System / Rate-Limit / Connection Errors */}
       <PublicAlertModal
         isOpen={systemAlert.isOpen}
@@ -340,3 +297,5 @@ export function ContactSection({
     </div>
   );
 }
+
+export default ContactSection;

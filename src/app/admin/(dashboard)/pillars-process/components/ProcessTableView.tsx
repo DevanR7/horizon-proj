@@ -123,14 +123,16 @@ export function ProcessTableView({
                 </div>
                 {language === "id" && s.phaseId ? (
                   s.phase && s.phase !== s.phaseId ? (
-                    <div className="text-[10px] font-sans text-zinc-400">
-                      🇬🇧 {s.phase}
+                    <div className="text-[10px] font-sans text-zinc-400 flex items-center gap-1 mt-0.5">
+                      <span className="font-mono text-[9px] text-zinc-400 font-semibold">[EN]</span>
+                      <span>{s.phase}</span>
                     </div>
                   ) : null
                 ) : (
                   s.phaseId && (
-                    <div className="text-[10px] font-sans text-purple-600 dark:text-purple-400">
-                      🇮🇩 {s.phaseId}
+                    <div className="text-[10px] font-sans text-purple-600 dark:text-purple-400 flex items-center gap-1 mt-0.5">
+                      <span className="font-mono text-[9px] text-purple-500 font-semibold">[ID]</span>
+                      <span>{s.phaseId}</span>
                     </div>
                   )
                 )}
@@ -154,14 +156,16 @@ export function ProcessTableView({
                     </div>
                     {language === "id" && s.titleId ? (
                       s.title && s.title !== s.titleId ? (
-                        <div className="text-[11px] font-sans text-zinc-400">
-                          🇬🇧 {s.title}
+                        <div className="text-[11px] font-sans text-zinc-400 flex items-center gap-1 mt-0.5">
+                          <span className="font-mono text-[9px] text-zinc-400 font-semibold">[EN]</span>
+                          <span>{s.title}</span>
                         </div>
                       ) : null
                     ) : (
                       s.titleId && (
-                        <div className="text-[11px] font-sans text-purple-600 dark:text-purple-400">
-                          🇮🇩 {s.titleId}
+                        <div className="text-[11px] font-sans text-purple-600 dark:text-purple-400 flex items-center gap-1 mt-0.5">
+                          <span className="font-mono text-[9px] text-purple-500 font-semibold">[ID]</span>
+                          <span>{s.titleId}</span>
                         </div>
                       )
                     )}

@@ -123,7 +123,7 @@ export function BottomSheet({
             }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "pointer-events-auto w-full max-w-2xl bg-[#faf9fb] dark:bg-[#141211] border-t border-x border-stone-200 dark:border-[#2E2A27] rounded-t-[28px] shadow-2xl flex flex-col will-change-transform overflow-hidden",
+              "pointer-events-auto w-full max-w-2xl bg-white dark:bg-slate-900 border-t border-x border-slate-200 dark:border-slate-800 rounded-t-[28px] shadow-2xl flex flex-col will-change-transform overflow-hidden",
               maxHeight,
               className
             )}

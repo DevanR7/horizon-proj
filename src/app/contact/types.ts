@@ -14,6 +14,10 @@ export interface ContactSectionProps {
   phone?: string | null;
   discordUserId?: string | null;
   availability?: string | null;
+  pgpKey?: string | null;
+  appSla?: string | null;
+  bio?: string | null;
+  heroDesc?: string | null;
   header?: PageHeaderItem;
 }
 

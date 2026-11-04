@@ -148,7 +148,7 @@ export function PartnerPublishingSidebar({
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (
-                <span className="font-bold text-xs text-[#8f663c] dark:text-[#e9bf93]">
+                <span className="font-bold text-xs text-sky-600 dark:text-sky-400">
                   {name ? name.slice(0, 2).toUpperCase() : "LG"}
                 </span>
               )}

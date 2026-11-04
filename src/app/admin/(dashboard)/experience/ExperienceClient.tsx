@@ -473,7 +473,6 @@ export function ExperienceClient({
           pageTitle="Linimasa & Pengalaman (/experience)"
           initialHeader={pageHeader}
           onSuccess={(updated) => setPageHeader(updated)}
-          hasBadge={true}
         />
       )}
 

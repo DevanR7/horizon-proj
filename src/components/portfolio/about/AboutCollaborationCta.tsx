@@ -33,20 +33,20 @@ export function AboutCollaborationCta({
   return (
     <section className="w-full my-16 sm:my-24">
       <ScrollReveal direction="up" distance={20} delay={0}>
-        <div className="relative overflow-hidden rounded-[28px] p-8 sm:p-12 lg:p-14 bg-gradient-to-b from-stone-50/90 to-stone-100/70 dark:from-[#1C1917]/90 dark:to-[#141211]/90 border border-stone-200/90 dark:border-[#2E2A27] shadow-sm">
+        <div className="relative overflow-hidden rounded-[28px] p-8 sm:p-12 lg:p-14 bg-gradient-to-b from-slate-50/90 to-slate-100/70 dark:from-slate-900/90 dark:to-slate-950/90 border border-slate-200/90 dark:border-slate-800 shadow-sm">
           {/* Subtle Ambient Radial Glow */}
-          <div className="absolute top-0 right-0 -translate-y-12 translate-x-12 w-96 h-96 bg-[#C29B72]/15 dark:bg-[#C29B72]/10 rounded-full blur-3xl pointer-events-none -z-10" />
+          <div className="absolute top-0 right-0 -translate-y-12 translate-x-12 w-96 h-96 bg-sky-500/15 dark:bg-sky-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
           {/* Architectural Ethos Quote */}
           {activeQuote && (
-            <div className="max-w-3xl mb-10 pb-8 border-b border-stone-200/80 dark:border-[#2E2A27]">
+            <div className="max-w-3xl mb-10 pb-8 border-b border-slate-200/80 dark:border-slate-800">
               <div className="inline-flex items-center gap-2 mb-3">
-                <Sparkles className="w-3.5 h-3.5 text-[#8f663c] dark:text-[#e9bf93]" />
-                <span className="font-mono text-xs text-[#8f663c] dark:text-[#e9bf93] uppercase tracking-[0.2em] font-medium">
+                <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <span className="font-mono text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em] font-medium">
                   {isId ? DEFAULT_ETHOS.tagId : DEFAULT_ETHOS.tagEn}
                 </span>
               </div>
-              <blockquote className="font-serif italic text-lg sm:text-xl md:text-2xl text-[#1e1b19] dark:text-[#F5F2EB] leading-relaxed mb-3">
+              <blockquote className="font-serif italic text-lg sm:text-xl md:text-2xl text-slate-900 dark:text-slate-100 leading-relaxed mb-3">
                 &ldquo;{activeQuote}&rdquo;
               </blockquote>
               <cite className="not-italic text-xs font-mono text-stone-500 dark:text-stone-400 block">
@@ -58,7 +58,7 @@ export function AboutCollaborationCta({
           {/* Bottom Collaboration Call to Action */}
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-xl">
-              <h3 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight text-[#1e1b19] dark:text-[#F5F2EB] mb-2.5">
+              <h3 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2.5">
                 {isId ? "Siap Membangun Sistem yang Terukur?" : "Ready to Engineer High-Impact Systems?"}
               </h3>
               <p className="text-sm text-stone-600 dark:text-stone-300 font-light leading-relaxed">
@@ -72,7 +72,7 @@ export function AboutCollaborationCta({
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#8f663c] hover:bg-[#785430] dark:bg-[#C29B72] dark:hover:bg-[#b0885f] text-white dark:text-stone-900 text-xs font-sans font-medium shadow-sm transition-all duration-200 group"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-sans font-medium shadow-sm transition-all duration-200 group"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>{isId ? "Mulai Konsultasi" : "Start Conversation"}</span>
@@ -81,7 +81,7 @@ export function AboutCollaborationCta({
 
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white dark:bg-[#1C1917] hover:bg-stone-50 dark:hover:bg-[#252220] border border-stone-200/90 dark:border-[#2E2A27] text-stone-700 dark:text-stone-200 text-xs font-sans font-medium transition-all duration-200"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-sans font-medium transition-all duration-200"
               >
                 <Briefcase className="w-3.5 h-3.5" />
                 <span>{isId ? "Lihat Portofolio" : "Explore Portfolio"}</span>

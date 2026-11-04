@@ -6,10 +6,23 @@ import { getPageHeader } from "@/lib/page-headers";
 
 export const revalidate = 60;
 
-export const metadata = {
-  title: "Contact & Advisory | Horizon",
-  description: "Get in touch for systems architecture consulting, advisory, or direct project inquiries.",
-};
+export async function generateMetadata() {
+  try {
+    const pageHeader = await getPageHeader("contact");
+    return {
+      title: `${pageHeader.heading || "Contact & Collaboration"} | Horizon`,
+      description:
+        pageHeader.subheading ||
+        "Get in touch for technical leadership roles, systems architecture consulting, or direct engineering collaboration.",
+    };
+  } catch {
+    return {
+      title: "Contact & Collaboration | Horizon",
+      description:
+        "Get in touch for technical leadership roles, systems architecture consulting, or direct engineering collaboration.",
+    };
+  }
+}
 
 export default async function ContactPage() {
   const [profile, pageHeader] = await Promise.all([
@@ -18,8 +31,8 @@ export default async function ContactPage() {
   ]);
 
   return (
-    <PortfolioShell showGradientWaves={true}>
-      <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 sm:py-16">
+    <PortfolioShell showScanner={true} themeScheme="monochrome">
+      <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-14">
         <ContactSection
           header={pageHeader}
           name={profile?.name}
@@ -34,6 +47,10 @@ export default async function ContactPage() {
           phone={profile?.phone}
           discordUserId={profile?.discordUserId}
           availability={profile?.availability}
+          pgpKey={profile?.pgpKey}
+          appSla={profile?.appSla}
+          bio={profile?.bio}
+          heroDesc={profile?.heroDesc}
         />
       </div>
     </PortfolioShell>

@@ -44,7 +44,7 @@ export function AboutHeaderClient({
             href={cvUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C29B72]/15 hover:bg-[#C29B72]/25 dark:bg-[#C29B72]/20 dark:hover:bg-[#C29B72]/30 text-[#8f663c] dark:text-[#e9bf93] border border-[#C29B72]/30 text-xs font-sans font-medium transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-xs font-sans font-medium transition-all"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>

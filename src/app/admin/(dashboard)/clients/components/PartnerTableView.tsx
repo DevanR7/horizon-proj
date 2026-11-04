@@ -198,7 +198,7 @@ export function PartnerTableView({
                             className="w-full h-full object-contain p-1.5"
                           />
                         ) : (
-                          <span className="font-bold text-xs text-[#8f663c] dark:text-[#e9bf93]">
+                          <span className="font-bold text-xs text-sky-600 dark:text-sky-400">
                             {partner.name.slice(0, 2).toUpperCase()}
                           </span>
                         )}

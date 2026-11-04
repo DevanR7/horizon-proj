@@ -152,7 +152,6 @@ export function PillarsProcessClient({
           pageTitle={sDict.aboutModalTitle}
           initialHeader={aboutHeader}
           onSuccess={(updated) => setAboutHeader(updated)}
-          hasBadge={true}
         />
       )}
 
@@ -164,7 +163,6 @@ export function PillarsProcessClient({
           pageTitle={sDict.processModalTitle}
           initialHeader={processHeader}
           onSuccess={(updated) => setProcessHeader(updated)}
-          hasBadge={true}
         />
       )}
     </div>
