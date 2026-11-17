@@ -52,6 +52,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
 
   const navLinks = [
     { label: t.nav.about, href: "/about" },
+    { label: t.nav.process, href: "/process" },
     { label: t.nav.projects, href: "/projects" },
     { label: t.nav.experience, href: "/experience" },
     { label: t.nav.certificates, href: "/certificates" },
@@ -141,6 +142,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
             {navLinks.map((link) => {
               const isActive =
                 pathname === link.href ||
+                (link.href === "/process" && pathname.startsWith("/process")) ||
                 (link.href === "/projects" &&
                   (pathname.startsWith("/project") || pathname.startsWith("/case-stud"))) ||
                 (link.href === "/certificates" &&
@@ -151,7 +153,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-2 lg:px-2.5 xl:px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors shrink-0 ${
+                  className={`relative px-1.5 lg:px-2.5 xl:px-3 py-1.5 text-[11px] lg:text-xs font-medium whitespace-nowrap transition-colors shrink-0 ${
                     isActive
                       ? "text-slate-900 dark:text-white font-semibold"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -177,13 +179,13 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
             </div>
 
             {/* Light / Dark Mode Toggle (always visible on mobile & desktop) */}
-            <ThemeToggle className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 border border-transparent hover:border-slate-200 dark:hover:border-slate-800 shrink-0" />
+            <ThemeToggle className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 border border-transparent hover:border-slate-200 dark:hover:border-slate-800 shrink-0" />
 
             {/* Mobile Menu Toggle Button (Hamburger / Close with smooth morph) */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`md:hidden p-2 rounded-xl transition-all shrink-0 cursor-pointer flex items-center justify-center ${
+              className={`md:hidden min-h-[44px] min-w-[44px] p-2 rounded-xl transition-all shrink-0 cursor-pointer flex items-center justify-center ${
                 isScrolled
                   ? "bg-white/70 dark:bg-slate-900/70 backdrop-blur-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-sky-500/40 active:scale-95"
                   : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 border border-transparent active:scale-95"
@@ -239,7 +241,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
               <div className="flex items-center justify-between px-3 py-1 border-b border-slate-200/60 dark:border-slate-800 text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500">
                 <span>Navigation Index</span>
                 <span className="flex items-center gap-1.5 text-emerald-500 font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   <span>Active</span>
                 </span>
               </div>
@@ -249,6 +251,7 @@ export function Navbar({ displayName = "Horizon" }: NavbarProps) {
                 {navLinks.map((link, idx) => {
                   const isActive =
                     pathname === link.href ||
+                    (link.href === "/process" && pathname.startsWith("/process")) ||
                     (link.href === "/projects" &&
                       (pathname.startsWith("/project") || pathname.startsWith("/case-stud"))) ||
                     (link.href === "/certificates" &&

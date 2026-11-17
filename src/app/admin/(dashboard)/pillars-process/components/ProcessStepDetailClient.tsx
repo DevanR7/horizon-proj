@@ -14,7 +14,7 @@ import {
   Globe,
   Tag,
   CheckCircle2,
-  Sparkles,
+  Target,
   ArrowLeft,
 } from "lucide-react";
 import { Button, toast, ConfirmDialog, ExpandableCard } from "@/components/ui";
@@ -270,7 +270,7 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
 
               {activeMilestone && (
                 <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-900 dark:text-purple-200 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-500 shrink-0" />
+                  <Target className="w-4 h-4 text-purple-500 shrink-0" />
                   <div>
                     <strong>{sDict.targetMilestoneLabel}</strong> {activeMilestone}
                   </div>

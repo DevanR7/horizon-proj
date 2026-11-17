@@ -6,7 +6,7 @@ import { PartnerItem } from "./types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Klien & Mitra Kolaborasi — Horizon Admin",
+  title: "Klien & Mitra Kolaborasi | Horizon Admin",
   description: "Kelola daftar klien nyata, partner strategis, logo instansi, dan cakupan proyek.",
 };
 

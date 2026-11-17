@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Users2, Calendar, BookOpen, FileCheck, Sparkles, HeartHandshake } from "lucide-react";
+import { Users2, Calendar, BookOpen, FileCheck, HeartHandshake } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { ActivityItem } from "../types";
 

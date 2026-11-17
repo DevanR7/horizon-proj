@@ -4,7 +4,7 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useLanguage } from "@/context/LanguageContext";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Layers, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight } from "lucide-react";
 import { CardSwap, Card, CardSwapHandle } from "@/components/ui/CardSwap";
 import dynamic from "next/dynamic";
 
@@ -15,21 +15,24 @@ const ProcessFlipPopUp = dynamic(
 import { getStepIcon } from "@/app/process/components/step-helpers";
 
 export interface ProcessStepItem {
-  id: number;
+  id?: number | string;
   stepNumber: string;
   title: string;
   titleId?: string | null;
   phase: string;
   phaseId?: string | null;
-  description: string;
+  description?: string;
   descriptionId?: string | null;
+  desc?: string;
+  descId?: string | null;
   deliverable: string;
   deliverableId?: string | null;
   tags?: string | null;
   tagsId?: string | null;
   iconName?: string | null;
   previewData?: string | null;
-  order: number;
+  previewType?: string | null;
+  order?: number;
 }
 
 export interface AboutProcessSectionProps {
@@ -55,7 +58,7 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 sm:mb-10">
           <div>
             <div className="mb-2">
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                 {isId ? "Alur Kerja & Metodologi" : "Process & Methodology"}
               </span>
             </div>
@@ -70,10 +73,10 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
           </div>
 
           <Link
-            href="/projects"
+            href="/process"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-sans font-medium transition-all group shrink-0"
           >
-            <span>{isId ? "Lihat Proyek Pilihan" : "View Selected Works"}</span>
+            <span>{isId ? "Eksplorasi Metodologi Lengkap" : "Explore Full Methodology"}</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
@@ -113,13 +116,22 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
                 const IconComp = getStepIcon(step.iconName, step.stepNumber);
                 const title = (isId && step.titleId) || step.title;
                 const phase = (isId && step.phaseId) || step.phase;
-                const desc = (isId && step.descriptionId) || step.description;
+                const desc = (isId && (step.descriptionId || step.descId)) || step.description || step.desc || "";
                 const deliverable = (isId && step.deliverableId) || step.deliverable;
 
                 return (
                   <Card
                     key={step.id || idx}
-                    className="p-6 sm:p-7 flex flex-col justify-between h-full cursor-pointer transition-all hover:border-sky-500/50 group"
+                    className="p-6 sm:p-7 flex flex-col justify-between h-full cursor-pointer transition-all hover:border-sky-500/50 group focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${step.stepNumber || `0${idx + 1}`}: ${title}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedStepIdx(idx);
+                      }
+                    }}
                   >
                     {/* Top Row: Number, Phase Eyebrow, Icon */}
                     <div>
@@ -156,17 +168,19 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
                         <span className="truncate text-[11px] font-medium">{deliverable}</span>
                       </div>
 
-                      <div
+                      <button
+                        type="button"
                         data-open-detail="true"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedStepIdx(idx);
                         }}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform shrink-0 cursor-pointer focus-visible:underline focus:outline-none"
+                        aria-label={`${isId ? "Buka detail" : "Flip & View detail"}: ${title}`}
                       >
                         <span>{isId ? "Buka Detail" : "Flip & View"}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
-                      </div>
+                      </button>
                     </div>
                   </Card>
                 );
@@ -178,8 +192,8 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
           <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-stone-500 dark:text-stone-400">
             <span className="font-sans text-[11px] tracking-wide text-center">
               {isId
-                ? "💡 Geser kartu untuk menelusuri fase • Klik kartu depan untuk membuka detail"
-                : "💡 Drag or swipe cards to navigate • Click front card to flip open details"}
+                ? "Geser kartu untuk menelusuri fase • Klik kartu depan untuk membuka detail"
+                : "Drag or swipe cards to navigate • Click front card to flip open details"}
             </span>
 
             {/* Previous / Next Manual Trigger Buttons */}
@@ -187,7 +201,7 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
               <button
                 type="button"
                 onClick={() => cardSwapRef.current?.prev()}
-                className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
                 title={isId ? "Kartu Sebelumnya" : "Previous Card"}
                 aria-label="Previous card"
               >
@@ -201,7 +215,7 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
               <button
                 type="button"
                 onClick={() => cardSwapRef.current?.next()}
-                className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
                 title={isId ? "Kartu Selanjutnya" : "Next Card"}
                 aria-label="Next card"
               >

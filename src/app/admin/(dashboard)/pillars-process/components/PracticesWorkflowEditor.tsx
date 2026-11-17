@@ -128,14 +128,14 @@ export function PracticesWorkflowEditor({
 
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-purple-600 dark:text-purple-400 font-mono bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">
-            ✨ 1 Baris = 1 Poin (Otomatis Diformat)
+            1 Baris = 1 Poin (Otomatis Diformat)
           </span>
           <button
             type="button"
             onClick={handleToggleMode}
             className="text-[10px] font-mono text-zinc-500 hover:text-purple-600 dark:hover:text-purple-400 underline cursor-pointer"
           >
-            {isRawJsonMode ? "← Beralih ke Mode Teks Praktis" : "Mode Raw JSON (Opsional)"}
+            {isRawJsonMode ? "Beralih ke Mode Teks Praktis" : "Mode Raw JSON (Opsional)"}
           </button>
         </div>
       </div>
@@ -211,8 +211,8 @@ export function PracticesWorkflowEditor({
               <div className="flex items-center gap-2">
                 <label className="block text-zinc-700 dark:text-zinc-300 font-medium text-xs">
                   {langTab === "id"
-                    ? "Daftar Praktik Rekayasa (ID) — 1 Baris per Poin"
-                    : "Engineering Practices List (EN) — 1 Line per Item"}
+                    ? "Daftar Praktik Rekayasa (ID) · 1 Baris per Poin"
+                    : "Engineering Practices List (EN) · 1 Line per Item"}
                 </label>
                 {onTranslateField && (
                   <FieldTranslateButton

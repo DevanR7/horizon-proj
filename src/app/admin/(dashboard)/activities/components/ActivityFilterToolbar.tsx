@@ -9,7 +9,6 @@ import {
   Table as TableIcon,
   X,
   RotateCcw,
-  Sparkles,
   Users2,
   Calendar,
   FileText,

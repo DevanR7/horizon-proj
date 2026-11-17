@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Sparkles } from "lucide-react";
+import { Zap } from "lucide-react";
 import { Input, CustomSelect, ExpandableCard } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 import { stepIconOptions } from "./iconMap";
@@ -43,7 +43,7 @@ export function ProcessStepPresetIdentityCard({
         {/* Preset Selector Chips */}
         <div>
           <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+            <Zap className="w-3.5 h-3.5 text-purple-500" />
             {sDict.presetFastStep}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Sparkles, Plus, X, ArrowUp, ArrowDown } from "lucide-react";
+import { Briefcase, Plus, X, ArrowUp, ArrowDown } from "lucide-react";
 import { Button, Input, Chip } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -43,7 +43,7 @@ export function ProfileTitlesManager({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-200/80 dark:border-[#27272a]/60">
         <div>
           <span className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-2 font-geist">
-            <Sparkles className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
+            <Briefcase className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
             {pDict.titlesHeading}
           </span>
           <p className="text-xs text-zinc-500 dark:text-[#a1a1aa] mt-1 leading-relaxed">

@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useLanguage } from "@/context/LanguageContext";
-import { Building2, Globe, ExternalLink, ArrowRight, Layers, Handshake } from "lucide-react";
+import { Globe, ExternalLink, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export interface ClientPartnerItem {
@@ -37,7 +38,7 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 sm:mb-10">
           <div>
             <div className="mb-2">
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                 {isId ? "Rekam Jejak & Klien Nyata" : "Production Engagements & Clients"}
               </span>
             </div>
@@ -65,17 +66,17 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {activePartners.map((partner, idx) => (
           <ScrollReveal key={partner.id} direction="up" distance={14} delay={idx * 60}>
-            <div className="p-5 sm:p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/50 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between h-full group">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/50 hover:-translate-y-1 transition-all duration-300 motion-reduce:hover:transform-none motion-reduce:transition-none flex flex-col justify-between h-full group">
               <div>
                 {/* Logo & Category */}
                 <div className="flex items-center justify-between mb-4">
                   <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center p-2 overflow-hidden shrink-0 group-hover:border-sky-500/40 transition-colors">
                     {partner.logoUrl ? (
-                      <img
+                      <Image
                         src={partner.logoUrl}
                         alt={partner.name}
-                        loading="lazy"
-                        decoding="async"
+                        width={48}
+                        height={48}
                         className="w-full h-full object-contain"
                       />
                     ) : (

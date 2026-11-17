@@ -60,8 +60,17 @@ export function ActivitiesSpotlight({
               className="h-full"
             >
               <article
+                tabIndex={0}
+                role="button"
                 onClick={() => onPreview(act)}
-                className="activity-card group flex flex-col justify-between h-full p-6 sm:p-7 bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover rounded-xl shadow-xs hover:shadow-md transition-all duration-300 cursor-pointer"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onPreview(act);
+                  }
+                }}
+                aria-label={`${act.title} - ${act.organization}`}
+                className="activity-card group flex flex-col justify-between h-full p-6 sm:p-7 bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-accent rounded-xl shadow-xs hover:shadow-md transition-all duration-300 cursor-pointer motion-reduce:transition-none"
               >
                 <div className="flex flex-col gap-4">
                   {/* Top Row: Badge + Year Range */}
@@ -149,8 +158,8 @@ export function ActivitiesSpotlight({
                     )}
                   </div>
 
-                  <span className="font-mono text-xs text-mono-text-primary group-hover:text-mono-accent group-hover:translate-x-0.5 transition-all">
-                    {isId ? "Rincian →" : "Details →"}
+                  <span className="font-mono text-xs text-mono-text-primary group-hover:text-mono-accent transition-colors">
+                    {isId ? "Rincian" : "Details"}
                   </span>
                 </div>
               </article>

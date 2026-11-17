@@ -80,9 +80,9 @@ export function ActivitiesFilterBar({
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label={isId ? "Hapus pencarian" : "Clear search"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-mono-border-subtle hover:bg-mono-border-hover flex items-center justify-center text-mono-text-secondary cursor-pointer transition-colors"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-mono-text-muted hover:text-mono-text-primary rounded-full transition-colors cursor-pointer"
             >
-              <X className="w-3 h-3" />
+              <X className="w-3.5 h-3.5" />
             </button>
           ) : (
             <kbd className="hidden sm:inline-flex absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded border border-mono-border-subtle bg-mono-surface font-mono text-[10px] text-mono-text-muted pointer-events-none">
@@ -103,7 +103,7 @@ export function ActivitiesFilterBar({
             >
               <option value="latest">{isId ? "Periode Terbaru" : "Latest First"}</option>
               <option value="oldest">{isId ? "Periode Terlama" : "Oldest First"}</option>
-              <option value="alpha">{isId ? "Abjad (A — Z)" : "Alphabetical (A-Z)"}</option>
+              <option value="alpha">{isId ? "Abjad (A-Z)" : "Alphabetical (A-Z)"}</option>
             </select>
             <ChevronDown className="w-3.5 h-3.5 text-mono-text-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
@@ -114,7 +114,7 @@ export function ActivitiesFilterBar({
               type="button"
               onClick={() => setViewMode("timeline")}
               title={isId ? "Tampilan Garis Waktu" : "Timeline View"}
-              className={`p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1 rounded-lg text-xs font-mono flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 viewMode === "timeline"
                   ? "bg-mono-surface text-mono-text-primary shadow-xs font-medium"
                   : "text-mono-text-muted hover:text-mono-text-primary"
@@ -128,7 +128,7 @@ export function ActivitiesFilterBar({
               type="button"
               onClick={() => setViewMode("grid")}
               title={isId ? "Tampilan Kisi Bento" : "Bento Grid View"}
-              className={`p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1 rounded-lg text-xs font-mono flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 viewMode === "grid"
                   ? "bg-mono-surface text-mono-text-primary shadow-xs font-medium"
                   : "text-mono-text-muted hover:text-mono-text-primary"
@@ -142,15 +142,21 @@ export function ActivitiesFilterBar({
       </div>
 
       {/* Bottom Row: Full Category Pill Filters */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-mono-border-subtle/80">
+      <div
+        role="tablist"
+        aria-label={isId ? "Filter kategori kegiatan" : "Activity category filters"}
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-mono-border-subtle/80"
+      >
         {filterCategories.map((cat) => {
           const isActive = selectedType === cat.value;
           return (
             <button
               key={cat.value}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setSelectedType(cat.value)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-mono whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 min-h-[36px] motion-reduce:transition-none ${
                 isActive
                   ? "bg-mono-text-primary text-mono-canvas font-semibold shadow-xs"
                   : "bg-mono-surface-muted hover:bg-mono-border-subtle text-mono-text-secondary hover:text-mono-text-primary border border-mono-border-subtle"

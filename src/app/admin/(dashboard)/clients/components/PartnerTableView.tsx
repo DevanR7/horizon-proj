@@ -232,10 +232,10 @@ export function PartnerTableView({
                     </Badge>
                   </td>
                   <td className="py-3 px-4 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                    {partner.industry || "—"}
+                    {partner.industry || "-"}
                   </td>
                   <td className="py-3 px-4 text-[11px] text-zinc-700 dark:text-zinc-300 max-w-xs truncate">
-                    {partner.projectScope || "—"}
+                    {partner.projectScope || "-"}
                   </td>
                   <td className="py-3 px-4 text-center">
                     <Tooltip

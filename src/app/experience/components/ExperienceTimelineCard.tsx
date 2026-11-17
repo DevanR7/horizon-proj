@@ -19,6 +19,7 @@ export interface ExperienceTimelineCardProps {
   isExpanded?: boolean;
   toggleCard?: (id: number) => void;
   dotRef?: (el: HTMLDivElement | null) => void;
+  onSelectTech?: (tech: string) => void;
 }
 
 export function getEmploymentLabel(type?: string | null, isId = true) {
@@ -31,9 +32,12 @@ export function getEmploymentLabel(type?: string | null, isId = true) {
 
 export function ExperienceTimelineCard({
   item,
+  idx,
+  totalItems,
   isExpanded: controlledExpanded,
   toggleCard,
   dotRef,
+  onSelectTech,
 }: ExperienceTimelineCardProps) {
   const { language } = useLanguage();
   const isId = language === "id";
@@ -71,23 +75,30 @@ export function ExperienceTimelineCard({
   // Check if content is long enough to warrant a collapsible toggle
   const isLengthy = (item.description || "").length > 320;
 
-  // Period label e.g. "2022 — SEKARANG" or "2016 — 2020"
-  const periodLabel = `${startFormatted.toUpperCase()} — ${endFormatted.toUpperCase()}`;
+  // Period label e.g. "2022 - SEKARANG" or "2016 - 2020"
+  const periodLabel = `${startFormatted.toUpperCase()} - ${endFormatted.toUpperCase()}`;
 
   return (
     <article className="timeline-entry relative group">
-      {/* ─── Milestone Bullet Node (Connected to timeline line via dotRef) ─── */}
+      {/* ─── Vertical Spine Connecting to Next Item (Pure CSS, 0 JS Layout Thrashing) ─── */}
+      {idx < totalItems - 1 && (
+        <div
+          aria-hidden="true"
+          className="absolute -left-[32px] sm:-left-[40px] top-7 bottom-[-52px] sm:bottom-[-60px] w-[32px] sm:w-[40px] flex justify-center pointer-events-none z-0"
+        >
+          <div className="w-[2px] h-full bg-mono-border-subtle" />
+        </div>
+      )}
+
+      {/* ─── Milestone Bullet Node ─── */}
       <div
         aria-hidden="true"
         className="absolute -left-[32px] sm:-left-[40px] top-7 w-[32px] sm:w-[40px] flex items-center justify-center pointer-events-none z-10"
       >
         <div className="relative flex items-center justify-center">
-          {item.isCurrent && (
-            <span className="animate-ping absolute inline-flex h-4 w-4 rounded-full bg-mono-accent/60 opacity-75" />
-          )}
           <div
             ref={dotRef}
-            className="w-4 h-4 rounded-full bg-mono-canvas border-2 border-mono-text-primary dark:border-mono-accent shadow-[0_0_8px_rgba(56,189,248,0.2)] flex items-center justify-center transition-transform duration-200 group-hover:scale-125 z-10"
+            className="w-4 h-4 rounded-full bg-mono-canvas border-2 border-mono-text-primary dark:border-mono-accent shadow-[0_0_8px_rgba(56,189,248,0.2)] flex items-center justify-center transition-transform duration-200 group-hover:scale-125 motion-reduce:group-hover:scale-100 motion-reduce:transition-none z-10"
           >
             <div
               className={`w-1.5 h-1.5 rounded-full ${
@@ -101,7 +112,7 @@ export function ExperienceTimelineCard({
       </div>
 
       {/* ─── Card Container (Monochrome Editorial Glassmorphic Card) ─── */}
-      <div className="p-5 sm:p-6 lg:p-7 bg-mono-surface/85 backdrop-blur-md rounded-2xl shadow-xs border border-mono-border-subtle transition-all duration-300 hover:border-mono-border-hover dark:hover:border-mono-accent/50 hover:shadow-lg dark:hover:shadow-black/50">
+      <div className="p-5 sm:p-6 lg:p-7 bg-mono-surface/85 backdrop-blur-md rounded-2xl shadow-xs border border-mono-border-subtle transition-all duration-300 hover:border-mono-border-hover dark:hover:border-mono-accent/50 hover:shadow-lg dark:hover:shadow-black/50 motion-reduce:transition-none">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-7">
           {/* Left Metadata Column (md:col-span-4) */}
           <div className="md:col-span-4 flex flex-col gap-1.5">
@@ -130,16 +141,22 @@ export function ExperienceTimelineCard({
               )}
             </div>
 
-            {/* Tech Badges / Skills Pills (new-color-pallete.md: flat tag-bg, tag-text) */}
+            {/* Tech Badges / Skills Pills */}
             {tags.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {tags.map((tag) => (
-                  <span
+                  <button
                     key={tag}
-                    className="px-2 py-0.5 rounded-md bg-mono-tag-bg border border-mono-border-subtle/50 font-sans text-[10px] sm:text-[11px] text-mono-tag-text font-medium"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectTech?.(tag);
+                    }}
+                    className="px-2 py-0.5 rounded-md bg-mono-tag-bg border border-mono-border-subtle/50 font-sans text-[10px] sm:text-[11px] text-mono-tag-text font-medium hover:border-mono-accent/50 hover:text-mono-accent transition-colors cursor-pointer motion-reduce:transition-none"
+                    aria-label={`${isId ? "Filter riwayat dengan keahlian" : "Filter timeline by skill"} ${tag}`}
                   >
                     {tag}
-                  </span>
+                  </button>
                 ))}
               </div>
             )}
@@ -193,16 +210,17 @@ export function ExperienceTimelineCard({
                 <button
                   type="button"
                   onClick={handleToggle}
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-mono-accent hover:underline cursor-pointer"
+                  aria-expanded={isExpanded}
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-mono-accent hover:underline cursor-pointer min-h-[32px] py-1"
                 >
                   <span>
                     {isExpanded
                       ? isId
-                        ? "Sembunyikan Sebagian"
+                        ? "Ciutkan Deskripsi"
                         : "Show Less"
                       : isId
                       ? "Lihat Selengkapnya"
-                      : "Read More"}
+                      : "Show Full Description"}
                   </span>
                   {isExpanded ? (
                     <ChevronUp className="w-3.5 h-3.5" />

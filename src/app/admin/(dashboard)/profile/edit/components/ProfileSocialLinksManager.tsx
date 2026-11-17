@@ -13,7 +13,7 @@ import {
   Share2,
   Eye,
   EyeOff,
-  Sparkles,
+  Zap,
 } from "lucide-react";
 import {
   SocialLinkItem,
@@ -168,7 +168,7 @@ export function ProfileSocialLinksManager({
       {/* Quick Add Pills from top platforms */}
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium mr-1 flex items-center gap-1">
-          <Sparkles className="w-3 h-3 text-purple-500" />
+          <Zap className="w-3 h-3 text-purple-500" />
           {pDict.popularOptions}
         </span>
         {SOCIAL_PLATFORM_PRESETS.slice(0, 7).map((preset) => {

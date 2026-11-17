@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Edit2, Trash2, Copy, Sparkles, Hash, Eye, Star, Gauge } from "lucide-react";
+import { Edit2, Trash2, Copy, Hash, Eye, Star, Gauge } from "lucide-react";
 import { TechIcon, Tooltip, Button } from "@/components/ui";
 import { AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";

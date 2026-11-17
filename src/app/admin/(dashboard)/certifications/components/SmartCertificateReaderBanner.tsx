@@ -89,7 +89,7 @@ export function SmartCertificateReaderBanner({
       }
       onDataExtracted(extracted, uploadedFileUrl);
       toast.success(
-        "✨ Berkas sertifikat berhasil dibaca! Data telah diisikan ke formulir.",
+        "Berkas sertifikat berhasil dibaca! Data telah diisikan ke formulir.",
         {
           duration: 5000,
         }

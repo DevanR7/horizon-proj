@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FolderKanban, Wand2, Globe, Sparkles } from "lucide-react";
+import { FolderKanban, Wand2, Globe, TrendingUp } from "lucide-react";
 import { Input, Button, ExpandableCard, Chip } from "@/components/ui";
 import { CATEGORY_GROUPS, METRIC_GROUPS } from "./ProjectFormBasicTab";
 import { useLanguage } from "@/context/LanguageContext";
@@ -137,7 +137,7 @@ export function ProjectIdentitySection({
             placeholder={t.admin.projects.fieldMetricPlaceholder}
             value={metricHighlight}
             onChange={(e) => setMetricHighlight(e.target.value)}
-            leftIcon={<Sparkles className="w-4 h-4 text-emerald-500" />}
+            leftIcon={<TrendingUp className="w-4 h-4 text-emerald-500" />}
           />
 
           {/* Suggestions pill */}

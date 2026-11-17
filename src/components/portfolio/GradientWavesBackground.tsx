@@ -80,6 +80,13 @@ export function GradientWavesBackground({
 }: GradientWavesBackgroundProps) {
   const { theme } = useTheme();
   const isLight = theme === "light";
+  const [reducedMotion, setReducedMotion] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+  }, []);
 
   // Palette tuned for Atelier Editorial design system (Project Horizon)
   const activeHorizonColor = horizonColor ?? (isLight ? "#f8f9ff" : "#0b0f17");
@@ -103,12 +110,12 @@ export function GradientWavesBackground({
           horizonColor={activeHorizonColor}
           waveColor={activeWaveColor}
           crestColor={activeCrestColor}
-          speed={speed}
+          speed={reducedMotion ? 0 : speed}
           amplitude={amplitude}
           waveScale={waveScale}
           waveRatio={waveRatio}
           swell={swell}
-          turbulence={turbulence}
+          turbulence={reducedMotion ? 0 : turbulence}
           tilt={tilt}
           zoom={zoom}
           height={height}
@@ -116,7 +123,7 @@ export function GradientWavesBackground({
           detail={detail}
           brightness={brightness}
           opacity={activeOpacity}
-          mouseInteraction={mouseInteraction}
+          mouseInteraction={reducedMotion ? false : mouseInteraction}
           parallaxStrength={parallaxStrength}
           grain={grain}
           grainIntensity={grainIntensity}

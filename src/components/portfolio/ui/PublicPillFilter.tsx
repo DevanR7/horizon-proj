@@ -79,7 +79,7 @@ export function PublicPillFilter({
           type="button"
           onClick={() => handleScroll(-200)}
           aria-label="Scroll left"
-          className="absolute left-0 z-20 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-md hover:text-sky-600 dark:hover:text-sky-400 transition-all cursor-pointer"
+          className="absolute left-0 z-20 min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-md hover:text-sky-600 dark:hover:text-sky-400 transition-all cursor-pointer"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
@@ -157,7 +157,7 @@ export function PublicPillFilter({
           type="button"
           onClick={() => handleScroll(200)}
           aria-label="Scroll right"
-          className="absolute right-0 z-20 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-md hover:text-sky-600 dark:hover:text-sky-400 transition-all cursor-pointer"
+          className="absolute right-0 z-20 min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-md hover:text-sky-600 dark:hover:text-sky-400 transition-all cursor-pointer"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>

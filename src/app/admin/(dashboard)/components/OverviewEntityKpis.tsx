@@ -89,7 +89,7 @@ export function OverviewEntityKpis({
             <span>
               {featuredCount} <Trans>{t.admin.overview.featuredCount}</Trans>
             </span>
-            <span className="text-zinc-600 dark:text-zinc-400 font-semibold font-geist group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors">KELOLA &rarr;</span>
+            <span className="text-zinc-600 dark:text-zinc-400 font-semibold font-geist group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors">Kelola</span>
           </div>
         </Link>
 
@@ -120,7 +120,7 @@ export function OverviewEntityKpis({
             <span>
               <Trans>{t.admin.overview.eduAndCareer}</Trans>
             </span>
-            <span className="text-[#800020] dark:text-[#ffb2b6] font-semibold font-geist">TIMELINE &rarr;</span>
+            <span className="text-[#800020] dark:text-[#ffb2b6] font-semibold font-geist">Timeline</span>
           </div>
         </Link>
 
@@ -151,7 +151,7 @@ export function OverviewEntityKpis({
             <span>
               <Trans>{t.admin.overview.certDesc}</Trans>
             </span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold font-geist">VERIFIED &rarr;</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold font-geist">Terverifikasi</span>
           </div>
         </Link>
 
@@ -182,7 +182,7 @@ export function OverviewEntityKpis({
             <span>
               <Trans>{t.admin.overview.activityDesc}</Trans>
             </span>
-            <span className="text-sky-600 dark:text-sky-400 font-semibold font-geist">CAMPUS &rarr;</span>
+            <span className="text-sky-600 dark:text-sky-400 font-semibold font-geist">Aktivitas</span>
           </div>
         </Link>
 
@@ -213,7 +213,7 @@ export function OverviewEntityKpis({
             <span>
               <Trans>{t.admin.overview.tickerStatus}</Trans>
             </span>
-            <span className="text-purple-600 dark:text-purple-400 font-semibold font-geist">TICKER &rarr;</span>
+            <span className="text-purple-600 dark:text-purple-400 font-semibold font-geist">Keahlian</span>
           </div>
         </Link>
 
@@ -244,7 +244,7 @@ export function OverviewEntityKpis({
             <span>
               <Trans>{t.admin.overview.activeTelemetry}</Trans>
             </span>
-            <span className="text-amber-600 dark:text-amber-400 font-semibold font-geist">KELOLA &rarr;</span>
+            <span className="text-amber-600 dark:text-amber-400 font-semibold font-geist">Metrik</span>
           </div>
         </Link>
 
@@ -281,7 +281,7 @@ export function OverviewEntityKpis({
             <span>
               <Trans>{t.admin.overview.allInquiries}</Trans>
             </span>
-            <span className="text-[#800020] dark:text-[#ffb2b6] font-semibold font-geist group-hover:underline">INBOX &rarr;</span>
+            <span className="text-[#800020] dark:text-[#ffb2b6] font-semibold font-geist group-hover:underline">Pesan Masuk</span>
           </div>
         </Link>
       </div>

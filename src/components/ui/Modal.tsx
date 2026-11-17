@@ -260,7 +260,7 @@ export function Modal({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="p-2 sm:p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer shrink-0 flex items-center justify-center group"
+                    className="min-h-[44px] min-w-[44px] p-2 sm:p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer shrink-0 flex items-center justify-center group"
                     aria-label={closeButtonLabel}
                     title={`${closeButtonLabel} (Esc)`}
                   >

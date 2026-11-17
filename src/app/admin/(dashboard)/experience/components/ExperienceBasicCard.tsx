@@ -6,7 +6,6 @@ import {
   BriefcaseBusiness,
   GraduationCap,
   Users,
-  Sparkles,
   MapPin,
 } from "lucide-react";
 import {
@@ -96,7 +95,7 @@ export function ExperienceBasicCard({
         <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-rose-500/5 dark:bg-rose-500/[0.03] border border-rose-500/20">
           <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+              <BriefcaseBusiness className="w-3.5 h-3.5 text-rose-500" />
               <span>{t.admin.experience.fieldEmploymentType}</span>
               <span className="text-rose-500">*</span>
             </span>

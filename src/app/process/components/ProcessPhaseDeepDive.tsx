@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowLeft, CheckCircle2, Workflow } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Workflow, ChevronLeft, ChevronRight } from "lucide-react";
 import { Trans, useLanguage } from "@/context/LanguageContext";
 import type { ProcessFlowStep } from "../types";
 import { parseStepPreviewData } from "./step-helpers";
@@ -38,10 +38,10 @@ export function ProcessPhaseDeepDive({
         <button
           type="button"
           onClick={() => setActiveTab("all")}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-stone-500 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-stone-500 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer min-h-[44px]"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>{isId ? "← Kembali ke Seluruh Alur" : "← Back to Full Roadmap"}</span>
+          <span>{isId ? "Kembali ke Seluruh Alur" : "Back to Full Roadmap"}</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -50,9 +50,10 @@ export function ProcessPhaseDeepDive({
             <button
               type="button"
               onClick={() => setActiveTab(steps[activeStepIdx - 1].stepNumber)}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-stone-700 dark:text-stone-300 hover:border-sky-500/40 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-stone-700 dark:text-stone-300 hover:border-sky-500/40 transition-all cursor-pointer min-h-[44px] sm:min-h-0"
             >
-              ← {steps[activeStepIdx - 1].stepNumber}
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>{steps[activeStepIdx - 1].stepNumber}</span>
             </button>
           )}
 
@@ -61,10 +62,11 @@ export function ProcessPhaseDeepDive({
             <button
               type="button"
               onClick={() => setActiveTab(steps[activeStepIdx + 1].stepNumber)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xs hover:bg-slate-800 dark:hover:bg-slate-100 transition-all inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xs hover:bg-slate-800 dark:hover:bg-slate-100 transition-all inline-flex items-center gap-1.5 cursor-pointer min-h-[44px] sm:min-h-0"
             >
               <span>{isId ? "Fase Selanjutnya" : "Next Phase"}</span>
-              <span>({steps[activeStepIdx + 1].stepNumber}) →</span>
+              <span>({steps[activeStepIdx + 1].stepNumber})</span>
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           )}
         </div>

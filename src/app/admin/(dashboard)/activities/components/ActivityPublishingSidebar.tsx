@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Sparkles, Star, FileText, CheckCircle2 } from "lucide-react";
+import { Star, FileText, CheckCircle2 } from "lucide-react";
 import { ExpandableCard, Switch, Dropzone } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 import type { ActivityFormData } from "./ActivityForm";
@@ -41,7 +41,7 @@ export function ActivityPublishingSidebar({
       <ExpandableCard
         title={t.admin.activities.sidebarStatusTitle}
         description={t.admin.activities.sidebarStatusDesc}
-        icon={<Sparkles className="w-4 h-4 text-amber-500" />}
+        icon={<Star className="w-4 h-4 text-amber-500" />}
         defaultExpanded={true}
       >
         {/* Toggle isFeatured */}

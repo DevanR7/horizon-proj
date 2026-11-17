@@ -98,7 +98,7 @@ export function Footer({
                       : "text-sky-600 dark:text-sky-400"
                   }`}
                 >
-                  REDOX SYSTEMS ARCHITECTURE
+                  <Trans>{t.footer.brandSub}</Trans>
                 </span>
               </div>
             </div>
@@ -154,6 +154,18 @@ export function Footer({
                   href="/about"
                 >
                   <Trans>{t.nav.about}</Trans>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className={
+                    isMono
+                      ? "hover:text-mono-accent transition-colors"
+                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                  }
+                  href="/process"
+                >
+                  <Trans>{t.nav.process}</Trans>
                 </Link>
               </li>
               <li>

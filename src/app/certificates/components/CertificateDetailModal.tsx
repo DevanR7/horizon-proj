@@ -104,6 +104,7 @@ export function CertificateDetailModal({
         <div
           role="dialog"
           aria-modal="true"
+          aria-labelledby="cert-modal-title"
           className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 overflow-hidden pointer-events-none"
         >
           {/* Backdrop with blur */}
@@ -112,7 +113,7 @@ export function CertificateDetailModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md pointer-events-auto"
+            className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md pointer-events-auto motion-reduce:transition-none"
           />
 
           {/* Modal Container */}
@@ -122,7 +123,7 @@ export function CertificateDetailModal({
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ type: "spring", damping: 28, stiffness: 340 }}
             onClick={(e) => e.stopPropagation()}
-            className="pointer-events-auto relative w-full max-w-3xl max-h-[90vh] md:max-h-[85vh] flex flex-col rounded-2xl bg-mono-surface border border-mono-border-subtle shadow-2xl overflow-hidden z-10"
+            className="pointer-events-auto relative w-full max-w-3xl max-h-[90vh] md:max-h-[85vh] flex flex-col rounded-2xl bg-mono-surface border border-mono-border-subtle shadow-2xl overflow-hidden z-10 motion-reduce:transition-none motion-reduce:transform-none"
           >
             {/* Header */}
             <div className="flex items-start justify-between px-6 sm:px-8 py-4 sm:py-5 border-b border-mono-border-subtle bg-mono-surface/95 backdrop-blur-md shrink-0">
@@ -146,7 +147,10 @@ export function CertificateDetailModal({
                     </span>
                   )}
                 </div>
-                <h3 className="font-geist text-lg sm:text-2xl font-bold tracking-tight text-mono-text-primary mt-1.5 leading-snug">
+                <h3
+                  id="cert-modal-title"
+                  className="font-geist text-lg sm:text-2xl font-bold tracking-tight text-mono-text-primary mt-1.5 leading-snug"
+                >
                   {previewCert.name}
                 </h3>
               </div>
@@ -155,7 +159,7 @@ export function CertificateDetailModal({
                 type="button"
                 onClick={onClose}
                 aria-label={isId ? "Tutup" : "Close"}
-                className="w-8 h-8 rounded-lg bg-mono-surface-muted hover:bg-mono-border-subtle text-mono-text-secondary hover:text-mono-text-primary flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-lg bg-mono-surface-muted hover:bg-mono-border-subtle text-mono-text-secondary hover:text-mono-text-primary flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -172,7 +176,7 @@ export function CertificateDetailModal({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-sans text-xs font-semibold text-mono-text-primary truncate">
-                        ID: {previewCert.credentialId || "—"}
+                        ID: {previewCert.credentialId || "-"}
                       </span>
                       {previewCert.doesNotExpire ? (
                         <span className="inline-flex items-center font-sans text-xs font-medium text-mono-text-secondary bg-mono-surface px-2 py-0.2 rounded border border-mono-border-subtle">
@@ -276,6 +280,26 @@ export function CertificateDetailModal({
                     </div>
                   </div>
 
+                  {/* Mobile PDF Fallback Callout */}
+                  {fileType === "pdf" && (
+                    <div className="flex sm:hidden items-center justify-between gap-2 p-2.5 rounded-lg bg-mono-surface border border-mono-border-subtle text-[11px] font-sans text-mono-text-secondary">
+                      <span>
+                        {isId
+                          ? "Pratinjau PDF tidak muncul di ponsel?"
+                          : "PDF preview not showing on mobile?"}
+                      </span>
+                      <a
+                        href={previewCert.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-mono-accent hover:underline shrink-0 min-h-[36px] py-1"
+                      >
+                        <span>{isId ? "Buka Langsung" : "Open Directly"}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  )}
+
                   {/* Frame */}
                   <div
                     className={`w-full ${viewerHeights[viewerSize]} rounded-lg overflow-hidden bg-black/5 dark:bg-black/40 border border-mono-border-subtle relative transition-all duration-300`}
@@ -285,7 +309,24 @@ export function CertificateDetailModal({
                         src={`${previewCert.fileUrl}#toolbar=0&navpanes=0&scrollbar=0`}
                         title={previewCert.name}
                         className="w-full h-full border-0"
-                      />
+                      >
+                        <div className="p-6 text-center font-sans text-xs text-mono-text-secondary">
+                          <p className="mb-2">
+                            {isId
+                              ? "Pratinjau berkas PDF tidak didukung pada browser Anda."
+                              : "Inline PDF preview is not supported on this browser."}
+                          </p>
+                          <a
+                            href={previewCert.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-mono-accent underline inline-flex items-center gap-1"
+                          >
+                            <span>{isId ? "Buka berkas di tab baru" : "Open document in a new tab"}</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </iframe>
                     ) : (
                       <div className="w-full h-full flex items-center justify-center p-2 bg-checkerboard overflow-auto">
                         {/* eslint-disable-next-line @next/next/no-img-element */}

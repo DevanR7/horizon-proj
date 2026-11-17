@@ -7,7 +7,6 @@ import {
   RefreshCw,
   CheckCircle2,
   MessageSquare,
-  Sparkles,
   Info,
   ExternalLink,
   Flame,

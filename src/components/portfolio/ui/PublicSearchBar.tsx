@@ -56,7 +56,7 @@ export function PublicSearchBar({
           type="button"
           onClick={handleClear}
           aria-label="Clear search"
-          className="absolute right-3 p-1 rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-stone-800/50 transition-colors cursor-pointer"
+          className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center p-1 rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition-colors cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>

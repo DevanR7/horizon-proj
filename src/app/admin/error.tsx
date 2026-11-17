@@ -29,15 +29,15 @@ export default function AdminRootError({
               Horizon <span className="text-[#990026] dark:text-[#a51d35]">Admin</span>
             </span>
             <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
-              Control Enclave
+              Console Dashboard
             </span>
           </div>
         </Link>
 
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 font-mono text-[10px] uppercase font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-            <span>Enclave Alert</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+            <span>Peringatan Sistem</span>
           </span>
         </div>
       </header>
@@ -54,8 +54,8 @@ export default function AdminRootError({
 
       {/* Footer Notice */}
       <footer className="h-14 px-6 sm:px-8 border-t border-zinc-200 dark:border-[#27272a] bg-white/60 dark:bg-[#0e0e11]/60 flex items-center justify-between text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-        <span>Horizon Enclave Resilience Layer</span>
-        <span>Secure Protocol // Error Isolated</span>
+        <span>Horizon Admin Console</span>
+        <span>Sesi Terisolasi // Error Logged</span>
       </footer>
     </div>
   );

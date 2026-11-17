@@ -251,7 +251,7 @@ export function MetricsClient({
           {
             id: "TELEMETRY",
             label: sDict.tabTelemetry,
-            icon: <Radio className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />,
+            icon: <Radio className="w-3.5 h-3.5 text-emerald-500" />,
             badge: sDict.telemetryLiveBadge,
           },
         ]}

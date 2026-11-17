@@ -66,7 +66,7 @@ export function formatValidityPeriod(
     return `${issue} (${isId ? "Permanen" : "Permanent"})`;
   }
   const expiry = formatMonthYear(expiryDateStr, isId);
-  return `${issue} — ${expiry}`;
+  return `${issue} - ${expiry}`;
 }
 
 export function isCertificationActive(

@@ -72,6 +72,13 @@ export function LightfallBackground({
 }: LightfallBackgroundProps) {
   const { theme } = useTheme();
   const isLight = theme === "light";
+  const [reducedMotion, setReducedMotion] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+  }, []);
 
   return (
     <div
@@ -88,18 +95,18 @@ export function LightfallBackground({
           className="absolute inset-0 w-full h-full pointer-events-none"
           colors={colors}
           backgroundColor={isLight ? "#fcfaf6" : backgroundColor}
-          speed={speed}
+          speed={reducedMotion ? 0 : speed}
           streakCount={streakCount}
           streakWidth={streakWidth}
           streakLength={streakLength}
           glow={glow}
           density={density}
-          twinkle={twinkle}
+          twinkle={reducedMotion ? 0 : twinkle}
           zoom={zoom}
           backgroundGlow={backgroundGlow}
           opacity={isLight ? 0.45 : opacity}
           lightMode={isLight}
-          mouseInteraction={true}
+          mouseInteraction={!reducedMotion}
           mouseStrength={0.5}
           mouseRadius={1.2}
           {...rest}

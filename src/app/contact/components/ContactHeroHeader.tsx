@@ -13,7 +13,7 @@ export function ContactHeroHeader({
   activeDesc,
 }: ContactHeroHeaderProps) {
   return (
-    <div className="flex flex-col gap-3 sm:gap-4 max-w-5xl mb-8 sm:mb-12">
+    <div className="flex flex-col gap-3.5 sm:gap-4 max-w-5xl mb-8 sm:mb-12">
       <motion.h1
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}

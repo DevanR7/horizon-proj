@@ -6,9 +6,10 @@ import { motion, AnimatePresence } from "motion/react";
 import { X, CheckCircle2, ArrowLeft, ArrowRight, Workflow } from "lucide-react";
 import { getStepIcon, parseStepPreviewData } from "@/app/process/components/step-helpers";
 import { FlipCard } from "@/components/ui/FlipCard";
+import type { ProcessStepItem } from "./AboutProcessSection";
 
 export interface ProcessFlipPopUpProps {
-  step: any;
+  step: ProcessStepItem | null;
   stepIndex: number;
   totalSteps: number;
   isOpen: boolean;
@@ -31,6 +32,7 @@ export function ProcessFlipPopUp({
   const [dimensions, setDimensions] = useState({ width: 540, height: 620 });
   const [cachedStep, setCachedStep] = useState(step);
   const scrollBodyRef = React.useRef<HTMLDivElement>(null);
+  const modalContainerRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -90,22 +92,72 @@ export function ProcessFlipPopUp({
     }
   }, [stepIndex]);
 
-  // 4. Keyboard navigation (Esc to close, Left/Right arrows for phases, Space/F to flip)
+  // 4. Keyboard navigation (Esc to close, Left/Right arrows for phases, F to flip)
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft" && stepIndex > 0) onSelectStep(stepIndex - 1);
       if (e.key === "ArrowRight" && stepIndex < totalSteps - 1) onSelectStep(stepIndex + 1);
-      if (e.key === "f" || e.key === "F" || e.key === " ") {
-        // Prevent default spacebar scroll when popup is active
-        if (e.key === " ") e.preventDefault();
+      if (e.key === "f" || e.key === "F") {
         setIsFlipped((prev) => !prev);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, stepIndex, totalSteps, onClose, onSelectStep]);
+
+  // 5. Accessible Focus Trap: Keep focus inside modal dialog while open
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const modalEl = modalContainerRef.current;
+    if (!modalEl) return;
+
+    const focusableSelector =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const handleFocusTrap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+
+      const focusable = Array.from(
+        modalEl.querySelectorAll<HTMLElement>(focusableSelector)
+      ).filter((el) => el.offsetParent !== null);
+
+      if (focusable.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
+      const firstEl = focusable[0];
+      const lastEl = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === firstEl) {
+          e.preventDefault();
+          lastEl.focus();
+        }
+      } else {
+        if (document.activeElement === lastEl) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleFocusTrap);
+
+    // Set initial focus to close button or first available focusable control
+    const timer = setTimeout(() => {
+      const initialEl = modalEl.querySelector<HTMLElement>(focusableSelector);
+      initialEl?.focus();
+    }, 50);
+
+    return () => {
+      window.removeEventListener("keydown", handleFocusTrap);
+      clearTimeout(timer);
+    };
+  }, [isOpen, isFlipped, stepIndex]);
 
   const activeStep = step || cachedStep;
 
@@ -117,7 +169,7 @@ export function ProcessFlipPopUp({
   const title = activeStep ? ((isId && activeStep.titleId) || activeStep.title) : "";
   const phase = activeStep ? ((isId && activeStep.phaseId) || activeStep.phase) : "";
   const description = activeStep
-    ? ((isId && activeStep.descriptionId) || activeStep.description || activeStep.desc)
+    ? ((isId && (activeStep.descriptionId || activeStep.descId)) || activeStep.description || activeStep.desc || "")
     : "";
   const deliverable = activeStep ? ((isId && activeStep.deliverableId) || activeStep.deliverable) : "";
   const tagsStr = activeStep ? ((isId && activeStep.tagsId) || activeStep.tags) : "";
@@ -164,6 +216,10 @@ export function ProcessFlipPopUp({
 
           {/* Pop-up Stage with FlipCard Component */}
           <motion.div
+            ref={modalContainerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="process-popup-title"
             key="flip-modal-container"
             initial={{ opacity: 0, scale: 0.9, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -216,8 +272,9 @@ export function ProcessFlipPopUp({
                             e.stopPropagation();
                             onClose();
                           }}
-                          className="w-8 h-8 rounded-full flex items-center justify-center bg-stone-800/80 hover:bg-stone-700 text-stone-300 hover:text-white border border-stone-700/60 transition-colors cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-full flex items-center justify-center bg-stone-800/80 hover:bg-stone-700 text-stone-300 hover:text-white border border-stone-700/60 transition-colors cursor-pointer"
                           title={isId ? "Tutup" : "Close"}
+                          aria-label={isId ? "Tutup" : "Close"}
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -225,7 +282,10 @@ export function ProcessFlipPopUp({
                     </div>
 
                     <div className="mt-8 space-y-3">
-                      <h3 className="font-geist text-2xl sm:text-3xl font-bold leading-tight text-slate-100 group-hover:text-sky-400 transition-colors">
+                      <h3
+                        id="process-popup-title"
+                        className="font-geist text-2xl sm:text-3xl font-bold leading-tight text-slate-100 group-hover:text-sky-400 transition-colors"
+                      >
                         {title}
                       </h3>
                       <p className="text-sm sm:text-base text-stone-300 font-light leading-relaxed">
@@ -256,14 +316,15 @@ export function ProcessFlipPopUp({
                           if (stepIndex > 0) onSelectStep(stepIndex - 1);
                         }}
                         disabled={stepIndex === 0}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-stone-800/80 hover:bg-stone-700/80 text-stone-300 hover:text-white disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer border border-stone-700/50"
+                        aria-label={isId ? "Fase sebelumnya" : "Previous phase"}
+                        className="inline-flex items-center gap-1 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 px-2.5 py-1 rounded-md bg-stone-800/80 hover:bg-stone-700/80 text-stone-300 hover:text-white disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer border border-stone-700/50"
                       >
                         <ArrowLeft className="w-3 h-3" />
-                        <span>{isId ? "Prev" : "Prev"}</span>
+                        <span>Prev</span>
                       </button>
 
                       <span className="text-[11px] font-mono text-stone-400 opacity-75 group-hover:opacity-100 group-hover:text-sky-400 transition-all">
-                        {stepIndex + 1} / {totalSteps} • {isId ? "Klik kartu untuk rincian ↷" : "Click card for details ↷"}
+                        {stepIndex + 1} / {totalSteps} • {isId ? "Klik kartu untuk rincian" : "Click card for details"}
                       </span>
 
                       <button
@@ -274,9 +335,10 @@ export function ProcessFlipPopUp({
                           if (stepIndex < totalSteps - 1) onSelectStep(stepIndex + 1);
                         }}
                         disabled={stepIndex === totalSteps - 1}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-stone-800/80 hover:bg-stone-700/80 text-stone-300 hover:text-white disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer border border-stone-700/50"
+                        aria-label={isId ? "Fase selanjutnya" : "Next phase"}
+                        className="inline-flex items-center gap-1 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 px-2.5 py-1 rounded-md bg-stone-800/80 hover:bg-stone-700/80 text-stone-300 hover:text-white disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer border border-stone-700/50"
                       >
-                        <span>{isId ? "Next" : "Next"}</span>
+                        <span>Next</span>
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>
@@ -306,8 +368,9 @@ export function ProcessFlipPopUp({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="w-8 h-8 rounded-full flex items-center justify-center bg-stone-800/80 hover:bg-stone-700 text-stone-300 hover:text-white border border-stone-700/60 transition-colors cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-full flex items-center justify-center bg-stone-800/80 hover:bg-stone-700 text-stone-300 hover:text-white border border-stone-700/60 transition-colors cursor-pointer"
                       title={isId ? "Tutup" : "Close"}
+                      aria-label={isId ? "Tutup" : "Close"}
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -401,7 +464,8 @@ export function ProcessFlipPopUp({
                         if (stepIndex > 0) onSelectStep(stepIndex - 1);
                       }}
                       disabled={stepIndex === 0}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800/80 hover:bg-stone-700/80 text-stone-200 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer border border-stone-700/60 active:scale-95"
+                      aria-label={isId ? "Fase sebelumnya" : "Previous phase"}
+                      className="inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 px-3 py-1.5 rounded-lg bg-stone-800/80 hover:bg-stone-700/80 text-stone-200 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer border border-stone-700/60 active:scale-95"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>{isId ? "Fase Sebelumnya" : "Previous"}</span>
@@ -419,7 +483,8 @@ export function ProcessFlipPopUp({
                         if (stepIndex < totalSteps - 1) onSelectStep(stepIndex + 1);
                       }}
                       disabled={stepIndex === totalSteps - 1}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800/80 hover:bg-stone-700/80 text-stone-200 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer border border-stone-700/60 active:scale-95"
+                      aria-label={isId ? "Fase selanjutnya" : "Next phase"}
+                      className="inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 px-3 py-1.5 rounded-lg bg-stone-800/80 hover:bg-stone-700/80 text-stone-200 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer border border-stone-700/60 active:scale-95"
                     >
                       <span>{isId ? "Fase Selanjutnya" : "Next"}</span>
                       <ArrowRight className="w-3.5 h-3.5" />

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { User, FileText, BookOpen, Quote, ArrowRight, Sparkles } from "lucide-react";
+import { User, FileText, BookOpen, Quote, ArrowRight } from "lucide-react";
 import { Button, Input, Textarea } from "@/components/ui";
 import { ProfileAvatarUpload } from "./ProfileAvatarUpload";
 import { ProfileTitlesManager } from "./ProfileTitlesManager";
@@ -150,7 +150,7 @@ export function ProfileIdentityTab({
             </span>
           </div>
           <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] font-semibold border border-[#800020]/20 flex items-center gap-1">
-            <Sparkles className="w-3 h-3" />
+            <Quote className="w-3 h-3" />
             <span>{pDict.ethosBadge}</span>
           </span>
         </div>

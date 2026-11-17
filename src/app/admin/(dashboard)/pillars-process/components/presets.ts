@@ -154,7 +154,7 @@ export const STEP_PRESETS = [
         category: "Production & Implementation",
         categoryId: "Produksi & Implementasi",
         practices: [
-          "Modular, accessible frontend engineering & robust backend integration",
+          "Modular, accessible frontend engineering & reliable backend integration",
           "Multimedia creative asset generation (graphics, video edits, copy)",
           "Paid advertising campaign setup, tracking pixel & conversion event wiring",
           "Quality assurance cross-device audit, functional tests & copy review",

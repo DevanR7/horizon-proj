@@ -745,7 +745,7 @@ export const adminEn: AdminTranslations = {
       readerSubtitle: "Upload a certificate file (PDF, Scan, Photo, JPG, PNG) to automatically read and populate the entire form.",
       readerAutoReadToggle: "Auto-Fill on file upload",
       readerAutoReadToggleDesc: "Automatically read and fill form data when choosing a document file below.",
-      readerScannedToast: "✨ Certificate document read successfully! Form has been populated (not yet submitted).",
+      readerScannedToast: "Certificate document read successfully. Form has been populated (not yet submitted).",
       sidebarChecklistTitle: "Data Completeness Checklist",
       sidebarChecklistDesc: "Credibility standards for credential verification.",
       checkNameFilled: "License name clearly provided",

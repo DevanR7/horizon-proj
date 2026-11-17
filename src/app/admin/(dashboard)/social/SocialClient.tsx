@@ -10,7 +10,6 @@ import {
   Eye,
   Save,
   ExternalLink,
-  Sparkles,
 } from "lucide-react";
 import { Button, toast, TabSwitcher, LoadingOverlay } from "@/components/ui";
 import {

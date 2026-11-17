@@ -75,7 +75,7 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
       <ScrollReveal direction="up" distance={16} delay={0}>
         <div className="mb-10 sm:mb-12">
           <div className="mb-2">
-            <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
+            <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
               {isId ? "Fondasi & Kapabilitas Rekayasa" : "Architectural Foundations & Disciplines"}
             </span>
           </div>
@@ -110,12 +110,12 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
                 glowRadius={36}
                 glowIntensity={1.0}
                 edgeSensitivity={10}
-                className="group hover:-translate-y-1 transition-all duration-300 h-full"
+                className="group hover:-translate-y-1 transition-all duration-300 h-full motion-reduce:hover:transform-none motion-reduce:transition-none"
                 contentClassName="p-6 sm:p-8 flex flex-col justify-between h-full"
               >
                 <div>
                   <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center border ${pillar.color} mb-5 transition-transform group-hover:scale-105 duration-300`}
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center border ${pillar.color} mb-5 transition-transform group-hover:scale-105 duration-300 motion-reduce:group-hover:scale-100 motion-reduce:transition-none`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>

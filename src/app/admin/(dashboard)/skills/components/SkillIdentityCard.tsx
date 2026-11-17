@@ -5,7 +5,7 @@ import {
   Layers,
   FolderTree,
   Hash,
-  Sparkles,
+  ImageIcon,
 } from "lucide-react";
 import {
   Input,
@@ -197,7 +197,7 @@ export function SkillIdentityCard({
       <ExpandableCard
         title={sDict.tabVisual}
         description={sDict.tabVisualDesc}
-        icon={<Sparkles className="w-4 h-4 text-amber-500" />}
+        icon={<ImageIcon className="w-4 h-4 text-amber-500" />}
         defaultExpanded={true}
         className="relative z-20"
       >

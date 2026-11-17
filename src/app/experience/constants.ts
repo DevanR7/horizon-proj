@@ -49,7 +49,7 @@ export const FALLBACK_EDUCATION: ExperienceItemDTO[] = [
   {
     id: 201,
     type: "EDUCATION",
-    position: "Sarjana Komputer (S.Kom) — Teknik Informatika",
+    position: "Sarjana Komputer (S.Kom), Teknik Informatika",
     institution: "Institut Teknologi Bandung (ITB)",
     location: "Bandung, Jawa Barat",
     startDate: new Date("2016-08-01").toISOString(),

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Layers,
-  Sparkles,
+  Eye,
   ArrowLeft,
   Edit2,
   Trash2,
@@ -236,7 +236,7 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
               )}
               {skill.imageUrl ? (
                 <Badge variant="purple" size="sm">
-                  <Sparkles className="w-3 h-3 mr-1" />
+                  <ImageIcon className="w-3 h-3 mr-1" />
                   {sDict.customLogoBadge}
                 </Badge>
               ) : (
@@ -288,7 +288,7 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
           <ExpandableCard
             title={sDict.cardSimulationTitle}
             description={sDict.cardSimulationDesc}
-            icon={<Sparkles className="w-4 h-4 text-amber-500" />}
+            icon={<Eye className="w-4 h-4 text-amber-500" />}
             defaultExpanded={true}
           >
             <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-4">

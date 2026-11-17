@@ -35,7 +35,12 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      process.env.NEXT_PUBLIC_APP_URL ||
+      process.env.NEXTAUTH_URL ||
+      "http://localhost:3000"
+  ),
   title: "Project Horizon Arc | Developer Portfolio & CMS Management",
   description: "Executive developer portfolio and headless CMS powered by Next.js & Prisma Postgres",
   icons: {

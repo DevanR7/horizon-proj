@@ -4,7 +4,7 @@ import React from "react";
 import {
   CheckCircle2,
   Clock,
-  Sparkles,
+  Eye,
   Building,
   MapPin,
   BriefcaseBusiness,
@@ -130,7 +130,7 @@ export function ExperiencePublishingSidebar({
       <ExpandableCard
         title={t.admin.experience.sidebarPreviewTitle}
         description={t.admin.experience.sidebarPreviewDesc}
-        icon={<Sparkles className="w-4 h-4 text-purple-500" />}
+        icon={<Eye className="w-4 h-4 text-purple-500" />}
         defaultExpanded={true}
       >
         <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-white/10 flex flex-col gap-2.5">

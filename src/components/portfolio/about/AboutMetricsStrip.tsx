@@ -8,49 +8,14 @@ export interface AboutMetricsStripProps {
   metrics?: MetricItem[];
 }
 
-const DEFAULT_METRICS: MetricItem[] = [
-  {
-    id: "years",
-    value: 12,
-    suffix: "+",
-    label: "Years Production",
-  },
-  {
-    id: "sla",
-    value: 99.999,
-    decimals: 3,
-    suffix: "%",
-    label: "Observed Uptime SLA",
-  },
-  {
-    id: "throughput",
-    value: 420,
-    prefix: "$",
-    suffix: "M+",
-    label: "Daily Throughput",
-  },
-  {
-    id: "latency",
-    value: 5,
-    prefix: "< ",
-    suffix: "ms",
-    label: "P99 Global Latency",
-  },
-];
-
 export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
-  // Preserve ALL metrics without arbitrary slicing (supports <4, 4, 5, 6+)
-  const activeMetrics = useMemo(() => {
-    return metrics && metrics.length > 0 ? metrics : DEFAULT_METRICS;
-  }, [metrics]);
-
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasTriggered, setHasTriggered] = useState(false);
 
   // Stable target values array
   const targets = useMemo(() => {
-    return activeMetrics.map((m) => Number(m.value ?? m.target ?? 0));
-  }, [activeMetrics]);
+    return (metrics || []).map((m) => Number(m.value ?? m.target ?? 0));
+  }, [metrics]);
 
   const [animatedValues, setAnimatedValues] = useState<number[]>(() =>
     targets.map(() => 0)
@@ -58,8 +23,19 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
 
   // Intersection observer to trigger once when in view
   useEffect(() => {
+    if (!metrics || metrics.length === 0) return;
     const el = containerRef.current;
     if (!el) return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      setHasTriggered(true);
+      setAnimatedValues(targets);
+      return;
+    }
 
     if (typeof IntersectionObserver === "undefined") {
       setHasTriggered(true);
@@ -85,11 +61,20 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [metrics, targets]);
 
   // Smooth single-shot count-up animation that stops cleanly at target
   useEffect(() => {
-    if (!hasTriggered) return;
+    if (!hasTriggered || targets.length === 0) return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      setAnimatedValues(targets);
+      return;
+    }
 
     const duration = 1400; // ms
     const startTime = performance.now();
@@ -119,6 +104,11 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
     };
   }, [hasTriggered, targets]);
 
+  // Return null if no real metrics exist in the database (R-17 / R-36: no fabricated numbers)
+  if (!metrics || metrics.length === 0) return null;
+
+  const activeMetrics = metrics;
+
   return (
     <ScrollReveal direction="up" distance={20} delay={100}>
       <div
@@ -135,12 +125,19 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
                 ? currentVal.toFixed(decimals)
                 : Math.round(currentVal).toLocaleString();
 
+            const fullAriaLabel = `${m.prefix || ""}${m.value ?? m.target ?? ""}${m.suffix || ""} ${m.label}`;
+
             return (
               <div
                 key={m.id || idx}
+                aria-label={fullAriaLabel}
                 className="flex-1 min-w-[130px] sm:min-w-[160px] max-w-[220px] py-2 px-2 text-center group transition-transform duration-300 hover:-translate-y-0.5"
               >
-                <div className="font-geist text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-slate-100 flex items-baseline justify-center tracking-tight">
+                <div
+                  aria-live="polite"
+                  aria-atomic="true"
+                  className="font-geist text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-slate-100 flex items-baseline justify-center tracking-tight"
+                >
                   {m.prefix && (
                     <span className="text-stone-400 dark:text-stone-500 mr-0.5 font-normal text-2xl sm:text-3xl">
                       {m.prefix}

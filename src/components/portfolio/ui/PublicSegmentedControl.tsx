@@ -51,7 +51,7 @@ export function PublicSegmentedControl<T extends string = string>({
             aria-selected={isSelected}
             title={opt.tooltip || opt.label}
             onClick={() => onChange(opt.id)}
-            className={`relative inline-flex items-center justify-center gap-1.5 rounded-full transition-colors font-geist cursor-pointer ${
+            className={`relative inline-flex items-center justify-center gap-1.5 rounded-full transition-colors font-geist cursor-pointer min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 ${
               isSm ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-xs sm:text-sm"
             } ${
               isSelected

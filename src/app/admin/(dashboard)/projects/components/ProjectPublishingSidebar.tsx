@@ -7,7 +7,7 @@ import {
   ImageIcon,
   Upload,
   Globe,
-  Sparkles,
+  Eye,
   FolderKanban,
   Play,
   Film,
@@ -192,7 +192,7 @@ export function ProjectPublishingSidebar({
         {/* Interactive Live Card Preview */}
         <div className="flex flex-col gap-2 pt-2 border-t border-zinc-100 dark:border-white/5">
           <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-purple-500" />
+            <Eye className="w-3 h-3 text-purple-500" />
             {t.admin.projects.cardPreviewTitle}
           </span>
 

@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FolderKanban, Sparkles } from "lucide-react";
+import { FolderKanban, ExternalLink } from "lucide-react";
 import { toast } from "@/components/ui";
 import {
   AdminFloatingBar,
@@ -242,7 +242,7 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
               className="px-3 py-1.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1.5"
             >
               <span>{t.admin.projects.viewPublic}</span>
-              <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+              <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
             </Link>
           </div>
         </div>

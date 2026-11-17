@@ -12,7 +12,7 @@ import {
   Eye,
   Copy,
   Check,
-  Sparkles,
+  TrendingUp,
 } from "lucide-react";
 import { Badge, Button, Tooltip, toast } from "@/components/ui";
 import { AdminActionMenu } from "@/components/admin";
@@ -113,7 +113,7 @@ export function ProjectCardView({
               {project.metricHighlight && (
                 <div className="absolute top-3 right-3">
                   <span className="inline-flex items-center shrink-0 whitespace-nowrap gap-1 px-2.5 py-1 rounded-lg text-[10px] font-geist font-semibold bg-emerald-500/20 backdrop-blur-md text-emerald-400 border border-emerald-500/30 shadow-sm">
-                    <Sparkles className="w-3 h-3" />
+                    <TrendingUp className="w-3 h-3" />
                     {project.metricHighlight}
                   </span>
                 </div>

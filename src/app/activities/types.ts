@@ -173,7 +173,7 @@ export function formatDateRange(
     });
 
     if (isCurrent) {
-      return `${startFormatted} — ${isId ? "Sekarang" : "Present"}`;
+      return `${startFormatted} - ${isId ? "Sekarang" : "Present"}`;
     }
     if (!endStr) {
       return startFormatted;
@@ -187,7 +187,7 @@ export function formatDateRange(
       year: "numeric",
       timeZone: "UTC",
     });
-    return `${startFormatted} — ${endFormatted}`;
+    return `${startFormatted} - ${endFormatted}`;
   } catch {
     return "-";
   }
@@ -202,12 +202,12 @@ export function formatYearRange(
   try {
     const startYear = new Date(startStr).getFullYear();
     if (isCurrent) {
-      return `${startYear} — ${isId ? "Sekarang" : "Present"}`;
+      return `${startYear} - ${isId ? "Sekarang" : "Present"}`;
     }
     if (!endStr) return `${startYear}`;
     const endYear = new Date(endStr).getFullYear();
     if (startYear === endYear) return `${startYear}`;
-    return `${startYear} — ${endYear}`;
+    return `${startYear} - ${endYear}`;
   } catch {
     return "-";
   }

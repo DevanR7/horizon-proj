@@ -8,7 +8,7 @@ import {
   ExternalLink,
   FileText,
   ShieldCheck,
-  Sparkles,
+  Star,
   Copy,
   Check,
   Edit2,
@@ -181,7 +181,7 @@ export function CertificationTableView({
                         </span>
                         {cert.isFeatured && (
                           <span className="sm:hidden inline-flex items-center text-amber-500 shrink-0">
-                            <Sparkles className="w-3.5 h-3.5 fill-amber-500/20" />
+                            <Star className="w-3.5 h-3.5 fill-amber-500" />
                           </span>
                         )}
                       </div>
@@ -320,7 +320,7 @@ export function CertificationTableView({
                           : "text-zinc-300 hover:text-amber-500 dark:text-zinc-600"
                       }`}
                     >
-                      <Sparkles className="w-4 h-4" />
+                      <Star className={`w-4 h-4 ${cert.isFeatured ? "fill-amber-500" : ""}`} />
                     </button>
                   </Tooltip>
                 </td>
@@ -365,7 +365,7 @@ export function CertificationTableView({
                           label: cert.isFeatured
                             ? cT.unmarkFeaturedTooltip
                             : cT.markFeaturedTooltip,
-                          icon: <Sparkles className="w-4 h-4" />,
+                          icon: <Star className="w-4 h-4" />,
                           onClick: () => onToggleFeatured(cert),
                         },
                         ...(cert.credentialUrl

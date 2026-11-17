@@ -88,7 +88,7 @@ export default async function CertificatesPage() {
   }));
 
   return (
-    <PortfolioShell showScanner={true} themeScheme="monochrome">
+    <PortfolioShell showScanner={false} themeScheme="monochrome">
       <CertificatesPublicClient
         certifications={certifications}
         profile={profile}

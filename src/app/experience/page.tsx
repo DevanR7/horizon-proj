@@ -99,7 +99,7 @@ export default async function ExperiencePage() {
   const organizationExperiences = rawOrganization;
 
   return (
-    <PortfolioShell showScanner={true} themeScheme="monochrome">
+    <PortfolioShell showScanner={false} themeScheme="monochrome">
       <ExperiencePublicClient
         header={pageHeader}
         workExperiences={workExperiences}

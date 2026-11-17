@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Mail, Inbox, CheckCircle2, Sparkles, ChevronRight } from "lucide-react";
+import { Mail, Inbox, CheckCircle2, Clock, ChevronRight } from "lucide-react";
 import { FilterTab, MessageItem } from "../types";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
@@ -264,7 +264,7 @@ export function MessagesStatsCards({
             </div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-            <Sparkles className="w-5 h-5" />
+            <Clock className="w-5 h-5" />
           </div>
         </div>
 

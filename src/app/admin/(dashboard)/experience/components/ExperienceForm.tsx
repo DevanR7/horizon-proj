@@ -10,7 +10,6 @@ import {
   Calendar,
   Clock,
   Eye,
-  Sparkles,
   FileText,
 } from "lucide-react";
 import {
@@ -122,7 +121,7 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
       {
         value: "INTERNSHIP",
         label: t.admin.experience.empInternship,
-        icon: <Sparkles className="w-4 h-4 text-amber-500" />,
+        icon: <GraduationCap className="w-4 h-4 text-amber-500" />,
       },
       {
         value: "CONTRACT",

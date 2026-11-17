@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Camera, UploadCloud, Crop, Trash2, User, Sparkles, Link2 } from "lucide-react";
+import { Camera, UploadCloud, Crop, Trash2, User, Info, Link2 } from "lucide-react";
 import { Button, Input } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -136,7 +136,7 @@ export function ProfileAvatarUpload({
           {/* Simple Guidance Text */}
           <div className="p-3.5 rounded-xl bg-zinc-100/80 dark:bg-[#18181b] border border-zinc-200/80 dark:border-[#27272a] text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed text-left space-y-1">
             <p className="flex items-center gap-1.5 font-bold text-[#800020] dark:text-[#ffb2b6] text-[11px] uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <Info className="w-3.5 h-3.5 shrink-0" />
               <span>{pDict.cropGuidanceTitle}</span>
             </p>
             <p className="text-zinc-500 dark:text-[#a1a1aa] text-[11px]">

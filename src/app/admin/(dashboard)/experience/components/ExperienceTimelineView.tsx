@@ -126,7 +126,7 @@ export function ExperienceTimelineView({
       if (!groups[exp.type]) groups[exp.type] = [];
       groups[exp.type].push(exp);
     }
-    // Return in consistent order: WORK → EDUCATION → ORGANIZATION
+    // Return in consistent order: WORK > EDUCATION > ORGANIZATION
     return TYPE_ORDER.filter((type) => groups[type]?.length).map((type) => ({
       type,
       items: groups[type],
@@ -261,7 +261,7 @@ function ExperienceTimelineCard({
           <IconComp className={`w-4 h-4 ${config.iconClass}`} />
         </TimelineDot>
 
-        {/* Vertical connector line — uses group-specific color */}
+        {/* Vertical connector line - uses group-specific color */}
         {!isLast && (
           <TimelineConnector
             variant="gradient"
@@ -355,7 +355,7 @@ function ExperienceTimelineCard({
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-500 dark:text-zinc-400 pt-1">
                 <span className="flex items-center gap-1 font-sans font-medium text-zinc-700 dark:text-zinc-300">
                   <Calendar className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />
-                  {startFormatted} — {endFormatted}
+                  {startFormatted} - {endFormatted}
                 </span>
 
                 {duration && (

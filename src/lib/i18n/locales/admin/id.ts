@@ -745,7 +745,7 @@ export const adminId: AdminTranslations = {
       readerSubtitle: "Unggah dokumen sertifikat (PDF, Foto / Scan, JPG, PNG) untuk membaca dan mengisi seluruh formulir secara otomatis.",
       readerAutoReadToggle: "Auto-Fill saat upload berkas",
       readerAutoReadToggleDesc: "Otomatis membaca dan mengisi data ke formulir saat memilih berkas di bawah.",
-      readerScannedToast: "✨ Berkas sertifikat berhasil dibaca! Formulir telah diisikan otomatis (belum tersimpan).",
+      readerScannedToast: "Berkas sertifikat berhasil dibaca. Formulir telah diisikan otomatis (belum tersimpan).",
       sidebarChecklistTitle: "Checklist Kelengkapan Data",
       sidebarChecklistDesc: "Standar kredibilitas verifikasi kredensial.",
       checkNameFilled: "Nama lisensi terisi jelas",

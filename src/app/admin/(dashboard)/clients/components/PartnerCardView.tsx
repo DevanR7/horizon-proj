@@ -242,10 +242,9 @@ export function PartnerCardView({
 
               <Link
                 href={`/admin/clients/${partner.id}`}
-                className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center"
               >
                 <span>Detail</span>
-                <span>&rarr;</span>
               </Link>
             </div>
           </div>

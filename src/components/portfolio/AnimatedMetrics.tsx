@@ -14,35 +14,6 @@ export interface MetricItem {
   isFeatured?: boolean;
 }
 
-const DEFAULT_METRICS: MetricItem[] = [
-  {
-    id: "years",
-    target: 12,
-    suffix: "+",
-    label: "Years Production",
-  },
-  {
-    id: "volume",
-    target: 420,
-    prefix: "$",
-    suffix: "M+",
-    label: "Daily Volume",
-  },
-  {
-    id: "sla",
-    target: 99.999,
-    decimals: 3,
-    suffix: "%",
-    label: "SLA Standard",
-  },
-  {
-    id: "rpcs",
-    target: 400,
-    suffix: "M+",
-    label: "Daily RPCs",
-  },
-];
-
 interface AnimatedMetricsProps {
   metrics?: MetricItem[];
   className?: string;
@@ -53,11 +24,13 @@ export function AnimatedMetrics({
   className = "",
 }: AnimatedMetricsProps) {
   const activeMetrics = useMemo(() => {
-    return metrics && metrics.length > 0 ? metrics : DEFAULT_METRICS;
+    return metrics && metrics.length > 0 ? metrics : [];
   }, [metrics]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasTriggered, setHasTriggered] = useState(false);
+
+  if (activeMetrics.length === 0) return null;
 
   const targets = useMemo(() => {
     return activeMetrics.map((m) => Number(m.target ?? m.value ?? 0));
@@ -100,6 +73,15 @@ export function AnimatedMetrics({
   useEffect(() => {
     if (!hasTriggered) return;
 
+    // Respect user's prefers-reduced-motion preference: render final targets immediately
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setValues(targets);
+      return;
+    }
+
     const duration = 1400; // ms
     const startTime = performance.now();
     let animationFrameId: number;
@@ -131,6 +113,9 @@ export function AnimatedMetrics({
   return (
     <div
       ref={containerRef}
+      role="region"
+      aria-label="Key Performance Metrics"
+      aria-live="polite"
       className={`flex flex-wrap items-center justify-center gap-6 sm:gap-8 lg:gap-12 mt-12 pt-8 border-t border-zinc-200 dark:border-white/[0.08] ${className}`}
     >
       {activeMetrics.map((item, index) => {

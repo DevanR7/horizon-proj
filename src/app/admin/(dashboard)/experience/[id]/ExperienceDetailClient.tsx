@@ -19,7 +19,7 @@ import {
   Copy,
   Check,
   Hash,
-  Sparkles,
+  Eye,
   Layers,
   FileText,
   Sliders,
@@ -204,7 +204,7 @@ export function ExperienceDetailClient({
                 label: experience.isCurrent
                   ? (language === "en" ? "Set as Completed" : "Tandai Telah Selesai")
                   : (language === "en" ? "Set as Still Active" : "Tandai Masih Aktif"),
-                icon: <Sparkles className="w-4 h-4" />,
+                icon: <Clock className="w-4 h-4" />,
                 onClick: handleToggleCurrent,
               },
               {
@@ -420,7 +420,7 @@ export function ExperienceDetailClient({
           <ExpandableCard
             title={t.admin.experience.detailVisualNodeTitle}
             description={t.admin.experience.detailVisualNodeDesc}
-            icon={<Sparkles className="w-4 h-4 text-purple-500" />}
+            icon={<Eye className="w-4 h-4 text-purple-500" />}
             defaultExpanded={true}
           >
             <div className="relative pl-12 sm:pl-14 py-2">
@@ -494,7 +494,7 @@ export function ExperienceDetailClient({
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono pt-0.5">
                   <span className="flex items-center gap-1 text-zinc-700 dark:text-zinc-300">
                     <Calendar className="w-3 h-3 text-purple-500" />
-                    {startFormatted} &mdash; {endFormatted}
+                    {startFormatted} - {endFormatted}
                   </span>
                   {duration && (
                     <span className="flex items-center gap-1 text-zinc-400 font-sans">

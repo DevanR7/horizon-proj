@@ -16,7 +16,7 @@ import {
   Copy,
   Check,
   FolderKanban,
-  Sparkles,
+  Plus,
   ArrowRight,
   Sun,
   Moon,
@@ -332,7 +332,7 @@ export function PartnerDetailClient({
               </div>
 
               <Link href="/admin/projects/create">
-                <Button variant="ghost" size="xs" leftIcon={<Sparkles className="w-3 h-3 text-purple-500" />}>
+                <Button variant="ghost" size="xs" leftIcon={<Plus className="w-3 h-3 text-purple-500" />}>
                   Tambah Proyek Baru
                 </Button>
               </Link>
@@ -450,7 +450,7 @@ export function PartnerDetailClient({
                   </span>
                   <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 mt-0.5">
                     {partner.startDate
-                      ? `${formatSmartDateHuman(partner.startDate, "id")} — ${
+                      ? `${formatSmartDateHuman(partner.startDate, "id")} - ${
                           partner.endDate
                             ? formatSmartDateHuman(partner.endDate, "id")
                             : "Sekarang (Aktif)"

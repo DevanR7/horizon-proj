@@ -109,7 +109,8 @@ export function ProcessRoadmapGrid({
               <button
                 type="button"
                 onClick={() => setActiveTab(step.stepNumber)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors shrink-0 cursor-pointer"
+                aria-label={`${isId ? "Detail fase" : "Explore phase"} ${step.stepNumber}: ${title}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors shrink-0 cursor-pointer min-h-[44px] sm:min-h-0 py-2 sm:py-0"
               >
                 <span>{isId ? "Detail Fase" : "Explore Phase"}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

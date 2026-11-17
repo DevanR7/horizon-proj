@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { motion } from "motion/react";
-import { LayoutGrid, Rows3, X, SlidersHorizontal, Sparkles } from "lucide-react";
+import { LayoutGrid, Rows3, X, SlidersHorizontal } from "lucide-react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 import {
   PublicSearchBar,
@@ -84,17 +84,24 @@ export function ProjectsFilterToolbar({
         - Left: Category switcher tabs with smooth underline
         - Right: Pill search bar + Pill view switcher (non-boxy)
       */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-stone-200/80 dark:border-[#2E2A27]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200/80 dark:border-slate-800">
         {/* Category Tabs Strip */}
-        <div className="flex items-center gap-1 sm:gap-3 overflow-x-auto scrollbar-none py-1">
+        <div
+          role="tablist"
+          aria-label={isId ? "Filter kategori karya proyek" : "Project category tabs"}
+          className="flex items-center gap-1 sm:gap-3 overflow-x-auto scrollbar-none py-1"
+        >
           {/* All Category Tab */}
           <button
             type="button"
+            role="tab"
+            aria-selected={activeCategoryTab === "ALL"}
+            tabIndex={activeCategoryTab === "ALL" ? 0 : -1}
             onClick={() => setActiveCategoryTab("ALL")}
-            className={`relative pb-2.5 pt-1 px-2.5 sm:px-3 text-xs sm:text-sm font-geist transition-colors shrink-0 cursor-pointer ${
+            className={`relative pb-2.5 pt-1 px-2.5 sm:px-3 text-xs sm:text-sm font-geist transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-sky-600 dark:focus-visible:text-sky-400 ${
               activeCategoryTab === "ALL"
-                ? "text-[#1e1b19] dark:text-[#F5F2EB] font-semibold"
-                : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 font-medium"
+                ? "text-slate-900 dark:text-slate-100 font-semibold"
+                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 font-medium"
             }`}
           >
             <span>
@@ -103,8 +110,8 @@ export function ProjectsFilterToolbar({
             <span
               className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none transition-colors ${
                 activeCategoryTab === "ALL"
-                  ? "bg-[#C29B72]/15 text-[#8f663c] dark:bg-[#C29B72]/20 dark:text-[#e9bf93] font-semibold"
-                  : "bg-stone-100 dark:bg-[#1C1917] text-stone-500 dark:text-stone-400"
+                  ? "bg-sky-500/15 text-sky-700 dark:bg-sky-400/20 dark:text-sky-300 font-semibold"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
               }`}
             >
               {projectsCount}
@@ -113,7 +120,7 @@ export function ProjectsFilterToolbar({
               <motion.div
                 layoutId="projects-category-underline"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                className="absolute bottom-0 left-1 right-1 h-[2.5px] bg-[#C29B72] dark:bg-[#e9bf93] rounded-full shadow-[0_0_10px_rgba(194,155,114,0.4)]"
+                className="absolute bottom-0 left-1 right-1 h-[2.5px] bg-sky-600 dark:bg-sky-400 rounded-full shadow-[0_0_12px_rgba(56,189,248,0.35)] motion-reduce:transition-none"
               />
             )}
           </button>
@@ -127,19 +134,22 @@ export function ProjectsFilterToolbar({
               <button
                 key={cat}
                 type="button"
+                role="tab"
+                aria-selected={isSelected}
+                tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveCategoryTab(isSelected ? "ALL" : cat)}
-                className={`relative pb-2.5 pt-1 px-2.5 sm:px-3 text-xs sm:text-sm font-geist transition-colors shrink-0 cursor-pointer ${
+                className={`relative pb-2.5 pt-1 px-2.5 sm:px-3 text-xs sm:text-sm font-geist transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-sky-600 dark:focus-visible:text-sky-400 ${
                   isSelected
-                    ? "text-[#1e1b19] dark:text-[#F5F2EB] font-semibold"
-                    : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 font-medium"
+                    ? "text-slate-900 dark:text-slate-100 font-semibold"
+                    : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 font-medium"
                 }`}
               >
                 <span>{cat}</span>
                 <span
                   className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none transition-colors ${
                     isSelected
-                      ? "bg-[#C29B72]/15 text-[#8f663c] dark:bg-[#C29B72]/20 dark:text-[#e9bf93] font-semibold"
-                      : "bg-stone-100 dark:bg-[#1C1917] text-stone-500 dark:text-stone-400"
+                      ? "bg-sky-500/15 text-sky-700 dark:bg-sky-400/20 dark:text-sky-300 font-semibold"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                   }`}
                 >
                   {count}
@@ -148,7 +158,7 @@ export function ProjectsFilterToolbar({
                   <motion.div
                     layoutId="projects-category-underline"
                     transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                    className="absolute bottom-0 left-1 right-1 h-[2.5px] bg-[#C29B72] dark:bg-[#e9bf93] rounded-full shadow-[0_0_10px_rgba(194,155,114,0.4)]"
+                    className="absolute bottom-0 left-1 right-1 h-[2.5px] bg-sky-600 dark:bg-sky-400 rounded-full shadow-[0_0_12px_rgba(56,189,248,0.35)] motion-reduce:transition-none"
                   />
                 )}
               </button>
@@ -183,7 +193,7 @@ export function ProjectsFilterToolbar({
       */}
       {allTechStacks.length > 0 && (
         <div className="flex items-center gap-3 w-full pt-1">
-          <div className="flex items-center gap-1.5 text-stone-400 dark:text-stone-500 shrink-0 select-none">
+          <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500 shrink-0 select-none">
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span className="text-[11px] font-geist font-medium uppercase tracking-wider hidden sm:inline">
               {isId ? "Teknologi:" : "Stack:"}
@@ -206,9 +216,9 @@ export function ProjectsFilterToolbar({
         Displays clean status feedback when filters are engaged
       */}
       {hasActiveFilters && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl bg-[#C29B72]/5 dark:bg-[#C29B72]/10 border border-[#C29B72]/15 text-xs text-stone-600 dark:text-stone-300">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl bg-sky-500/5 dark:bg-sky-500/10 border border-sky-500/15 text-xs text-slate-700 dark:text-slate-300">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400">
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
               {typeof filteredCount === "number" ? (
                 isId ? (
                   `Menampilkan ${filteredCount} dari ${projectsCount} proyek`
@@ -221,12 +231,13 @@ export function ProjectsFilterToolbar({
             </span>
 
             {activeCategoryTab !== "ALL" && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1C1917] border border-stone-200/80 dark:border-stone-800 text-[11px] font-medium text-stone-800 dark:text-stone-200">
+              <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] font-medium text-slate-800 dark:text-slate-200">
                 <span>{activeCategoryTab}</span>
                 <button
                   type="button"
                   onClick={() => setActiveCategoryTab("ALL")}
-                  className="hover:text-red-500 cursor-pointer"
+                  aria-label={isId ? `Hapus filter kategori ${activeCategoryTab}` : `Remove ${activeCategoryTab} category filter`}
+                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1 rounded-full text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -234,12 +245,13 @@ export function ProjectsFilterToolbar({
             )}
 
             {selectedTech && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1C1917] border border-stone-200/80 dark:border-stone-800 text-[11px] font-mono text-[#8f663c] dark:text-[#e9bf93]">
+              <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] font-mono text-sky-700 dark:text-sky-300">
                 <span>{selectedTech}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedTech(null)}
-                  className="hover:text-red-500 cursor-pointer"
+                  aria-label={isId ? `Hapus filter teknologi ${selectedTech}` : `Remove ${selectedTech} tech filter`}
+                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1 rounded-full text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -247,12 +259,13 @@ export function ProjectsFilterToolbar({
             )}
 
             {searchQuery && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1C1917] border border-stone-200/80 dark:border-stone-800 text-[11px] font-medium text-stone-800 dark:text-stone-200">
+              <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] font-medium text-slate-800 dark:text-slate-200">
                 <span>&ldquo;{searchQuery}&rdquo;</span>
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="hover:text-red-500 cursor-pointer"
+                  aria-label={isId ? "Hapus pencarian" : "Clear search query"}
+                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1 rounded-full text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -263,7 +276,7 @@ export function ProjectsFilterToolbar({
           <button
             type="button"
             onClick={handleResetAll}
-            className="text-[11px] font-geist font-semibold text-[#8f663c] dark:text-[#e9bf93] hover:underline cursor-pointer ml-auto"
+            className="text-[11px] font-geist font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer ml-auto"
           >
             {isId ? "Reset semua filter" : "Clear all filters"}
           </button>

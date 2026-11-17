@@ -1,3 +1,4 @@
+import React from "react";
 import type { PageHeaderItem } from "@/lib/page-headers-types";
 import type { SocialLinkItem } from "@/types/social";
 
@@ -21,8 +22,72 @@ export interface ContactSectionProps {
   header?: PageHeaderItem;
 }
 
+export interface ContactTopicItem {
+  id: string;
+  label: string;
+  description: string;
+}
+
+export interface ContactPolicyItem {
+  step: string;
+  title: string;
+  desc: string;
+  icon: "timer" | "video" | "lock" | "brief";
+}
+
+export interface ContactAccordionFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface CollaborationNoteItem {
   step: string;
   title: string;
   desc: string;
+}
+
+export interface ContactFormErrors {
+  name?: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+  general?: string;
+}
+
+export interface ContactSystemAlert {
+  isOpen: boolean;
+  type: "error" | "warning" | "info";
+  title: string;
+  message: React.ReactNode;
+}
+
+export interface ContactProfileCardProps {
+  email?: string | null;
+  phone?: string | null;
+  githubUrl?: string | null;
+  githubUsername?: string | null;
+  linkedinUrl?: string | null;
+  discordUserId?: string | null;
+  activeSocialLinks: SocialLinkItem[];
+  isId: boolean;
+  availability?: string | null;
+  appSla?: string | null;
+  location?: string | null;
+}
+
+export interface ProfessionalChannelsProps {
+  email?: string | null;
+  phone?: string | null;
+  githubUrl?: string | null;
+  githubUsername?: string | null;
+  linkedinUrl?: string | null;
+  activeSocialLinks: SocialLinkItem[];
+  isId: boolean;
+}
+
+export interface CommunityChannelsProps {
+  discordUserId?: string | null;
+  communityLinks: SocialLinkItem[];
+  isId: boolean;
 }

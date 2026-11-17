@@ -1,5 +1,5 @@
 import React from "react";
-import { Workflow, CheckCircle2, Milestone, Globe, ArrowUpRight } from "lucide-react";
+import { Workflow, CheckCircle2, Milestone, Globe, ArrowUpRight, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { StepItem } from "../types";
@@ -99,9 +99,11 @@ export function ProcessStatsCards({
             <span className="text-[11px] font-geist uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
               {sDict.statMethodologyCycle}
             </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold font-geist text-zinc-900 dark:text-white">
-                {firstPhase} &rarr; {lastPhase}
+            <div className="flex items-center gap-1.5 mt-1">
+              <span className="text-2xl font-bold font-geist text-zinc-900 dark:text-white flex items-center">
+                <span>{firstPhase}</span>
+                <ArrowRight className="w-4 h-4 text-zinc-400 shrink-0 mx-1.5" />
+                <span>{lastPhase}</span>
               </span>
             </div>
           </div>

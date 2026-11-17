@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FolderKanban, Star, Globe, GitBranch, Layers, Sparkles } from "lucide-react";
+import { FolderKanban, Star, Globe, GitBranch, Layers } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ProjectItem {

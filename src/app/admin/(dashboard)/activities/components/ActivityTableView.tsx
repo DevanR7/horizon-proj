@@ -11,7 +11,7 @@ import {
   Building2,
   ExternalLink,
   FileText,
-  Sparkles,
+  Star,
   Edit2,
   Trash2,
   CopyCheck,
@@ -352,7 +352,7 @@ function ActivityTablePure({
                     {/* Mobile Period Line (< sm) */}
                     <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] sm:hidden text-zinc-500 dark:text-zinc-400">
                       <span className="font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
-                        {startDateStr} — {endDateStr}
+                        {startDateStr} - {endDateStr}
                       </span>
                     </div>
 
@@ -386,7 +386,7 @@ function ActivityTablePure({
               {/* Period (Hidden < sm) */}
               <td className="py-3 px-4 hidden sm:table-cell whitespace-nowrap">
                 <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-geist text-[11px]">
-                  {startDateStr} — {endDateStr}
+                  {startDateStr} - {endDateStr}
                 </span>
               </td>
 
@@ -464,7 +464,7 @@ function ActivityTablePure({
                         : "text-zinc-300 hover:text-amber-500 dark:text-zinc-600"
                     }`}
                   >
-                    <Sparkles className="w-4 h-4" />
+                    <Star className={`w-4 h-4 ${item.isFeatured ? "fill-amber-500" : ""}`} />
                   </button>
                 </Tooltip>
               </td>
@@ -516,7 +516,7 @@ function ActivityTablePure({
                         label: item.isFeatured
                           ? t.admin.activities.removeFromFeatured
                           : t.admin.activities.addToFeatured,
-                        icon: <Sparkles className="w-4 h-4" />,
+                        icon: <Star className="w-4 h-4" />,
                         onClick: () => onToggleFeatured(item),
                       },
                       ...(item.attachmentUrl

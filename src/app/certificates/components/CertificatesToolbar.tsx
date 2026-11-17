@@ -71,8 +71,9 @@ export function CertificatesToolbar({
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-mono-text-muted hover:text-mono-text-primary rounded-full transition-colors cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-mono-text-muted hover:text-mono-text-primary rounded-full transition-colors cursor-pointer"
               title={isId ? "Hapus pencarian" : "Clear search"}
+              aria-label={isId ? "Hapus pencarian" : "Clear search"}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -109,24 +110,26 @@ export function CertificatesToolbar({
             <button
               type="button"
               onClick={() => setViewMode("grid")}
-              className={`p-1.5 rounded-md flex items-center justify-center transition-all cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:p-1.5 rounded-md flex items-center justify-center transition-all cursor-pointer ${
                 viewMode === "grid"
                   ? "bg-mono-surface shadow-xs text-mono-text-primary"
                   : "text-mono-text-muted hover:text-mono-text-primary"
               }`}
               title={isId ? "Tampilan Kisi (Grid)" : "Grid View"}
+              aria-label={isId ? "Tampilan Kisi (Grid)" : "Grid View"}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className={`p-1.5 rounded-md flex items-center justify-center transition-all cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:p-1.5 rounded-md flex items-center justify-center transition-all cursor-pointer ${
                 viewMode === "list" || viewMode === "table"
                   ? "bg-mono-surface shadow-xs text-mono-text-primary"
                   : "text-mono-text-muted hover:text-mono-text-primary"
               }`}
               title={isId ? "Tampilan Rinci (List)" : "List View"}
+              aria-label={isId ? "Tampilan Rinci (List)" : "List View"}
             >
               <LayoutList className="w-4 h-4" />
             </button>
@@ -135,15 +138,21 @@ export function CertificatesToolbar({
       </div>
 
       {/* Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <div
+        role="tablist"
+        aria-label={isId ? "Filter kategori sertifikasi" : "Certificate category filters"}
+        className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+      >
         {filterPills.map((pill) => {
           const isActive = currentFilter === pill.id;
           return (
             <button
               key={pill.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setCurrentFilter(pill.id)}
-              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full font-sans text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 border ${
+              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full font-sans text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 border min-h-[36px] motion-reduce:transition-none ${
                 isActive
                   ? "bg-mono-border-strong text-white dark:text-mono-canvas border-mono-border-strong shadow-xs font-semibold"
                   : "bg-mono-surface text-mono-text-secondary border-mono-border-subtle hover:text-mono-text-primary hover:border-mono-border-hover font-medium"

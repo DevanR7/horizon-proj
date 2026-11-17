@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Sparkles, Info } from "lucide-react";
+import { FileText, Info } from "lucide-react";
 import { Textarea, ExpandableCard, RichTextEditor } from "@/components/ui";
 import { InlineAITranslateAssist } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
@@ -29,7 +29,7 @@ export function ProjectNarrativeSection({
     <ExpandableCard
       title={t.admin.projects.tabArch}
       description={t.admin.projects.tabArchDesc}
-      icon={<Sparkles className="w-4 h-4 text-blue-500" />}
+      icon={<FileText className="w-4 h-4 text-blue-500" />}
       defaultExpanded={true}
     >
       {/* Deskripsi Singkat */}

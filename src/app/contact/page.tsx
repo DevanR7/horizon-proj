@@ -31,7 +31,7 @@ export default async function ContactPage() {
   ]);
 
   return (
-    <PortfolioShell showScanner={true} themeScheme="monochrome">
+    <PortfolioShell showScanner={false} themeScheme="monochrome">
       <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-14">
         <ContactSection
           header={pageHeader}

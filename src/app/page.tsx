@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
@@ -10,6 +11,33 @@ import {
 } from "@/components/portfolio/home";
 
 export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  const name = profile?.name || "Devan Ramiro Putra, Tjen";
+  const title = profile?.title || "Full-Stack Engineer & Systems Architect";
+  const bio =
+    profile?.bio ||
+    profile?.heroDesc ||
+    "Personal portfolio and engineering exhibition crafted with modern web systems.";
+
+  return {
+    title: `${name} | ${title}`,
+    description: bio,
+    openGraph: {
+      title: `${name} | ${title}`,
+      description: bio,
+      type: "website",
+      images: profile?.avatarUrl ? [{ url: profile.avatarUrl }] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${name} | ${title}`,
+      description: bio,
+      images: profile?.avatarUrl ? [profile.avatarUrl] : [],
+    },
+  };
+}
 
 const DEFAULT_TECH_STACK_ITEMS = [
   { label: "NEXT.JS & REACT", iconName: "Nextjs", imageUrl: null },

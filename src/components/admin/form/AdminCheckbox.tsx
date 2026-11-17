@@ -99,7 +99,7 @@ export const AdminCheckbox = forwardRef<HTMLInputElement, AdminCheckboxProps>(
           </div>
 
           {error && !checked && (
-            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5 animate-pulse" />
+            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
           )}
         </label>
 

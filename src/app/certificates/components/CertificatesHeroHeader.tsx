@@ -49,7 +49,7 @@ export function CertificatesHeroHeader({
             transition={{ duration: 0.4, delay: 0.12 }}
             className="flex items-center gap-2 text-mono-text-secondary font-sans text-xs sm:text-sm font-medium bg-mono-surface-muted/90 px-3.5 py-2 rounded-lg border border-mono-border-subtle shrink-0 self-start lg:self-end shadow-xs"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 inline-block animate-pulse shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 inline-block shrink-0" />
             <span>
               {activeCount}{" "}
               {isId ? "Kredensial Terakreditasi Aktif" : "Accredited Active Credentials"}

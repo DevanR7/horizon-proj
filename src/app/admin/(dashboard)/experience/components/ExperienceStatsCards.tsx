@@ -6,7 +6,6 @@ import {
   GraduationCap,
   Users,
   Layers,
-  Sparkles,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 

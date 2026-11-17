@@ -28,10 +28,10 @@ export async function generateMetadata() {
     "Professional background, systems analysis, production tech stack, engineering methodology, and architectural ethos.";
 
   return {
-    title: `${title} — Project Horizon`,
+    title: `${title} | Project Horizon`,
     description,
     openGraph: {
-      title: `${title} — Project Horizon`,
+      title: `${title} | Project Horizon`,
       description,
       images: profile?.avatarUrl ? [{ url: profile.avatarUrl }] : undefined,
     },
@@ -80,7 +80,7 @@ export default async function AboutPage() {
         <AboutTechStackSection skills={dbSkills} />
 
         {/* 5. 4-Stage Execution Methodology & Process */}
-        <AboutProcessSection steps={dbProcess.length > 0 ? dbProcess : (DEFAULT_STEPS as any)} />
+        <AboutProcessSection steps={dbProcess.length > 0 ? dbProcess : DEFAULT_STEPS} />
 
         {/* 6. Real Client & Industry Collaborations Showcase */}
         <AboutClientsSection partners={dbPartners} />

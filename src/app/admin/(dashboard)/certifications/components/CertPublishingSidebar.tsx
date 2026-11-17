@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   Star,
   FileText,
-  Sparkles,
+  ScanText,
   RefreshCw,
 } from "lucide-react";
 import { Switch, Dropzone, ExpandableCard } from "@/components/ui";
@@ -124,7 +124,7 @@ export function CertPublishingSidebar({
         {/* Auto-read toggle */}
         <div className="p-2.5 rounded-xl bg-purple-500/5 border border-purple-500/20 mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+            <ScanText className="w-3.5 h-3.5 text-purple-500 shrink-0" />
             <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
               {cT.readerAutoReadToggle}
             </span>

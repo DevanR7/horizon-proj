@@ -2,7 +2,6 @@ import { Card3D } from "@/components/ui/Card3D";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { T } from "@/context/LanguageContext";
 import {
-  ArrowRight,
   Cpu,
   ShieldCheck,
   Layers,
@@ -53,12 +52,11 @@ export function ModularExploreGrid() {
               </div>
               <div
                 style={{ transform: "translateZ(22px)" }}
-                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-sky-600 dark:text-sky-400"
+                className="mt-6 flex items-center text-xs font-medium text-sky-600 dark:text-sky-400 group-hover:underline underline-offset-4"
               >
                 <span>
-                  <T k="explore.learnMore" fallback="Learn More" />
+                  <T k="explore.learnMore" fallback="Read Profile & Ethos" />
                 </span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
               </div>
             </Card3D>
           </ScrollReveal>
@@ -66,7 +64,7 @@ export function ModularExploreGrid() {
           {/* Card 2: Process & Flow */}
           <ScrollReveal direction="up" distance={26} delay={80} className="h-full">
             <Card3D
-              href="/about#process"
+              href="/process"
               glowColor="rgba(14, 165, 233, 0.25)"
               className="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/60 transition-colors duration-300 group flex flex-col justify-between h-full"
             >
@@ -92,12 +90,11 @@ export function ModularExploreGrid() {
               </div>
               <div
                 style={{ transform: "translateZ(22px)" }}
-                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-sky-600 dark:text-sky-400"
+                className="mt-6 flex items-center text-xs font-medium text-sky-600 dark:text-sky-400 group-hover:underline underline-offset-4"
               >
                 <span>
                   <T k="explore.viewProcess" fallback="View Process" />
                 </span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
               </div>
             </Card3D>
           </ScrollReveal>
@@ -131,12 +128,11 @@ export function ModularExploreGrid() {
               </div>
               <div
                 style={{ transform: "translateZ(22px)" }}
-                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                className="mt-6 flex items-center text-xs font-medium text-emerald-600 dark:text-emerald-400 group-hover:underline underline-offset-4"
               >
                 <span>
                   <T k="explore.viewProjects" fallback="View Projects" />
                 </span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
               </div>
             </Card3D>
           </ScrollReveal>
@@ -170,12 +166,11 @@ export function ModularExploreGrid() {
               </div>
               <div
                 style={{ transform: "translateZ(22px)" }}
-                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400"
+                className="mt-6 flex items-center text-xs font-medium text-amber-600 dark:text-amber-400 group-hover:underline underline-offset-4"
               >
                 <span>
                   <T k="explore.viewTimeline" fallback="View Timeline" />
                 </span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
               </div>
             </Card3D>
           </ScrollReveal>
@@ -209,12 +204,11 @@ export function ModularExploreGrid() {
               </div>
               <div
                 style={{ transform: "translateZ(22px)" }}
-                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-sky-600 dark:text-sky-400"
+                className="mt-6 flex items-center text-xs font-medium text-sky-600 dark:text-sky-400 group-hover:underline underline-offset-4"
               >
                 <span>
                   <T k="explore.viewCerts" fallback="View Certificates" />
                 </span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
               </div>
             </Card3D>
           </ScrollReveal>
@@ -248,12 +242,11 @@ export function ModularExploreGrid() {
               </div>
               <div
                 style={{ transform: "translateZ(22px)" }}
-                className="mt-6 flex items-center gap-1.5 text-xs font-medium text-purple-600 dark:text-purple-400"
+                className="mt-6 flex items-center text-xs font-medium text-purple-600 dark:text-purple-400 group-hover:underline underline-offset-4"
               >
                 <span>
                   <T k="explore.viewActs" fallback="View Activities" />
                 </span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
               </div>
             </Card3D>
           </ScrollReveal>

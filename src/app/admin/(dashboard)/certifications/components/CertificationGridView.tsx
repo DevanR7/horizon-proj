@@ -8,7 +8,7 @@ import {
   ExternalLink,
   FileText,
   ShieldCheck,
-  Sparkles,
+  Star,
   Copy,
   Check,
   MoreVertical,
@@ -143,7 +143,7 @@ export function CertificationGridView({
                 )}
                 {cert.isFeatured && (
                   <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md bg-amber-500/90 backdrop-blur-xs text-white text-[10px] font-semibold gap-1 shadow-xs">
-                    <Sparkles className="w-3 h-3" /> {cT.filterPillFeatured}
+                    <Star className="w-3 h-3 fill-white" /> {cT.filterPillFeatured}
                   </span>
                 )}
               </div>
@@ -243,7 +243,7 @@ export function CertificationGridView({
                           : "text-zinc-400 hover:text-amber-500 hover:bg-zinc-100 dark:hover:bg-[#25252a]"
                       }`}
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Star className={`w-3.5 h-3.5 ${cert.isFeatured ? "fill-amber-500" : ""}`} />
                     </button>
                   </Tooltip>
                 </div>
@@ -281,7 +281,7 @@ export function CertificationGridView({
                         label: cert.isFeatured
                           ? cT.unmarkFeaturedTooltip
                           : cT.markFeaturedTooltip,
-                        icon: <Sparkles className="w-4 h-4" />,
+                        icon: <Star className="w-4 h-4" />,
                         onClick: () => onToggleFeatured(cert),
                       },
                       ...(cert.credentialUrl

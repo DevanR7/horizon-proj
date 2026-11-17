@@ -121,22 +121,11 @@ export function HeroSection({ profile }: HeroSectionProps) {
               </span>
             </div>
             <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xl flex items-center gap-3">
-              <div className="flex -space-x-2 shrink-0">
-                <div className="w-8 h-8 rounded-full bg-slate-900 border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px] font-geist font-bold text-white">
-                  {profile?.name ? profile.name.slice(0, 2).toUpperCase() : "DR"}
-                </div>
-                <div className="w-8 h-8 rounded-full bg-slate-700 border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px] font-geist font-bold text-white">
-                  SYS
-                </div>
-                <div className="w-8 h-8 rounded-full bg-sky-600 border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px] font-geist font-bold text-white">
-                  MKT
-                </div>
-              </div>
               <div className="flex flex-col">
                 <span className="text-xs font-semibold text-zinc-900 dark:text-white font-geist">
                   {customSocialMain || <T k="hero.trustedMain" fallback="Multidisciplinary Portfolio" />}
                 </span>
-                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-sans">
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-sans mt-0.5">
                   {customSocialSub || <T k="hero.trustedSub" fallback="Systems, Content & Growth" />}
                 </span>
               </div>
@@ -156,24 +145,35 @@ export function HeroSection({ profile }: HeroSectionProps) {
               <img
                 src={profile?.avatarUrl || "/stitch/hero-portrait.png"}
                 alt={displayName}
+                width={460}
+                height={580}
                 fetchPriority="high"
                 decoding="async"
                 style={{
                   maskImage: "linear-gradient(to bottom, black 0%, black 85%, rgba(0,0,0,0.7) 93%, transparent 100%)",
                   WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, rgba(0,0,0,0.7) 93%, transparent 100%)",
                 }}
-                className="w-72 sm:w-96 md:w-[420px] lg:w-[460px] max-h-[480px] sm:max-h-[540px] md:max-h-[580px] object-contain object-bottom filter brightness-[1.02] contrast-[1.02] drop-shadow-[0_12px_24px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_16px_36px_rgba(0,0,0,0.4)] block select-none pointer-events-none relative z-10"
+                className="w-72 sm:w-96 md:w-[420px] lg:w-[460px] max-h-[480px] sm:max-h-[540px] md:max-h-[580px] aspect-[460/580] object-contain object-bottom filter brightness-[1.02] contrast-[1.02] drop-shadow-[0_12px_24px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_16px_36px_rgba(0,0,0,0.4)] block select-none pointer-events-none relative z-10"
               />
             </div>
           </div>
 
           {/* Right Flanking Elements (Elevator Pitch & CTA Button) */}
-          <div className="animate-hero-card-right hidden lg:flex flex-col items-start gap-4 absolute right-2 xl:right-4 bottom-20 xl:bottom-24 z-20 max-w-xs text-left">
+          <div className="animate-hero-card-right hidden lg:flex flex-col items-start gap-3 absolute right-2 xl:right-4 bottom-16 xl:bottom-20 z-20 max-w-xs text-left">
             <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xl">
               <p className="text-xs sm:text-sm text-zinc-600 dark:text-slate-200 font-light leading-relaxed">
                 {customPitch || <T k="hero.elevatorPitchDefault" fallback="Bridging structured systems analysis, modern web engineering, and creative marketing strategy to deliver measurable, high-impact digital solutions." />}
               </p>
             </div>
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-xs font-medium transition-all shadow-sm group"
+            >
+              <span>
+                <T k="hero.viewWorks" fallback="View Works" />
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
         </div>
       </div>

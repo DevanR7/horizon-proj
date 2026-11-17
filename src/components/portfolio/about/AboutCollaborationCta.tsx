@@ -3,8 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { useLanguage, T } from "@/context/LanguageContext";
-import { ArrowRight, Sparkles, MessageSquare, Briefcase } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { ArrowRight, Quote, MessageSquare, Briefcase } from "lucide-react";
 import { DEFAULT_ETHOS } from "./constants";
 
 export interface AboutCollaborationCtaProps {
@@ -41,8 +41,8 @@ export function AboutCollaborationCta({
           {activeQuote && (
             <div className="max-w-3xl mb-10 pb-8 border-b border-slate-200/80 dark:border-slate-800">
               <div className="inline-flex items-center gap-2 mb-3">
-                <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                <span className="font-mono text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em] font-medium">
+                <Quote className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <span className="font-mono text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider font-medium">
                   {isId ? DEFAULT_ETHOS.tagId : DEFAULT_ETHOS.tagEn}
                 </span>
               </div>
@@ -50,7 +50,7 @@ export function AboutCollaborationCta({
                 &ldquo;{activeQuote}&rdquo;
               </blockquote>
               <cite className="not-italic text-xs font-mono text-stone-500 dark:text-stone-400 block">
-                — {authorName}
+                {authorName}
               </cite>
             </div>
           )}

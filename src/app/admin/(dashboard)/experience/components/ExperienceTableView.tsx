@@ -238,7 +238,7 @@ export function ExperienceTableView({
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 lg:hidden">
                         <span className="inline-flex items-center gap-1 font-medium text-zinc-700 dark:text-zinc-300 md:hidden">
                           <Calendar className="w-3 h-3 text-[#800020] dark:text-[#ffb2b6]" />
-                          {startFormatted} — {endFormatted}
+                          {startFormatted} - {endFormatted}
                         </span>
                         {duration && (
                           <span className="text-[10px] text-zinc-400 font-sans md:hidden">
@@ -266,7 +266,7 @@ export function ExperienceTableView({
                   <div className="flex flex-col gap-1 text-[11px]">
                     <span className="flex items-center gap-1 font-medium text-zinc-700 dark:text-zinc-300">
                       <Calendar className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />
-                      {startFormatted} — {endFormatted}
+                      {startFormatted} - {endFormatted}
                     </span>
                     {duration && (
                       <span className="text-[10px] font-sans text-zinc-400">

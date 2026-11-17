@@ -2,4 +2,8 @@ export * from "./ContactSection";
 export * from "./ContactHeroHeader";
 export * from "./ContactProfileCard";
 export * from "./ContactForm";
+export * from "./ContactFormSuccess";
+export * from "./ProfessionalChannels";
+export * from "./CommunityChannels";
 export * from "./ContactCollaborationSteps";
+export * from "./ContactFaqAccordion";

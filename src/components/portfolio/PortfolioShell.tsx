@@ -12,7 +12,6 @@ import { GradientWavesBackground } from "@/components/portfolio/GradientWavesBac
 import { ScannerBackground } from "@/components/portfolio/ScannerBackground";
 import { NoiseOverlay } from "@/components/portfolio/NoiseOverlay";
 import { PageTransition } from "@/components/ui/PageTransition";
-import { PublicSiteIntro } from "@/components/portfolio/PublicSiteIntro";
 import { PublicAlertHost } from "@/components/ui/PublicAlertModal";
 
 interface PortfolioShellProps {
@@ -54,9 +53,6 @@ export async function PortfolioShell({
           : "bg-white dark:bg-[#0b0f17] font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-sky-500/30 selection:text-white relative min-h-screen overflow-x-hidden transition-colors duration-300"
       }
     >
-      {/* Cinematic Public Web Entrance Intro (Logo construction + Glitch text + Flight to Floating Navbar) */}
-      <PublicSiteIntro />
-
       {/* Dynamic Color Bends Background & Interactive Dot Matrix */}
       {isColorBendsActive && <ColorBendsBackground variant={backgroundModel} />}
 

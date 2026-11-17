@@ -11,7 +11,7 @@ import {
   X,
   Layers,
   CalendarDays,
-  Sparkles,
+  Type,
   Check,
 } from "lucide-react";
 
@@ -852,7 +852,7 @@ export function DatePicker({
                   : "bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-300/50 dark:border-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-700"
               )}
             >
-              <Sparkles className="w-2.5 h-2.5" />
+              <Type className="w-2.5 h-2.5" />
               <span>{isConverted ? "Teks" : "123"}</span>
             </button>
           )}

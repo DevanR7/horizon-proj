@@ -52,6 +52,13 @@ export function CertificateCard({ cert, isId, onPreview }: CertificateCardProps)
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onPreview(cert);
+    }
+  };
+
   const renderIcon = () => {
     const textLower = `${cert.name} ${cert.issuer} ${cert.category || ""}`.toLowerCase();
     if (textLower.includes("cloud") || textLower.includes("aws") || textLower.includes("gcp") || textLower.includes("azure")) {
@@ -84,8 +91,12 @@ export function CertificateCard({ cert, isId, onPreview }: CertificateCardProps)
 
   return (
     <article
+      tabIndex={0}
+      role="button"
       onClick={() => onPreview(cert)}
-      className="cert-card flex flex-col justify-between bg-mono-surface border border-mono-border-subtle rounded-xl p-5 sm:p-6 hover:border-mono-border-hover transition-all group cursor-pointer shadow-xs"
+      onKeyDown={handleKeyDown}
+      aria-label={`${cert.name} - ${cert.issuer}`}
+      className="cert-card flex flex-col justify-between bg-mono-surface border border-mono-border-subtle rounded-xl p-5 sm:p-6 hover:border-mono-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-accent transition-all group cursor-pointer shadow-xs motion-reduce:transition-none"
     >
       <div>
         {/* Thumbnail / Document Ribbon Top Bar */}
@@ -106,7 +117,7 @@ export function CertificateCard({ cert, isId, onPreview }: CertificateCardProps)
             </span>
           ) : isActive ? (
             <span className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded border border-emerald-500/25 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
               <span>{isId ? "Aktif" : "Active"}</span>
             </span>
           ) : (
@@ -133,7 +144,7 @@ export function CertificateCard({ cert, isId, onPreview }: CertificateCardProps)
               {isId ? "ID Kredensial" : "Credential ID"}
             </span>
             <span className="font-sans text-xs font-semibold text-mono-text-primary truncate select-all">
-              {cert.credentialId || "—"}
+              {cert.credentialId || "-"}
             </span>
           </div>
           <div className="flex flex-col min-w-0">
@@ -209,16 +220,27 @@ export function CertificateCard({ cert, isId, onPreview }: CertificateCardProps)
             <button
               type="button"
               onClick={handleCopyId}
-              className={`inline-flex items-center gap-1 transition-colors cursor-pointer font-sans text-xs font-medium ${
+              className={`inline-flex items-center gap-1 transition-colors cursor-pointer font-sans text-xs font-medium min-h-[36px] py-1 ${
                 copied
                   ? "text-emerald-600 dark:text-emerald-400 font-semibold"
                   : "text-mono-text-muted hover:text-mono-text-primary"
               }`}
               title={isId ? "Salin ID Kredensial" : "Copy Credential ID"}
+              aria-label={
+                copied
+                  ? isId
+                    ? "ID Kredensial berhasil disalin"
+                    : "Credential ID copied"
+                  : isId
+                  ? "Salin ID Kredensial"
+                  : "Copy Credential ID"
+              }
             >
               {copied ? (
                 <>
-                  <span>{isId ? "Tersalin!" : "Copied!"}</span>
+                  <span role="status" aria-live="polite">
+                    {isId ? "Tersalin!" : "Copied!"}
+                  </span>
                   <Check className="w-3 h-3" />
                 </>
               ) : (

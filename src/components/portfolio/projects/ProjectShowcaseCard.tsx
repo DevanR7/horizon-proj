@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   ArrowUpRight,
   GitBranch,
@@ -27,35 +28,41 @@ export function ProjectShowcaseCard({
   const isId = language === "id";
 
   return (
-    <div
-      onClick={() => onOpenModal(project)}
-      className="rounded-3xl overflow-hidden bg-white/85 dark:bg-[#1C1917]/75 backdrop-blur-xl border border-stone-200/80 dark:border-[#2E2A27] shadow-sm hover:border-[#C29B72]/50 hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 cursor-pointer group"
+    <article
+      className="rounded-3xl overflow-hidden bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-500/40 hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 group motion-reduce:transition-none"
     >
       {/* Left: Image Showcase (5 Cols) */}
-      <div className="lg:col-span-5 relative aspect-video lg:aspect-auto rounded-2xl overflow-hidden bg-stone-950 border border-stone-200/60 dark:border-[#2E2A27]">
-        {project.image ? (
-          <img
-            src={project.image}
-            alt={project.title}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        ) : (
-          <div className="w-full h-full min-h-[200px] flex flex-col items-center justify-center bg-gradient-to-br from-stone-900 via-[#1C1917] to-stone-950 text-stone-500 p-6 text-center select-none">
-            <div className="w-12 h-12 rounded-2xl bg-stone-800/60 border border-stone-700/40 flex items-center justify-center mb-2.5 text-[#C29B72]/70 group-hover:scale-110 group-hover:text-[#C29B72] transition-all duration-300">
-              <Layers className="w-6 h-6 stroke-[1.5]" />
+      <div className="lg:col-span-5 relative aspect-video lg:aspect-auto rounded-2xl overflow-hidden bg-slate-950 border border-slate-200/60 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={() => onOpenModal(project)}
+          aria-label={`${project.title} - ${project.category} (${isId ? "Lihat detail proyek" : "View project details"})`}
+          className="group/img w-full h-full min-h-[220px] relative block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-inset"
+        >
+          {project.image ? (
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover group-hover/img:scale-105 transition-transform duration-500 motion-reduce:group-hover/img:scale-100 motion-reduce:transition-none"
+            />
+          ) : (
+            <div className="w-full h-full min-h-[200px] flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-slate-400 dark:text-slate-500 p-6 text-center select-none">
+              <div className="w-12 h-12 rounded-2xl bg-white/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/50 flex items-center justify-center mb-2.5 text-sky-600 dark:text-sky-400 group-hover/img:scale-110 transition-transform duration-300">
+                <Layers className="w-6 h-6 stroke-[1.5]" />
+              </div>
+              <span className="text-[11px] font-mono tracking-wider uppercase text-slate-500 dark:text-slate-400">
+                {isId ? "Pratinjau Belum Tersedia" : "Preview Unavailable"}
+              </span>
             </div>
-            <span className="text-[11px] font-mono tracking-wider uppercase text-stone-400/80">
-              {isId ? "Pratinjau Belum Tersedia" : "Preview Unavailable"}
-            </span>
-          </div>
-        )}
-        {project.category && (
-          <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-stone-900/85 backdrop-blur-md text-[10px] font-geist font-semibold text-[#e9bf93] border border-[#C29B72]/20 shadow-xs">
-            {project.category}
-          </div>
-        )}
+          )}
+          {project.category && (
+            <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/85 backdrop-blur-md text-[10px] font-geist font-semibold text-sky-300 border border-sky-400/25 shadow-xs">
+              {project.category}
+            </div>
+          )}
+        </button>
       </div>
 
       {/* Right: Rich Details (7 Cols) */}
@@ -75,11 +82,17 @@ export function ProjectShowcaseCard({
             )}
           </div>
 
-          <h3 className="font-geist text-xl sm:text-2xl font-bold text-[#1e1b19] dark:text-[#F5F2EB] mb-2.5 group-hover:text-[#8f663c] dark:group-hover:text-[#e9bf93] transition-colors">
-            {project.title}
+          <h3 className="font-geist text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2.5">
+            <button
+              type="button"
+              onClick={() => onOpenModal(project)}
+              className="text-left hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
+            >
+              {project.title}
+            </button>
           </h3>
 
-          <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A8A29E] leading-relaxed font-light mb-5">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed font-light mb-5">
             {project.description}
           </p>
 
@@ -94,8 +107,8 @@ export function ProjectShowcaseCard({
                   key={tIdx}
                   className={`px-3 py-1 rounded-full text-xs font-mono transition-colors ${
                     isMatched
-                      ? "bg-[#C29B72]/20 text-[#8f663c] dark:text-[#e9bf93] border border-[#C29B72]/50 font-semibold"
-                      : "bg-stone-100 dark:bg-[#141211] border border-stone-200 dark:border-[#2E2A27] text-stone-700 dark:text-stone-300"
+                      ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/40 font-semibold"
+                      : "bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                   }`}
                 >
                   {tech}
@@ -106,22 +119,28 @@ export function ProjectShowcaseCard({
         </div>
 
         {/* Actions Row */}
-        <div
-          className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-200/60 dark:border-[#2E2A27]"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/80 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            {project.demoUrl && (
+            {project.demoUrl ? (
               <a
                 href={project.demoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#C29B72] text-[#141211] text-xs font-semibold hover:bg-[#d4ad84] transition-all shadow-md shadow-[#C29B72]/20"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300 text-xs font-semibold transition-all shadow-xs"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span><Trans>{t.casesPage.liveDemo}</Trans></span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onOpenModal(project)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-semibold hover:bg-sky-500/20 border border-sky-500/25 transition-all cursor-pointer"
+              >
+                <span><Trans>{t.casesPage.projectDetails}</Trans></span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
             )}
 
             {project.repoUrl && (
@@ -129,9 +148,9 @@ export function ProjectShowcaseCard({
                 href={project.repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-stone-200 dark:border-[#2E2A27] text-stone-700 dark:text-stone-300 text-xs font-medium hover:bg-stone-100 dark:hover:bg-[#141211] transition-colors"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
               >
-                <GitBranch className="w-3.5 h-3.5 text-[#8f663c] dark:text-[#e9bf93]" />
+                <GitBranch className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                 <span><Trans>{t.casesPage.sourceCode}</Trans></span>
               </a>
             )}
@@ -140,13 +159,13 @@ export function ProjectShowcaseCard({
           <button
             type="button"
             onClick={() => onOpenModal(project)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-geist font-semibold text-[#8f663c] dark:text-[#e9bf93] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-geist font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
           >
             <span><Trans>{t.casesPage.projectDetails}</Trans></span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

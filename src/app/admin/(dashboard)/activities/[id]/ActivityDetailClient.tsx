@@ -12,7 +12,7 @@ import {
   ExternalLink,
   Tag,
   FileText,
-  Sparkles,
+  Star,
   ArrowLeft,
   Edit2,
   Trash2,
@@ -173,7 +173,7 @@ export function ActivityDetailClient({
                 label: activity.isFeatured
                   ? (language === "en" ? "Remove from Featured" : "Hapus dari Unggulan")
                   : (language === "en" ? "Set as Featured" : "Jadikan Unggulan"),
-                icon: <Sparkles className="w-4 h-4" />,
+                icon: <Star className="w-4 h-4" />,
                 onClick: handleToggleFeatured,
               },
               {
@@ -249,7 +249,7 @@ export function ActivityDetailClient({
                   {actDict.labelTenurePeriod}
                 </span>
                 <span className="text-sm font-semibold text-zinc-900 dark:text-white">
-                  {startDateFormatted} — {endDateFormatted}
+                  {startDateFormatted} - {endDateFormatted}
                 </span>
               </div>
 
@@ -290,7 +290,7 @@ export function ActivityDetailClient({
               </span>
               {activity.isFeatured && (
                 <Badge variant="amber" size="sm">
-                  <Sparkles className="w-3 h-3 mr-1" />
+                  <Star className="w-3 h-3 mr-1 fill-amber-500" />
                   {actDict.featuredBadge}
                 </Badge>
               )}

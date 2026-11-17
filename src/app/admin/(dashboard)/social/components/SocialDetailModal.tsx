@@ -6,7 +6,7 @@ import {
   Edit3,
   CheckCircle2,
   XCircle,
-  Sparkles,
+  Mail,
   Copy,
   Globe,
   Share2,
@@ -195,7 +195,7 @@ export function SocialDetailModal({
 
           <div className="p-4 rounded-xl bg-white dark:bg-[#151518] border border-zinc-200 dark:border-[#27272a]">
             <div className="flex items-center gap-2 mb-1.5">
-              <Sparkles className="w-4 h-4 text-amber-500" />
+              <Mail className="w-4 h-4 text-amber-500" />
               <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white">
                 Halaman Kontak (/contact)
               </span>

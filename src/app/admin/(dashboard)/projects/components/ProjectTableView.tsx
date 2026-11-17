@@ -12,7 +12,7 @@ import {
   Eye,
   Copy,
   Check,
-  Sparkles,
+  TrendingUp,
   GripVertical,
 } from "lucide-react";
 import { Badge, Button, Tooltip, toast } from "@/components/ui";
@@ -222,7 +222,7 @@ export function ProjectTableView({
                         )}
                         {p.metricHighlight && (
                           <span className="inline-flex items-center shrink-0 whitespace-nowrap gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-geist font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                            <Sparkles className="w-2.5 h-2.5" />
+                            <TrendingUp className="w-2.5 h-2.5" />
                             {p.metricHighlight}
                           </span>
                         )}
@@ -268,7 +268,7 @@ export function ProjectTableView({
 
                     {p.metricHighlight && (
                       <span className="inline-flex items-center shrink-0 whitespace-nowrap gap-1 px-2 py-0.5 rounded text-[10px] font-geist font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        <Sparkles className="w-2.5 h-2.5" />
+                        <TrendingUp className="w-2.5 h-2.5" />
                         {p.metricHighlight}
                       </span>
                     )}

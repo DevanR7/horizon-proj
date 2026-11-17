@@ -12,7 +12,7 @@ import {
   MapPin,
   ExternalLink,
   FileText,
-  Sparkles,
+  Star,
   Edit2,
   Trash2,
   CopyCheck,
@@ -366,7 +366,7 @@ function ActivityTimelineCard({
 
                 {item.isFeatured && (
                   <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 text-[10px] font-semibold border border-amber-200 dark:border-amber-800/40 gap-1 shadow-2xs">
-                    <Sparkles className="w-3 h-3 text-amber-500" /> {t.admin.activities.featuredBadge}
+                    <Star className="w-3 h-3 text-amber-500 fill-amber-500" /> {t.admin.activities.featuredBadge}
                   </span>
                 )}
               </div>
@@ -374,7 +374,7 @@ function ActivityTimelineCard({
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 font-geist flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-                  {startDateStr} — {endDateStr}
+                  {startDateStr} - {endDateStr}
                 </span>
                 {duration && (
                   <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-[#25252a] text-[10px] font-medium text-zinc-600 dark:text-zinc-400 font-mono">
@@ -507,7 +507,7 @@ function ActivityTimelineCard({
                       : "text-zinc-400 hover:text-amber-500 hover:bg-zinc-100 dark:hover:bg-[#25252a]"
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Star className={`w-3.5 h-3.5 ${item.isFeatured ? "fill-amber-500" : ""}`} />
                 </button>
               </Tooltip>
             </div>
@@ -545,7 +545,7 @@ function ActivityTimelineCard({
                     label: item.isFeatured
                       ? t.admin.activities.removeFromFeatured
                       : t.admin.activities.addToFeatured,
-                    icon: <Sparkles className="w-4 h-4" />,
+                    icon: <Star className="w-4 h-4" />,
                     onClick: () => onToggleFeatured(item),
                   },
                   ...(item.attachmentUrl

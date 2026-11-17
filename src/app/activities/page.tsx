@@ -74,7 +74,7 @@ export default async function ActivitiesPage() {
   }));
 
   return (
-    <PortfolioShell showScanner={true} themeScheme="monochrome">
+    <PortfolioShell showScanner={false} themeScheme="monochrome">
       <ActivitiesPublicClient
         activities={activities}
         profile={profile}

@@ -13,6 +13,7 @@ const PhotonKnot = dynamic(
   { ssr: false }
 );
 import { Download } from "lucide-react";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 import { hyphenateText } from "@/lib/syllabify";
 
 export interface SocialLinkItem {
@@ -87,6 +88,41 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
     }
     return [];
   }, [profile?.socialLinks]);
+
+  // Combine dynamic social links + profile github / linkedin if available
+  const allSocialLinks = useMemo(() => {
+    const list: Array<{ platform: string; label: string; url: string }> = [];
+
+    socialLinks.forEach((item) => {
+      if (item.url) {
+        list.push({
+          platform: item.platform,
+          label: item.label || item.platform,
+          url: item.url,
+        });
+      }
+    });
+
+    const hasGithub = list.some((s) => s.platform.toLowerCase() === "github");
+    if (!hasGithub && (profile?.githubUrl || profile?.githubUsername)) {
+      list.unshift({
+        platform: "github",
+        label: "GitHub",
+        url: profile.githubUrl || `https://github.com/${profile.githubUsername}`,
+      });
+    }
+
+    const hasLinkedin = list.some((s) => s.platform.toLowerCase() === "linkedin");
+    if (!hasLinkedin && profile?.linkedinUrl) {
+      list.push({
+        platform: "linkedin",
+        label: "LinkedIn",
+        url: profile.linkedinUrl,
+      });
+    }
+
+    return list;
+  }, [socialLinks, profile?.githubUrl, profile?.githubUsername, profile?.linkedinUrl]);
 
   // Fallbacks for avatar, name & handle
   const avatarSrc = profile?.avatarUrl || "/profile-placeholder.png";
@@ -224,7 +260,7 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
           <ScrollReveal direction="up" distance={20} delay={100}>
             {/* Eyebrow Tag: Clean typography, no beacon, no pill wrapper */}
             <div className="mb-3 flex justify-center lg:justify-start">
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                 {profileLabel}
               </span>
             </div>
@@ -289,20 +325,40 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
               </p>
             </div>
 
-            {/* Optional Verified CV Download Action (Centered on mobile, left-aligned on desktop) */}
-            {profile?.cvUrl && (
-              <div className="pt-2 flex items-center justify-center lg:justify-start">
-                <a
-                  href={profile.cvUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-sans font-medium transition-colors"
-                >
-                  <Download className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                  <span>
-                    <T k="aboutPage.downloadCv" fallback="Download Verified CV" />
-                  </span>
-                </a>
+            {/* Actions & Verified Social Channels (Centered on mobile, left-aligned on desktop) */}
+            {(profile?.cvUrl || allSocialLinks.length > 0) && (
+              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                {profile?.cvUrl && (
+                  <a
+                    href={profile.cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-sans font-medium transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                    <span>
+                      <T k="aboutPage.downloadCv" fallback="Download Verified CV" />
+                    </span>
+                  </a>
+                )}
+
+                {allSocialLinks.length > 0 && (
+                  <div className="flex items-center gap-1 p-1 rounded-full bg-stone-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 backdrop-blur-sm">
+                    {allSocialLinks.map((item, idx) => (
+                      <a
+                        key={idx}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={item.label}
+                        aria-label={item.label}
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 dark:text-stone-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-800 transition-all duration-200"
+                      >
+                        <SocialIcon platform={item.platform} className="w-3.5 h-3.5" />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </ScrollReveal>

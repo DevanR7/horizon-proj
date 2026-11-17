@@ -8,7 +8,7 @@ import {
   Copy,
   Check,
   Clock,
-  Sparkles,
+  Lightbulb,
   MessageSquare,
   ShieldCheck,
 } from "lucide-react";
@@ -234,7 +234,7 @@ export function MessageReader({
       {/* 5. Quick Best Practice Tip */}
       <div className="p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-xs flex items-start gap-4">
         <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40 flex items-center justify-center shrink-0 mt-0.5">
-          <Sparkles className="w-4 h-4" />
+          <Lightbulb className="w-4 h-4" />
         </div>
         <div className="space-y-1">
           <h4 className="text-xs font-bold text-zinc-900 dark:text-white font-geist">

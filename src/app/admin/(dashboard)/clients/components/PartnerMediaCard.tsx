@@ -8,7 +8,7 @@ const ImageCropperModal = dynamic(
   { ssr: false }
 );
 import {
-  Sparkles,
+  ImageIcon,
   Sun,
   Moon,
   Grid,
@@ -99,7 +99,7 @@ export function PartnerMediaCard({
       <ExpandableCard
         title="2. Logo Brand & Identitas Visual"
         description="Unggah logo resmi entitas. Dilengkapi crop interaktif, rotasi, zoom, filter, dan pratinjau kontras multi-tema."
-        icon={<Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
+        icon={<ImageIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
         defaultExpanded={true}
         badge={
           <Badge variant={previewUrl ? "emerald" : "zinc"} size="sm">

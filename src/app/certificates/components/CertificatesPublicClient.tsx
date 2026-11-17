@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { Award, Plus, SearchX } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -35,6 +35,54 @@ export function CertificatesPublicClient({
   const [sortCriteria, setSortCriteria] = useState<SortCriteria>("recent");
   const [viewMode, setViewMode] = useState<CertificateViewMode>("grid");
   const [previewCert, setPreviewCert] = useState<PublicCertificationItem | null>(null);
+
+  // Restore filters and deep-linked preview from URL search parameters on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const filterParam = params.get("filter");
+    const qParam = params.get("q");
+    const sortParam = params.get("sort") as SortCriteria | null;
+    const viewParam = params.get("view") as CertificateViewMode | null;
+    const idParam = params.get("id");
+
+    if (filterParam) {
+      setCurrentFilter(filterParam);
+    }
+    if (qParam) {
+      setSearchQuery(qParam);
+    }
+    if (sortParam && ["recent", "issuer", "title", "status"].includes(sortParam)) {
+      setSortCriteria(sortParam);
+    }
+    if (viewParam && ["grid", "list"].includes(viewParam)) {
+      setViewMode(viewParam);
+    }
+    if (idParam) {
+      const targetCert = certifications.find((c) => String(c.id) === idParam);
+      if (targetCert) {
+        setPreviewCert(targetCert);
+      }
+    }
+  }, [certifications]);
+
+  // Synchronize active filters with URL search parameters (non-reloading)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (currentFilter !== "all") params.set("filter", currentFilter);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (sortCriteria !== "recent") params.set("sort", sortCriteria);
+    if (viewMode !== "grid") params.set("view", viewMode);
+    if (previewCert) params.set("id", String(previewCert.id));
+
+    const queryString = params.toString();
+    const newUrl = queryString
+      ? `${window.location.pathname}?${queryString}`
+      : window.location.pathname;
+
+    window.history.replaceState(null, "", newUrl);
+  }, [currentFilter, searchQuery, sortCriteria, viewMode, previewCert]);
 
   // Dynamic Page Heading & Subheading from DB / PageHeader with fallback
   const pageHeading = isId

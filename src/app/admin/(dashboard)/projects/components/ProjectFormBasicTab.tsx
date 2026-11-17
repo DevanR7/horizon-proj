@@ -5,7 +5,7 @@ import {
   FolderKanban,
   Globe,
   Layers,
-  Sparkles,
+  TrendingUp,
   FileText,
   BookOpen,
   Wand2,
@@ -205,7 +205,7 @@ export function ProjectFormBasicTab({
             name="metricHighlight"
             value={metricHighlight}
             onChange={(e) => setMetricHighlight(e.target.value)}
-            leftIcon={<Sparkles className="w-4 h-4 text-emerald-500" />}
+            leftIcon={<TrendingUp className="w-4 h-4 text-emerald-500" />}
             placeholder="Contoh: 3.4x ROAS / 99.98% Uptime / Live Production"
             helperText="Pill aksen performa/keunggulan di pojok kartu."
           />

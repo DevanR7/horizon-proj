@@ -114,7 +114,7 @@ export function MetricDetailClient({ metric }: { metric: MetricItem }) {
           <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight font-geist leading-snug">
             {metric.prefix}
             {formattedVal}
-            {metric.suffix} — {metric.label}
+            {metric.suffix} · {metric.label}
           </h1>
 
           <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">

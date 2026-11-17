@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Edit2, Trash2, Copy, Eye, Sparkles } from "lucide-react";
+import { Edit2, Trash2, Copy, Eye } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
 import { AdminActionMenu } from "@/components/admin";
 import { MetricItem } from "./MetricsStatsCards";

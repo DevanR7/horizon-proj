@@ -17,7 +17,7 @@ import {
   Check,
   Calendar,
   Layers,
-  Sparkles,
+  FileText,
   Clock,
   Hash,
   ImageIcon,
@@ -222,7 +222,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
           <ExpandableCard
             title={t.admin.projects.detailExecSummary}
             description={t.admin.projects.detailExecSummaryDesc}
-            icon={<Sparkles className="w-4 h-4 text-purple-500" />}
+            icon={<FileText className="w-4 h-4 text-purple-500" />}
             badge={
               <div className="flex items-center gap-1.5">
                 {isFeatured && (

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Sparkles } from "lucide-react";
+import { Star } from "lucide-react";
 import { Modal, Button, Input, Textarea, Switch, toast } from "@/components/ui";
 import {
   AdminFormAlert,
@@ -135,7 +135,7 @@ export function ResumeEditModal({
               checked={isPrimary}
               onChange={setIsPrimary}
               color="emerald"
-              icon={<Sparkles className="w-4 h-4 text-amber-500" />}
+              icon={<Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
               label="Jadikan CV Utama (Primary)"
               description="Otomatis disinkronkan ke tombol unduhan website publik"
             />

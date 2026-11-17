@@ -8,7 +8,6 @@ import {
   AlertCircle,
   Loader2,
   Undo2,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";

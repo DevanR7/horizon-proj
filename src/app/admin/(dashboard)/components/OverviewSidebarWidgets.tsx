@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   User,
   Edit3,
-  Sparkles,
+  Compass,
   BriefcaseBusiness,
   Award,
   GraduationCap,
@@ -100,7 +100,7 @@ export function OverviewSidebarWidgets({ profile }: OverviewSidebarWidgetsProps)
       {/* 2. Quick Action Shortcuts */}
       <div className="rounded-2xl bg-white dark:bg-[#151518] border border-zinc-200 dark:border-[#27272a] p-5 shadow-sm dark:shadow-md">
         <h3 className="text-xs font-bold text-zinc-900 dark:text-white tracking-wider flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-[#27272a] uppercase font-geist">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+          <Compass className="w-3.5 h-3.5 text-amber-500" />
           <Trans>{t.admin.overview.shortcutsTitle}</Trans>
         </h3>
 

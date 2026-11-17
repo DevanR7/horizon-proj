@@ -12,7 +12,7 @@ import {
   Trash2,
   ExternalLink,
   Share2,
-  Sparkles,
+  Zap,
   Info,
 } from "lucide-react";
 import {
@@ -201,7 +201,7 @@ export function SocialLinksTab({
         {/* Quick Presets with local Chip Component */}
         <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a]/70 flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1 font-geist mr-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <Zap className="w-3.5 h-3.5 text-amber-500" />
             {sDict.quickPresetsLabel}
           </span>
           {popularPresets.map((key) => {

@@ -6,7 +6,7 @@ import {
   Search,
   ExternalLink,
   Check,
-  Sparkles,
+  Monitor,
   Layers,
   Globe,
   Code2,
@@ -245,7 +245,7 @@ export function SocialLinkModal({
       footer={
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
           <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono hidden sm:flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <Globe className="w-3.5 h-3.5 text-amber-500" />
             <span>Tersinkronisasi ke Hero, Footer &amp; Matriks /contact</span>
           </div>
           <div className="flex items-center gap-2.5 ml-auto w-full sm:w-auto justify-end">
@@ -458,7 +458,7 @@ export function SocialLinkModal({
           <div className="p-4 rounded-2xl bg-gradient-to-br from-zinc-50 via-zinc-100/50 to-zinc-50 dark:from-[#131316] dark:via-[#161619] dark:to-[#111114] border border-dashed border-zinc-200 dark:border-[#2b2b32] flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 font-mono uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <Monitor className="w-3.5 h-3.5 text-amber-500" />
                 Live Portfolio Card Preview
               </span>
               <Badge variant={isEnabled ? "emerald" : "zinc"} size="sm">

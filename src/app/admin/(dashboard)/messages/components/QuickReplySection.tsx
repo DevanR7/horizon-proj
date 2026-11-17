@@ -60,8 +60,8 @@ function getTemplates(pDict: any, isId: boolean): ReplyTemplate[] {
       description: pDict.tmplScheduleDesc,
       getSubject: (msg) =>
         isId
-          ? `Re: Jadwal Call Diskusi — ${msg.name}`
-          : `Re: Discussion Call Schedule — ${msg.name}`,
+          ? `Re: Jadwal Call Diskusi · ${msg.name}`
+          : `Re: Discussion Call Schedule · ${msg.name}`,
       getBody: (msg) =>
         isId
           ? `Halo ${msg.name},\n\nTerima kasih atas pesannya. Saya menyambut baik tawaran diskusi ini.\n\nBerikut beberapa opsi waktu luang saya:\n- Hari kerja: Pukul 14.00 - 17.00 WIB\n- Opsi platform: Google Meet atau Zoom\n\nSilakan pilih waktu yang paling sesuai untuk Anda, atau beri tahu ketersediaan jadwal tim Anda.\n\nSalam,\nDevan Ramiro Putra`

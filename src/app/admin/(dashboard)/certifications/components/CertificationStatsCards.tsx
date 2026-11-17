@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Award, CheckCircle2, ShieldCheck, FileText, Sparkles } from "lucide-react";
+import { Award, CheckCircle2, ShieldCheck, FileText } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { CertificationItem } from "../types";
 

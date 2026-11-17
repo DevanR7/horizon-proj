@@ -5,6 +5,16 @@ const nextConfig: NextConfig = {
   transpilePackages: ["motion", "framer-motion", "ogl", "three"],
   images: {
     formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
+      },
+    ],
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
@@ -110,11 +120,6 @@ const nextConfig: NextConfig = {
         source: "/case-studies",
         destination: "/projects",
         permanent: true,
-      },
-      {
-        source: "/process",
-        destination: "/about#process",
-        permanent: false,
       },
       {
         source: "/works",

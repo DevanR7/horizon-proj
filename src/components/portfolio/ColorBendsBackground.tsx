@@ -470,7 +470,10 @@ export function ColorBendsBackground({
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible && !animId) {
+        const prefersReducedMotion =
+          typeof window !== "undefined" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (isVisible && !animId && !prefersReducedMotion) {
           animId = requestAnimationFrame(render);
         }
       },
@@ -482,7 +485,10 @@ export function ColorBendsBackground({
     }
 
     const handleVisibilityChange = () => {
-      if (document.hidden) {
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (document.hidden || prefersReducedMotion) {
         if (animId) {
           cancelAnimationFrame(animId);
           animId = 0;
@@ -644,7 +650,12 @@ export function ColorBendsBackground({
         }
       }
 
-      animId = requestAnimationFrame(render);
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!prefersReducedMotion) {
+        animId = requestAnimationFrame(render);
+      }
     };
 
     animId = requestAnimationFrame(render);

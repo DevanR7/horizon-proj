@@ -8,7 +8,6 @@ import {
   ExternalLink,
   Code2,
   Calendar,
-  Sparkles,
   Radio,
   Music2,
   Terminal,
@@ -279,7 +278,7 @@ export function GitHubContributionHeatmap({
             {/* Sub-status: Coding Activity or Profile Bio */}
             <div className="flex items-center gap-2 mt-0.5">
               {discord?.isCoding ? (
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-[10px] font-geist font-medium animate-pulse">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-[10px] font-geist font-medium">
                   <Terminal className="w-3 h-3" />
                   Active: {discord.codingActivity?.details || discord.codingActivity?.name || "Writing Code"}
                 </span>
@@ -300,7 +299,7 @@ export function GitHubContributionHeatmap({
         {/* Action / Sync Tag */}
         <div className="flex items-center gap-2 self-start md:self-auto">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 dark:bg-sky-500/15 border border-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-geist font-semibold">
-            <Radio className="w-3 h-3 animate-pulse" />
+            <Radio className="w-3 h-3" />
             Live GitHub Feed
           </div>
         </div>
@@ -357,7 +356,7 @@ export function GitHubContributionHeatmap({
       <div className="p-5 rounded-2xl bg-zinc-50/80 dark:bg-[#101115] border border-zinc-200/80 dark:border-slate-800/80 flex flex-col gap-3 relative z-10">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-sky-500" />
+            <GitCommit className="w-3.5 h-3.5 text-sky-500" />
             Commit Heatmap Matrix (Past 365 Days)
           </span>
           <span className="text-xs font-sans text-zinc-500 dark:text-zinc-400">

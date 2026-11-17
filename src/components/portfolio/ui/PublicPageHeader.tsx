@@ -43,7 +43,7 @@ export function PublicPageHeader({
         >
           <div className="flex items-center gap-2.5">
             {tag && (
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-[0.2em]">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                 {tag}
               </span>
             )}

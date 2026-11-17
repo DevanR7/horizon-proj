@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
-import { Clock, Video, Lock } from "lucide-react";
-import type { ContactPolicyItem } from "../constants";
+import React, { useRef, useState, useEffect, useCallback } from "react";
+import { Clock, Video, Lock, FileText, ChevronLeft, ChevronRight } from "lucide-react";
+import type { ContactPolicyItem } from "../types";
 
 interface ContactCollaborationStepsProps {
   faqItems: ContactPolicyItem[];
@@ -13,7 +13,90 @@ export function ContactCollaborationSteps({
   faqItems,
   isId,
 }: ContactCollaborationStepsProps) {
-  const getIcon = (type: "timer" | "video" | "lock") => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // Mouse drag-to-scroll states for desktop
+  const isPointerDown = useRef(false);
+  const startX = useRef(0);
+  const scrollStart = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const updateScrollState = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    setCanScrollLeft(scrollLeft > 8);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
+
+    // Approximate active card index based on scroll position
+    const cardWidth = el.firstElementChild?.clientWidth || 320;
+    const gap = 16;
+    const index = Math.round(scrollLeft / (cardWidth + gap));
+    setActiveIndex(Math.max(0, Math.min(index, faqItems.length - 1)));
+  }, [faqItems.length]);
+
+  useEffect(() => {
+    updateScrollState();
+    const el = containerRef.current;
+    if (!el) return;
+
+    const onScroll = () => updateScrollState();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState]);
+
+  const scrollByCard = (direction: "left" | "right") => {
+    const el = containerRef.current;
+    if (!el) return;
+    const cardWidth = el.firstElementChild?.clientWidth || 320;
+    const delta = (cardWidth + 16) * (direction === "left" ? -1 : 1);
+    el.scrollBy({ left: delta, behavior: "smooth" });
+  };
+
+  const scrollToIndex = (index: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const cardWidth = el.firstElementChild?.clientWidth || 320;
+    el.scrollTo({ left: (cardWidth + 16) * index, behavior: "smooth" });
+  };
+
+  // Mouse drag handlers
+  const handleMouseDown = (e: React.MouseEvent) => {
+    const el = containerRef.current;
+    if (!el) return;
+    isPointerDown.current = true;
+    startX.current = e.pageX - el.offsetLeft;
+    scrollStart.current = el.scrollLeft;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isPointerDown.current) return;
+    const el = containerRef.current;
+    if (!el) return;
+    e.preventDefault();
+    const x = e.pageX - el.offsetLeft;
+    const walk = (x - startX.current) * 1.2;
+    el.scrollLeft = scrollStart.current - walk;
+    if (Math.abs(walk) > 5) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleMouseUpOrLeave = () => {
+    isPointerDown.current = false;
+    setTimeout(() => setIsDragging(false), 50);
+  };
+
+  const getIcon = (type: ContactPolicyItem["icon"]) => {
     switch (type) {
       case "timer":
         return <Clock className="w-4 h-4 text-mono-text-primary" />;
@@ -21,40 +104,136 @@ export function ContactCollaborationSteps({
         return <Video className="w-4 h-4 text-mono-text-primary" />;
       case "lock":
         return <Lock className="w-4 h-4 text-mono-text-primary" />;
+      case "brief":
+        return <FileText className="w-4 h-4 text-mono-text-primary" />;
       default:
         return <Clock className="w-4 h-4 text-mono-text-primary" />;
     }
   };
 
   return (
-    <div className="mt-12 sm:mt-16 pt-8 sm:pt-12 border-t border-mono-border-subtle flex flex-col gap-6 sm:gap-8 w-full">
-      <div className="flex flex-col gap-1.5">
-        <span className="font-mono text-xs text-mono-text-muted uppercase tracking-wider">
-          {isId ? "Panduan & Kebijakan Komunikasi" : "Communication Protocol & Policy"}
-        </span>
-        <h2 className="text-xl sm:text-2xl font-bold font-sans tracking-tight text-mono-text-primary">
-          {isId ? "Panduan Kolaborasi & FAQ Singkat" : "Collaboration Guidelines & Brief FAQ"}
-        </h2>
+    <div className="mt-12 sm:mt-16 pt-8 sm:pt-12 border-t border-mono-border-subtle flex flex-col gap-6 sm:gap-8 w-full select-none">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="font-sans text-xs text-mono-text-muted font-medium">
+            {isId ? "Panduan & Etika Komunikasi" : "Communication Guidelines & Ethics"}
+          </span>
+          <h2 className="text-xl sm:text-2xl font-bold font-sans tracking-tight text-mono-text-primary">
+            {isId
+              ? "Panduan Kolaborasi & Ekspektasi Layanan"
+              : "Collaboration Guidelines & Service Expectations"}
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          <span className="font-sans text-xs text-mono-text-muted hidden sm:inline-block">
+            <span className="text-mono-text-primary font-semibold">
+              {String(activeIndex + 1).padStart(2, "0")}
+            </span>{" "}
+            / {String(faqItems.length).padStart(2, "0")}
+          </span>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => scrollByCard("left")}
+              disabled={!canScrollLeft}
+              aria-label={isId ? "Geser ke kiri" : "Scroll left"}
+              className={`min-w-[44px] min-h-[44px] w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-mono-surface border border-mono-border-subtle flex items-center justify-center transition-all touch-manipulation ${
+                canScrollLeft
+                  ? "hover:border-mono-border-hover hover:bg-mono-surface-muted text-mono-text-primary cursor-pointer active:scale-95"
+                  : "opacity-35 text-mono-text-muted cursor-not-allowed"
+              }`}
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByCard("right")}
+              disabled={!canScrollRight}
+              aria-label={isId ? "Geser ke kanan" : "Scroll right"}
+              className={`min-w-[44px] min-h-[44px] w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-mono-surface border border-mono-border-subtle flex items-center justify-center transition-all touch-manipulation ${
+                canScrollRight
+                  ? "hover:border-mono-border-hover hover:bg-mono-surface-muted text-mono-text-primary cursor-pointer active:scale-95"
+                  : "opacity-35 text-mono-text-muted cursor-not-allowed"
+              }`}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-        {faqItems.map((item) => (
-          <div
-            key={item.step}
-            className="bg-mono-surface-muted border border-mono-border-subtle p-5 sm:p-6 rounded-xl flex flex-col gap-3.5 hover:border-mono-border-hover transition-colors"
-          >
-            <div className="w-9 h-9 rounded-lg bg-mono-surface border border-mono-border-subtle flex items-center justify-center text-mono-text-primary shrink-0">
-              {getIcon(item.icon)}
-            </div>
+      <div className="relative w-full">
+        <div
+          ref={containerRef}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUpOrLeave}
+          onMouseLeave={handleMouseUpOrLeave}
+          className={`flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 pt-1 px-0.5 -mx-1 scrollbar-none ${
+            isDragging ? "cursor-grabbing select-none" : "cursor-grab"
+          }`}
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {faqItems.map((item, index) => {
+            const isCardActive = activeIndex === index;
+            return (
+              <div
+                key={item.step}
+                onClick={() => {
+                  if (!isDragging) scrollToIndex(index);
+                }}
+                className={`w-[85vw] max-w-[320px] sm:w-[340px] md:w-[360px] lg:w-[380px] shrink-0 snap-start bg-mono-surface-muted border rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-5 transition-all duration-200 select-none ${
+                  isCardActive
+                    ? "border-mono-border-hover shadow-2xs"
+                    : "border-mono-border-subtle hover:border-mono-border-hover"
+                }`}
+              >
+                <div className="flex flex-col gap-3.5">
+                  <div className="flex items-center justify-between">
+                    <div className="w-9 h-9 rounded-lg bg-mono-surface border border-mono-border-subtle flex items-center justify-center text-mono-text-primary shrink-0">
+                      {getIcon(item.icon)}
+                    </div>
+                    <span className="font-sans text-[11px] font-semibold text-mono-text-muted bg-mono-surface px-2.5 py-1 rounded-md border border-mono-border-subtle">
+                      {item.step}
+                    </span>
+                  </div>
 
-            <h3 className="text-sm sm:text-base font-bold font-sans text-mono-text-primary">
-              {item.title}
-            </h3>
+                  <h3 className="text-sm sm:text-base font-bold font-sans text-mono-text-primary tracking-tight">
+                    {item.title}
+                  </h3>
 
-            <p className="text-xs sm:text-sm text-mono-text-secondary leading-relaxed font-sans">
-              {item.desc}
-            </p>
-          </div>
+                  <p className="text-xs sm:text-sm text-mono-text-secondary leading-relaxed font-sans">
+                    {item.desc}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-mono-border-subtle/60 flex items-center justify-between text-[11px] font-sans text-mono-text-muted">
+                  <span>{isId ? "Prinsip Kerja Sama" : "Engagement Principle"}</span>
+                  <span className="text-mono-text-secondary font-medium">
+                    {isId ? "Hari Kerja (Senin - Jumat)" : "Business Days (Mon - Fri)"}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-center gap-1.5 pt-1">
+        {faqItems.map((_, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => scrollToIndex(idx)}
+            aria-label={`Ke slide ${idx + 1}`}
+            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+              activeIndex === idx
+                ? "w-7 bg-slate-900 dark:bg-white"
+                : "w-1.5 bg-mono-border-subtle hover:bg-mono-border-hover"
+            }`}
+          />
         ))}
       </div>
     </div>

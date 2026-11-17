@@ -5,7 +5,7 @@ import {
   Calendar,
   Building2,
   MapPin,
-  Sparkles,
+  BookmarkCheck,
   FileText,
   ExternalLink,
   ArrowRight,
@@ -75,8 +75,17 @@ export function PublicTimelineCard({
   // The Card Body Content
   const cardContent = (
     <div
+      tabIndex={0}
+      role="button"
       onClick={() => onPreview(item)}
-      className="group relative p-5 sm:p-6 rounded-2xl bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover transition-all duration-300 flex flex-col justify-between cursor-pointer shadow-xs hover:shadow-md"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onPreview(item);
+        }
+      }}
+      aria-label={`${item.title} - ${item.organization}`}
+      className="group relative p-5 sm:p-6 rounded-2xl bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-accent transition-all duration-300 flex flex-col justify-between cursor-pointer shadow-xs hover:shadow-md motion-reduce:transition-none"
     >
       <div>
         {/* Top Header Row: Category Badge, Active Status, Period Year Badge */}
@@ -91,7 +100,7 @@ export function PublicTimelineCard({
             {/* Active Status */}
             {item.isCurrent && (
               <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono font-medium flex items-center gap-1 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>{isId ? "Aktif" : "Active"}</span>
               </span>
             )}
@@ -99,7 +108,7 @@ export function PublicTimelineCard({
             {/* Featured */}
             {item.isFeatured && (
               <span className="px-2 py-0.5 rounded-md bg-mono-text-primary/10 text-mono-text-primary text-[10px] font-mono font-medium flex items-center gap-1 border border-mono-border-subtle">
-                <Sparkles className="w-3 h-3 text-mono-accent" />
+                <BookmarkCheck className="w-3 h-3 text-mono-accent" />
                 <span>{isId ? "Unggulan" : "Featured"}</span>
               </span>
             )}

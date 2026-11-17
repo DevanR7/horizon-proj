@@ -7,7 +7,7 @@
   --font-sans: var(--font-sans-local), "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-geist: var(--font-geist-local), "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-geist-local), "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-mono-local), "Geist Mono", "GeistMono", var(--font-geist-local), "Geist", monospace;
+  --font-mono: var(--font-sans-local), "Plus Jakarta Sans Variable", "Plus Jakarta Sans", var(--font-geist-local), "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --background: #0b0f17;
   --foreground: #f8fafc;
 
@@ -157,8 +157,8 @@ h6,
 }
 
 .font-mono {
-  font-family: var(--font-mono) !important;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans) !important;
+  letter-spacing: normal;
 }
 
 .font-serif-italic {
@@ -294,6 +294,54 @@ html.light ::-webkit-scrollbar-thumb {
 }
 html.light ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+/* ─── Accessible Interaction Affordances & Focus Rings (Antislop R-32, R-39) ─── */
+@layer base {
+  a[href],
+  button:not([disabled]),
+  summary,
+  select:not([disabled]),
+  input[type="button"]:not([disabled]),
+  input[type="submit"]:not([disabled]),
+  input[type="reset"]:not([disabled]),
+  input[type="checkbox"]:not([disabled]),
+  input[type="radio"]:not([disabled]),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button[disabled],
+  input[disabled],
+  select[disabled],
+  textarea[disabled],
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+
+  html.dark :focus-visible {
+    outline-color: #38bdf8;
+  }
+}
+
+/* ─── Global Prefers Reduced Motion (Antislop R-19, R-39) ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ─── Page Transition Animations (Silky & Crisp) ─── */

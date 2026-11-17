@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Sparkles, Terminal, Cpu } from "lucide-react";
+import { Terminal, Cpu } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 /**
@@ -94,13 +94,14 @@ export function PublicSiteIntro() {
   const centerLockupRef = useRef<HTMLDivElement>(null);
   const [flightStyles, setFlightStyles] = useState<React.CSSProperties>({});
 
-  // 1. Check session storage on mount
+  // 1. Check session storage and prefers-reduced-motion on mount
   useEffect(() => {
     // Only run on client
     if (typeof window === "undefined") return;
 
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hasSeen = sessionStorage.getItem("horizon_intro_seen");
-    if (hasSeen === "true") {
+    if (hasSeen === "true" || prefersReducedMotion) {
       setPhase("done");
       return;
     }

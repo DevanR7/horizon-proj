@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { Users2, Plus } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -40,6 +40,54 @@ export function ActivitiesPublicClient({
   const [sortCriteria, setSortCriteria] = useState<ActivitySortCriteria>("latest");
   const [viewMode, setViewMode] = useState<ActivityViewMode>("timeline");
   const [previewActivity, setPreviewActivity] = useState<PublicActivityItem | null>(null);
+
+  // Restore filters and deep-linked activity from URL search parameters on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const typeParam = params.get("type");
+    const qParam = params.get("q");
+    const sortParam = params.get("sort") as ActivitySortCriteria | null;
+    const viewParam = params.get("view") as ActivityViewMode | null;
+    const idParam = params.get("id");
+
+    if (typeParam) {
+      setSelectedType(typeParam);
+    }
+    if (qParam) {
+      setSearchQuery(qParam);
+    }
+    if (sortParam && ["latest", "oldest", "alpha"].includes(sortParam)) {
+      setSortCriteria(sortParam);
+    }
+    if (viewParam && ["timeline", "grid"].includes(viewParam)) {
+      setViewMode(viewParam);
+    }
+    if (idParam) {
+      const targetAct = activities.find((a) => String(a.id) === idParam);
+      if (targetAct) {
+        setPreviewActivity(targetAct);
+      }
+    }
+  }, [activities]);
+
+  // Synchronize active filters with URL search parameters (non-reloading)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (selectedType !== "ALL") params.set("type", selectedType);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (sortCriteria !== "latest") params.set("sort", sortCriteria);
+    if (viewMode !== "timeline") params.set("view", viewMode);
+    if (previewActivity) params.set("id", String(previewActivity.id));
+
+    const queryString = params.toString();
+    const newUrl = queryString
+      ? `${window.location.pathname}?${queryString}`
+      : window.location.pathname;
+
+    window.history.replaceState(null, "", newUrl);
+  }, [selectedType, searchQuery, sortCriteria, viewMode, previewActivity]);
 
   // Featured activities for Spotlight Section
   const featuredActivities = useMemo(() => {
@@ -301,7 +349,7 @@ export function ActivitiesPublicClient({
             <div className="flex flex-col gap-10 sm:gap-14">
               {categorizedSections.map((sec) => (
                 <section key={sec.key} className="flex flex-col gap-4">
-                  {/* Section Header: e.g. "BAGIAN 01 — ORGANISASI FORMAL" */}
+                  {/* Section Header: e.g. "BAGIAN 01 - ORGANISASI FORMAL" */}
                   {sec.title && (
                     <div className="flex items-center justify-between pb-3 border-b border-mono-border-subtle">
                       <div className="flex items-center gap-2.5">

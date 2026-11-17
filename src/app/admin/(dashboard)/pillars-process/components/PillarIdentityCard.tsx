@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Sparkles, Hash } from "lucide-react";
+import { Zap, Hash } from "lucide-react";
 import {
   Input,
   CustomSelect,
@@ -75,7 +75,7 @@ export function PillarIdentityCard({
           {/* Preset Selector Chips */}
           <div>
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+              <Zap className="w-3.5 h-3.5 text-purple-500" />
               {sDict.presetFastStandard}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

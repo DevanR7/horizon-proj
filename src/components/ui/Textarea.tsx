@@ -1,7 +1,7 @@
 "use client";
 
 import React, { forwardRef, useState, useRef, useEffect } from "react";
-import { GripHorizontal, Maximize2, Minimize2, X, Sparkles, AlertCircle } from "lucide-react";
+import { GripHorizontal, Maximize2, Minimize2, X, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface TextareaProps
@@ -250,7 +250,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-white/10 flex items-center justify-between gap-3 bg-zinc-50 dark:bg-[#18181c] shrink-0">
                 <div className="flex items-center gap-2.5">
                   <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                    <Sparkles className="w-4 h-4" />
+                    <Maximize2 className="w-4 h-4" />
                   </span>
                   <div>
                     <h3 className="text-sm font-bold text-zinc-900 dark:text-white font-geist">

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Edit2, Trash2, Copy, Sparkles, Hash, Eye, Star, GripVertical } from "lucide-react";
+import { Edit2, Trash2, Copy, ImageIcon, Hash, Eye, Star, GripVertical } from "lucide-react";
 import { TechIcon, Tooltip, Button } from "@/components/ui";
 import { AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
@@ -190,7 +190,7 @@ export function SkillsTableView({
                     </span>
                   ) : s.imageUrl ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-geist font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-                      <Sparkles className="w-2.5 h-2.5" />
+                      <ImageIcon className="w-2.5 h-2.5" />
                       {sDict.customLogoBadge}
                     </span>
                   ) : (

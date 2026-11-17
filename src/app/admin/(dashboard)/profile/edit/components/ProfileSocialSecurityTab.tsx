@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Share2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { ProfileSocialSecurity } from "./ProfileSocialSecurity";
 import { SocialLinkItem } from "@/types/social";
@@ -40,7 +40,7 @@ export function ProfileSocialSecurityTab({
       <div className="p-4 rounded-2xl bg-gradient-to-r from-[#800020]/10 via-[#800020]/5 to-transparent border border-[#800020]/25 dark:border-[#ffb2b6]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-[#800020]/15 dark:bg-[#ffb2b6]/15 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0">
-            <span className="text-base font-bold">✨</span>
+            <Share2 className="w-4 h-4" />
           </div>
           <div>
             <span className="text-xs font-bold text-zinc-900 dark:text-white block font-geist">

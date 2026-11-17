@@ -100,7 +100,7 @@ export function FloatingContactButton() {
     router.push("/contact");
   };
 
-  if (!mounted) return null;
+  if (!mounted || pathname === "/contact") return null;
 
   return (
     <div

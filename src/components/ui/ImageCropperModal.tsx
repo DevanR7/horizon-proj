@@ -16,7 +16,7 @@ import {
   Palette,
   Check,
   Move,
-  Sparkles,
+  ImageIcon,
   Maximize,
   Minimize,
 } from "lucide-react";
@@ -636,7 +636,7 @@ export function ImageCropperModal({
                 }
               }}
               disabled={isProcessing}
-              leftIcon={<Sparkles className="w-3.5 h-3.5 text-purple-400" />}
+              leftIcon={<ImageIcon className="w-3.5 h-3.5 text-purple-400" />}
               className="text-purple-600 dark:text-purple-300 hover:text-purple-700 dark:hover:text-white border-purple-500/30 hover:border-purple-500/60 font-medium"
             >
               Gunakan Foto Asli (Tanpa Crop)
@@ -771,7 +771,7 @@ export function ImageCropperModal({
               <Compass className="w-3.5 h-3.5" />
               <span>Rotasi &amp; Cermin</span>
               {(rotation !== 0 || flipH || flipV) && (
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
               )}
             </button>
 
@@ -787,7 +787,7 @@ export function ImageCropperModal({
               <Sliders className="w-3.5 h-3.5" />
               <span>Warna &amp; Efek</span>
               {(brightness !== 100 || contrast !== 100 || saturation !== 100 || isGrayscale || isSepia) && (
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
               )}
             </button>
           </div>

@@ -9,7 +9,7 @@ import {
   Table as TableIcon,
   X,
   RotateCcw,
-  Sparkles,
+  Star,
   ShieldCheck,
   CheckCircle2,
   FileText,
@@ -271,7 +271,7 @@ export function CertificationFilterToolbar({
               : "bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
           }`}
         >
-          <Sparkles className="w-3 h-3 text-amber-400" /> {cT.filterPillFeatured}
+          <Star className={`w-3 h-3 ${statusFilter === "FEATURED" ? "fill-white text-white" : "text-amber-500"}`} /> {cT.filterPillFeatured}
         </button>
         <button
           type="button"

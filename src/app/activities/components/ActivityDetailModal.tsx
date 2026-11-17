@@ -83,6 +83,7 @@ export function ActivityDetailModal({
         <div
           role="dialog"
           aria-modal="true"
+          aria-labelledby="activity-modal-title"
           className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 overflow-hidden pointer-events-none"
         >
           {/* Backdrop with blur */}
@@ -92,7 +93,7 @@ export function ActivityDetailModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm pointer-events-auto"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm pointer-events-auto motion-reduce:transition-none"
           />
 
           {/* Modal Container */}
@@ -102,7 +103,7 @@ export function ActivityDetailModal({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: "spring", damping: 28, stiffness: 340 }}
             onClick={(e) => e.stopPropagation()}
-            className="pointer-events-auto relative w-full max-w-2xl max-h-[90vh] md:max-h-[85vh] flex flex-col rounded-2xl bg-mono-surface shadow-2xl border border-mono-border-subtle overflow-hidden z-10"
+            className="pointer-events-auto relative w-full max-w-2xl max-h-[90vh] md:max-h-[85vh] flex flex-col rounded-2xl bg-mono-surface shadow-2xl border border-mono-border-subtle overflow-hidden z-10 motion-reduce:transition-none motion-reduce:transform-none"
           >
             {/* 1. STICKY MODAL HEADER */}
             <div className="flex items-start justify-between px-6 sm:px-8 py-5 border-b border-mono-border-subtle bg-mono-surface shrink-0">
@@ -118,7 +119,10 @@ export function ActivityDetailModal({
                     </span>
                   )}
                 </div>
-                <h3 className="font-sans text-xl sm:text-2xl font-bold text-mono-text-primary leading-tight">
+                <h3
+                  id="activity-modal-title"
+                  className="font-sans text-xl sm:text-2xl font-bold text-mono-text-primary leading-tight"
+                >
                   {previewActivity.title}
                 </h3>
                 {previewActivity.role && previewActivity.role !== previewActivity.title && (
@@ -132,7 +136,7 @@ export function ActivityDetailModal({
                 type="button"
                 onClick={onClose}
                 aria-label={isId ? "Tutup" : "Close"}
-                className="w-8 h-8 rounded-lg bg-mono-surface-muted hover:bg-mono-border-subtle flex items-center justify-center text-mono-text-secondary hover:text-mono-text-primary transition-colors cursor-pointer shrink-0 border border-mono-border-subtle"
+                className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-lg bg-mono-surface-muted hover:bg-mono-border-subtle flex items-center justify-center text-mono-text-secondary hover:text-mono-text-primary transition-colors cursor-pointer shrink-0 border border-mono-border-subtle"
               >
                 <X className="w-4 h-4" />
               </button>

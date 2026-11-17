@@ -56,6 +56,13 @@ export function CertificateListRow({
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onPreview(cert);
+    }
+  };
+
   const renderIcon = () => {
     const textLower = `${cert.name} ${cert.issuer} ${cert.category || ""}`.toLowerCase();
     if (textLower.includes("cloud") || textLower.includes("aws") || textLower.includes("gcp") || textLower.includes("azure")) {
@@ -72,8 +79,12 @@ export function CertificateListRow({
 
   return (
     <article
+      tabIndex={0}
+      role="button"
       onClick={() => onPreview(cert)}
-      className="cert-card-list bg-mono-surface border border-mono-border-subtle rounded-xl p-4 sm:p-5 hover:border-mono-border-hover transition-all group cursor-pointer shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4"
+      onKeyDown={handleKeyDown}
+      aria-label={`${cert.name} - ${cert.issuer}`}
+      className="cert-card-list bg-mono-surface border border-mono-border-subtle rounded-xl p-4 sm:p-5 hover:border-mono-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-accent transition-all group cursor-pointer shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 motion-reduce:transition-none"
     >
       {/* Left: Icon, Issuer, Title, Status */}
       <div className="flex items-start gap-3.5 flex-1 min-w-0">
@@ -139,7 +150,7 @@ export function CertificateListRow({
             {isId ? "ID:" : "ID:"}
           </span>
           <span className="font-semibold text-mono-text-primary select-all">
-            {cert.credentialId || "—"}
+            {cert.credentialId || "-"}
           </span>
         </div>
         <div className="text-mono-text-secondary text-xs font-medium">
@@ -179,16 +190,27 @@ export function CertificateListRow({
           <button
             type="button"
             onClick={handleCopyId}
-            className={`inline-flex items-center gap-1 transition-colors cursor-pointer font-sans text-xs font-medium ${
+            className={`inline-flex items-center gap-1 transition-colors cursor-pointer font-sans text-xs font-medium min-h-[36px] py-1 ${
               copied
                 ? "text-emerald-600 dark:text-emerald-400 font-semibold"
                 : "text-mono-text-muted hover:text-mono-text-primary"
             }`}
             title={isId ? "Salin ID Kredensial" : "Copy Credential ID"}
+            aria-label={
+              copied
+                ? isId
+                  ? "ID Kredensial berhasil disalin"
+                  : "Credential ID copied"
+                : isId
+                ? "Salin ID Kredensial"
+                : "Copy Credential ID"
+            }
           >
             {copied ? (
               <>
-                <span>{isId ? "Tersalin!" : "Copied!"}</span>
+                <span role="status" aria-live="polite">
+                  {isId ? "Tersalin!" : "Copied!"}
+                </span>
                 <Check className="w-3 h-3" />
               </>
             ) : (

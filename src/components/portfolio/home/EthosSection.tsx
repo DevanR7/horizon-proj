@@ -31,9 +31,11 @@ export function EthosSection({ ethosQuote, ethosQuoteId, metrics }: EthosSection
           </ScrollReveal>
 
           {/* ANIMATED METRICS */}
-          <ScrollReveal direction="up" distance={24} delay={200}>
-            <AnimatedMetrics metrics={metrics && metrics.length > 0 ? metrics : undefined} />
-          </ScrollReveal>
+          {metrics && metrics.length > 0 && (
+            <ScrollReveal direction="up" distance={24} delay={200}>
+              <AnimatedMetrics metrics={metrics} />
+            </ScrollReveal>
+          )}
         </div>
       </div>
     </section>

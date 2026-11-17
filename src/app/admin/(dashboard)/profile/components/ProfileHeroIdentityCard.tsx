@@ -6,7 +6,7 @@ import Image from "next/image";
 import {
   User,
   Edit3,
-  Sparkles,
+  Briefcase,
   Quote,
   CheckCircle2,
   FileText,
@@ -101,7 +101,7 @@ export function ProfileHeroIdentityCard({
                   key={idx}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium font-sans bg-zinc-100 dark:bg-[#27272a] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-[#383432]"
                 >
-                  <Sparkles className="w-3 h-3 text-[#800020] dark:text-[#ffb2b6]" />
+                  <Briefcase className="w-3 h-3 text-[#800020] dark:text-[#ffb2b6]" />
                   <span>{t}</span>
                 </span>
               ))}

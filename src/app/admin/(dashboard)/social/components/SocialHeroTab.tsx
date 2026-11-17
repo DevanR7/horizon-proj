@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Award, Sparkles, ExternalLink } from "lucide-react";
+import { CheckCircle2, Award, Eye, ExternalLink } from "lucide-react";
 import { Input, Button, Badge } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
@@ -81,7 +81,7 @@ export function SocialHeroTab({
         <Badge
           variant="burgundy"
           size="sm"
-          icon={<Sparkles className="w-3 h-3 text-[#ffb2b6]" />}
+          icon={<Eye className="w-3 h-3 text-[#ffb2b6]" />}
         >
           {sDict.heroPreviewTitle}
         </Badge>

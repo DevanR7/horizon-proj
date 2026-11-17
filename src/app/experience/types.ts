@@ -98,7 +98,7 @@ export function calculateDurationText(
   }
 }
 
-// Year span helper for section header (e.g. "2020 — Sekarang")
+// Year span helper for section header (e.g. "2020 - Sekarang")
 export function getSectionYearSpan(items: ExperienceItemDTO[], isId = true): string {
   if (items.length === 0) return "";
   const startYears = items
@@ -109,14 +109,14 @@ export function getSectionYearSpan(items: ExperienceItemDTO[], isId = true): str
 
   const hasCurrent = items.some((i) => i.isCurrent || !i.endDate);
   if (hasCurrent) {
-    return `${minYear} — ${isId ? "Sekarang" : "Present"}`;
+    return `${minYear} - ${isId ? "Sekarang" : "Present"}`;
   }
 
   const endYears = items
     .map((i) => (i.endDate ? new Date(i.endDate).getFullYear() : minYear))
     .filter((y) => !isNaN(y));
   const maxYear = Math.max(...endYears);
-  return minYear === maxYear ? `${minYear}` : `${minYear} — ${maxYear}`;
+  return minYear === maxYear ? `${minYear}` : `${minYear} - ${maxYear}`;
 }
 
 // Common technology list for smart badge extraction

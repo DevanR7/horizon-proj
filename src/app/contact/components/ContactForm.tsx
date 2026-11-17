@@ -1,16 +1,12 @@
 "use client";
 
-import React from "react";
-import { Check, ArrowUpRight, Loader2, ShieldCheck, AlertCircle, RefreshCw } from "lucide-react";
-import type { ContactTopicItem } from "../constants";
+import React, { useMemo } from "react";
+import { Loader2, ShieldCheck, AlertCircle } from "lucide-react";
+import { CustomSelect, type SelectOption } from "@/components/ui/Select";
+import type { ContactTopicItem, ContactFormErrors } from "../types";
+import { ContactFormSuccess } from "./ContactFormSuccess";
 
-export interface ContactFormErrors {
-  name?: string;
-  email?: string;
-  subject?: string;
-  message?: string;
-  general?: string;
-}
+export type { ContactFormErrors };
 
 interface ContactFormProps {
   name: string;
@@ -63,6 +59,16 @@ export function ContactForm({
   errors,
   onClearError,
 }: ContactFormProps) {
+  const topicOptions: SelectOption[] = useMemo(
+    () =>
+      topics.map((t) => ({
+        value: t.label,
+        label: t.label,
+        description: t.description,
+      })),
+    [topics]
+  );
+
   return (
     <div
       id="contact-form-container"
@@ -74,65 +80,19 @@ export function ContactForm({
         </h2>
         <p className="text-xs sm:text-sm text-mono-text-secondary font-sans leading-relaxed">
           {isId
-            ? "Gunakan formulir ini untuk perkenalan peran, kebutuhan audit arsitektur, atau proposal kemitraan engineering."
-            : "Use this form for role introductions, architectural audits, or engineering collaboration proposals."}
+            ? "Gunakan formulir ini untuk penawaran posisi kerja, inisiasi proyek sistem baru, atau penjajakan kolaborasi teknis."
+            : "Use this form for career opportunities, new systems project initiation, or technical collaboration inquiries."}
         </p>
       </div>
 
       {isSubmitted ? (
-        <div className="p-6 rounded-xl bg-mono-surface border border-mono-border-subtle flex flex-col gap-4 text-center sm:text-left">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-              <Check className="w-5 h-5 text-emerald-500" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <h3 className="text-base font-bold font-sans text-mono-text-primary">
-                {isId ? "Pesan Berhasil Terkirim" : "Message Successfully Sent"}
-              </h3>
-              <p className="font-mono text-xs text-mono-text-muted">
-                {isId
-                  ? "Terkirim ke prioritas inbox pengembang"
-                  : "Routed directly to priority inbox"}
-              </p>
-            </div>
-          </div>
-
-          <p className="text-sm text-mono-text-secondary leading-relaxed font-sans">
-            {isId ? (
-              <>
-                Terima kasih,{" "}
-                <span className="font-semibold text-mono-text-primary">
-                  {lastSubmittedName || "Rekan"}
-                </span>
-                . Pesan dan rincian kebutuhan Anda telah tersimpan secara aman di database.
-                Tanggapan formal akan disampaikan dalam kurun waktu kurang dari 24 jam kerja.
-              </>
-            ) : (
-              <>
-                Thank you,{" "}
-                <span className="font-semibold text-mono-text-primary">
-                  {lastSubmittedName || "Colleague"}
-                </span>
-                . Your inquiry has been securely stored in our systems. A structured response will
-                be provided within 24 business hours.
-              </>
-            )}
-          </p>
-
-          <div className="pt-2 flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              onClick={() => setIsSubmitted(false)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-mono-surface-muted border border-mono-border-subtle hover:border-mono-border-hover text-mono-text-primary text-xs sm:text-sm font-medium transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-mono-text-muted" />
-              <span>{isId ? "Kirim Pesan Lainnya" : "Send Another Message"}</span>
-            </button>
-          </div>
-        </div>
+        <ContactFormSuccess
+          lastSubmittedName={lastSubmittedName}
+          onReset={() => setIsSubmitted(false)}
+          isId={isId}
+        />
       ) : (
         <form onSubmit={onSubmit} className="flex flex-col gap-5 sm:gap-6" noValidate>
-          {/* Honeypot field (hidden from legitimate users) */}
           <div className="sr-only" aria-hidden="true">
             <label htmlFor="website_hp_contact">Leave this blank</label>
             <input
@@ -146,7 +106,6 @@ export function ContactForm({
             />
           </div>
 
-          {/* General form error notice if present */}
           {errors.general && (
             <div className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/20 flex items-start gap-2.5 text-xs text-red-600 dark:text-red-400">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -154,43 +113,27 @@ export function ContactForm({
             </div>
           )}
 
-          {/* 1. Topik Diskusi Utama (Radio Tiles / Pills) */}
-          <div className="flex flex-col gap-2">
-            <label className="font-mono text-xs text-mono-text-muted uppercase tracking-wider">
-              {isId ? "Topik Diskusi Utama" : "Main Discussion Topic"}
+          <div className="flex flex-col gap-1.5">
+            <label className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary flex items-center justify-between">
+              <span>
+                {isId ? "Topik Diskusi Utama" : "Main Discussion Topic"}{" "}
+                <span className="text-red-500 font-bold">*</span>
+              </span>
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup">
-              {topics.map((t) => {
-                const isSelected = selectedTopic === t.id || selectedTopic === t.label;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    onClick={() => {
-                      setSelectedTopic(t.label);
-                      onClearError("subject");
-                    }}
-                    className={`px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-sans transition-all flex items-center justify-between text-left cursor-pointer ${
-                      isSelected
-                        ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border border-slate-900 dark:border-white font-medium shadow-xs"
-                        : "bg-mono-surface text-mono-text-secondary hover:text-mono-text-primary border border-mono-border-subtle hover:border-mono-border-hover"
-                    }`}
-                  >
-                    <span className="truncate pr-2">{t.label}</span>
-                    <Check
-                      className={`w-4 h-4 shrink-0 transition-opacity ${
-                        isSelected ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
+            <CustomSelect
+              name="topic"
+              value={selectedTopic}
+              onChange={(val) => {
+                setSelectedTopic(val);
+                onClearError("subject");
+              }}
+              options={topicOptions}
+              placeholder={isId ? "Pilih topik diskusi..." : "Select discussion topic..."}
+              variant="monochrome"
+              className="w-full"
+            />
           </div>
 
-          {/* 2. Grid: Nama Lengkap & Email Profesional */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label
@@ -207,6 +150,8 @@ export function ContactForm({
                 type="text"
                 name="name"
                 value={name}
+                aria-invalid={errors.name ? "true" : undefined}
+                aria-describedby={errors.name ? "full-name-error" : undefined}
                 onChange={(e) => {
                   setName(e.target.value);
                   onClearError("name");
@@ -220,7 +165,11 @@ export function ContactForm({
                 required
               />
               {errors.name && (
-                <span className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1">
+                <span
+                  id="full-name-error"
+                  role="alert"
+                  className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1"
+                >
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   {errors.name}
                 </span>
@@ -242,6 +191,8 @@ export function ContactForm({
                 type="email"
                 name="email"
                 value={senderEmail}
+                aria-invalid={errors.email ? "true" : undefined}
+                aria-describedby={errors.email ? "work-email-error" : undefined}
                 onChange={(e) => {
                   setSenderEmail(e.target.value);
                   onClearError("email");
@@ -255,7 +206,11 @@ export function ContactForm({
                 required
               />
               {errors.email && (
-                <span className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1">
+                <span
+                  id="work-email-error"
+                  role="alert"
+                  className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1"
+                >
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   {errors.email}
                 </span>
@@ -263,7 +218,6 @@ export function ContactForm({
             </div>
           </div>
 
-          {/* 3. Organisasi / Perusahaan & Subjek Spesifik */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label
@@ -281,7 +235,7 @@ export function ContactForm({
                 name="company"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder={isId ? "misal: Tech Co. atau Private Equity" : "e.g. Acme Tech or Venture Fund"}
+                placeholder={isId ? "misal: PT Solusi Digital atau Startup / Agensi" : "e.g. PT Solusi Digital, Startup, or Agency"}
                 className="w-full px-3.5 py-2.5 bg-mono-surface border border-mono-border-subtle rounded-lg text-xs sm:text-sm font-sans text-mono-text-primary placeholder:text-mono-text-muted/60 focus:outline-none focus:ring-1 focus:border-slate-900 dark:focus:border-white focus:ring-slate-900 dark:focus:ring-white transition-all"
               />
             </div>
@@ -301,14 +255,16 @@ export function ContactForm({
                 type="text"
                 name="customSubject"
                 value={customSubject}
+                aria-invalid={errors.subject ? "true" : undefined}
+                aria-describedby={errors.subject ? "custom-subject-error" : undefined}
                 onChange={(e) => {
                   setCustomSubject(e.target.value);
                   onClearError("subject");
                 }}
                 placeholder={
                   isId
-                    ? "misal: Diskusi Arsitektur Multi-Tenant"
-                    : "e.g. Distributed Systems Architecture Inquiry"
+                    ? "misal: Penawaran Full-time Backend / Pengembangan Web ERP Toko"
+                    : "e.g. Full-time Backend Offer / Store ERP Development"
                 }
                 className={`w-full px-3.5 py-2.5 bg-mono-surface border rounded-lg text-xs sm:text-sm font-sans text-mono-text-primary placeholder:text-mono-text-muted/60 focus:outline-none focus:ring-1 transition-all ${
                   errors.subject
@@ -318,7 +274,11 @@ export function ContactForm({
                 required
               />
               {errors.subject && (
-                <span className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1">
+                <span
+                  id="custom-subject-error"
+                  role="alert"
+                  className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1"
+                >
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   {errors.subject}
                 </span>
@@ -326,30 +286,44 @@ export function ContactForm({
             </div>
           </div>
 
-          {/* 4. Pesan & Rincian Kebutuhan */}
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="message-content"
-              className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary flex items-center justify-between"
-            >
-              <span>
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="message-content"
+                className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary"
+              >
                 {isId ? "Pesan & Rincian Kebutuhan" : "Message & Project Scope"}{" "}
                 <span className="text-red-500 font-bold">*</span>
+              </label>
+              <span
+                className={`font-sans text-[11px] ${
+                  message.length > 1400
+                    ? "text-red-500 font-semibold"
+                    : message.length > 1000
+                    ? "text-amber-500 font-medium"
+                    : "text-mono-text-muted"
+                }`}
+                aria-live="polite"
+              >
+                {message.length} / 1500
               </span>
-            </label>
+            </div>
             <textarea
               id="message-content"
               name="message"
               rows={5}
+              maxLength={1500}
               value={message}
+              aria-invalid={errors.message ? "true" : undefined}
+              aria-describedby={errors.message ? "message-content-error" : undefined}
               onChange={(e) => {
                 setMessage(e.target.value);
                 onClearError("message");
               }}
               placeholder={
                 isId
-                  ? "Jelaskan ruang lingkup proyek, target waktu pengerjaan, tantangan teknis, atau penawaran peran spesifik..."
-                  : "Detail the engagement scope, technical challenges, estimated timeline, or specific role requirements..."
+                  ? "Jelaskan konteks kebutuhan Anda: ringkasan proyek/peran, target timeline pengerjaan, ekspektasi fungsional, atau tantangan teknis yang ingin diselesaikan."
+                  : "Detail the context of your inquiry: project/role overview, target timeline, functional expectations, or technical challenges to solve."
               }
               className={`w-full px-3.5 py-2.5 bg-mono-surface border rounded-lg text-xs sm:text-sm font-sans text-mono-text-primary placeholder:text-mono-text-muted/60 focus:outline-none focus:ring-1 transition-all resize-y ${
                 errors.message
@@ -359,28 +333,32 @@ export function ContactForm({
               required
             />
             {errors.message && (
-              <span className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1">
+              <span
+                id="message-content-error"
+                role="alert"
+                className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1"
+              >
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 {errors.message}
               </span>
             )}
           </div>
 
-          {/* 5. Footer Bar: Privacy Reassurance + Submit Button */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-mono-border-subtle/80">
             <div className="flex items-center gap-2 text-mono-text-muted">
               <ShieldCheck className="w-4 h-4 shrink-0 text-mono-text-muted" />
-              <span className="font-mono text-[11px] leading-tight">
+              <span className="font-sans text-xs leading-tight">
                 {isId
-                  ? "Pesan dikirim langsung ke kotak masuk prioritas tanpa perantara data pihak ketiga."
-                  : "Messages routed directly to priority inbox without 3rd-party tracking."}
+                  ? "Pesan tersimpan aman di database dan langsung diteruskan ke email pengembang."
+                  : "Messages are stored securely in database and routed directly to developer email."}
               </span>
             </div>
 
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-sans text-xs sm:text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition-all shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-busy={isPending}
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-sans text-xs sm:text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition-all shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] motion-reduce:transition-none motion-reduce:active:scale-100"
             >
               {isPending ? (
                 <>
@@ -388,10 +366,7 @@ export function ContactForm({
                   <span>{isId ? "Mengirimkan..." : "Sending..."}</span>
                 </>
               ) : (
-                <>
-                  <span>{isId ? "Kirim Pesan" : "Send Message"}</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </>
+                <span>{isId ? "Kirim Pesan" : "Send Message"}</span>
               )}
             </button>
           </div>

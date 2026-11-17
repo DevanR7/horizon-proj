@@ -209,7 +209,7 @@ export function CertificationForm({
     if (extracted) {
       handleApplyExtractedData(extracted);
       toast.success(
-        "✨ Berkas sertifikat berhasil dibaca! Formulir telah terisi otomatis (belum tersimpan).",
+        "Berkas sertifikat berhasil dibaca. Formulir telah terisi otomatis (belum tersimpan).",
         { duration: 5000 }
       );
     }

@@ -12,7 +12,7 @@ import {
   ExternalLink,
   ArrowLeft,
   Calendar,
-  Sparkles,
+  CheckCircle2,
   Copy,
   Hash,
 } from "lucide-react";
@@ -163,8 +163,8 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
         </div>
 
         <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] p-4.5 shadow-sm flex items-center gap-3.5">
-          <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            <Sparkles className="w-5 h-5" />
+          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
             <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">

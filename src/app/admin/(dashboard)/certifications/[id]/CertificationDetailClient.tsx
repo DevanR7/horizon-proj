@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   ExternalLink,
   FileText,
-  Sparkles,
+  Star,
   Edit2,
   Trash2,
   Copy,
@@ -197,7 +197,7 @@ export function CertificationDetailClient({
                 label: certification.isFeatured
                   ? cT.unmarkFeaturedTooltip
                   : cT.markFeaturedTooltip,
-                icon: <Sparkles className="w-4 h-4" />,
+                icon: <Star className="w-4 h-4" />,
                 onClick: handleToggleFeatured,
                 disabled: isPending,
               },

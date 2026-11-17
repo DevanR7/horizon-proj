@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Star, Sparkles, CheckCircle2 } from "lucide-react";
+import { Star, Activity, CheckCircle2 } from "lucide-react";
 import { ExpandableCard, Switch } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -71,7 +71,7 @@ export function MetricPublishingSidebar({
       <ExpandableCard
         title={sDict.sidebarCounterPreviewTitle}
         description={sDict.sidebarCounterPreviewDesc}
-        icon={<Sparkles className="w-4 h-4 text-purple-500" />}
+        icon={<Activity className="w-4 h-4 text-purple-500" />}
         defaultExpanded={true}
       >
         <div className="p-4 rounded-xl bg-purple-500/5 dark:bg-purple-950/20 border border-purple-500/20 flex flex-col gap-3">

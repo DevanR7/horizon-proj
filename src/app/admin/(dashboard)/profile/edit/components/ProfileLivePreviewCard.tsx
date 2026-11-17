@@ -2,7 +2,7 @@
 
 import React from "react";
 import {
-  Sparkles,
+  Eye,
   User,
   Globe,
   Mail,
@@ -55,7 +55,7 @@ export function ProfileLivePreviewCard({
       {/* Header with Live indicator */}
       <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200/90 dark:border-[#27272a] text-xs">
         <div className="flex items-center gap-2 text-[#800020] dark:text-[#ffb2b6] font-semibold font-geist">
-          <Sparkles className="w-3.5 h-3.5" />
+          <Eye className="w-3.5 h-3.5" />
           <span>{pDict.livePreviewCardTitle}</span>
         </div>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-geist text-emerald-600 dark:text-emerald-400 font-medium">

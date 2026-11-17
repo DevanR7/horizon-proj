@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   X,
-  Sparkles,
+  Star,
 } from "lucide-react";
 import { Modal, Button, Input, Textarea, Switch, Alert, toast } from "@/components/ui";
 import {
@@ -317,7 +317,7 @@ export function ResumeUploadModal({
                 checked={isPrimary}
                 onChange={setIsPrimary}
                 color="emerald"
-                icon={<Sparkles className="w-4 h-4 text-amber-500" />}
+                icon={<Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
                 label="Jadikan CV Utama (Primary)"
                 description="Dipakai untuk tombol download di homepage & about"
               />
