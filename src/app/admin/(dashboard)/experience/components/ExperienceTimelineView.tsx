@@ -2,6 +2,7 @@
 
 import { sanitizeHtml } from "@/lib/sanitize";
 import React, { useMemo } from "react";
+import Link from "next/link";
 import {
   BriefcaseBusiness,
   GraduationCap,
@@ -24,7 +25,7 @@ import {
   TimelineConnector,
   TimelineContent,
 } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { calculateDuration, formatExperienceDate } from "../utils";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -43,6 +44,8 @@ interface ExperienceItem {
 
 interface ExperienceTimelineViewProps {
   experiences: ExperienceItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onEdit: (exp: ExperienceItem) => void;
   onDelete: (exp: ExperienceItem) => void;
   onPreview: (exp: ExperienceItem) => void;
@@ -99,6 +102,8 @@ const TYPE_ORDER: Array<"WORK" | "EDUCATION" | "ORGANIZATION"> = [
 
 export function ExperienceTimelineView({
   experiences,
+  selectedIds = [],
+  onSelectRow,
   onEdit,
   onDelete,
   onPreview,
@@ -143,6 +148,8 @@ export function ExperienceTimelineView({
           <ExperienceTimelineCard
             key={item.id}
             item={item}
+            isSelected={selectedIds.includes(item.id)}
+            onSelectRow={onSelectRow}
             isLast={index === experiences.length - 1}
             onEdit={onEdit}
             onDelete={onDelete}
@@ -187,6 +194,8 @@ export function ExperienceTimelineView({
                 <ExperienceTimelineCard
                   key={item.id}
                   item={item}
+                  isSelected={selectedIds.includes(item.id)}
+                  onSelectRow={onSelectRow}
                   isLast={index === group.items.length - 1}
                   groupConnectorClass={group.config.connectorGradient}
                   onEdit={onEdit}
@@ -209,6 +218,8 @@ export function ExperienceTimelineView({
 
 interface ExperienceTimelineCardProps {
   item: ExperienceItem;
+  isSelected?: boolean;
+  onSelectRow?: (id: number, selected: boolean) => void;
   isLast: boolean;
   groupConnectorClass?: string;
   onEdit: (exp: ExperienceItem) => void;
@@ -221,6 +232,8 @@ interface ExperienceTimelineCardProps {
 
 function ExperienceTimelineCard({
   item,
+  isSelected = false,
+  onSelectRow,
   isLast,
   groupConnectorClass,
   onEdit,
@@ -276,16 +289,25 @@ function ExperienceTimelineCard({
 
       {/* Right Column: Card Content */}
       <TimelineContent className={isLast ? "pt-0 pb-2" : "pt-0 pb-10 sm:pb-12"}>
-        <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/40 dark:hover:border-purple-500/40 p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+        <div
+          className={`rounded-2xl bg-white dark:bg-[#18181b] p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 ${
+            isSelected
+              ? "ring-2 ring-[#800020] dark:ring-[#c29b72] border-transparent shadow-md"
+              : "border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/40 dark:hover:border-purple-500/40"
+          }`}
+        >
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             {/* Position, Institution, Badges */}
-            <div className="space-y-1 min-w-0">
+            <div className="space-y-1 min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3
-                  onClick={() => onPreview(item)}
-                  className="text-base font-bold text-zinc-900 dark:text-white hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer"
-                >
-                  {item.position}
+                <h3 className="text-base font-bold text-zinc-900 dark:text-white leading-snug">
+                  <Link
+                    href={`/admin/experience/${item.id}`}
+                    prefetch={true}
+                    className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer"
+                  >
+                    {item.position}
+                  </Link>
                 </h3>
                 <span
                   className={`inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md border ${config.badgeClass}`}
@@ -439,6 +461,30 @@ function ExperienceTimelineCard({
                 className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans line-clamp-4 rich-text-content"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.description) }}
               />
+            </div>
+          )}
+
+          {/* Bottom-Right Selection Checkbox Pill */}
+          {onSelectRow && (
+            <div className="flex items-center justify-end pt-1 mt-auto">
+              <label
+                onClick={(e) => e.stopPropagation()}
+                className={`inline-flex items-center gap-2 cursor-pointer text-xs font-medium rounded-lg px-2.5 py-1 select-none transition-all ${
+                  isSelected
+                    ? "bg-[#800020]/10 dark:bg-[#c29b72]/15 text-[#800020] dark:text-[#ffb2b6] border border-[#800020]/30 dark:border-[#c29b72]/30 shadow-xs"
+                    : "bg-zinc-50 dark:bg-[#202025] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/60"
+                }`}
+                title={`Pilih ${item.position} di ${item.institution}`}
+              >
+                <span className="text-[11px] font-sans">
+                  {language === "en" ? "Select" : "Pilih"}
+                </span>
+                <AdminTableCheckbox
+                  checked={isSelected}
+                  onChange={(checked) => onSelectRow(item.id, checked)}
+                  ariaLabel={`Pilih riwayat ${item.position} di ${item.institution}`}
+                />
+              </label>
             </div>
           )}
         </div>

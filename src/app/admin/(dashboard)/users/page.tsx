@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { UsersClient } from "./UsersClient";
 import type { Metadata } from "next";
@@ -13,18 +13,20 @@ export const metadata: Metadata = {
 export default async function AdminUsersPage() {
   const session = await requireAdmin();
 
-  const users = await prisma.user.findMany({
-    orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      role: true,
-      tokenVersion: true,
-      twoFactorEnabled: true,
-      createdAt: true,
-    },
-  });
+  const users = await withPrismaRetry(() =>
+    prisma.user.findMany({
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        tokenVersion: true,
+        twoFactorEnabled: true,
+        createdAt: true,
+      },
+    })
+  );
 
   const formattedUsers: UserItem[] = users.map((u) => ({
     ...u,
@@ -40,7 +42,10 @@ export default async function AdminUsersPage() {
       initialUsers={formattedUsers}
       currentUserId={session.userId}
       currentUserEmail={session.email}
-      masterRecoveryKey={process.env.RECOVERY_MASTER_KEY || null}
+      hasMasterRecoveryKey={Boolean(
+        process.env.RECOVERY_MASTER_KEY &&
+          process.env.RECOVERY_MASTER_KEY.trim().length > 0
+      )}
       isRecoveryEnabled={isRecoveryEnabled}
     />
   );

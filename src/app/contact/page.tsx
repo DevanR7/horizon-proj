@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { ContactSection } from "./components";
@@ -25,9 +25,18 @@ export async function generateMetadata() {
 }
 
 export default async function ContactPage() {
-  const [profile, pageHeader] = await Promise.all([
+  const [profile, pageHeader, dbFaqs] = await Promise.all([
     getProfile(),
     getPageHeader("contact"),
+    (prisma.faqItem
+      ? withPrismaRetry(() =>
+          prisma.faqItem.findMany({
+            where: { isPublished: true },
+            orderBy: { order: "asc" },
+          })
+        )
+      : Promise.resolve([])
+    ).catch(() => []),
   ]);
 
   return (
@@ -46,11 +55,15 @@ export default async function ContactPage() {
           socialLinks={profile?.socialLinks}
           phone={profile?.phone}
           discordUserId={profile?.discordUserId}
+          matrixHandle={profile?.matrixHandle}
+          appEnvironment={profile?.appEnvironment}
+          appNode={profile?.appNode}
           availability={profile?.availability}
           pgpKey={profile?.pgpKey}
           appSla={profile?.appSla}
           bio={profile?.bio}
           heroDesc={profile?.heroDesc}
+          dbFaqs={dbFaqs}
         />
       </div>
     </PortfolioShell>

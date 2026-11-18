@@ -175,6 +175,88 @@ export async function deleteProjectAction(id: number) {
   }
 }
 
+export async function bulkDeleteProjectsAction(ids: number[]) {
+  if (!ids || ids.length === 0) {
+    return { success: false, error: "Tidak ada proyek yang dipilih." };
+  }
+
+  try {
+    await requireAdmin();
+    const projects = await prisma.project.findMany({
+      where: { id: { in: ids } },
+      include: { images: true },
+    });
+
+    const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
+
+    for (const project of projects) {
+      if (project.images && project.images.length > 0) {
+        for (const img of project.images) {
+          if (img.imageUrl && img.imageUrl.startsWith("/uploads/")) {
+            const resolvedPath = path.resolve(process.cwd(), "public", img.imageUrl.replace(/^\//, ""));
+            if (resolvedPath.startsWith(uploadsRoot)) {
+              try {
+                if (fs.existsSync(resolvedPath)) {
+                  fs.unlinkSync(resolvedPath);
+                }
+              } catch (err) {
+                console.error("Failed to delete project image file:", resolvedPath, err);
+              }
+            }
+          }
+        }
+      }
+
+      if (project.videoUrl && project.videoUrl.startsWith("/uploads/")) {
+        const resolvedVideoPath = path.resolve(process.cwd(), "public", project.videoUrl.replace(/^\//, ""));
+        if (resolvedVideoPath.startsWith(uploadsRoot)) {
+          try {
+            if (fs.existsSync(resolvedVideoPath)) {
+              fs.unlinkSync(resolvedVideoPath);
+            }
+          } catch (err) {
+            console.error("Failed to delete project video file:", resolvedVideoPath, err);
+          }
+        }
+      }
+    }
+
+    // Delete associated images first to guarantee integrity
+    await prisma.projectImage.deleteMany({
+      where: { projectId: { in: ids } },
+    });
+
+    await prisma.project.deleteMany({
+      where: { id: { in: ids } },
+    });
+
+    safeRevalidate(["/admin/projects", "/admin", "/", "/projects"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk delete projects error:", error);
+    return { success: false, error: "Gagal menghapus beberapa proyek: " + error.message };
+  }
+}
+
+export async function bulkToggleProjectFeaturedAction(ids: number[], isFeatured: boolean) {
+  if (!ids || ids.length === 0) {
+    return { success: false, error: "Tidak ada proyek yang dipilih." };
+  }
+
+  try {
+    await requireAdmin();
+    await prisma.project.updateMany({
+      where: { id: { in: ids } },
+      data: { isFeatured },
+    });
+    safeRevalidate(["/admin/projects", "/admin", "/", "/projects"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Bulk toggle featured projects error:", error);
+    return { success: false, error: "Gagal mengubah status unggulan: " + error.message };
+  }
+}
+
 export async function toggleProjectFeaturedAction(id: number, isFeatured: boolean) {
   try {
     await requireAdmin();

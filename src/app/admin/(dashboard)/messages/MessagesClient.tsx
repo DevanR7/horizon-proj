@@ -5,6 +5,7 @@ import {
   CheckCheck,
   Trash2,
   MailOpen,
+  Mail,
   ArrowLeft,
   RotateCcw,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import {
   markAllAsReadAction,
   deleteMultipleMessagesAction,
   markMultipleAsReadAction,
+  markMultipleAsUnreadAction,
 } from "./actions";
 import { MessageItem, FilterTab, SortOrder } from "./types";
 import { useLanguage } from "@/context/LanguageContext";
@@ -212,6 +214,10 @@ export function MessagesClient({
     paginatedMessages.length > 0 &&
     paginatedMessages.every((m) => selectedIds.includes(m.id));
 
+  const isCurrentPageSomeSelected =
+    paginatedMessages.some((m) => selectedIds.includes(m.id)) &&
+    !isCurrentPageAllSelected;
+
   // Single Delete
   const confirmDelete = async () => {
     if (!deleteTarget) return;
@@ -258,6 +264,23 @@ export function MessagesClient({
         toast.success(mDict.toastBulkMarkReadSuccess.replace("{count}", String(selectedIds.length)));
         if (selectedMessage && selectedIds.includes(selectedMessage.id)) {
           setSelectedMessage({ ...selectedMessage, isRead: true });
+        }
+        setSelectedIds([]);
+      } else {
+        toast.error(res.error || "Gagal memperbarui status pesan.");
+      }
+    });
+  };
+
+  // Bulk Mark Unread
+  const handleBulkMarkUnread = () => {
+    if (selectedIds.length === 0) return;
+    startTransition(async () => {
+      const res = await markMultipleAsUnreadAction(selectedIds);
+      if (res.success) {
+        toast.success(`${selectedIds.length} pesan ditandai belum dibaca.`);
+        if (selectedMessage && selectedIds.includes(selectedMessage.id)) {
+          setSelectedMessage({ ...selectedMessage, isRead: false });
         }
         setSelectedIds([]);
       } else {
@@ -356,8 +379,10 @@ export function MessagesClient({
             onSortOrderChange={setSortOrder}
             hasMessagesOnPage={paginatedMessages.length > 0}
             isCurrentPageAllSelected={isCurrentPageAllSelected}
+            isCurrentPageSomeSelected={isCurrentPageSomeSelected}
             selectedCount={selectedIds.length}
             onToggleSelectAll={handleToggleSelectAll}
+            onClearSelection={() => setSelectedIds([])}
           />
 
           <MessagesListPane
@@ -426,17 +451,30 @@ export function MessagesClient({
         cancelLabel={mDict.btnCancelSelection}
         onCancel={() => setSelectedIds([])}
         extraActions={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleBulkMarkRead}
-            disabled={isPending}
-            leftIcon={<MailOpen className="w-3.5 h-3.5 text-emerald-500" />}
-            className="font-medium"
-          >
-            {mDict.btnMarkSelectedRead}
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleBulkMarkRead}
+              disabled={isPending}
+              leftIcon={<MailOpen className="w-3.5 h-3.5 text-emerald-500" />}
+              className="font-medium cursor-pointer"
+            >
+              {mDict.btnMarkSelectedRead}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleBulkMarkUnread}
+              disabled={isPending}
+              leftIcon={<Mail className="w-3.5 h-3.5 text-amber-500" />}
+              className="font-medium cursor-pointer"
+            >
+              {language === "en" ? "Mark Unread" : "Tandai Belum Dibaca"}
+            </Button>
+          </div>
         }
         enableKeyboardShortcut={false}
       />

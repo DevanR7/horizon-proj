@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { Search, X, LayoutGrid, ListFilter, ArrowUpDown } from "lucide-react";
 import { Input, CustomSelect, SelectOption, Badge, Tooltip } from "@/components/ui";
+import { AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { Translations } from "@/lib/i18n/types";
 
@@ -59,6 +60,9 @@ interface SkillsFilterToolbarProps {
   totalCount: number;
   hasActiveFilters: boolean;
   onResetFilters: () => void;
+  selectedCount?: number;
+  isAllSelected?: boolean;
+  onSelectAll?: (selected: boolean) => void;
   integrated?: boolean;
 }
 
@@ -77,9 +81,12 @@ export function SkillsFilterToolbar({
   totalCount,
   hasActiveFilters,
   onResetFilters,
+  selectedCount = 0,
+  isAllSelected = false,
+  onSelectAll,
   integrated = false,
 }: SkillsFilterToolbarProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const sDict = t.admin.skills;
 
   const defaultSortOptions = useMemo(() => getSkillSortOptions(t), [t]);
@@ -201,16 +208,35 @@ export function SkillsFilterToolbar({
               )}
             </div>
           )}
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline cursor-pointer font-medium"
+            >
+              {sDict.resetFilters}
+            </button>
+          )}
         </div>
 
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline cursor-pointer font-medium"
-          >
-            {sDict.resetFilters}
-          </button>
+        {/* Quick Selection Controls in Toolbar */}
+        {onSelectAll && filteredCount > 0 && (
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white select-none transition-colors">
+              <AdminTableCheckbox
+                checked={Boolean(isAllSelected)}
+                onChange={onSelectAll}
+                ariaLabel={isAllSelected ? sDict.deselectAll : sDict.selectAllOnPage}
+              />
+              <span>{isAllSelected ? sDict.deselectAll : sDict.selectAllOnPage}</span>
+            </label>
+            {selectedCount > 0 && (
+              <Badge variant="purple" size="sm">
+                {selectedCount} {language === "en" ? "selected" : "dipilih"}
+              </Badge>
+            )}
+          </div>
         )}
       </div>
     </div>

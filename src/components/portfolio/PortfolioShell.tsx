@@ -94,6 +94,8 @@ export async function PortfolioShell({
         linkedinUrl={profile?.linkedinUrl}
         socialLinks={profile?.socialLinks}
         featuredProjects={featuredProjects}
+        appEnvironment={profile?.appEnvironment}
+        appNode={profile?.appNode}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import Link from "next/link";
 import {
   Users2,
   Calendar,
@@ -20,7 +21,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { ActivityItem, getActivityTypeLabels } from "../types";
 import { getTypeConfig } from "./ActivityTimelineView";
@@ -28,6 +29,9 @@ import { formatActivityDateCompact } from "../utils";
 
 export interface ActivityTableViewProps {
   activities: ActivityItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
+  onSelectAll?: (selected: boolean) => void;
   onPreview: (activity: ActivityItem) => void;
   onEdit: (activity: ActivityItem) => void;
   onDuplicate: (activity: ActivityItem) => void;
@@ -50,6 +54,9 @@ const TYPE_ORDER = [
 
 export function ActivityTableView({
   activities,
+  selectedIds = [],
+  onSelectRow,
+  onSelectAll,
   onPreview,
   onEdit,
   onDuplicate,
@@ -123,6 +130,9 @@ export function ActivityTableView({
       <div className="w-full table-scrollbar overflow-x-auto">
         <ActivityTablePure
           items={activities}
+          selectedIds={selectedIds}
+          onSelectRow={onSelectRow}
+          onSelectAll={onSelectAll}
           onPreview={onPreview}
           onEdit={onEdit}
           onDuplicate={onDuplicate}
@@ -146,6 +156,9 @@ export function ActivityTableView({
       <div className="w-full table-scrollbar overflow-x-auto rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-xs">
         <ActivityTablePure
           items={activities}
+          selectedIds={selectedIds}
+          onSelectRow={onSelectRow}
+          onSelectAll={onSelectAll}
           onPreview={onPreview}
           onEdit={onEdit}
           onDuplicate={onDuplicate}
@@ -205,6 +218,9 @@ export function ActivityTableView({
             <div className="w-full table-scrollbar overflow-x-auto rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-xs">
               <ActivityTablePure
                 items={group.items}
+                selectedIds={selectedIds}
+                onSelectRow={onSelectRow}
+                onSelectAll={onSelectAll}
                 onPreview={onPreview}
                 onEdit={onEdit}
                 onDuplicate={onDuplicate}
@@ -229,6 +245,9 @@ export function ActivityTableView({
 
 function ActivityTablePure({
   items,
+  selectedIds = [],
+  onSelectRow,
+  onSelectAll,
   onPreview,
   onEdit,
   onDuplicate,
@@ -244,6 +263,9 @@ function ActivityTablePure({
   onDragEnd,
 }: {
   items: ActivityItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
+  onSelectAll?: (selected: boolean) => void;
   onPreview: (activity: ActivityItem) => void;
   onEdit: (activity: ActivityItem) => void;
   onDuplicate: (activity: ActivityItem) => void;
@@ -261,10 +283,25 @@ function ActivityTablePure({
   const { t, language } = useLanguage();
   const typeLabels = useMemo(() => getActivityTypeLabels(t), [t]);
 
+  const isAllSelected =
+    items.length > 0 && items.every((i) => selectedIds.includes(i.id));
+  const isSomeSelected =
+    !isAllSelected && items.some((i) => selectedIds.includes(i.id));
+
   return (
     <table className="w-full text-left border-collapse text-xs min-w-[800px]">
       <thead>
         <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/70 dark:bg-[#131316] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider text-[10px] whitespace-nowrap">
+          {onSelectRow && (
+            <th className="py-3 px-3 w-10 text-center shrink-0">
+              <AdminTableCheckbox
+                checked={isAllSelected}
+                indeterminate={isSomeSelected}
+                onChange={onSelectAll}
+                ariaLabel={t.admin.activities.selectAllOnPage || "Pilih semua di halaman ini"}
+              />
+            </th>
+          )}
           {onReorder && <th className="py-3 px-3 w-10 text-center shrink-0">{t.admin.activities.colOrder}</th>}
           <th className="py-3 px-4 min-w-[200px]">{t.admin.activities.colTitleOrg}</th>
           <th className="py-3 px-4 hidden md:table-cell min-w-[130px]">{t.admin.activities.colCategory}</th>
@@ -277,6 +314,7 @@ function ActivityTablePure({
       </thead>
       <tbody className="divide-y divide-zinc-100 dark:divide-[#242428]">
         {items.map((item) => {
+          const isSelected = selectedIds.includes(item.id);
           const typeMeta =
             typeLabels[item.type] || typeLabels.OTHER;
 
@@ -300,6 +338,8 @@ function ActivityTablePure({
               onDragOver={(e) => onDragOver?.(e, item.id)}
               onDrop={(e) => onDrop?.(e, item.id)}
               className={`transition-all ${
+                isSelected ? "bg-purple-500/5 dark:bg-[#800020]/10" : ""
+              } ${
                 isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
               } ${
                 isOver && !isDragging
@@ -307,6 +347,16 @@ function ActivityTablePure({
                   : "hover:bg-zinc-50 dark:hover:bg-[#1f1f23]"
               }`}
             >
+              {/* Selection Checkbox */}
+              {onSelectRow && (
+                <td className="py-3 px-3 text-center w-10 shrink-0">
+                  <AdminTableCheckbox
+                    checked={isSelected}
+                    onChange={(checked) => onSelectRow(item.id, checked)}
+                    ariaLabel={`Pilih kegiatan ${item.title}`}
+                  />
+                </td>
+              )}
               {/* Drag Handle */}
               {onReorder && (
                 <td className="py-3 px-2 text-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
@@ -331,12 +381,13 @@ function ActivityTablePure({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        onClick={() => onPreview(item)}
+                      <Link
+                        href={`/admin/activities/${item.id}`}
+                        prefetch={true}
                         className="font-bold text-zinc-900 dark:text-white hover:text-[#800020] dark:hover:text-[#ffb2b6] cursor-pointer transition-colors truncate max-w-[200px] sm:max-w-xs"
                       >
                         {item.title}
-                      </span>
+                      </Link>
                       {/* Mobile Category Badge (< md) */}
                       <span
                         className={`md:hidden inline-flex items-center shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded text-[9px] font-bold border uppercase tracking-wider ${typeMeta.badgeBg} ${typeMeta.color}`}

@@ -19,7 +19,8 @@ import {
   Award,
 } from "lucide-react";
 import { CustomSelect, SelectOption } from "@/components/ui/Select";
-import { Tooltip } from "@/components/ui";
+import { Badge, Tooltip } from "@/components/ui";
+import { AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { Translations } from "@/lib/i18n/types";
 import {
@@ -78,6 +79,9 @@ interface CertificationFilterToolbarProps {
   onResetFilters: () => void;
   filteredCount: number;
   totalCount: number;
+  selectedCount?: number;
+  isAllSelected?: boolean;
+  onSelectAll?: (selected: boolean) => void;
   integrated?: boolean;
 }
 
@@ -99,6 +103,9 @@ export function CertificationFilterToolbar({
   onResetFilters,
   filteredCount,
   totalCount,
+  selectedCount = 0,
+  isAllSelected = false,
+  onSelectAll,
   integrated = false,
 }: CertificationFilterToolbarProps) {
   const { t, language } = useLanguage();
@@ -314,28 +321,49 @@ export function CertificationFilterToolbar({
         </button>
       </div>
 
-      {/* Info bar & Reset */}
-      <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 pt-1 border-t border-zinc-100 dark:border-[#222225]">
-        <div className="inline-flex items-center gap-1.5 flex-wrap">
-          <span>{cT.showingCerts}</span>
-          <span className="font-semibold text-zinc-900 dark:text-white">
-            {filteredCount}
-          </span>
-          <span>{language === "en" ? "of" : "dari total"}</span>
-          <span className="font-semibold text-zinc-900 dark:text-white">
-            {totalCount}
-          </span>
-          <span>{language === "en" ? "certifications" : "sertifikasi"}</span>
+      {/* Info bar, Quick Selection & Reset */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400 pt-1 border-t border-zinc-100 dark:border-[#222225]">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-1.5 flex-wrap">
+            <span>{cT.showingCerts}</span>
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {filteredCount}
+            </span>
+            <span>{language === "en" ? "of" : "dari total"}</span>
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {totalCount}
+            </span>
+            <span>{language === "en" ? "certifications" : "sertifikasi"}</span>
+          </div>
+
+          {hasActiveFilters && (
+            <button
+              onClick={onResetFilters}
+              className="flex items-center gap-1.5 text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer ml-1"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              {cT.resetFilters}
+            </button>
+          )}
         </div>
 
-        {hasActiveFilters && (
-          <button
-            onClick={onResetFilters}
-            className="flex items-center gap-1.5 text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            {cT.resetFilters}
-          </button>
+        {/* Quick Selection Controls in Toolbar */}
+        {onSelectAll && filteredCount > 0 && (
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white select-none transition-colors">
+              <AdminTableCheckbox
+                checked={Boolean(isAllSelected)}
+                onChange={onSelectAll}
+                ariaLabel={isAllSelected ? cT.deselectAll : cT.selectAllOnPage}
+              />
+              <span>{isAllSelected ? cT.deselectAll : cT.selectAllOnPage}</span>
+            </label>
+            {selectedCount > 0 && (
+              <Badge variant="purple" size="sm">
+                {selectedCount} {language === "en" ? "selected" : "dipilih"}
+              </Badge>
+            )}
+          </div>
         )}
       </div>
     </div>

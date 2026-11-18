@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useLanguage } from "@/context/LanguageContext";
-import { maskEmail } from "@/lib/utils";
+import { maskEmail, getSafeRedirectUrl } from "@/lib/utils";
 import { TurnstileWidget, TurnstileWidgetRef } from "./TurnstileWidget";
 
 function GoogleIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -148,7 +148,15 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
   const handleGoogleLogin = () => {
     setIsGoogleLoading(true);
     setServerError(null);
-    window.location.href = "/api/auth/google";
+    const redirectParam = searchParams.get("redirect");
+    const googleLoginUrl = redirectParam
+      ? `/api/auth/google?redirect=${encodeURIComponent(redirectParam)}`
+      : "/api/auth/google";
+    window.location.href = googleLoginUrl;
+  };
+
+  const getTargetRedirect = () => {
+    return getSafeRedirectUrl(searchParams.get("redirect"), "/admin");
   };
 
   const handlePasswordSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -186,7 +194,7 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
           }
         );
         setTimeout(() => {
-          router.push("/admin");
+          router.push(getTargetRedirect());
           router.refresh();
         }, 500);
       }
@@ -214,7 +222,7 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
           }
         );
         setTimeout(() => {
-          router.push("/admin");
+          router.push(getTargetRedirect());
           router.refresh();
         }, 400);
       }

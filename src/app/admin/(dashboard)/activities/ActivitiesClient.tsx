@@ -3,7 +3,7 @@
 import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Users2, Sliders, ExternalLink } from "lucide-react";
+import { Plus, Users2, Sliders, ExternalLink, Star, StarOff, Trash2, CheckCircle2, Calendar } from "lucide-react";
 import { Button, toast, Pagination, ConfirmDialog } from "@/components/ui";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useLanguage } from "@/context/LanguageContext";
@@ -11,6 +11,7 @@ import {
   AdminPageHeader,
   AdminEmptyState,
   AdminFloatingActionButton,
+  AdminFloatingBar,
 } from "@/components/admin";
 import {
   deleteActivityAction,
@@ -18,6 +19,9 @@ import {
   toggleActivityFeaturedAction,
   duplicateActivityAction,
   reorderActivitiesAction,
+  bulkDeleteActivitiesAction,
+  bulkToggleActivityCurrentAction,
+  bulkToggleActivityFeaturedAction,
 } from "./actions";
 import { ActivityItem } from "./types";
 import { ActivityStatsCards } from "./components/ActivityStatsCards";
@@ -51,13 +55,18 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  // Bulk selection state
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+
   // Delete target state
   const [deleteTarget, setDeleteTarget] = useState<ActivityItem | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  // Reset page when filters change
+  // Reset page & selection when filters change
   React.useEffect(() => {
     setCurrentPage(1);
+    setSelectedIds([]);
   }, [debouncedSearch, selectedType, statusFilter, sortBy]);
 
   // Filtered & Sorted Activities
@@ -118,6 +127,100 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
     const start = (currentPage - 1) * pageSize;
     return filteredActivities.slice(start, start + pageSize);
   }, [filteredActivities, currentPage, pageSize]);
+
+  // Bulk Selection Calculations & Handlers
+  const currentPageIds = useMemo(
+    () => paginatedActivities.map((a) => a.id),
+    [paginatedActivities]
+  );
+  const isAllSelected =
+    currentPageIds.length > 0 &&
+    currentPageIds.every((id) => selectedIds.includes(id));
+
+  const handleSelectRow = (id: number, selected: boolean) => {
+    setSelectedIds((prev) =>
+      selected ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...currentPageIds])));
+    } else {
+      setSelectedIds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return;
+    startTransition(async () => {
+      const res = await bulkDeleteActivitiesAction(selectedIds);
+      if (res.success) {
+        toast.success(
+          t.admin.activities.toastBulkDeleteSuccess.replace("{count}", String(selectedIds.length))
+        );
+        setActivities((prev) => prev.filter((a) => !selectedIds.includes(a.id)));
+        setSelectedIds([]);
+      } else {
+        toast.error(res.error || t.admin.activities.toastBulkDeleteFailed);
+      }
+      setBulkDeleteDialogOpen(false);
+    });
+  };
+
+  const handleBulkToggleCurrent = (isCurrent: boolean) => {
+    if (selectedIds.length === 0) return;
+    const targetIds = [...selectedIds];
+    setActivities((prev) =>
+      prev.map((a) => (targetIds.includes(a.id) ? { ...a, isCurrent } : a))
+    );
+
+    startTransition(async () => {
+      const res = await bulkToggleActivityCurrentAction(targetIds, isCurrent);
+      if (res.success) {
+        toast.success(
+          t.admin.activities.toastBulkStatusSuccess.replace("{count}", String(targetIds.length))
+        );
+        setSelectedIds([]);
+      } else {
+        setActivities((prev) =>
+          prev.map((a) => {
+            if (!targetIds.includes(a.id)) return a;
+            const original = initialActivities.find((o) => o.id === a.id);
+            return original || a;
+          })
+        );
+        toast.error(res.error || t.admin.activities.toastStatusFailed);
+      }
+    });
+  };
+
+  const handleBulkToggleFeatured = (isFeatured: boolean) => {
+    if (selectedIds.length === 0) return;
+    const targetIds = [...selectedIds];
+    setActivities((prev) =>
+      prev.map((a) => (targetIds.includes(a.id) ? { ...a, isFeatured } : a))
+    );
+
+    startTransition(async () => {
+      const res = await bulkToggleActivityFeaturedAction(targetIds, isFeatured);
+      if (res.success) {
+        toast.success(
+          t.admin.activities.toastBulkFeaturedSuccess.replace("{count}", String(targetIds.length))
+        );
+        setSelectedIds([]);
+      } else {
+        setActivities((prev) =>
+          prev.map((a) => {
+            if (!targetIds.includes(a.id)) return a;
+            const original = initialActivities.find((o) => o.id === a.id);
+            return original || a;
+          })
+        );
+        toast.error(res.error || t.admin.activities.toastFeaturedFailed);
+      }
+    });
+  };
 
   // Standalone Navigation Handlers
   const handleOpenAdd = () => {
@@ -310,6 +413,9 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
             onResetFilters={handleResetFilters}
             filteredCount={filteredActivities.length}
             totalCount={activities.length}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
             activities={activities}
             integrated={true}
           />
@@ -342,6 +448,9 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
             ) : (
               <ActivityTableView
                 activities={paginatedActivities}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
+                onSelectAll={handleSelectAll}
                 onPreview={handleOpenPreview}
                 onEdit={handleOpenEdit}
                 onDuplicate={handleDuplicate}
@@ -383,6 +492,9 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
             onResetFilters={handleResetFilters}
             filteredCount={filteredActivities.length}
             totalCount={activities.length}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
             activities={activities}
           />
           <div className="min-h-[340px] transition-opacity duration-150">
@@ -414,6 +526,8 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
             ) : (
               <ActivityTimelineView
                 activities={paginatedActivities}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
                 onPreview={handleOpenPreview}
                 onEdit={handleOpenEdit}
                 onDuplicate={handleDuplicate}
@@ -437,7 +551,7 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
         </>
       )}
 
-      {/* 6. Delete Confirm Dialog */}
+      {/* 6. Delete Single Confirm Dialog */}
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -452,7 +566,71 @@ export function ActivitiesClient({ initialActivities }: ActivitiesClientProps) {
         isLoading={isPending}
       />
 
-      {/* 7. Floating Action Button (FAB) for Quick Creation & Scroll-to-Top */}
+      {/* 7. Bulk Delete Confirm Dialog */}
+      <ConfirmDialog
+        isOpen={bulkDeleteDialogOpen}
+        onClose={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleBulkDelete}
+        title={t.admin.activities.bulkDeleteDialogTitle.replace("{count}", String(selectedIds.length))}
+        description={t.admin.activities.bulkDeleteDialogDesc.replace("{count}", String(selectedIds.length))}
+        confirmText={t.admin.activities.bulkDeleteConfirmBtn}
+        cancelText={t.admin.activities.cancelBtn}
+        variant="danger"
+        isLoading={isPending}
+      />
+
+      {/* 8. Floating Action Bar for Bulk Selection */}
+      {selectedIds.length > 0 && (
+        <AdminFloatingBar
+          show={true}
+          status="changed"
+          message={t.admin.activities.bulkSelectedCount.replace("{count}", String(selectedIds.length))}
+          description={t.admin.activities.bulkSelectedDesc}
+          saveLabel={t.admin.activities.bulkDeleteBtn}
+          saveIcon={<Trash2 className="w-4 h-4" />}
+          onSave={() => setBulkDeleteDialogOpen(true)}
+          isLoading={isPending}
+          onCancel={() => setSelectedIds([])}
+          cancelLabel={t.admin.activities.deselectAll}
+          enableKeyboardShortcut={false}
+          extraActions={
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleCurrent(true)}
+                disabled={isPending}
+                leftIcon={<CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
+              >
+                {t.admin.activities.bulkStatusActiveBtn}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleCurrent(false)}
+                disabled={isPending}
+                leftIcon={<Calendar className="w-3.5 h-3.5 text-zinc-400" />}
+              >
+                {t.admin.activities.bulkStatusCompletedBtn}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleFeatured(true)}
+                disabled={isPending}
+                leftIcon={<Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />}
+              >
+                {t.admin.activities.bulkFeaturedOnBtn}
+              </Button>
+            </div>
+          }
+        />
+      )}
+
+      {/* 9. Floating Action Button (FAB) for Quick Creation & Scroll-to-Top */}
       <AdminFloatingActionButton
         href="/admin/activities/create"
         label={t.admin.activities.addActivity}

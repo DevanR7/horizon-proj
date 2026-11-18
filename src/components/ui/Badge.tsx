@@ -76,8 +76,8 @@ export function Badge({
           )}
         />
       )}
-      {icon && <span className="shrink-0">{icon}</span>}
-      <span className="whitespace-nowrap">{children}</span>
+      {icon && <span className="shrink-0 inline-flex items-center justify-center">{icon}</span>}
+      <span className="whitespace-nowrap inline-flex items-center">{children}</span>
     </span>
   );
 }

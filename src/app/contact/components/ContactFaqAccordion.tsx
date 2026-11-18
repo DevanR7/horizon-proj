@@ -46,7 +46,10 @@ export function ContactFaqAccordion({ items, isId }: ContactFaqAccordionProps) {
   };
 
   return (
-    <div className="mt-12 sm:mt-16 pt-8 sm:pt-12 border-t border-mono-border-subtle flex flex-col gap-6 sm:gap-8 w-full">
+    <div
+      id="faq"
+      className="mt-12 sm:mt-16 pt-8 sm:pt-12 border-t border-mono-border-subtle flex flex-col gap-6 sm:gap-8 w-full scroll-mt-24"
+    >
       <div className="flex flex-col gap-1.5">
         <span className="font-sans text-xs text-mono-text-muted font-medium">
           {isId ? "Pertanyaan Umum" : "Frequently Asked Questions"}

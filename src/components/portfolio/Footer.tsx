@@ -19,6 +19,8 @@ export interface FooterProps {
   socialLinks?: SocialLinkItem[] | string | null;
   featuredProjects?: { id: number; title: string; slug: string }[];
   themeScheme?: "atelier" | "monochrome";
+  appEnvironment?: string | null;
+  appNode?: string | null;
 }
 
 export function Footer({
@@ -31,6 +33,8 @@ export function Footer({
   socialLinks,
   featuredProjects = [],
   themeScheme = "monochrome",
+  appEnvironment,
+  appNode,
 }: FooterProps) {
   const { t } = useLanguage();
   const isMono = themeScheme === "monochrome";
@@ -420,6 +424,18 @@ export function Footer({
             <span className="text-[11px] sm:text-xs">
               &copy; {new Date().getFullYear()} <Trans>{t.footer.copyright}</Trans>
             </span>
+            {(appEnvironment || appNode) && (
+              <>
+                <span className="text-zinc-300 dark:text-zinc-700 hidden sm:inline">·</span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>{appEnvironment || "Production Enclave"}</span>
+                  {appNode && (
+                    <span className="text-zinc-400 dark:text-zinc-500">[{appNode}]</span>
+                  )}
+                </span>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-5 text-[11px] sm:text-xs font-medium">

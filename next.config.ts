@@ -17,7 +17,8 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    optimizePackageImports: ["lucide-react"],
+    optimizePackageImports: ["lucide-react", "@hugeicons/react", "simple-icons", "recharts"],
+    agentUpgrade: "security",
   },
   compiler: {
     // Otomatis bersihkan console.log / console.info dari browser di mode production
@@ -159,6 +160,16 @@ const nextConfig: NextConfig = {
       {
         source: "/forgot-password",
         destination: "/admin/recovery",
+        permanent: false,
+      },
+      {
+        source: "/faq",
+        destination: "/contact#faq",
+        permanent: false,
+      },
+      {
+        source: "/explore",
+        destination: "/#explore",
         permanent: false,
       },
     ];

@@ -6,8 +6,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { parseSocialLinks } from "@/types/social";
 import type { ContactSectionProps } from "../types";
 import {
-  COLLABORATION_FAQ_EN,
-  COLLABORATION_FAQ_ID,
+  COLLABORATION_POLICY_EN,
+  COLLABORATION_POLICY_ID,
   CONTACT_ACCORDION_FAQ_EN,
   CONTACT_ACCORDION_FAQ_ID,
 } from "../constants";
@@ -26,10 +26,14 @@ export function ContactSection({
   socialLinks,
   phone,
   discordUserId,
+  matrixHandle,
+  appEnvironment,
+  appNode,
   availability,
   appSla,
   location,
   header,
+  dbFaqs = [],
 }: ContactSectionProps) {
   const { language } = useLanguage();
   const isId = language === "id";
@@ -62,8 +66,41 @@ export function ContactSection({
 
   const formState = useContactForm({ isId });
 
-  const faqItems = isId ? COLLABORATION_FAQ_ID : COLLABORATION_FAQ_EN;
-  const accordionFaqItems = isId ? CONTACT_ACCORDION_FAQ_ID : CONTACT_ACCORDION_FAQ_EN;
+  const { policyItems, accordionFaqItems } = useMemo(() => {
+    const dbPolicies = (dbFaqs || []).filter(
+      (f) => (f.category || "").toLowerCase() === "policy" && f.isPublished !== false
+    );
+    const dbAccordions = (dbFaqs || []).filter(
+      (f) => (f.category || "").toLowerCase() !== "policy" && f.isPublished !== false
+    );
+
+    const ICONS: ("timer" | "video" | "lock" | "brief")[] = ["timer", "video", "lock", "brief"];
+
+    const policies =
+      dbPolicies.length > 0
+        ? dbPolicies.map((p, idx) => ({
+            step: String(idx + 1).padStart(2, "0"),
+            title: isId ? p.questionId || p.question : p.question,
+            desc: isId ? p.answerId || p.answer : p.answer,
+            icon: ICONS[idx % ICONS.length],
+          }))
+        : isId
+        ? COLLABORATION_POLICY_ID
+        : COLLABORATION_POLICY_EN;
+
+    const accordions =
+      dbAccordions.length > 0
+        ? dbAccordions.map((faq) => ({
+            id: String(faq.id),
+            question: isId ? faq.questionId || faq.question : faq.question,
+            answer: isId ? faq.answerId || faq.answer : faq.answer,
+          }))
+        : isId
+        ? CONTACT_ACCORDION_FAQ_ID
+        : CONTACT_ACCORDION_FAQ_EN;
+
+    return { policyItems: policies, accordionFaqItems: accordions };
+  }, [dbFaqs, isId]);
 
   return (
     <div className="w-full flex flex-col">
@@ -82,6 +119,9 @@ export function ContactSection({
           isId={isId}
           phone={phone}
           discordUserId={discordUserId}
+          matrixHandle={matrixHandle}
+          appEnvironment={appEnvironment}
+          appNode={appNode}
           availability={availability}
           appSla={appSla}
           location={location}
@@ -114,7 +154,7 @@ export function ContactSection({
         />
       </div>
 
-      <ContactCollaborationSteps faqItems={faqItems} isId={isId} />
+      <ContactCollaborationSteps faqItems={policyItems} isId={isId} />
 
       <ContactFaqAccordion items={accordionFaqItems} isId={isId} />
 

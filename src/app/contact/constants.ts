@@ -83,7 +83,7 @@ export const COLLABORATION_POLICY_ID: ContactPolicyItem[] = [
   {
     step: "02",
     title: "Format Penjajakan Awal",
-    desc: "Diskusi eksplorasi difasilitasi secara asinkron via email terstruktur atau temu virtual singkat (Google Meet / Zoom 20–30 menit) guna memetakan keselarasan objektif sebelum masuk ke fase teknis.",
+    desc: "Diskusi eksplorasi difasilitasi secara asinkron via email terstruktur atau temu virtual singkat (Google Meet / Zoom 20-30 menit) guna memetakan keselarasan objektif sebelum masuk ke fase teknis.",
     icon: "video",
   },
   {
@@ -110,7 +110,7 @@ export const COLLABORATION_POLICY_EN: ContactPolicyItem[] = [
   {
     step: "02",
     title: "Initial Discovery Format",
-    desc: "Discovery sessions are facilitated asynchronously via structured technical briefs or a concise 20–30 minute virtual sync (Google Meet / Zoom) to map objective alignment before technical execution.",
+    desc: "Discovery sessions are facilitated asynchronously via structured technical briefs or a concise 20-30 minute virtual sync (Google Meet / Zoom) to map objective alignment before technical execution.",
     icon: "video",
   },
   {

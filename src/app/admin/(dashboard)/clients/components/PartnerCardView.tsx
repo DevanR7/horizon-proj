@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { AdminActionMenu } from "@/components/admin/AdminActionMenu";
 import { AdminEmptyState } from "@/components/admin/AdminEmptyState";
+import { AdminTableCheckbox } from "@/components/admin/AdminTableCheckbox";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -29,6 +30,8 @@ import {
 
 interface PartnerCardViewProps {
   partners: PartnerItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onToggleFeatured: (partner: PartnerItem) => void;
   onDuplicate: (partner: PartnerItem) => void;
   onDelete: (partner: PartnerItem) => void;
@@ -37,6 +40,8 @@ interface PartnerCardViewProps {
 
 export function PartnerCardView({
   partners,
+  selectedIds = [],
+  onSelectRow,
   onToggleFeatured,
   onDuplicate,
   onDelete,
@@ -78,11 +83,16 @@ export function PartnerCardView({
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
       {partners.map((partner) => {
         const badgeVariant = PARTNER_TYPE_BADGE_VARIANTS[partner.type] || "emerald";
+        const isSelected = selectedIds.includes(partner.id);
 
         return (
           <div
             key={partner.id}
-            className="group rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-xs hover:border-purple-500/50 hover:shadow-md transition-all duration-200 flex flex-col justify-between p-5"
+            className={`group rounded-2xl bg-white dark:bg-[#18181b] border shadow-xs hover:border-purple-500/50 hover:shadow-md transition-all duration-200 flex flex-col justify-between p-5 ${
+              isSelected
+                ? "border-purple-500 ring-2 ring-purple-500/20 bg-purple-50/20 dark:bg-purple-950/10"
+                : "border-zinc-200/90 dark:border-[#27272a]"
+            }`}
           >
             <div>
               {/* Header: Logo, Type Badge & Action Menu */}
@@ -240,12 +250,24 @@ export function PartnerCardView({
                 <span className="font-mono text-zinc-400">Urutan: #{partner.order}</span>
               )}
 
-              <Link
-                href={`/admin/clients/${partner.id}`}
-                className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center"
-              >
-                <span>Detail</span>
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/admin/clients/${partner.id}`}
+                  className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center"
+                >
+                  <span>Detail</span>
+                </Link>
+
+                {onSelectRow && (
+                  <div className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-800 flex items-center">
+                    <AdminTableCheckbox
+                      checked={isSelected}
+                      onChange={(checked) => onSelectRow(partner.id, checked)}
+                      aria-label={`Pilih klien: ${partner.name}`}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         );

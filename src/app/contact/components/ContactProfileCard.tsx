@@ -13,6 +13,9 @@ export function ContactProfileCard({
   githubUsername = "DevanR7",
   linkedinUrl,
   discordUserId,
+  matrixHandle,
+  appEnvironment,
+  appNode,
   activeSocialLinks,
   isId,
   availability,
@@ -137,6 +140,19 @@ export function ContactProfileCard({
               {isId ? "Via email & WhatsApp" : "Via email & WhatsApp"}
             </span>
           </div>
+
+          {/* Infrastructure & Node Badge */}
+          {(appEnvironment || appNode) && (
+            <div className="p-3 rounded-lg bg-mono-surface border border-mono-border-subtle flex items-center justify-between col-span-2">
+              <span className="text-[10px] text-mono-text-muted uppercase font-mono font-semibold tracking-wider flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>{appEnvironment || "Production Enclave"}</span>
+              </span>
+              <span className="text-[10px] font-mono text-mono-text-secondary bg-mono-surface-muted px-2 py-0.5 rounded border border-mono-border-subtle">
+                {appNode || "postgres-pooled-01"}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Availability Banner */}
@@ -167,6 +183,7 @@ export function ContactProfileCard({
       {/* 3. Community Channels */}
       <CommunityChannels
         discordUserId={discordUserId}
+        matrixHandle={matrixHandle}
         communityLinks={communityLinks}
         isId={isId}
       />

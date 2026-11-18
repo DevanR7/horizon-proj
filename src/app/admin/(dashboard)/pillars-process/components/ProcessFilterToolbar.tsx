@@ -2,7 +2,8 @@
 
 import React from "react";
 import { Search, X, LayoutGrid, ListFilter } from "lucide-react";
-import { Input, CustomSelect, SelectOption, Tooltip } from "@/components/ui";
+import { Input, CustomSelect, SelectOption, Tooltip, Badge } from "@/components/ui";
+import { AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ProcessFilterToolbarProps {
@@ -16,6 +17,9 @@ interface ProcessFilterToolbarProps {
   filteredCount: number;
   totalCount: number;
   onResetSearch: () => void;
+  selectedCount?: number;
+  isAllSelected?: boolean;
+  onSelectAll?: (selected: boolean) => void;
   integrated?: boolean;
 }
 
@@ -30,9 +34,12 @@ export function ProcessFilterToolbar({
   filteredCount,
   totalCount,
   onResetSearch,
+  selectedCount = 0,
+  isAllSelected = false,
+  onSelectAll,
   integrated = false,
 }: ProcessFilterToolbarProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const sDict = t.admin.pillarsProcess;
 
   return (
@@ -112,27 +119,48 @@ export function ProcessFilterToolbar({
       </div>
 
       {/* Results count strip */}
-      <div className="pt-2 border-t border-zinc-100 dark:border-[#27272a]/60 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-        <span className="inline-flex items-center gap-1.5 flex-wrap">
-          <span>{sDict.showingLabel}</span>
-          <span className="font-semibold text-zinc-900 dark:text-white">
-            {filteredCount}
+      <div className="pt-2 border-t border-zinc-100 dark:border-[#27272a]/60 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 flex-wrap">
+            <span>{sDict.showingLabel}</span>
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {filteredCount}
+            </span>
+            <span>{sDict.ofLabel}</span>
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {totalCount}
+            </span>
+            <span>{sDict.processUnit}</span>
           </span>
-          <span>{sDict.ofLabel}</span>
-          <span className="font-semibold text-zinc-900 dark:text-white">
-            {totalCount}
-          </span>
-          <span>{sDict.processUnit}</span>
-        </span>
 
-        {search && (
-          <button
-            type="button"
-            onClick={onResetSearch}
-            className="text-purple-600 dark:text-purple-400 hover:underline font-medium cursor-pointer text-[11px]"
-          >
-            {sDict.resetSearch}
-          </button>
+          {search && (
+            <button
+              type="button"
+              onClick={onResetSearch}
+              className="text-purple-600 dark:text-purple-400 hover:underline font-medium cursor-pointer text-[11px] ml-1"
+            >
+              {sDict.resetSearch}
+            </button>
+          )}
+        </div>
+
+        {/* Quick Selection Controls in Toolbar */}
+        {onSelectAll && filteredCount > 0 && (
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white select-none transition-colors">
+              <AdminTableCheckbox
+                checked={Boolean(isAllSelected)}
+                onChange={onSelectAll}
+                ariaLabel={isAllSelected ? sDict.deselectAll : sDict.selectAllOnPage}
+              />
+              <span>{isAllSelected ? sDict.deselectAll : sDict.selectAllOnPage}</span>
+            </label>
+            {selectedCount > 0 && (
+              <Badge variant="purple" size="sm">
+                {selectedCount} {language === "en" ? "selected" : "dipilih"}
+              </Badge>
+            )}
+          </div>
         )}
       </div>
     </div>

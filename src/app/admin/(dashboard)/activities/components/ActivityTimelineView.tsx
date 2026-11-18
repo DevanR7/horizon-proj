@@ -29,7 +29,7 @@ import {
   Button,
   Tooltip,
 } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { Translations } from "@/lib/i18n/types";
 import { stripHtml } from "@/lib/utils";
@@ -38,6 +38,8 @@ import { formatActivityDateCompact } from "../utils";
 
 export interface ActivityTimelineViewProps {
   activities: ActivityItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onPreview: (activity: ActivityItem) => void;
   onEdit: (activity: ActivityItem) => void;
   onDuplicate: (activity: ActivityItem) => void;
@@ -138,6 +140,8 @@ function formatDuration(start: Date, end: Date | null, isCurrent: boolean, langu
 
 export function ActivityTimelineView({
   activities,
+  selectedIds = [],
+  onSelectRow,
   onPreview,
   onEdit,
   onDuplicate,
@@ -179,6 +183,8 @@ export function ActivityTimelineView({
             <ActivityTimelineCard
               key={item.id}
               item={item}
+              isSelected={selectedIds.includes(item.id)}
+              onSelectRow={onSelectRow}
               groupMeta={config}
               IconComp={config.icon}
               isLast={index === activities.length - 1}
@@ -244,6 +250,8 @@ export function ActivityTimelineView({
                 <ActivityTimelineCard
                   key={item.id}
                   item={item}
+                  isSelected={selectedIds.includes(item.id)}
+                  onSelectRow={onSelectRow}
                   groupMeta={group.meta}
                   IconComp={IconComp}
                   isLast={index === group.items.length - 1}
@@ -267,6 +275,8 @@ export function ActivityTimelineView({
 
 interface ActivityTimelineCardProps {
   item: ActivityItem;
+  isSelected?: boolean;
+  onSelectRow?: (id: number, selected: boolean) => void;
   groupMeta: {
     label: string;
     description: string;
@@ -285,6 +295,8 @@ interface ActivityTimelineCardProps {
 
 function ActivityTimelineCard({
   item,
+  isSelected = false,
+  onSelectRow,
   groupMeta,
   IconComp,
   isLast,
@@ -346,7 +358,13 @@ function ActivityTimelineCard({
 
       {/* Right Column: Card Content */}
       <TimelineContent className={isLast ? "pt-0 pb-2" : "pt-0 pb-8 sm:pb-10"}>
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-xs hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between">
+        <div
+          className={`p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#18181b] shadow-xs hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between ${
+            isSelected
+              ? "ring-2 ring-[#800020] dark:ring-[#c29b72] border-transparent shadow-md"
+              : "border border-zinc-200 dark:border-[#27272a]"
+          }`}
+        >
           <div>
             {/* Header row: Category Badge, Status, Date */}
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -577,6 +595,20 @@ function ActivityTimelineCard({
                   },
                 ]}
               />
+
+              {onSelectRow && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-700/60 flex items-center"
+                  title={`Pilih ${item.title}`}
+                >
+                  <AdminTableCheckbox
+                    checked={isSelected}
+                    onChange={(checked) => onSelectRow(item.id, checked)}
+                    ariaLabel={`Pilih kegiatan ${item.title}`}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

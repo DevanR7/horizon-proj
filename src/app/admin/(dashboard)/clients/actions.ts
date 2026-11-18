@@ -6,6 +6,7 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { PartnerItem, PartnerType } from "./types";
 import { requireAdmin } from "@/lib/auth";
+import { validateAndSanitizeSvg } from "@/lib/sanitize";
 
 function safeRevalidate(paths: string[]) {
   for (const p of paths) {
@@ -79,7 +80,20 @@ export async function savePartnerAction(formData: FormData): Promise<{
       const fileName = `${sanitizedBase}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}${rawExt}`;
       const filePath = path.join(uploadDir, fileName);
       const bytes = await logoFile.arrayBuffer();
-      await writeFile(filePath, Buffer.from(bytes));
+      let buffer = Buffer.from(bytes);
+
+      if (rawExt === ".svg" || logoFile.type === "image/svg+xml") {
+        const svgResult = validateAndSanitizeSvg(buffer.toString("utf-8"));
+        if (!svgResult.isValid) {
+          return {
+            success: false,
+            error: svgResult.error || "Berkas logo SVG tidak valid atau berisiko keamanan (XSS).",
+          };
+        }
+        buffer = Buffer.from(svgResult.sanitized, "utf-8");
+      }
+
+      await writeFile(filePath, buffer);
       logoUrl = `/uploads/clients/${fileName}`;
     }
 

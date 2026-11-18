@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   FolderKanban,
   Edit2,
@@ -15,7 +16,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { Badge, Button, Tooltip, toast } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 
 interface ProjectItem {
@@ -37,6 +38,8 @@ interface ProjectItem {
 
 interface ProjectCardViewProps {
   projects: ProjectItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onEdit: (project: ProjectItem) => void;
   onDelete: (project: ProjectItem) => void;
   onPreview: (project: ProjectItem) => void;
@@ -47,6 +50,8 @@ interface ProjectCardViewProps {
 
 export function ProjectCardView({
   projects,
+  selectedIds = [],
+  onSelectRow,
   onEdit,
   onDelete,
   onPreview,
@@ -67,6 +72,7 @@ export function ProjectCardView({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
       {projects.map((project) => {
+        const isSelected = selectedIds.includes(project.id);
         const cover = project.images?.[0]?.imageUrl;
         const techs = project.techStack
           ? project.techStack
@@ -78,7 +84,11 @@ export function ProjectCardView({
         return (
           <div
             key={project.id}
-            className="group relative rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/40 dark:hover:border-purple-500/40 shadow-sm hover:shadow-xl dark:shadow-none dark:hover:shadow-[0_8px_30px_rgb(0,0,0,0.4)] transition-all duration-300 flex flex-col overflow-hidden"
+            className={`group relative rounded-2xl bg-white dark:bg-[#18181b] shadow-sm hover:shadow-xl dark:shadow-none dark:hover:shadow-[0_8px_30px_rgb(0,0,0,0.4)] transition-all duration-300 flex flex-col overflow-hidden ${
+              isSelected
+                ? "ring-2 ring-[#800020] dark:ring-[#c29b72] border-[#800020]/50 dark:border-[#c29b72]/50 shadow-md"
+                : "border border-zinc-200/90 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#c29b72]/40"
+            }`}
           >
             {/* Top Media Cover (16:9) */}
             <div className="relative aspect-video w-full bg-zinc-900 overflow-hidden shrink-0">
@@ -102,8 +112,21 @@ export function ProjectCardView({
               {/* Gradient Scrim for contrast */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30 pointer-events-none" />
 
-              {/* Overlaid Category Pill (Top Left) */}
-              <div className="absolute top-3 left-3 flex items-center gap-2">
+              {/* Overlaid Selection Checkbox & Category Pill (Top Left) */}
+              <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
+                {onSelectRow && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center justify-center p-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/20 shadow-sm hover:bg-black/80 transition-colors"
+                  >
+                    <AdminTableCheckbox
+                      checked={isSelected}
+                      onChange={(checked) => onSelectRow(project.id, checked)}
+                      ariaLabel={`Pilih proyek ${project.title}`}
+                      className="border-zinc-400"
+                    />
+                  </div>
+                )}
                 <span className="inline-flex items-center shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[10px] font-geist font-semibold uppercase tracking-wider bg-black/60 backdrop-blur-md text-white border border-white/15 shadow-sm">
                   {project.category || (t.admin.projects.category || "PROYEK")}
                 </span>
@@ -157,11 +180,14 @@ export function ProjectCardView({
               <div>
                 {/* Title & Slug */}
                 <div className="flex items-start justify-between gap-2">
-                  <h3
-                    onClick={() => onPreview(project)}
-                    className="font-bold text-sm sm:text-base text-zinc-900 dark:text-white line-clamp-1 hover:text-purple-600 dark:hover:text-purple-400 cursor-pointer transition-colors"
-                  >
-                    {project.title}
+                  <h3 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-white line-clamp-1">
+                    <Link
+                      href={`/admin/projects/${project.id}`}
+                      prefetch={true}
+                      className="hover:text-purple-600 dark:hover:text-purple-400 cursor-pointer transition-colors"
+                    >
+                      {project.title}
+                    </Link>
                   </h3>
                 </div>
 

@@ -8,7 +8,11 @@ export type AuditAction =
   | "OAUTH_FAILED"
   | "SESSION_REVOKED"
   | "PASSWORD_CHANGE"
-  | "USER_UPDATED";
+  | "USER_UPDATED"
+  | "USER_CREATED"
+  | "USER_DELETED"
+  | "TWO_FACTOR_ENABLED"
+  | "TWO_FACTOR_DISABLED";
 
 export interface RecordAuditLogParams {
   action: AuditAction;

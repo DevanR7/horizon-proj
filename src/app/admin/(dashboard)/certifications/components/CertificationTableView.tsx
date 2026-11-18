@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Award,
   Building2,
@@ -19,7 +20,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import { Badge, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { toast } from "@/components/ui/Toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { CertificationItem } from "../types";
@@ -27,6 +28,9 @@ import { formatSmartDateHuman } from "@/lib/date-utils";
 
 interface CertificationTableViewProps {
   certifications: CertificationItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
+  onSelectAll?: (selected: boolean) => void;
   onPreview: (cert: CertificationItem) => void;
   onEdit: (cert: CertificationItem) => void;
   onDuplicate: (cert: CertificationItem) => void;
@@ -38,6 +42,9 @@ interface CertificationTableViewProps {
 
 export function CertificationTableView({
   certifications,
+  selectedIds = [],
+  onSelectRow,
+  onSelectAll,
   onPreview,
   onEdit,
   onDuplicate,
@@ -93,6 +100,12 @@ export function CertificationTableView({
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const isAllSelected =
+    certifications.length > 0 &&
+    certifications.every((c) => selectedIds.includes(c.id));
+  const isSomeSelected =
+    !isAllSelected && certifications.some((c) => selectedIds.includes(c.id));
+
   return (
     <div
       className={
@@ -104,6 +117,16 @@ export function CertificationTableView({
       <table className="w-full min-w-[780px] text-left border-collapse text-xs">
         <thead>
           <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/70 dark:bg-[#131316] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider text-[10px] whitespace-nowrap">
+            {onSelectRow && (
+              <th className="py-3 px-3 w-10 text-center shrink-0">
+                <AdminTableCheckbox
+                  checked={isAllSelected}
+                  indeterminate={isSomeSelected}
+                  onChange={onSelectAll}
+                  ariaLabel={cT.selectAllOnPage || "Pilih semua di halaman ini"}
+                />
+              </th>
+            )}
             {onReorder && <th className="py-3 px-3 w-10 text-center shrink-0">{cT.colOrder}</th>}
             <th className="py-3 px-4 min-w-[220px]">{cT.colCertIssuer}</th>
             <th className="py-3 px-4 hidden md:table-cell min-w-[140px]">{cT.colCategory}</th>
@@ -115,6 +138,7 @@ export function CertificationTableView({
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]">
           {certifications.map((cert) => {
+            const isSelected = selectedIds.includes(cert.id);
             const issueDateStr = formatSmartDateHuman(cert.issueDate, language);
 
             const isDragging = draggedId === cert.id;
@@ -126,6 +150,8 @@ export function CertificationTableView({
                 onDragOver={(e) => handleDragOver(e, cert.id)}
                 onDrop={(e) => handleDrop(e, cert.id)}
                 className={`transition-all ${
+                  isSelected ? "bg-purple-500/5 dark:bg-[#800020]/10" : ""
+                } ${
                   isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
                 } ${
                   isOver && !isDragging
@@ -133,6 +159,16 @@ export function CertificationTableView({
                     : "hover:bg-zinc-50 dark:hover:bg-[#1f1f23]"
                 }`}
               >
+                {/* Selection Checkbox */}
+                {onSelectRow && (
+                  <td className="py-3 px-3 text-center w-10 shrink-0">
+                    <AdminTableCheckbox
+                      checked={isSelected}
+                      onChange={(checked) => onSelectRow(cert.id, checked)}
+                      ariaLabel={`Pilih sertifikasi ${cert.name}`}
+                    />
+                  </td>
+                )}
                 {/* Drag Handle */}
                 {onReorder && (
                   <td className="py-3 px-2 text-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 shrink-0">
@@ -173,12 +209,13 @@ export function CertificationTableView({
                             ? "Workshop"
                             : (language === "en" ? "Cert" : "Sertifikasi")}
                         </span>
-                        <span
-                          onClick={() => onPreview(cert)}
+                        <Link
+                          href={`/admin/certifications/${cert.id}`}
+                          prefetch={true}
                           className="font-bold text-zinc-900 dark:text-white hover:text-[#800020] dark:hover:text-[#ffb2b6] cursor-pointer transition-colors"
                         >
                           {cert.name}
-                        </span>
+                        </Link>
                         {cert.isFeatured && (
                           <span className="sm:hidden inline-flex items-center text-amber-500 shrink-0">
                             <Star className="w-3.5 h-3.5 fill-amber-500" />

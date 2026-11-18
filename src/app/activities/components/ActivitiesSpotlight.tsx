@@ -60,17 +60,7 @@ export function ActivitiesSpotlight({
               className="h-full"
             >
               <article
-                tabIndex={0}
-                role="button"
-                onClick={() => onPreview(act)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onPreview(act);
-                  }
-                }}
-                aria-label={`${act.title} - ${act.organization}`}
-                className="activity-card group flex flex-col justify-between h-full p-6 sm:p-7 bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-accent rounded-xl shadow-xs hover:shadow-md transition-all duration-300 cursor-pointer motion-reduce:transition-none"
+                className="activity-card group flex flex-col justify-between h-full p-6 sm:p-7 bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover rounded-xl shadow-xs hover:shadow-md transition-all duration-300 motion-reduce:transition-none"
               >
                 <div className="flex flex-col gap-4">
                   {/* Top Row: Badge + Year Range */}
@@ -85,9 +75,15 @@ export function ActivitiesSpotlight({
 
                   {/* Title & Organization */}
                   <div className="flex flex-col gap-1">
-                    <h3 className="text-xl sm:text-2xl font-bold text-mono-text-primary group-hover:text-mono-accent transition-colors font-sans tracking-tight">
-                      {act.title}
-                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => onPreview(act)}
+                      className="text-left group/title focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-accent rounded cursor-pointer"
+                    >
+                      <h3 className="text-xl sm:text-2xl font-bold text-mono-text-primary group-hover/title:text-mono-accent transition-colors font-sans tracking-tight">
+                        {act.title}
+                      </h3>
+                    </button>
 
                     <p className="text-xs sm:text-sm text-mono-text-secondary font-medium font-sans">
                       {act.organization}
@@ -158,9 +154,13 @@ export function ActivitiesSpotlight({
                     )}
                   </div>
 
-                  <span className="font-mono text-xs text-mono-text-primary group-hover:text-mono-accent transition-colors">
-                    {isId ? "Rincian" : "Details"}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onPreview(act)}
+                    className="font-mono text-xs text-mono-text-primary hover:text-mono-accent transition-colors flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>{isId ? "Rincian" : "Details"}</span>
+                  </button>
                 </div>
               </article>
             </ScrollReveal>

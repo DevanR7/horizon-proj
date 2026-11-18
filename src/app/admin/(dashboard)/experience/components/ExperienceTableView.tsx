@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   BriefcaseBusiness,
   GraduationCap,
@@ -15,7 +16,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import { Badge, Button, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { calculateDuration, formatExperienceDate } from "../utils";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -35,6 +36,9 @@ interface ExperienceItem {
 
 interface ExperienceTableViewProps {
   experiences: ExperienceItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
+  onSelectAll?: (selected: boolean) => void;
   onEdit: (exp: ExperienceItem) => void;
   onDelete: (exp: ExperienceItem) => void;
   onPreview: (exp: ExperienceItem) => void;
@@ -46,6 +50,9 @@ interface ExperienceTableViewProps {
 
 export function ExperienceTableView({
   experiences,
+  selectedIds = [],
+  onSelectRow,
+  onSelectAll,
   onEdit,
   onDelete,
   onPreview,
@@ -57,6 +64,11 @@ export function ExperienceTableView({
   const { t, language } = useLanguage();
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
+
+  const isAllSelected =
+    experiences.length > 0 && experiences.every((item) => selectedIds.includes(item.id));
+  const isSomeSelected =
+    experiences.some((item) => selectedIds.includes(item.id)) && !isAllSelected;
 
   const handleDragStart = (e: React.DragEvent, id: number) => {
     setDraggedId(id);
@@ -156,6 +168,16 @@ export function ExperienceTableView({
       <table className="w-full text-left text-xs min-w-[800px]">
         <thead>
           <tr className="bg-zinc-50/80 dark:bg-[#121215] border-b border-zinc-200 dark:border-[#27272a] font-sans font-semibold text-[11px] text-zinc-500 dark:text-[#71717a] uppercase tracking-wider whitespace-nowrap">
+            {onSelectAll && (
+              <th className="py-3.5 px-3 w-10 text-center shrink-0">
+                <AdminTableCheckbox
+                  checked={isAllSelected}
+                  indeterminate={isSomeSelected}
+                  onChange={onSelectAll}
+                  ariaLabel={t.admin.experience.selectAllOnPage || "Pilih semua di halaman ini"}
+                />
+              </th>
+            )}
             {onReorder && <th className="py-3.5 px-3 w-10 text-center shrink-0">{t.admin.experience.colOrder}</th>}
             <th className="py-3.5 px-4 min-w-[200px]">{t.admin.experience.colRoleCompany}</th>
             <th className="py-3.5 px-4 hidden sm:table-cell w-32">{t.admin.experience.colType}</th>
@@ -167,6 +189,7 @@ export function ExperienceTableView({
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-[#27272a]/60">
           {experiences.map((item, index) => {
+            const isSelected = selectedIds.includes(item.id);
             const startFormatted = formatExperienceDate(item.startDate, language);
             const endFormatted = item.isCurrent
               ? t.admin.experience.present
@@ -187,13 +210,27 @@ export function ExperienceTableView({
                 onDragOver={(e) => handleDragOver(e, item.id)}
                 onDrop={(e) => handleDrop(e, item.id)}
                 className={`transition-all group ${
+                  isSelected
+                    ? "bg-[#800020]/5 dark:bg-[#800020]/15"
+                    : "hover:bg-zinc-50/80 dark:hover:bg-[#1f1f24]/50"
+                } ${
                   isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
                 } ${
                   isOver && !isDragging
                     ? "border-t-2 border-purple-500 bg-purple-500/5 dark:bg-purple-500/10"
-                    : "hover:bg-zinc-50/80 dark:hover:bg-[#1f1f24]/50"
+                    : ""
                 }`}
               >
+                {/* Selection Checkbox */}
+                {onSelectRow && (
+                  <td className="py-3.5 px-3 text-center w-10 shrink-0">
+                    <AdminTableCheckbox
+                      checked={isSelected}
+                      onChange={(checked) => onSelectRow(item.id, checked)}
+                      ariaLabel={`Pilih riwayat ${item.position} di ${item.institution}`}
+                    />
+                  </td>
+                )}
                 {/* 0. Drag Handle */}
                 {onReorder && (
                   <td className="py-3.5 px-2 text-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
@@ -218,12 +255,13 @@ export function ExperienceTableView({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          onClick={() => onPreview(item)}
+                        <Link
+                          href={`/admin/experience/${item.id}`}
+                          prefetch={true}
                           className="font-bold text-zinc-900 dark:text-white text-xs sm:text-sm hover:text-purple-600 dark:hover:text-purple-400 cursor-pointer transition-colors truncate max-w-[200px] sm:max-w-xs block"
                         >
                           {item.position}
-                        </span>
+                        </Link>
                         {/* Mobile Type Badge (< sm) */}
                         <span className="sm:hidden">
                           {getTypeBadge(item)}

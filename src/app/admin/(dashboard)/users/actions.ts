@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { requireAdmin, revokeUserSessions } from "@/lib/auth";
+import { requireAdmin, revokeUserSessions, createSession } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp, checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
 import {
@@ -62,7 +62,7 @@ export async function createAdminUserAction(formData: FormData) {
     const userAgent = headerStore.get("user-agent") || "Unknown";
 
     await recordAuditLog({
-      action: "LOGIN_SUCCESS",
+      action: "USER_CREATED",
       email: currentSession.email,
       userId: currentSession.userId,
       ipAddress: clientIp,
@@ -140,8 +140,21 @@ export async function updateAdminUserAction(formData: FormData) {
 
     const updatedUser = await prisma.user.update({
       where: { id: targetUserId },
-      data: updateData,
+      data: {
+        ...updateData,
+        ...(password ? { tokenVersion: { increment: 1 } } : {}),
+      },
     });
+
+    // Jika yang diubah adalah akun admin yang sedang login saat ini, perbarui sesi aktifnya
+    if (password && targetUserId === currentSession.userId) {
+      await createSession({
+        userId: updatedUser.id,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        tokenVersion: updatedUser.tokenVersion,
+      });
+    }
 
     const headerStore = await headers();
     const clientIp = getClientIp(headerStore);
@@ -211,7 +224,7 @@ export async function deleteAdminUserAction(targetUserId: number) {
     const userAgent = headerStore.get("user-agent") || "Unknown";
 
     await recordAuditLog({
-      action: "SESSION_REVOKED",
+      action: "USER_DELETED",
       email: currentSession.email,
       userId: currentSession.userId,
       ipAddress: clientIp,
@@ -319,7 +332,7 @@ export async function confirmMy2FAAction(secret: string, token: string) {
     const clientIp = getClientIp(headerStore);
 
     await recordAuditLog({
-      action: "LOGIN_SUCCESS",
+      action: "TWO_FACTOR_ENABLED",
       email: currentSession.email,
       userId: currentSession.userId,
       ipAddress: clientIp,
@@ -386,7 +399,7 @@ export async function disableMy2FAAction(password: string) {
     const clientIp = getClientIp(headerStore);
 
     await recordAuditLog({
-      action: "LOGIN_SUCCESS",
+      action: "TWO_FACTOR_DISABLED",
       email: currentSession.email,
       userId: currentSession.userId,
       ipAddress: clientIp,

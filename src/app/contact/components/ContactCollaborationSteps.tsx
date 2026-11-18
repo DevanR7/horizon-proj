@@ -24,6 +24,24 @@ export function ContactCollaborationSteps({
   const scrollStart = useRef(0);
   const [isDragging, setIsDragging] = useState(false);
 
+  const scrollToIndex = useCallback((index: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const cards = Array.from(el.children) as HTMLElement[];
+    const target = cards[index];
+    if (!target) return;
+
+    if (index === 0) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (index === cards.length - 1) {
+      el.scrollTo({ left: Math.max(0, el.scrollWidth - el.clientWidth), behavior: "smooth" });
+    } else {
+      const targetScroll = target.offsetLeft - (el.clientWidth - target.clientWidth) / 2;
+      el.scrollTo({ left: Math.max(0, targetScroll), behavior: "smooth" });
+    }
+    setActiveIndex(index);
+  }, []);
+
   const updateScrollState = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -32,12 +50,34 @@ export function ContactCollaborationSteps({
     setCanScrollLeft(scrollLeft > 8);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
 
-    // Approximate active card index based on scroll position
-    const cardWidth = el.firstElementChild?.clientWidth || 320;
-    const gap = 16;
-    const index = Math.round(scrollLeft / (cardWidth + gap));
-    setActiveIndex(Math.max(0, Math.min(index, faqItems.length - 1)));
-  }, [faqItems.length]);
+    const cards = Array.from(el.children) as HTMLElement[];
+    if (cards.length === 0) return;
+
+    if (scrollLeft <= 8) {
+      setActiveIndex(0);
+      return;
+    }
+
+    if (scrollLeft + clientWidth >= scrollWidth - 8) {
+      setActiveIndex(cards.length - 1);
+      return;
+    }
+
+    const viewportCenter = scrollLeft + clientWidth / 2;
+    let closestIndex = 0;
+    let minDistance = Infinity;
+
+    cards.forEach((card, idx) => {
+      const cardCenter = card.offsetLeft + card.clientWidth / 2;
+      const distance = Math.abs(cardCenter - viewportCenter);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = idx;
+      }
+    });
+
+    setActiveIndex(closestIndex);
+  }, []);
 
   useEffect(() => {
     updateScrollState();
@@ -55,18 +95,11 @@ export function ContactCollaborationSteps({
   }, [updateScrollState]);
 
   const scrollByCard = (direction: "left" | "right") => {
-    const el = containerRef.current;
-    if (!el) return;
-    const cardWidth = el.firstElementChild?.clientWidth || 320;
-    const delta = (cardWidth + 16) * (direction === "left" ? -1 : 1);
-    el.scrollBy({ left: delta, behavior: "smooth" });
-  };
-
-  const scrollToIndex = (index: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const cardWidth = el.firstElementChild?.clientWidth || 320;
-    el.scrollTo({ left: (cardWidth + 16) * index, behavior: "smooth" });
+    const nextIndex =
+      direction === "left"
+        ? Math.max(0, activeIndex - 1)
+        : Math.min(faqItems.length - 1, activeIndex + 1);
+    scrollToIndex(nextIndex);
   };
 
   // Mouse drag handlers
@@ -221,19 +254,23 @@ export function ContactCollaborationSteps({
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-1.5 pt-1">
+      <div className="flex items-center justify-center gap-1 pt-1">
         {faqItems.map((_, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => scrollToIndex(idx)}
-            aria-label={`Ke slide ${idx + 1}`}
-            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-              activeIndex === idx
-                ? "w-7 bg-slate-900 dark:bg-white"
-                : "w-1.5 bg-mono-border-subtle hover:bg-mono-border-hover"
-            }`}
-          />
+            aria-label={isId ? `Ke panduan ${idx + 1}` : `Go to guide ${idx + 1}`}
+            className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-border-hover rounded-full"
+          >
+            <span
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                activeIndex === idx
+                  ? "w-7 bg-mono-text-primary"
+                  : "w-1.5 bg-mono-border-subtle group-hover:bg-mono-border-hover"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

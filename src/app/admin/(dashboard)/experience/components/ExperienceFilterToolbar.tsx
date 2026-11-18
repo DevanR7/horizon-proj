@@ -12,8 +12,8 @@ import {
   GraduationCap,
   Users,
 } from "lucide-react";
-import { Input, CustomSelect, SelectOption, Tooltip } from "@/components/ui";
-import { TabSwitcher } from "@/components/admin";
+import { Input, CustomSelect, SelectOption, Tooltip, Badge } from "@/components/ui";
+import { TabSwitcher, AdminTableCheckbox } from "@/components/admin";
 import { ExperienceItem } from "../ExperienceClient";
 import { useLanguage } from "@/context/LanguageContext";
 import { Translations } from "@/lib/i18n/types";
@@ -126,6 +126,9 @@ interface ExperienceFilterToolbarProps {
   hasActiveFilters: boolean;
   onResetFilters: () => void;
   integrated?: boolean;
+  selectedCount?: number;
+  onSelectAll?: (selected: boolean) => void;
+  isAllSelected?: boolean;
 }
 
 export function ExperienceFilterToolbar({
@@ -146,6 +149,9 @@ export function ExperienceFilterToolbar({
   hasActiveFilters,
   onResetFilters,
   integrated = false,
+  selectedCount = 0,
+  onSelectAll,
+  isAllSelected = false,
 }: ExperienceFilterToolbarProps) {
   const { t, language } = useLanguage();
   const effectiveStatusOptions = statusFilterOptions || React.useMemo(() => getExperienceStatusOptions(t), [t]);
@@ -270,28 +276,49 @@ export function ExperienceFilterToolbar({
           ]}
         />
 
-        {/* Active Filter Strip */}
-        <div className="flex items-center gap-2 self-start sm:self-center text-xs">
-          <span className="text-zinc-500 dark:text-zinc-400 inline-flex items-center gap-1.5 flex-wrap">
-            <span>{language === "en" ? "Showing" : "Menampilkan"}</span>
-            <span className="font-semibold text-zinc-900 dark:text-white">
-              {filteredCount}
+        {/* Active Filter Strip & Quick Selection */}
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 self-stretch sm:self-center text-xs">
+          <div className="flex items-center gap-2">
+            <span className="text-zinc-500 dark:text-zinc-400 inline-flex items-center gap-1.5 flex-wrap">
+              <span>{language === "en" ? "Showing" : "Menampilkan"}</span>
+              <span className="font-semibold text-zinc-900 dark:text-white">
+                {filteredCount}
+              </span>
+              <span>{language === "en" ? "of" : "dari"}</span>
+              <span className="font-semibold text-zinc-900 dark:text-white">
+                {experiences.length}
+              </span>
+              <span>{language === "en" ? "records" : "riwayat"}</span>
             </span>
-            <span>{language === "en" ? "of" : "dari"}</span>
-            <span className="font-semibold text-zinc-900 dark:text-white">
-              {experiences.length}
-            </span>
-            <span>{language === "en" ? "records" : "riwayat"}</span>
-          </span>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={onResetFilters}
-              className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline cursor-pointer font-medium ml-1"
-            >
-              {t.admin.experience.resetFilters}
-            </button>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={onResetFilters}
+                className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline cursor-pointer font-medium ml-1"
+              >
+                {t.admin.experience.resetFilters}
+              </button>
+            )}
+          </div>
+
+          {/* Quick Selection Controls in Toolbar */}
+          {onSelectAll && filteredCount > 0 && (
+            <div className="flex items-center gap-2.5">
+              <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white select-none transition-colors">
+                <AdminTableCheckbox
+                  checked={Boolean(isAllSelected)}
+                  onChange={onSelectAll}
+                  ariaLabel={isAllSelected ? t.admin.experience.deselectAll : t.admin.experience.selectAllOnPage}
+                />
+                <span>{isAllSelected ? t.admin.experience.deselectAll : t.admin.experience.selectAllOnPage}</span>
+              </label>
+              {selectedCount > 0 && (
+                <Badge variant="purple" size="sm">
+                  {selectedCount} {language === "en" ? "selected" : "dipilih"}
+                </Badge>
+              )}
+            </div>
           )}
         </div>
       </div>

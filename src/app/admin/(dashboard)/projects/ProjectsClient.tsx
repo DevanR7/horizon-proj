@@ -3,13 +3,14 @@
 import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FolderKanban, Plus, ExternalLink } from "lucide-react";
+import { FolderKanban, Plus, ExternalLink, Trash2, Star } from "lucide-react";
 import { Button, toast, SelectOption, Pagination } from "@/components/ui";
 import {
   AdminPageHeader,
   AdminEmptyState,
   PageHeaderCard,
   AdminFloatingActionButton,
+  AdminFloatingBar,
 } from "@/components/admin";
 import { PageHeaderItem } from "@/lib/page-headers-types";
 import {
@@ -17,6 +18,8 @@ import {
   toggleProjectFeaturedAction,
   duplicateProjectAction,
   reorderProjectsAction,
+  bulkDeleteProjectsAction,
+  bulkToggleProjectFeaturedAction,
 } from "./actions";
 import dynamic from "next/dynamic";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -90,6 +93,10 @@ export function ProjectsClient({
 
   // Deletion target state
   const [deleteTarget, setDeleteTarget] = useState<ProjectItem | null>(null);
+
+  // Bulk Selection state
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
 
   const [isPending, startTransition] = useTransition();
 
@@ -174,15 +181,40 @@ export function ProjectsClient({
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Reset to page 1 whenever filters change
+  // Reset to page 1 and clear selection whenever filters change
   React.useEffect(() => {
     setCurrentPage(1);
+    setSelectedIds([]);
   }, [debouncedSearch, filterStatus, filterCategory, sortBy]);
 
   const paginatedProjects = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredProjects.slice(start, start + pageSize);
   }, [filteredProjects, currentPage, pageSize]);
+
+  // Bulk Selection State Check
+  const isAllSelectedOnPage = useMemo(() => {
+    return (
+      paginatedProjects.length > 0 &&
+      paginatedProjects.every((p) => selectedIds.includes(p.id))
+    );
+  }, [paginatedProjects, selectedIds]);
+
+  const handleSelectRow = (id: number, selected: boolean) => {
+    setSelectedIds((prev) =>
+      selected ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+
+  const handleSelectAll = (selected: boolean) => {
+    if (selected) {
+      const pageIds = paginatedProjects.map((p) => p.id);
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
+    } else {
+      const pageIds = new Set(paginatedProjects.map((p) => p.id));
+      setSelectedIds((prev) => prev.filter((id) => !pageIds.has(id)));
+    }
+  };
 
   // Page-based Navigation Handlers
   const handleOpenAdd = () => {
@@ -251,11 +283,56 @@ export function ProjectsClient({
       if (res.success) {
         toast.success(t.admin.projects.toastDeleted.replace("{title}", targetTitle));
         setProjects((prev) => prev.filter((p) => p.id !== targetId));
+        setSelectedIds((prev) => prev.filter((id) => id !== targetId));
         router.refresh();
       } else {
         toast.error(res.error || t.admin.projects.toastDeleteFailed);
       }
       setDeleteTarget(null);
+    });
+  };
+
+  // Bulk Actions
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return;
+    const count = selectedIds.length;
+
+    startTransition(async () => {
+      const res = await bulkDeleteProjectsAction(selectedIds);
+      if (res.success) {
+        toast.success(
+          t.admin.projects.toastBulkDeleteSuccess.replace("{count}", String(count))
+        );
+        setProjects((prev) => prev.filter((p) => !selectedIds.includes(p.id)));
+        setSelectedIds([]);
+        setBulkDeleteDialogOpen(false);
+        router.refresh();
+      } else {
+        toast.error(res.error || t.admin.projects.toastBulkDeleteFailed);
+      }
+    });
+  };
+
+  const handleBulkToggleFeatured = (isFeatured: boolean) => {
+    if (selectedIds.length === 0) return;
+    const count = selectedIds.length;
+
+    startTransition(async () => {
+      const res = await bulkToggleProjectFeaturedAction(selectedIds, isFeatured);
+      if (res.success) {
+        toast.success(
+          t.admin.projects.toastBulkFeatureSuccess.replace("{count}", String(count))
+        );
+        setProjects((prev) =>
+          prev.map((p) =>
+            selectedIds.includes(p.id) ? { ...p, isFeatured } : p
+          )
+        );
+        setSelectedIds([]);
+        router.refresh();
+      } else {
+        toast.error(res.error || t.admin.projects.toastFeaturedFailed);
+      }
     });
   };
 
@@ -300,6 +377,7 @@ export function ProjectsClient({
     setFilterStatus("ALL");
     setFilterCategory("ALL");
     setSortBy("FEATURED_FIRST");
+    setSelectedIds([]);
   };
 
   return (
@@ -372,6 +450,9 @@ export function ProjectsClient({
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
             integrated={true}
+            selectedCount={selectedIds.length}
+            onSelectAll={handleSelectAll}
+            isAllSelected={isAllSelectedOnPage}
           />
           <div className="min-h-[340px] flex-1">
             {filteredProjects.length === 0 ? (
@@ -401,6 +482,9 @@ export function ProjectsClient({
             ) : (
               <ProjectTableView
                 projects={paginatedProjects}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
+                onSelectAll={handleSelectAll}
                 onEdit={handleOpenEdit}
                 onDelete={(p) => setDeleteTarget(p)}
                 onPreview={handleOpenPreview}
@@ -443,6 +527,9 @@ export function ProjectsClient({
             totalCount={projects.length}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
+            selectedCount={selectedIds.length}
+            onSelectAll={handleSelectAll}
+            isAllSelected={isAllSelectedOnPage}
           />
           <div className="min-h-[340px] transition-opacity duration-150">
             {filteredProjects.length === 0 ? (
@@ -472,6 +559,8 @@ export function ProjectsClient({
             ) : (
               <ProjectCardView
                 projects={paginatedProjects}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
                 onEdit={handleOpenEdit}
                 onDelete={(p) => setDeleteTarget(p)}
                 onPreview={handleOpenPreview}
@@ -494,7 +583,7 @@ export function ProjectsClient({
         </>
       )}
 
-      {/* 8. Reusable Confirm Dialog for Deleting */}
+      {/* 8. Reusable Confirm Dialog for Deleting (Single) */}
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -503,6 +592,64 @@ export function ProjectsClient({
         description={
           t.admin.projects.deleteConfirmDesc.replace("{title}", deleteTarget?.title || "")
         }
+      />
+
+      {/* 9. Bulk Action Floating Bar */}
+      {selectedIds.length > 0 && (
+        <AdminFloatingBar
+          show={true}
+          status="changed"
+          message={t.admin.projects.bulkSelectedCount.replace("{count}", String(selectedIds.length))}
+          description={t.admin.projects.bulkSelectedDesc}
+          saveLabel={t.admin.projects.bulkDeleteBtn.replace("{count}", String(selectedIds.length))}
+          saveIcon={<Trash2 className="w-4 h-4" />}
+          onSave={() => setBulkDeleteDialogOpen(true)}
+          isLoading={isPending}
+          onCancel={() => setSelectedIds([])}
+          cancelLabel={t.admin.projects.deselectAll}
+          enableKeyboardShortcut={false}
+          extraActions={
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleFeatured(true)}
+                disabled={isPending}
+                leftIcon={<Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />}
+              >
+                {t.admin.projects.bulkFeatureOnBtn}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleFeatured(false)}
+                disabled={isPending}
+                leftIcon={<Star className="w-3.5 h-3.5 text-zinc-400" />}
+              >
+                {t.admin.projects.bulkFeatureOffBtn}
+              </Button>
+            </div>
+          }
+        />
+      )}
+
+      {/* 10. Confirm Bulk Delete Dialog */}
+      <ConfirmDialog
+        isOpen={bulkDeleteDialogOpen}
+        onClose={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleBulkDelete}
+        title={t.admin.projects.bulkDeleteDialogTitle.replace("{count}", String(selectedIds.length))}
+        description={
+          <span>
+            {t.admin.projects.bulkDeleteDialogDesc.replace("{count}", String(selectedIds.length))}
+          </span>
+        }
+        confirmText={t.admin.projects.bulkDeleteConfirmBtn.replace("{count}", String(selectedIds.length))}
+        cancelText={t.admin.projects.cancelBtn}
+        variant="danger"
+        isLoading={isPending}
       />
 
       {/* 9. Page Header Customization Modal (Lazy-Loaded) */}

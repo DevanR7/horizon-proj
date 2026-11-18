@@ -3,13 +3,14 @@
 import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, ExternalLink, BriefcaseBusiness, Sliders } from "lucide-react";
+import { Plus, ExternalLink, BriefcaseBusiness, Sliders, Trash2, CheckCircle2, Clock } from "lucide-react";
 import { Button, toast, Pagination } from "@/components/ui";
 import {
   AdminPageHeader,
   AdminEmptyState,
   PageHeaderCard,
   AdminFloatingActionButton,
+  AdminFloatingBar,
 } from "@/components/admin";
 import { PageHeaderItem } from "@/lib/page-headers-types";
 import {
@@ -18,6 +19,8 @@ import {
   toggleExperienceCurrentAction,
   duplicateExperienceAction,
   reorderExperiencesAction,
+  bulkDeleteExperiencesAction,
+  bulkToggleExperienceCurrentAction,
   ExperienceHeaderData,
 } from "./actions";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -100,14 +103,17 @@ export function ExperienceClient({
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Modal states
+  // Modal & Selection states
   const [deleteTarget, setDeleteTarget] = useState<ExperienceItem | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
 
   const [isPending, startTransition] = useTransition();
 
-  // Reset page when filters change
+  // Reset page and selection when filters change
   React.useEffect(() => {
     setCurrentPage(1);
+    setSelectedIds([]);
   }, [debouncedSearch, activeTypeTab, filterStatus, sortBy]);
 
   // Filtered & Sorted Experiences
@@ -155,6 +161,30 @@ export function ExperienceClient({
     const start = (currentPage - 1) * pageSize;
     return filteredExperiences.slice(start, start + pageSize);
   }, [filteredExperiences, currentPage, pageSize]);
+
+  // Bulk Selection State Check
+  const isAllSelectedOnPage = useMemo(() => {
+    return (
+      paginatedExperiences.length > 0 &&
+      paginatedExperiences.every((item) => selectedIds.includes(item.id))
+    );
+  }, [paginatedExperiences, selectedIds]);
+
+  const handleSelectRow = (id: number, selected: boolean) => {
+    setSelectedIds((prev) =>
+      selected ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+
+  const handleSelectAll = (selected: boolean) => {
+    if (selected) {
+      const pageIds = paginatedExperiences.map((item) => item.id);
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
+    } else {
+      const pageIds = new Set(paginatedExperiences.map((item) => item.id));
+      setSelectedIds((prev) => prev.filter((id) => !pageIds.has(id)));
+    }
+  };
 
   // Action handlers
   const handleOpenAdd = () => {
@@ -219,10 +249,57 @@ export function ExperienceClient({
       if (res.success) {
         toast.success(t.admin.experience.toastDeleted.replace("{title}", targetTitle));
         setExperiences((prev) => prev.filter((item) => item.id !== targetId));
+        setSelectedIds((prev) => prev.filter((id) => id !== targetId));
       } else {
         toast.error(res.error || t.admin.experience.toastDeleteFailed);
       }
       setDeleteTarget(null);
+    });
+  };
+
+  // Bulk Actions
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return;
+    const count = selectedIds.length;
+
+    startTransition(async () => {
+      const res = await bulkDeleteExperiencesAction(selectedIds);
+      if (res.success) {
+        toast.success(
+          t.admin.experience.toastBulkDeleteSuccess.replace("{count}", String(count))
+        );
+        setExperiences((prev) => prev.filter((item) => !selectedIds.includes(item.id)));
+        setSelectedIds([]);
+        setBulkDeleteDialogOpen(false);
+        router.refresh();
+      } else {
+        toast.error(res.error || t.admin.experience.toastBulkDeleteFailed);
+      }
+    });
+  };
+
+  const handleBulkToggleCurrent = (isCurrent: boolean) => {
+    if (selectedIds.length === 0) return;
+    const count = selectedIds.length;
+
+    startTransition(async () => {
+      const res = await bulkToggleExperienceCurrentAction(selectedIds, isCurrent);
+      if (res.success) {
+        toast.success(
+          t.admin.experience.toastBulkStatusSuccess.replace("{count}", String(count))
+        );
+        setExperiences((prev) =>
+          prev.map((item) =>
+            selectedIds.includes(item.id)
+              ? { ...item, isCurrent, endDate: isCurrent ? null : new Date() }
+              : item
+          )
+        );
+        setSelectedIds([]);
+        router.refresh();
+      } else {
+        toast.error(res.error || t.admin.experience.toastStatusFailed);
+      }
     });
   };
 
@@ -258,6 +335,7 @@ export function ExperienceClient({
     setActiveTypeTab("ALL");
     setFilterStatus("ALL");
     setSortBy("DATE_DESC");
+    setSelectedIds([]);
   };
 
   return (
@@ -327,6 +405,9 @@ export function ExperienceClient({
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
             integrated={true}
+            selectedCount={selectedIds.length}
+            onSelectAll={handleSelectAll}
+            isAllSelected={isAllSelectedOnPage}
           />
           <div className="min-h-[340px] flex-1">
             {filteredExperiences.length === 0 ? (
@@ -357,6 +438,9 @@ export function ExperienceClient({
             ) : (
               <ExperienceTableView
                 experiences={paginatedExperiences}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
+                onSelectAll={handleSelectAll}
                 onEdit={handleOpenEdit}
                 onDelete={(exp) => setDeleteTarget(exp)}
                 onPreview={handleOpenPreview}
@@ -398,6 +482,9 @@ export function ExperienceClient({
             filteredCount={filteredExperiences.length}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
+            selectedCount={selectedIds.length}
+            onSelectAll={handleSelectAll}
+            isAllSelected={isAllSelectedOnPage}
           />
           <div className="min-h-[340px] transition-opacity duration-150">
             {filteredExperiences.length === 0 ? (
@@ -428,6 +515,8 @@ export function ExperienceClient({
             ) : (
               <ExperienceTimelineView
                 experiences={paginatedExperiences}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
                 onEdit={handleOpenEdit}
                 onDelete={(exp) => setDeleteTarget(exp)}
                 onPreview={handleOpenPreview}
@@ -450,7 +539,7 @@ export function ExperienceClient({
         </>
       )}
 
-      {/* 6. Reusable Confirm Delete Dialog */}
+      {/* 6. Reusable Confirm Delete Dialog (Single) */}
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -462,6 +551,64 @@ export function ExperienceClient({
         )}
         confirmText={t.admin.experience.deleteBtn}
         cancelText={t.admin.experience.cancelBtn}
+      />
+
+      {/* 7. Bulk Action Floating Bar */}
+      {selectedIds.length > 0 && (
+        <AdminFloatingBar
+          show={true}
+          status="changed"
+          message={t.admin.experience.bulkSelectedCount.replace("{count}", String(selectedIds.length))}
+          description={t.admin.experience.bulkSelectedDesc}
+          saveLabel={t.admin.experience.bulkDeleteBtn.replace("{count}", String(selectedIds.length))}
+          saveIcon={<Trash2 className="w-4 h-4" />}
+          onSave={() => setBulkDeleteDialogOpen(true)}
+          isLoading={isPending}
+          onCancel={() => setSelectedIds([])}
+          cancelLabel={t.admin.experience.deselectAll}
+          enableKeyboardShortcut={false}
+          extraActions={
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleCurrent(true)}
+                disabled={isPending}
+                leftIcon={<CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
+              >
+                {t.admin.experience.bulkStatusActiveBtn}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleCurrent(false)}
+                disabled={isPending}
+                leftIcon={<Clock className="w-3.5 h-3.5 text-zinc-400" />}
+              >
+                {t.admin.experience.bulkStatusCompletedBtn}
+              </Button>
+            </div>
+          }
+        />
+      )}
+
+      {/* 8. Confirm Bulk Delete Dialog */}
+      <ConfirmDialog
+        isOpen={bulkDeleteDialogOpen}
+        onClose={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleBulkDelete}
+        title={t.admin.experience.bulkDeleteDialogTitle.replace("{count}", String(selectedIds.length))}
+        description={
+          <span>
+            {t.admin.experience.bulkDeleteDialogDesc.replace("{count}", String(selectedIds.length))}
+          </span>
+        }
+        confirmText={t.admin.experience.bulkDeleteConfirmBtn.replace("{count}", String(selectedIds.length))}
+        cancelText={t.admin.experience.cancelBtn}
+        variant="danger"
+        isLoading={isPending}
       />
 
       {/* 9. Experience Public Header Config Modal (Lazy-Loaded) */}

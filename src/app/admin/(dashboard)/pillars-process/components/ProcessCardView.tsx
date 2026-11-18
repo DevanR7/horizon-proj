@@ -1,15 +1,18 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Edit2, Trash2, Copy, Eye, CheckCircle2, Milestone } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { StepItem } from "../types";
 import { renderPillarOrStepIcon } from "./iconMap";
 
 interface ProcessCardViewProps {
   steps: StepItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onEdit: (item: StepItem) => void;
   onDelete: (item: StepItem) => void;
   onPreview: (item: StepItem) => void;
@@ -19,6 +22,8 @@ interface ProcessCardViewProps {
 
 export function ProcessCardView({
   steps,
+  selectedIds = [],
+  onSelectRow,
   onEdit,
   onDelete,
   onPreview,
@@ -74,25 +79,27 @@ export function ProcessCardView({
               {/* Action Buttons */}
               <div className="flex items-center gap-1">
                 <Tooltip content={sDict.previewTooltip} side="top">
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    onClick={() => onPreview(s)}
-                    className="p-1.5"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                  </Button>
+                  <Link href={`/admin/pillars-process/process/${s.id}`} prefetch={true}>
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      className="p-1.5"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                    </Button>
+                  </Link>
                 </Tooltip>
 
                 <Tooltip content={sDict.editTooltip} side="top">
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    onClick={() => onEdit(s)}
-                    className="p-1.5"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </Button>
+                  <Link href={`/admin/pillars-process/process/${s.id}/edit`} prefetch={true}>
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      className="p-1.5"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </Link>
                 </Tooltip>
 
                 <AdminActionMenu
@@ -123,12 +130,13 @@ export function ProcessCardView({
 
             {/* Title & Description */}
             <div className="mb-2">
-              <h3
-                onClick={() => onPreview(s)}
-                className="font-geist text-base font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              <Link
+                href={`/admin/pillars-process/process/${s.id}`}
+                prefetch={true}
+                className="font-geist text-base font-bold text-zinc-900 dark:text-white block cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
               >
                 {language === "id" && s.titleId ? s.titleId : s.title}
-              </h3>
+              </Link>
               {language === "id" && s.titleId ? (
                 s.title && s.title !== s.titleId ? (
                   <div className="text-xs font-sans text-zinc-400 mt-0.5 flex items-center gap-1.5">
@@ -167,28 +175,47 @@ export function ProcessCardView({
             )}
           </div>
 
-          {/* Deliverable Badge */}
-          {(s.deliverable || s.deliverableId) && (
-            <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a]/70 flex items-center justify-between text-[11px] font-sans gap-2">
-              <div className="flex items-center gap-1.5 truncate">
+          {/* Bottom Strip: Deliverable Badge & Bottom-Right Checkbox */}
+          <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a]/70 flex items-center justify-between text-[11px] font-sans gap-2 mt-auto">
+            {(s.deliverable || s.deliverableId) ? (
+              <div className="flex items-center gap-1.5 truncate min-w-0">
                 <span className="text-zinc-400 font-geist text-[10px] uppercase tracking-wider shrink-0">
                   {sDict.deliverableHeading}:
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium font-sans text-[11px] truncate">
                   <CheckCircle2 className="w-3 h-3 shrink-0" />
-                  <span className="truncate max-w-[200px]">
+                  <span className="truncate max-w-[180px]">
                     {language === "id" && s.deliverableId ? s.deliverableId : s.deliverable}
                   </span>
                 </span>
               </div>
+            ) : (
+              <span className="text-[10px] text-zinc-400 italic">
+                {sDict.noDeliverable}
+              </span>
+            )}
 
+            <div className="flex items-center gap-2 shrink-0">
               {s.previewType && (
-                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
+                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
                   {s.previewType}
                 </span>
               )}
+              {onSelectRow && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-700/60 flex items-center"
+                  title={`Pilih ${s.title}`}
+                >
+                  <AdminTableCheckbox
+                    checked={selectedIds.includes(s.id)}
+                    onChange={(checked) => onSelectRow(s.id, checked)}
+                    ariaLabel={`Pilih langkah ${s.title}`}
+                  />
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       ))}
     </div>

@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Edit2, Trash2, Copy, Hash, Eye, Star, Gauge } from "lucide-react";
 import { TechIcon, Tooltip, Button } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 
 export interface SkillItem {
@@ -20,6 +21,8 @@ export interface SkillItem {
 
 interface SkillsCardViewProps {
   skills: SkillItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onPreview?: (skill: SkillItem) => void;
   onEdit: (skill: SkillItem) => void;
   onDelete: (skill: SkillItem) => void;
@@ -30,6 +33,8 @@ interface SkillsCardViewProps {
 
 export function SkillsCardView({
   skills,
+  selectedIds = [],
+  onSelectRow,
   onPreview,
   onEdit,
   onDelete,
@@ -133,28 +138,28 @@ export function SkillsCardView({
             </span>
 
             <div className="flex items-center gap-1">
-              {onPreview && (
-                <Tooltip content={sDict.viewDetailTooltip} side="top">
+              <Tooltip content={sDict.viewDetailTooltip} side="top">
+                <Link href={`/admin/skills/${s.id}`} prefetch={true}>
                   <Button
                     variant="secondary"
                     size="xs"
-                    onClick={() => onPreview(s)}
                     className="p-1.5"
                   >
                     <Eye className="w-3.5 h-3.5" />
                   </Button>
-                </Tooltip>
-              )}
+                </Link>
+              </Tooltip>
 
               <Tooltip content={sDict.editTooltip} side="top">
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => onEdit(s)}
-                  className="p-1.5"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                </Button>
+                <Link href={`/admin/skills/${s.id}/edit`} prefetch={true}>
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    className="p-1.5"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </Button>
+                </Link>
               </Tooltip>
 
               <AdminActionMenu
@@ -191,6 +196,20 @@ export function SkillsCardView({
                   },
                 ]}
               />
+
+              {onSelectRow && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-700/60 flex items-center"
+                  title={`Pilih ${s.name}`}
+                >
+                  <AdminTableCheckbox
+                    checked={selectedIds.includes(s.id)}
+                    onChange={(checked) => onSelectRow(s.id, checked)}
+                    ariaLabel={`Pilih keahlian ${s.name}`}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

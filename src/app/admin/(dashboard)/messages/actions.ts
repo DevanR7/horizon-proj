@@ -390,6 +390,23 @@ export async function markMultipleAsReadAction(ids: number[]) {
   }
 }
 
+export async function markMultipleAsUnreadAction(ids: number[]) {
+  if (!ids || ids.length === 0) return { success: true };
+  try {
+    await requireAdmin();
+    await prisma.message.updateMany({
+      where: { id: { in: ids } },
+      data: { isRead: false },
+    });
+
+    safeRevalidate(["/admin/messages", "/admin"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Mark multiple as unread error:", error);
+    return { success: false, error: "Gagal memperbarui status pesan: " + error.message };
+  }
+}
+
 function safeRevalidate(paths: string[]) {
   for (const p of paths) {
     try {

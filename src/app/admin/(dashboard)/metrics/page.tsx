@@ -13,10 +13,10 @@ export const metadata = {
 export default async function MetricsPage() {
   let metrics: MetricItem[] = [];
   try {
-    const rows = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM "Metric" ORDER BY "order" ASC`
-    );
-    metrics = (rows || []).map((r) => ({
+    const rows = await prisma.metric.findMany({
+      orderBy: { order: "asc" },
+    });
+    metrics = rows.map((r) => ({
       id: r.id,
       label: r.label,
       value: Number(r.value),

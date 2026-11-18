@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { getProfile } from "@/lib/profile";
 import { AdminLayoutShell } from "@/components/admin/AdminLayoutShell";
@@ -36,12 +36,14 @@ export default async function AdminDashboardLayout({
 
   try {
     const [unread, prof, messages] = await Promise.all([
-      prisma.message.count({ where: { isRead: false } }),
+      withPrismaRetry(() => prisma.message.count({ where: { isRead: false } })),
       getProfile(),
-      prisma.message.findMany({
-        take: 5,
-        orderBy: { createdAt: "desc" },
-      }),
+      withPrismaRetry(() =>
+        prisma.message.findMany({
+          take: 5,
+          orderBy: { createdAt: "desc" },
+        })
+      ),
     ]);
     unreadMessagesCount = unread;
     profile = prof;

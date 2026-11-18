@@ -178,11 +178,18 @@ export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProp
                           className="w-5 h-5"
                         />
                       </div>
-                      {skill.category && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-slate-100 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800">
-                          {skill.category}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {skill.isFeatured && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-mono uppercase font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                            Core
+                          </span>
+                        )}
+                        {skill.category && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-slate-100 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800">
+                            {skill.category}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {/* Skill Title */}

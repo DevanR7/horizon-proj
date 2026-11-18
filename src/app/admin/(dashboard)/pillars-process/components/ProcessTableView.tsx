@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Edit2, Trash2, Copy, Eye, CheckCircle2, GripVertical } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { StepItem } from "../types";
 import { renderPillarOrStepIcon } from "./iconMap";
 
 interface ProcessTableViewProps {
   steps: StepItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
+  onSelectAll?: (selected: boolean) => void;
   onEdit: (item: StepItem) => void;
   onDelete: (item: StepItem) => void;
   onPreview: (item: StepItem) => void;
@@ -20,6 +24,9 @@ interface ProcessTableViewProps {
 
 export function ProcessTableView({
   steps,
+  selectedIds = [],
+  onSelectRow,
+  onSelectAll,
   onEdit,
   onDelete,
   onPreview,
@@ -29,6 +36,12 @@ export function ProcessTableView({
 }: ProcessTableViewProps) {
   const { t, language } = useLanguage();
   const sDict = t.admin.pillarsProcess;
+
+  const isAllSelected =
+    steps.length > 0 && steps.every((s) => selectedIds.includes(s.id));
+  const isSomeSelected =
+    steps.some((s) => selectedIds.includes(s.id)) && !isAllSelected;
+
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
 
@@ -69,6 +82,18 @@ export function ProcessTableView({
       <table className="w-full text-left border-collapse text-xs min-w-[780px]">
         <thead>
           <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/50 dark:bg-[#121215]/50 text-zinc-500 dark:text-zinc-400 font-geist font-semibold uppercase text-[10px] tracking-wider whitespace-nowrap">
+            {onSelectAll && (
+              <th className="py-3 px-3 w-10 text-center shrink-0">
+                <div className="flex items-center justify-center">
+                  <AdminTableCheckbox
+                    checked={isAllSelected}
+                    indeterminate={isSomeSelected}
+                    onChange={onSelectAll}
+                    ariaLabel={sDict.selectAllOnPage}
+                  />
+                </div>
+              </th>
+            )}
             {onReorder && <th className="py-3 px-3 w-10 text-center shrink-0">{sDict.colOrder}</th>}
             <th className="py-3 px-4 font-semibold w-16 text-center">{sDict.colStep}</th>
             <th className="py-3 px-4 font-semibold hidden md:table-cell min-w-[130px]">{sDict.phaseBadge}</th>
@@ -94,6 +119,22 @@ export function ProcessTableView({
                   isOver ? "border-t-2 border-purple-500" : ""
                 }`}
               >
+                {/* Selection Checkbox */}
+                {onSelectRow && (
+                  <td
+                    onClick={(e) => e.stopPropagation()}
+                    className="py-3 px-3 text-center shrink-0"
+                  >
+                    <div className="flex items-center justify-center">
+                      <AdminTableCheckbox
+                        checked={selectedIds.includes(s.id)}
+                        onChange={(checked) => onSelectRow(s.id, checked)}
+                        ariaLabel={`Pilih langkah ${s.title}`}
+                      />
+                    </div>
+                  </td>
+                )}
+
                 {/* 0. Drag Handle */}
                 {onReorder && (
                   <td className="py-3 px-3 text-center w-10 shrink-0">
@@ -148,12 +189,13 @@ export function ProcessTableView({
                     {renderPillarOrStepIcon(s.iconName, "w-4 h-4")}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div
-                      onClick={() => onPreview(s)}
-                      className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                    <Link
+                      href={`/admin/pillars-process/process/${s.id}`}
+                      prefetch={true}
+                      className="font-bold text-zinc-900 dark:text-white block cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
                     >
                       {language === "id" && s.titleId ? s.titleId : s.title}
-                    </div>
+                    </Link>
                     {language === "id" && s.titleId ? (
                       s.title && s.title !== s.titleId ? (
                         <div className="text-[11px] font-sans text-zinc-400 flex items-center gap-1 mt-0.5">
@@ -244,25 +286,27 @@ export function ProcessTableView({
               <td className="py-3.5 px-4 text-right shrink-0 whitespace-nowrap">
                 <div className="flex items-center justify-end gap-1">
                   <Tooltip content={sDict.previewTooltip} side="top">
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      onClick={() => onPreview(s)}
-                      className="p-1.5"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </Button>
+                    <Link href={`/admin/pillars-process/process/${s.id}`} prefetch={true}>
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        className="p-1.5"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </Button>
+                    </Link>
                   </Tooltip>
 
                   <Tooltip content={sDict.editTooltip} side="top">
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      onClick={() => onEdit(s)}
-                      className="p-1.5"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <Link href={`/admin/pillars-process/process/${s.id}/edit`} prefetch={true}>
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        className="p-1.5"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </Link>
                   </Tooltip>
 
                   <AdminActionMenu

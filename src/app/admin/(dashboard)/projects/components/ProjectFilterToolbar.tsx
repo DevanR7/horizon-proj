@@ -15,6 +15,7 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 import { Input, CustomSelect, SelectOption, Badge, Tooltip } from "@/components/ui";
+import { AdminTableCheckbox } from "@/components/admin";
 import { useLanguage, Trans } from "@/context/LanguageContext";
 import type { TranslationSchema } from "@/lib/i18n/types";
 
@@ -75,6 +76,9 @@ interface ProjectFilterToolbarProps {
   hasActiveFilters: boolean;
   onResetFilters: () => void;
   integrated?: boolean;
+  selectedCount?: number;
+  onSelectAll?: (selected: boolean) => void;
+  isAllSelected?: boolean;
 }
 
 export function ProjectFilterToolbar({
@@ -96,6 +100,9 @@ export function ProjectFilterToolbar({
   hasActiveFilters,
   onResetFilters,
   integrated = false,
+  selectedCount = 0,
+  onSelectAll,
+  isAllSelected = false,
 }: ProjectFilterToolbarProps) {
   const { t, language } = useLanguage();
   const effectiveStatusOptions = statusFilterOptions || getProjectStatusFilterOptions(t);
@@ -254,6 +261,25 @@ export function ProjectFilterToolbar({
             </div>
           )}
         </div>
+
+        {/* Quick Selection Controls in Toolbar */}
+        {onSelectAll && filteredCount > 0 && (
+          <div className="flex items-center gap-3">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white select-none transition-colors">
+              <AdminTableCheckbox
+                checked={Boolean(isAllSelected)}
+                onChange={onSelectAll}
+                ariaLabel={isAllSelected ? t.admin.projects.deselectAll : t.admin.projects.selectAllOnPage}
+              />
+              <span>{isAllSelected ? t.admin.projects.deselectAll : t.admin.projects.selectAllOnPage}</span>
+            </label>
+            {selectedCount > 0 && (
+              <Badge variant="purple" size="sm">
+                {selectedCount} {language === "id" ? "dipilih" : "selected"}
+              </Badge>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

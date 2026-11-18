@@ -210,10 +210,13 @@ export function MetricDetailClient({ metric }: { metric: MetricItem }) {
 
             {/* Extra status badges inside card */}
             <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Status & Presisi:</span>
+              <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium leading-none">Status & Presisi:</span>
               {metric.isFeatured ? (
-                <Badge variant="emerald" size="sm">
-                  <CheckCircle2 className="w-3 h-3 mr-1" />
+                <Badge
+                  variant="emerald"
+                  size="sm"
+                  icon={<CheckCircle2 className="w-3 h-3" />}
+                >
                   {sDict.statusActiveBadge}
                 </Badge>
               ) : (

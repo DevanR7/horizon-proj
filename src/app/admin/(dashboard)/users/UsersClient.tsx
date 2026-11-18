@@ -40,7 +40,7 @@ const UserTwoFactorDisableModal = dynamic(
 export function UsersClient({
   initialUsers,
   currentUserId,
-  masterRecoveryKey,
+  hasMasterRecoveryKey = false,
   isRecoveryEnabled = true,
 }: UsersClientProps) {
   const [users, setUsers] = useState<UserItem[]>(initialUsers);
@@ -183,7 +183,7 @@ export function UsersClient({
       />
 
       {/* 4. Enclave Emergency Master Recovery Key Card */}
-      <EmergencyRecoveryKeyCard recoveryKey={masterRecoveryKey} isEnabled={isRecoveryEnabled} />
+      <EmergencyRecoveryKeyCard hasKeyConfigured={hasMasterRecoveryKey} isEnabled={isRecoveryEnabled} />
 
       {/* 5. Daftar Akun Administrator Table */}
       <UsersTableView

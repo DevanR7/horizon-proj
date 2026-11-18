@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { Inbox, CheckSquare, Square, Mail, MailOpen, Trash2 } from "lucide-react";
+import { Inbox, Mail, MailOpen, Trash2 } from "lucide-react";
 import { Button, Pagination, Tooltip } from "@/components/ui";
-import { AdminCard, AdminEmptyState } from "@/components/admin";
+import { AdminCard, AdminEmptyState, AdminTableCheckbox } from "@/components/admin";
 import { MessageItem, FilterTab } from "../types";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
@@ -117,18 +117,16 @@ export function MessagesListPane({
               )}
             >
               {/* Checkbox */}
-              <button
-                type="button"
-                onClick={(e) => onToggleCheck(msg.id, e)}
-                className="mt-1 text-zinc-400 hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors shrink-0 cursor-pointer p-1 -m-1"
-                aria-label={isChecked ? "Batalkan pilihan" : "Pilih pesan"}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="mt-1 shrink-0 flex items-center"
               >
-                {isChecked ? (
-                  <CheckSquare className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
-                ) : (
-                  <Square className="w-4 h-4" />
-                )}
-              </button>
+                <AdminTableCheckbox
+                  checked={isChecked}
+                  onChange={() => onToggleCheck(msg.id, { stopPropagation: () => {} } as any)}
+                  aria-label={isChecked ? "Batalkan pilihan" : `Pilih pesan dari ${msg.name}`}
+                />
+              </div>
 
               {/* Initials Avatar */}
               <div

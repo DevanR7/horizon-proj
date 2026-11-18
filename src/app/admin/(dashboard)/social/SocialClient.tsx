@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useMemo } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -11,7 +12,7 @@ import {
   Save,
   ExternalLink,
 } from "lucide-react";
-import { Button, toast, TabSwitcher, LoadingOverlay } from "@/components/ui";
+import { Button, toast, TabSwitcher, LoadingOverlay, LoadingSkeleton } from "@/components/ui";
 import {
   AdminPageHeader,
   AdminFloatingBar,
@@ -20,10 +21,35 @@ import { useLanguage } from "@/context/LanguageContext";
 import { parseSocialLinks, SocialLinkItem } from "@/types/social";
 import { SocialStatsCards } from "./components/SocialStatsCards";
 import { SocialLinksTab } from "./components/SocialLinksTab";
-import { SocialPresenceTab } from "./components/SocialPresenceTab";
-import { SocialHeroTab } from "./components/SocialHeroTab";
-import { SocialLivePreviewTab } from "./components/SocialLivePreviewTab";
 import { saveAllSocialConfigAction } from "./actions";
+
+function TabLoadingFallback() {
+  return (
+    <div className="p-6 rounded-2xl bg-white dark:bg-[#151518] border border-zinc-200/80 dark:border-[#27272a] space-y-4 animate-fadeIn">
+      <LoadingSkeleton className="h-6 w-48 rounded-lg" />
+      <LoadingSkeleton className="h-4 w-72 rounded-md" />
+      <div className="space-y-3 pt-3">
+        <LoadingSkeleton className="h-12 w-full rounded-xl" />
+        <LoadingSkeleton className="h-12 w-full rounded-xl" />
+        <LoadingSkeleton className="h-24 w-full rounded-xl" />
+      </div>
+    </div>
+  );
+}
+
+// Code-split heavy secondary tabs on-demand to reduce initial bundle size
+const SocialPresenceTab = dynamic(
+  () => import("./components/SocialPresenceTab").then((m) => m.SocialPresenceTab),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const SocialHeroTab = dynamic(
+  () => import("./components/SocialHeroTab").then((m) => m.SocialHeroTab),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
+const SocialLivePreviewTab = dynamic(
+  () => import("./components/SocialLivePreviewTab").then((m) => m.SocialLivePreviewTab),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+);
 
 export interface SocialClientProps {
   initialProfile: {
@@ -77,6 +103,7 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
 
   // Save status state for feedback & floating bar animations
   const [saveStatus, setSaveStatus] = useState<"idle" | "changed" | "saving" | "saved">("idle");
+  const [hasSocialSelection, setHasSocialSelection] = useState(false);
 
   // Initial snapshot to accurately track dirty state
   const initialData = useMemo(() => {
@@ -236,6 +263,7 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
             <SocialLinksTab
               socialLinks={socialLinks}
               onChange={setSocialLinks}
+              onSelectionChange={setHasSocialSelection}
             />
           </div>
         )}
@@ -277,7 +305,7 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
 
       {/* 5. Pure Sticky Bottom Action Floating Bar (Floating Only) */}
       <AdminFloatingBar
-        show={true}
+        show={!hasSocialSelection}
         status={
           isPending
             ? "saving"

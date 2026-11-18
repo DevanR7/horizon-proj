@@ -13,11 +13,10 @@ export async function generateMetadata({
   if (isNaN(numId)) return { title: "Edit Keahlian | Horizon Admin" };
 
   try {
-    const rows = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT "name", "category" FROM "Skill" WHERE id = $1`,
-      numId
-    );
-    const skill = rows[0];
+    const skill = await prisma.skill.findUnique({
+      where: { id: numId },
+      select: { name: true, category: true },
+    });
     return {
       title: skill
         ? `Edit: ${skill.name} | Horizon Admin`
@@ -43,12 +42,10 @@ export default async function EditSkillPage({
 
   let skill: SkillFormData | null = null;
   try {
-    const rows = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM "Skill" WHERE id = $1`,
-      numId
-    );
-    if (rows && rows[0]) {
-      const r = rows[0];
+    const r = await prisma.skill.findUnique({
+      where: { id: numId },
+    });
+    if (r) {
       skill = {
         id: r.id,
         name: r.name,

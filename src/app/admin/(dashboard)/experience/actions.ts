@@ -95,6 +95,46 @@ export async function deleteExperienceAction(id: number) {
   }
 }
 
+export async function bulkDeleteExperiencesAction(ids: number[]) {
+  if (!ids || ids.length === 0) {
+    return { success: false, error: "Tidak ada pengalaman yang dipilih." };
+  }
+
+  try {
+    await requireAdmin();
+    await prisma.experience.deleteMany({
+      where: { id: { in: ids } },
+    });
+    safeRevalidate(["/admin/experience", "/admin", "/", "/experience"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk delete experiences error:", error);
+    return { success: false, error: "Gagal menghapus beberapa pengalaman: " + error.message };
+  }
+}
+
+export async function bulkToggleExperienceCurrentAction(ids: number[], isCurrent: boolean) {
+  if (!ids || ids.length === 0) {
+    return { success: false, error: "Tidak ada pengalaman yang dipilih." };
+  }
+
+  try {
+    await requireAdmin();
+    await prisma.experience.updateMany({
+      where: { id: { in: ids } },
+      data: {
+        isCurrent,
+        endDate: isCurrent ? null : new Date(),
+      },
+    });
+    safeRevalidate(["/admin/experience", "/admin", "/", "/experience"]);
+    return { success: true };
+  } catch (error: any) {
+    console.error("Bulk toggle experience current error:", error);
+    return { success: false, error: "Gagal mengubah status aktif pengalaman: " + error.message };
+  }
+}
+
 export async function toggleExperienceCurrentAction(id: number, isCurrent: boolean) {
   try {
     await requireAdmin();

@@ -3,7 +3,7 @@
 import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Award, Sliders, ExternalLink } from "lucide-react";
+import { Plus, Award, Sliders, ExternalLink, Star, StarOff, Trash2 } from "lucide-react";
 import { Button, toast, Pagination, ConfirmDialog } from "@/components/ui";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useLanguage } from "@/context/LanguageContext";
@@ -11,6 +11,7 @@ import {
   AdminPageHeader,
   AdminEmptyState,
   AdminFloatingActionButton,
+  AdminFloatingBar,
 } from "@/components/admin";
 import {
   saveCertificationAction,
@@ -18,6 +19,8 @@ import {
   toggleCertificationFeaturedAction,
   duplicateCertificationAction,
   reorderCertificationsAction,
+  bulkDeleteCertificationsAction,
+  bulkToggleCertificationFeaturedAction,
 } from "./actions";
 import { CertificationItem } from "./types";
 import { CertificationStatsCards } from "./components/CertificationStatsCards";
@@ -57,6 +60,10 @@ export function CertificationsClient({
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(9);
 
+  // Bulk selection state
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+
   // Modal states
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingCert, setEditingCert] = useState<CertificationItem | null>(null);
@@ -74,9 +81,10 @@ export function CertificationsClient({
     return Array.from(set);
   }, [certifications]);
 
-  // Reset page when filters change
+  // Reset page and selection when filters change
   React.useEffect(() => {
     setCurrentPage(1);
+    setSelectedIds([]);
   }, [debouncedSearch, typeFilter, selectedCategory, statusFilter, sortBy]);
 
   // Filtered & Sorted Certifications
@@ -142,6 +150,74 @@ export function CertificationsClient({
     const start = (currentPage - 1) * pageSize;
     return filteredCertifications.slice(start, start + pageSize);
   }, [filteredCertifications, currentPage, pageSize]);
+
+  // Bulk Selection Calculations & Handlers
+  const currentPageIds = useMemo(
+    () => paginatedCertifications.map((c) => c.id),
+    [paginatedCertifications]
+  );
+  const isAllSelected =
+    currentPageIds.length > 0 &&
+    currentPageIds.every((id) => selectedIds.includes(id));
+
+  const handleSelectRow = (id: number, selected: boolean) => {
+    setSelectedIds((prev) =>
+      selected ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...currentPageIds])));
+    } else {
+      setSelectedIds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return;
+    startTransition(async () => {
+      const res = await bulkDeleteCertificationsAction(selectedIds);
+      if (res.success) {
+        toast.success(
+          cT.toastBulkDeleteSuccess.replace("{count}", String(selectedIds.length))
+        );
+        setCertifications((prev) => prev.filter((c) => !selectedIds.includes(c.id)));
+        setSelectedIds([]);
+      } else {
+        toast.error(res.error || cT.toastBulkDeleteFailed);
+      }
+      setBulkDeleteDialogOpen(false);
+    });
+  };
+
+  const handleBulkToggleFeatured = (isFeatured: boolean) => {
+    if (selectedIds.length === 0) return;
+    const targetIds = [...selectedIds];
+    setCertifications((prev) =>
+      prev.map((c) => (targetIds.includes(c.id) ? { ...c, isFeatured } : c))
+    );
+
+    startTransition(async () => {
+      const res = await bulkToggleCertificationFeaturedAction(targetIds, isFeatured);
+      if (res.success) {
+        toast.success(
+          cT.toastBulkFeaturedSuccess.replace("{count}", String(targetIds.length))
+        );
+        setSelectedIds([]);
+      } else {
+        // Revert
+        setCertifications((prev) =>
+          prev.map((c) => {
+            if (!targetIds.includes(c.id)) return c;
+            const original = initialCertifications.find((o) => o.id === c.id);
+            return original || c;
+          })
+        );
+        toast.error(res.error || cT.toastFeaturedFailed);
+      }
+    });
+  };
 
   // Handlers
   const handleOpenAdd = () => {
@@ -341,6 +417,9 @@ export function CertificationsClient({
             onResetFilters={handleResetFilters}
             filteredCount={filteredCertifications.length}
             totalCount={certifications.length}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
             integrated={true}
           />
           <div className="min-h-[340px] flex-1">
@@ -372,6 +451,9 @@ export function CertificationsClient({
             ) : (
               <CertificationTableView
                 certifications={paginatedCertifications}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
+                onSelectAll={handleSelectAll}
                 onPreview={handleOpenPreview}
                 onEdit={handleOpenEdit}
                 onDuplicate={handleDuplicate}
@@ -414,6 +496,9 @@ export function CertificationsClient({
             onResetFilters={handleResetFilters}
             filteredCount={filteredCertifications.length}
             totalCount={certifications.length}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
           />
           <div className="min-h-[340px] transition-opacity duration-150">
             {filteredCertifications.length === 0 ? (
@@ -444,6 +529,8 @@ export function CertificationsClient({
             ) : (
               <CertificationGridView
                 certifications={paginatedCertifications}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
                 onPreview={handleOpenPreview}
                 onEdit={handleOpenEdit}
                 onDuplicate={handleDuplicate}
@@ -465,7 +552,7 @@ export function CertificationsClient({
         </>
       )}
 
-      {/* 6. Delete Confirm Dialog */}
+      {/* 6. Delete Single Confirm Dialog */}
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -480,7 +567,61 @@ export function CertificationsClient({
         isLoading={isPending}
       />
 
-      {/* 7. Floating Action Button (FAB) for Quick Creation & Scroll-to-Top */}
+      {/* 7. Bulk Delete Confirm Dialog */}
+      <ConfirmDialog
+        isOpen={bulkDeleteDialogOpen}
+        onClose={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleBulkDelete}
+        title={cT.bulkDeleteDialogTitle.replace("{count}", String(selectedIds.length))}
+        description={cT.bulkDeleteDialogDesc.replace("{count}", String(selectedIds.length))}
+        confirmText={cT.bulkDeleteConfirmBtn}
+        cancelText={cT.cancelBtn}
+        variant="danger"
+        isLoading={isPending}
+      />
+
+      {/* 8. Floating Action Bar for Bulk Selection */}
+      {selectedIds.length > 0 && (
+        <AdminFloatingBar
+          show={true}
+          status="changed"
+          message={cT.bulkSelectedCount.replace("{count}", String(selectedIds.length))}
+          description={cT.bulkSelectedDesc}
+          saveLabel={cT.bulkDeleteBtn}
+          saveIcon={<Trash2 className="w-4 h-4" />}
+          onSave={() => setBulkDeleteDialogOpen(true)}
+          isLoading={isPending}
+          onCancel={() => setSelectedIds([])}
+          cancelLabel={cT.deselectAll}
+          enableKeyboardShortcut={false}
+          extraActions={
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleFeatured(true)}
+                disabled={isPending}
+                leftIcon={<Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />}
+              >
+                {cT.bulkFeaturedOnBtn}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleFeatured(false)}
+                disabled={isPending}
+                leftIcon={<Star className="w-3.5 h-3.5 text-zinc-400" />}
+              >
+                {cT.bulkFeaturedOffBtn}
+              </Button>
+            </div>
+          }
+        />
+      )}
+
+      {/* 9. Floating Action Button (FAB) for Quick Creation & Scroll-to-Top */}
       <AdminFloatingActionButton
         href="/admin/certifications/create"
         label={cT.addCertification}

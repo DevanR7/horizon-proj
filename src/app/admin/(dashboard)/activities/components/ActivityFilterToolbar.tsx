@@ -17,8 +17,8 @@ import {
   Trophy,
   Layers,
 } from "lucide-react";
-import { Input, CustomSelect, SelectOption, Tooltip } from "@/components/ui";
-import { TabSwitcher } from "@/components/admin";
+import { Input, CustomSelect, SelectOption, Tooltip, Badge } from "@/components/ui";
+import { TabSwitcher, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { Translations } from "@/lib/i18n/types";
 import { ActivityItem, ActivityTypeFilter } from "../types";
@@ -74,6 +74,9 @@ interface ActivityFilterToolbarProps {
   onResetFilters: () => void;
   filteredCount: number;
   totalCount: number;
+  selectedCount?: number;
+  isAllSelected?: boolean;
+  onSelectAll?: (selected: boolean) => void;
   activities?: ActivityItem[];
   integrated?: boolean;
 }
@@ -93,10 +96,13 @@ export function ActivityFilterToolbar({
   onResetFilters,
   filteredCount,
   totalCount,
+  selectedCount = 0,
+  isAllSelected = false,
+  onSelectAll,
   activities = [],
   integrated = false,
 }: ActivityFilterToolbarProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const statusOptions = useMemo(() => getActivityStatusOptions(t), [t]);
   const sortOptions = useMemo(() => getActivitySortOptions(t), [t]);
@@ -242,28 +248,49 @@ export function ActivityFilterToolbar({
       </div>
 
       {/* Info bar & Reset */}
-      <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 pt-2 border-t border-zinc-100 dark:border-[#222225]">
-        <div className="inline-flex items-center gap-1.5 flex-wrap">
-          <span>{t.admin.activities.showingActivities.split("{count}")[0].trim()}</span>
-          <span className="font-semibold text-zinc-900 dark:text-white">
-            {filteredCount}
-          </span>
-          <span>{t.admin.activities.showingActivities.split("{count}")[1]?.split("{total}")[0].trim()}</span>
-          <span className="font-semibold text-zinc-900 dark:text-white">
-            {totalCount}
-          </span>
-          <span>{t.admin.activities.showingActivities.split("{total}")[1]?.trim()}</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400 pt-2 border-t border-zinc-100 dark:border-[#222225]">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-1.5 flex-wrap">
+            <span>{t.admin.activities.showingActivities.split("{count}")[0].trim()}</span>
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {filteredCount}
+            </span>
+            <span>{t.admin.activities.showingActivities.split("{count}")[1]?.split("{total}")[0].trim()}</span>
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {totalCount}
+            </span>
+            <span>{t.admin.activities.showingActivities.split("{total}")[1]?.trim()}</span>
+          </div>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="flex items-center gap-1.5 text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer ml-1"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              {t.admin.activities.resetFilters}
+            </button>
+          )}
         </div>
 
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="flex items-center gap-1.5 text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            {t.admin.activities.resetFilters}
-          </button>
+        {/* Quick Selection Controls in Toolbar */}
+        {onSelectAll && filteredCount > 0 && (
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white select-none transition-colors">
+              <AdminTableCheckbox
+                checked={Boolean(isAllSelected)}
+                onChange={onSelectAll}
+                ariaLabel={isAllSelected ? t.admin.activities.deselectAll : t.admin.activities.selectAllOnPage}
+              />
+              <span>{isAllSelected ? t.admin.activities.deselectAll : t.admin.activities.selectAllOnPage}</span>
+            </label>
+            {selectedCount > 0 && (
+              <Badge variant="purple" size="sm">
+                {selectedCount} {language === "en" ? "selected" : "dipilih"}
+              </Badge>
+            )}
+          </div>
         )}
       </div>
     </div>

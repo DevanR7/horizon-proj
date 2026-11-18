@@ -43,3 +43,22 @@ export function maskEmail(email?: string | null): string {
   const end = localPart.length > 4 ? localPart.slice(-1) : "";
   return `${start}••••${end}@${domain}`;
 }
+
+/**
+ * Validates and ensures an internal redirect URL is safe to prevent Open Redirect vulnerabilities.
+ */
+export function getSafeRedirectUrl(url?: string | null, fallback = "/admin"): string {
+  if (!url) return fallback;
+  const trimmed = url.trim();
+  // Cegah protocol-relative URLs (//evil.com), backslashes (/\\evil.com), atau URL eksternal
+  if (
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.startsWith("/\\") &&
+    !trimmed.includes("://")
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
+

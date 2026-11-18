@@ -16,6 +16,9 @@ export * from "./PageHeaderCard";
 export * from "./AdminBackButton";
 export * from "./AdminActionMenu";
 export * from "./AdminErrorState";
+export * from "./AdminTableCheckbox";
+export * from "./AdminProgressBar";
+export * from "./AdminCommandPalette";
 
 // ============================================================================
 // ADMIN DATA & PRESENTATION UTILITIES

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, ExternalLink, Eye, EyeOff, Trash2 } from "lucide-react";
 import { Button, Pagination, ConfirmDialog, toast } from "@/components/ui";
-import { AdminPageHeader, AdminFloatingBar } from "@/components/admin";
+import { AdminPageHeader, AdminFloatingBar, AdminTableCheckbox } from "@/components/admin";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   PartnerItem,
@@ -341,10 +341,44 @@ export function ClientsClient({ initialPartners = [] }: ClientsClientProps) {
         onResetFilters={handleResetFilters}
       />
 
+      {/* Quick Selection Strip */}
+      {paginatedPartners.length > 0 && (
+        <div className="flex items-center justify-between px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-900/50 rounded-xl border border-zinc-200/70 dark:border-zinc-800/70 text-xs">
+          <div className="flex items-center gap-2.5">
+            <AdminTableCheckbox
+              checked={
+                paginatedPartners.length > 0 &&
+                paginatedPartners.every((p) => selectedIds.includes(p.id))
+              }
+              indeterminate={
+                paginatedPartners.some((p) => selectedIds.includes(p.id)) &&
+                !paginatedPartners.every((p) => selectedIds.includes(p.id))
+              }
+              onChange={(checked) => handleSelectAll(checked)}
+              aria-label="Pilih semua klien di halaman ini"
+            />
+            <span className="text-zinc-600 dark:text-zinc-400 font-medium">
+              Pilih Semua di Halaman Ini ({paginatedPartners.length})
+            </span>
+          </div>
+          {selectedIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline font-medium cursor-pointer"
+            >
+              Batalkan Pilihan ({selectedIds.length})
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Content View: Grid or Table */}
       {viewMode === "grid" ? (
         <PartnerCardView
           partners={paginatedPartners}
+          selectedIds={selectedIds}
+          onSelectRow={handleSelectRow}
           onToggleFeatured={handleToggleFeatured}
           onDuplicate={handleDuplicate}
           onDelete={(p) => setDeleteTarget(p)}

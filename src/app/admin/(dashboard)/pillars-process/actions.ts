@@ -234,6 +234,54 @@ export async function reorderProcessStepsAction(orderedIds: number[]) {
   }
 }
 
+export async function bulkDeletePillarsAction(ids: number[]) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada pilar yang dipilih." };
+    }
+
+    await prisma.capabilityPillar.deleteMany({
+      where: {
+        id: { in: ids },
+      },
+    });
+
+    safeRevalidate(["/admin/pillars-process", "/about"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk delete pillars error:", error);
+    return {
+      success: false,
+      error: "Gagal menghapus pilar terpilih: " + error.message,
+    };
+  }
+}
+
+export async function bulkDeleteProcessStepsAction(ids: number[]) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada langkah yang dipilih." };
+    }
+
+    await prisma.processStep.deleteMany({
+      where: {
+        id: { in: ids },
+      },
+    });
+
+    safeRevalidate(["/admin/pillars-process", "/process"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk delete process steps error:", error);
+    return {
+      success: false,
+      error: "Gagal menghapus tahapan proses terpilih: " + error.message,
+    };
+  }
+}
+
 function safeRevalidate(paths: string[]) {
   for (const p of paths) {
     try {

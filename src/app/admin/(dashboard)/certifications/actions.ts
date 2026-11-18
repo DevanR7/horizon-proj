@@ -198,3 +198,54 @@ export async function reorderCertificationsAction(orderedIds: number[]) {
   }
 }
 
+export async function bulkDeleteCertificationsAction(ids: number[]) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada sertifikasi yang dipilih." };
+    }
+
+    await prisma.certification.deleteMany({
+      where: {
+        id: { in: ids },
+      },
+    });
+
+    safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk delete certifications error:", error);
+    return {
+      success: false,
+      error: "Gagal menghapus sertifikasi terpilih: " + error.message,
+    };
+  }
+}
+
+export async function bulkToggleCertificationFeaturedAction(ids: number[], isFeatured: boolean) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada sertifikasi yang dipilih." };
+    }
+
+    await prisma.certification.updateMany({
+      where: {
+        id: { in: ids },
+      },
+      data: {
+        isFeatured,
+      },
+    });
+
+    safeRevalidate(["/admin/certifications", "/admin", "/", "/experience", "/certificates"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk toggle certification featured error:", error);
+    return {
+      success: false,
+      error: "Gagal memperbarui status sertifikasi: " + error.message,
+    };
+  }
+}
+

@@ -11,6 +11,7 @@ import {
   HardDrive,
 } from "lucide-react";
 import { Button, Badge, ConfirmDialog, Tooltip, toast } from "@/components/ui";
+import { AdminTableCheckbox } from "@/components/admin";
 import { setPrimaryResumeAction, deleteResumeAction } from "../actions";
 
 export interface ResumeItem {
@@ -30,6 +31,8 @@ interface ResumeCardProps {
   resume: ResumeItem;
   onEdit: (resume: ResumeItem) => void;
   onRefresh: () => void;
+  isSelected?: boolean;
+  onSelect?: () => void;
 }
 
 function formatBytes(bytes: number) {
@@ -49,7 +52,13 @@ function formatDate(dateInput: Date | string) {
   });
 }
 
-export function ResumeCard({ resume, onEdit, onRefresh }: ResumeCardProps) {
+export function ResumeCard({
+  resume,
+  onEdit,
+  onRefresh,
+  isSelected,
+  onSelect,
+}: ResumeCardProps) {
   const [isSettingPrimary, setIsSettingPrimary] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
@@ -93,7 +102,9 @@ export function ResumeCard({ resume, onEdit, onRefresh }: ResumeCardProps) {
     <>
       <div
         className={`rounded-2xl border transition-all duration-200 bg-white dark:bg-[#18181b] p-5 shadow-xs font-sans flex flex-col justify-between gap-4 ${
-          resume.isPrimary
+          isSelected
+            ? "border-sky-500 ring-2 ring-sky-500/20 bg-sky-50/20 dark:bg-sky-950/10"
+            : resume.isPrimary
             ? "border-emerald-500/40 dark:border-emerald-500/30 ring-1 ring-emerald-500/20"
             : "border-zinc-200/90 dark:border-[#27272a] hover:border-zinc-300 dark:hover:border-zinc-700"
         }`}
@@ -190,19 +201,33 @@ export function ResumeCard({ resume, onEdit, onRefresh }: ResumeCardProps) {
             </Tooltip>
           </div>
 
-          {/* Set as Primary Button */}
-          {!resume.isPrimary && (
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={handleSetPrimary}
-              disabled={isSettingPrimary}
-              leftIcon={<Star className="w-3.5 h-3.5 text-amber-500" />}
-              className="hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400"
-            >
-              {isSettingPrimary ? "Mengatur..." : "Jadikan Utama"}
-            </Button>
-          )}
+          {/* Right Actions */}
+          <div className="flex items-center gap-2">
+            {/* Set as Primary Button */}
+            {!resume.isPrimary && (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={handleSetPrimary}
+                disabled={isSettingPrimary}
+                leftIcon={<Star className="w-3.5 h-3.5 text-amber-500" />}
+                className="hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400"
+              >
+                {isSettingPrimary ? "Mengatur..." : "Jadikan Utama"}
+              </Button>
+            )}
+
+            {/* Bottom-Right Checkbox */}
+            {onSelect && (
+              <div className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-800 flex items-center">
+                <AdminTableCheckbox
+                  checked={Boolean(isSelected)}
+                  onChange={onSelect}
+                  aria-label={`Pilih resume: ${resume.title}`}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

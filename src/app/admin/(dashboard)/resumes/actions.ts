@@ -252,3 +252,66 @@ export async function deleteResumeAction(id: number) {
     return { success: false, error: error?.message || "Gagal menghapus berkas CV." };
   }
 }
+
+/**
+ * Bulk delete resume versions
+ */
+export async function bulkDeleteResumesAction(ids: number[]): Promise<{
+  success: boolean;
+  count?: number;
+  error?: string;
+}> {
+  try {
+    await requireAdmin();
+
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada berkas CV yang dipilih." };
+    }
+
+    const targets = await (prisma as any).resume.findMany({
+      where: { id: { in: ids } },
+    });
+
+    const deleteRes = await (prisma as any).resume.deleteMany({
+      where: { id: { in: ids } },
+    });
+
+    // Clean up physical files from disk
+    const resumesRoot = path.resolve(process.cwd(), "public", "uploads", "resumes");
+    for (const target of targets) {
+      if (target.fileUrl && target.fileUrl.startsWith("/uploads/resumes/")) {
+        try {
+          const resolvedPath = path.resolve(process.cwd(), "public", target.fileUrl.replace(/^\//, ""));
+          if (resolvedPath.startsWith(resumesRoot)) {
+            await unlink(resolvedPath);
+          }
+        } catch (err) {
+          console.warn("Could not delete file from disk:", err);
+        }
+      }
+    }
+
+    // If any deleted resume was primary, promote next available
+    const hadPrimary = targets.some((t: any) => t.isPrimary);
+    if (hadPrimary) {
+      const nextPrimary = await (prisma as any).resume.findFirst({
+        orderBy: { createdAt: "desc" },
+      });
+      if (nextPrimary) {
+        await (prisma as any).resume.update({
+          where: { id: nextPrimary.id },
+          data: { isPrimary: true },
+        });
+        await syncPrimaryWithProfile(nextPrimary.fileUrl);
+      } else {
+        await syncPrimaryWithProfile(null);
+      }
+    }
+
+    safeRevalidate();
+    return { success: true, count: deleteRes.count };
+  } catch (error: any) {
+    console.error("Bulk delete resumes error:", error);
+    return { success: false, error: error?.message || "Gagal menghapus beberapa berkas CV." };
+  }
+}

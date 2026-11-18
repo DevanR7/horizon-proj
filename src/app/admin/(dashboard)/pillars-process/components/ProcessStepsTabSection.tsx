@@ -11,6 +11,7 @@ import {
   ListFilter,
   ArrowUpDown,
   X,
+  Trash2,
 } from "lucide-react";
 import {
   Button,
@@ -27,13 +28,14 @@ const ConfirmDialog = dynamic(
   () => import("@/components/ui/ConfirmDialog").then((mod) => mod.ConfirmDialog),
   { ssr: false }
 );
-import { AdminEmptyState } from "@/components/admin";
+import { AdminEmptyState, AdminFloatingBar } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { StepItem } from "../types";
 import {
   deleteProcessStepAction,
   duplicateProcessStepAction,
   reorderProcessStepsAction,
+  bulkDeleteProcessStepsAction,
 } from "../actions";
 import { ProcessStatsCards } from "./ProcessStatsCards";
 import { ProcessCardView } from "./ProcessCardView";
@@ -71,11 +73,16 @@ export function ProcessStepsTabSection({
   // Modal States
   const [deleteStepTarget, setDeleteStepTarget] = useState<StepItem | null>(null);
 
+  // Bulk selection state
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+
   const [isPending, startTransition] = useTransition();
 
-  // Reset page when filters change
+  // Reset page and selection when filters change
   useEffect(() => {
     setStepPage(1);
+    setSelectedIds([]);
   }, [stepSearch, stepSortBy]);
 
   // Sync with initial props
@@ -130,6 +137,46 @@ export function ProcessStepsTabSection({
     const start = (stepPage - 1) * stepPageSize;
     return filteredSteps.slice(start, start + stepPageSize);
   }, [filteredSteps, stepPage, stepPageSize]);
+
+  // Bulk Selection Calculations & Handlers
+  const currentPageIds = useMemo(
+    () => paginatedSteps.map((s) => s.id),
+    [paginatedSteps]
+  );
+  const isAllSelected =
+    currentPageIds.length > 0 &&
+    currentPageIds.every((id) => selectedIds.includes(id));
+
+  const handleSelectRow = (id: number, selected: boolean) => {
+    setSelectedIds((prev) =>
+      selected ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...currentPageIds])));
+    } else {
+      setSelectedIds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return;
+    startTransition(async () => {
+      const res = await bulkDeleteProcessStepsAction(selectedIds);
+      if (res.success) {
+        toast.success(
+          sDict.toastBulkDeleteStepsSuccess.replace("{count}", String(selectedIds.length))
+        );
+        setSteps((prev) => prev.filter((s) => !selectedIds.includes(s.id)));
+        setSelectedIds([]);
+      } else {
+        toast.error(res.error || sDict.toastBulkDeleteStepsFailed);
+      }
+      setBulkDeleteDialogOpen(false);
+    });
+  };
 
   // Handlers
   const handleOpenAddStep = () => {
@@ -228,6 +275,9 @@ export function ProcessStepsTabSection({
             filteredCount={filteredSteps.length}
             totalCount={steps.length}
             onResetSearch={() => setStepSearch("")}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
             integrated={true}
           />
           <div className="min-h-[340px] flex-1">
@@ -265,6 +315,9 @@ export function ProcessStepsTabSection({
             ) : (
               <ProcessTableView
                 steps={paginatedSteps}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
+                onSelectAll={handleSelectAll}
                 onEdit={handleOpenEditStep}
                 onDelete={setDeleteStepTarget}
                 onPreview={handleOpenPreviewStep}
@@ -299,6 +352,9 @@ export function ProcessStepsTabSection({
             filteredCount={filteredSteps.length}
             totalCount={steps.length}
             onResetSearch={() => setStepSearch("")}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
           />
           <div className="min-h-[340px] transition-opacity duration-150">
             {filteredSteps.length === 0 ? (
@@ -335,6 +391,8 @@ export function ProcessStepsTabSection({
             ) : (
               <ProcessCardView
                 steps={paginatedSteps}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
                 onEdit={handleOpenEditStep}
                 onDelete={setDeleteStepTarget}
                 onPreview={handleOpenPreviewStep}
@@ -356,7 +414,24 @@ export function ProcessStepsTabSection({
         </>
       )}
 
-      {/* Confirm Delete Step Dialog */}
+      {/* Floating Action Bar for Bulk Selection */}
+      {selectedIds.length > 0 && (
+        <AdminFloatingBar
+          show={true}
+          status="changed"
+          message={sDict.bulkSelectedStepsCount.replace("{count}", String(selectedIds.length))}
+          description={sDict.bulkSelectedStepsDesc}
+          saveLabel={sDict.bulkDeleteStepsBtn}
+          saveIcon={<Trash2 className="w-4 h-4" />}
+          onSave={() => setBulkDeleteDialogOpen(true)}
+          isLoading={isPending}
+          onCancel={() => setSelectedIds([])}
+          cancelLabel={sDict.deselectAll}
+          enableKeyboardShortcut={false}
+        />
+      )}
+
+      {/* Confirm Delete Step Dialog (Single) */}
       <ConfirmDialog
         isOpen={Boolean(deleteStepTarget)}
         onClose={() => setDeleteStepTarget(null)}
@@ -368,6 +443,19 @@ export function ProcessStepsTabSection({
         )}
         confirmText={sDict.deleteStepConfirmBtn}
         cancelText={sDict.btnCancel}
+        variant="danger"
+      />
+
+      {/* Confirm Delete Step Dialog (Bulk) */}
+      <ConfirmDialog
+        isOpen={bulkDeleteDialogOpen}
+        onClose={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleBulkDelete}
+        title={sDict.bulkDeleteStepsDialogTitle.replace("{count}", String(selectedIds.length))}
+        description={sDict.bulkDeleteStepsDialogDesc.replace("{count}", String(selectedIds.length))}
+        confirmText={sDict.bulkDeleteStepsConfirmBtn}
+        cancelText={sDict.btnCancel}
+        isLoading={isPending}
         variant="danger"
       />
     </div>

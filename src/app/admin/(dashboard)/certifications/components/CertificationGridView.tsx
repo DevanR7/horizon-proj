@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Award,
   Building2,
@@ -19,7 +20,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Badge, Button, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { toast } from "@/components/ui/Toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { CertificationItem } from "../types";
@@ -27,6 +28,8 @@ import { formatSmartDateHuman } from "@/lib/date-utils";
 
 interface CertificationGridViewProps {
   certifications: CertificationItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onPreview: (cert: CertificationItem) => void;
   onEdit: (cert: CertificationItem) => void;
   onDuplicate: (cert: CertificationItem) => void;
@@ -36,6 +39,8 @@ interface CertificationGridViewProps {
 
 export function CertificationGridView({
   certifications,
+  selectedIds = [],
+  onSelectRow,
   onPreview,
   onEdit,
   onDuplicate,
@@ -78,15 +83,22 @@ export function CertificationGridView({
           ) || Boolean(cert.fileUrl?.startsWith("data:image/"));
 
 
+        const isSelected = selectedIds.includes(cert.id);
+
         return (
           <div
             key={cert.id}
-            className="group rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-xs hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden relative"
+            className={`group rounded-2xl bg-white dark:bg-[#18181b] shadow-xs hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden relative ${
+              isSelected
+                ? "ring-2 ring-[#800020] dark:ring-[#c29b72] border-transparent shadow-md"
+                : "border border-zinc-200 dark:border-[#27272a]"
+            }`}
           >
-            {/* Top Media / Thumbnail Banner */}
-            <div
-              onClick={() => onPreview(cert)}
-              className="relative h-36 w-full bg-gradient-to-br from-zinc-100 via-zinc-50 to-zinc-200/50 dark:from-[#202025] dark:via-[#19191d] dark:to-[#141416] flex items-center justify-center cursor-pointer overflow-hidden border-b border-zinc-100 dark:border-[#27272a]"
+            {/* Top Media / Thumbnail Banner with Next.js prefetching Link */}
+            <Link
+              href={`/admin/certifications/${cert.id}`}
+              prefetch={true}
+              className="relative h-36 w-full bg-gradient-to-br from-zinc-100 via-zinc-50 to-zinc-200/50 dark:from-[#202025] dark:via-[#19191d] dark:to-[#141416] flex items-center justify-center cursor-pointer overflow-hidden border-b border-zinc-100 dark:border-[#27272a] block"
             >
               {/* Subtle background radial motif */}
               <div className="absolute inset-0 bg-[radial-gradient(#800020_1px,transparent_1px)] dark:bg-[radial-gradient(#ffb2b6_1px,transparent_1px)] [background-size:16px_16px] opacity-[0.07] pointer-events-none" />
@@ -154,7 +166,7 @@ export function CertificationGridView({
                   <Eye className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" /> {cT.viewDetailAction}
                 </span>
               </div>
-            </div>
+            </Link>
 
             {/* Card Content */}
             <div className="p-4 flex-1 flex flex-col justify-between">
@@ -166,11 +178,14 @@ export function CertificationGridView({
                 </p>
 
                 {/* Title */}
-                <h3
-                  onClick={() => onPreview(cert)}
-                  className="text-sm font-bold text-zinc-900 dark:text-white leading-snug line-clamp-2 hover:text-[#800020] dark:hover:text-[#ffb2b6] cursor-pointer transition-colors"
-                >
-                  {cert.name}
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-white leading-snug line-clamp-2">
+                  <Link
+                    href={`/admin/certifications/${cert.id}`}
+                    prefetch={true}
+                    className="hover:text-[#800020] dark:hover:text-[#ffb2b6] cursor-pointer transition-colors"
+                  >
+                    {cert.name}
+                  </Link>
                 </h3>
 
                 {/* Date & Validity */}
@@ -303,6 +318,20 @@ export function CertificationGridView({
                       },
                     ]}
                   />
+
+                  {onSelectRow && (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-700/60 flex items-center"
+                      title={`Pilih ${cert.name}`}
+                    >
+                      <AdminTableCheckbox
+                        checked={isSelected}
+                        onChange={(checked) => onSelectRow(cert.id, checked)}
+                        ariaLabel={`Pilih sertifikasi ${cert.name}`}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

@@ -347,4 +347,45 @@ model Resume {
 
   @@index([isPrimary])
   @@index([createdAt])
-}
+}
+
+
+// 17. Tanya Jawab Umum / FAQ (Ditampilkan di /contact & modul CMS Admin)
+model FaqItem {
+  id           Int      @id @default(autoincrement())
+  question     String   // Pertanyaan (EN / Default)
+  questionId   String?  // Pertanyaan (Bahasa Indonesia)
+  answer       String   @db.Text // Jawaban (EN / Default)
+  answerId     String?  @db.Text // Jawaban (Bahasa Indonesia)
+  category     String?  @default("General") // "General" | "Services" | "Workflow" | "Billing" | "Architecture"
+  order        Int      @default(0)
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([order])
+  @@index([isPublished])
+}
+
+// 18. Kartu Pintasan Eksplorasi Modular Beranda (Ditampilkan di Homepage & modul CMS Admin)
+model ExploreCard {
+  id            Int      @id @default(autoincrement())
+  title         String   // Judul Kartu (EN / Default)
+  titleId       String?  // Judul Kartu (Bahasa Indonesia)
+  description   String   @db.Text // Deskripsi (EN / Default)
+  descriptionId String?  @db.Text // Deskripsi (Bahasa Indonesia)
+  href          String   // Target Rute URL, e.g. "/about", "/projects", "/process"
+  iconName      String?  @default("Cpu") // e.g. "Cpu", "ShieldCheck", "Layers", "Briefcase", "Award", "Users"
+  badgeText     String?  // Optional badge (EN)
+  badgeTextId   String?  // Optional badge (Bahasa Indonesia)
+  buttonText    String?  @default("Explore") // Label tombol (EN)
+  buttonTextId  String?  @default("Jelajahi") // Label tombol (Bahasa Indonesia)
+  glowColor     String?  @default("rgba(14, 165, 233, 0.25)") // Pendaran RGBA CSS
+  order         Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([order])
+  @@index([isActive])
+}

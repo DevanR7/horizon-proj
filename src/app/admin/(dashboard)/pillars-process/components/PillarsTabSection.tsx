@@ -11,6 +11,7 @@ import {
   ListFilter,
   ArrowUpDown,
   X,
+  Trash2,
 } from "lucide-react";
 import {
   Button,
@@ -27,13 +28,14 @@ const ConfirmDialog = dynamic(
   () => import("@/components/ui/ConfirmDialog").then((mod) => mod.ConfirmDialog),
   { ssr: false }
 );
-import { AdminEmptyState } from "@/components/admin";
+import { AdminEmptyState, AdminFloatingBar } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem } from "../types";
 import {
   deletePillarAction,
   duplicatePillarAction,
   reorderPillarsAction,
+  bulkDeletePillarsAction,
 } from "../actions";
 import { PillarsStatsCards } from "./PillarsStatsCards";
 import { PillarCardView } from "./PillarCardView";
@@ -71,11 +73,16 @@ export function PillarsTabSection({
   // Modal States
   const [deletePillarTarget, setDeletePillarTarget] = useState<PillarItem | null>(null);
 
+  // Bulk selection state
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+
   const [isPending, startTransition] = useTransition();
 
-  // Reset page when filters change
+  // Reset page and selection when filters change
   useEffect(() => {
     setPillarPage(1);
+    setSelectedIds([]);
   }, [pillarSearch, pillarSortBy]);
 
   // Sync with initial props
@@ -128,6 +135,46 @@ export function PillarsTabSection({
     const start = (pillarPage - 1) * pillarPageSize;
     return filteredPillars.slice(start, start + pillarPageSize);
   }, [filteredPillars, pillarPage, pillarPageSize]);
+
+  // Bulk Selection Calculations & Handlers
+  const currentPageIds = useMemo(
+    () => paginatedPillars.map((p) => p.id),
+    [paginatedPillars]
+  );
+  const isAllSelected =
+    currentPageIds.length > 0 &&
+    currentPageIds.every((id) => selectedIds.includes(id));
+
+  const handleSelectRow = (id: number, selected: boolean) => {
+    setSelectedIds((prev) =>
+      selected ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...currentPageIds])));
+    } else {
+      setSelectedIds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return;
+    startTransition(async () => {
+      const res = await bulkDeletePillarsAction(selectedIds);
+      if (res.success) {
+        toast.success(
+          sDict.toastBulkDeletePillarsSuccess.replace("{count}", String(selectedIds.length))
+        );
+        setPillars((prev) => prev.filter((p) => !selectedIds.includes(p.id)));
+        setSelectedIds([]);
+      } else {
+        toast.error(res.error || sDict.toastBulkDeletePillarsFailed);
+      }
+      setBulkDeleteDialogOpen(false);
+    });
+  };
 
   // Handlers
   const handleOpenAddPillar = () => {
@@ -226,6 +273,9 @@ export function PillarsTabSection({
             filteredCount={filteredPillars.length}
             totalCount={pillars.length}
             onResetSearch={() => setPillarSearch("")}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
             integrated={true}
           />
           <div className="min-h-[340px] flex-1">
@@ -263,6 +313,9 @@ export function PillarsTabSection({
             ) : (
               <PillarTableView
                 pillars={paginatedPillars}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
+                onSelectAll={handleSelectAll}
                 onEdit={handleOpenEditPillar}
                 onDelete={setDeletePillarTarget}
                 onPreview={handleOpenPreviewPillar}
@@ -297,6 +350,9 @@ export function PillarsTabSection({
             filteredCount={filteredPillars.length}
             totalCount={pillars.length}
             onResetSearch={() => setPillarSearch("")}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
           />
           <div className="min-h-[340px] transition-opacity duration-150">
             {filteredPillars.length === 0 ? (
@@ -333,6 +389,8 @@ export function PillarsTabSection({
             ) : (
               <PillarCardView
                 pillars={paginatedPillars}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
                 onEdit={handleOpenEditPillar}
                 onDelete={setDeletePillarTarget}
                 onPreview={handleOpenPreviewPillar}
@@ -354,7 +412,24 @@ export function PillarsTabSection({
         </>
       )}
 
-      {/* Confirm Delete Pillar Dialog */}
+      {/* Floating Action Bar for Bulk Selection */}
+      {selectedIds.length > 0 && (
+        <AdminFloatingBar
+          show={true}
+          status="changed"
+          message={sDict.bulkSelectedPillarsCount.replace("{count}", String(selectedIds.length))}
+          description={sDict.bulkSelectedPillarsDesc}
+          saveLabel={sDict.bulkDeletePillarsBtn}
+          saveIcon={<Trash2 className="w-4 h-4" />}
+          onSave={() => setBulkDeleteDialogOpen(true)}
+          isLoading={isPending}
+          onCancel={() => setSelectedIds([])}
+          cancelLabel={sDict.deselectAll}
+          enableKeyboardShortcut={false}
+        />
+      )}
+
+      {/* Confirm Delete Pillar Dialog (Single) */}
       <ConfirmDialog
         isOpen={Boolean(deletePillarTarget)}
         onClose={() => setDeletePillarTarget(null)}
@@ -366,6 +441,19 @@ export function PillarsTabSection({
         )}
         confirmText={sDict.deletePillarConfirmBtn}
         cancelText={sDict.btnCancel}
+        variant="danger"
+      />
+
+      {/* Confirm Delete Pillar Dialog (Bulk) */}
+      <ConfirmDialog
+        isOpen={bulkDeleteDialogOpen}
+        onClose={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleBulkDelete}
+        title={sDict.bulkDeletePillarsDialogTitle.replace("{count}", String(selectedIds.length))}
+        description={sDict.bulkDeletePillarsDialogDesc.replace("{count}", String(selectedIds.length))}
+        confirmText={sDict.bulkDeletePillarsConfirmBtn}
+        cancelText={sDict.btnCancel}
+        isLoading={isPending}
         variant="danger"
       />
     </div>

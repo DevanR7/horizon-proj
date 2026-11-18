@@ -1,14 +1,17 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Edit2, Trash2, Copy, Eye } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { MetricItem } from "./MetricsStatsCards";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface MetricCardViewProps {
   metrics: MetricItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onEdit: (m: MetricItem) => void;
   onDelete: (m: MetricItem) => void;
   onPreview: (m: MetricItem) => void;
@@ -18,6 +21,8 @@ interface MetricCardViewProps {
 
 export function MetricCardView({
   metrics,
+  selectedIds = [],
+  onSelectRow,
   onEdit,
   onDelete,
   onPreview,
@@ -128,8 +133,9 @@ export function MetricCardView({
               </div>
 
               {/* Huge Rendered Counter Value */}
-              <div
-                onClick={() => onPreview(m)}
+              <Link
+                href={`/admin/metrics/${m.id}`}
+                prefetch={true}
                 className="font-geist text-4xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-900 dark:text-white tracking-tight flex items-baseline cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors my-2"
               >
                 {m.prefix && (
@@ -143,7 +149,7 @@ export function MetricCardView({
                     {m.suffix}
                   </span>
                 )}
-              </div>
+              </Link>
             </div>
 
             {/* Label Strip */}
@@ -151,11 +157,26 @@ export function MetricCardView({
               <span className="font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider text-[11px] truncate">
                 {m.label}
               </span>
-              {m.decimals > 0 && (
-                <span className="font-sans text-[10px] text-zinc-400 shrink-0">
-                  {m.decimals} {sDict.decimalsUnit}
-                </span>
-              )}
+              <div className="flex items-center gap-2 shrink-0">
+                {m.decimals > 0 && (
+                  <span className="font-sans text-[10px] text-zinc-400">
+                    {m.decimals} {sDict.decimalsUnit}
+                  </span>
+                )}
+                {onSelectRow && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-700/60 flex items-center"
+                    title={`Pilih ${m.label}`}
+                  >
+                    <AdminTableCheckbox
+                      checked={selectedIds.includes(m.id)}
+                      onChange={(checked) => onSelectRow(m.id, checked)}
+                      ariaLabel={`Pilih metrik ${m.label}`}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         );

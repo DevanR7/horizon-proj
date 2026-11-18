@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
-import { getSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import { validateAndSanitizeSvg } from "@/lib/sanitize";
 
 // Allow up to 25MB for images/documents, and up to 100MB for video demo uploads
 const MAX_IMAGE_SIZE = 25 * 1024 * 1024;
@@ -36,13 +37,14 @@ const VALID_FOLDERS = [
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Enforce Administrator Session Authentication
-    const session = await getSession();
-    if (!session) {
+    // 1. Enforce Administrator Session Authentication & Role Validation
+    try {
+      await requireAdmin(true);
+    } catch {
       return NextResponse.json(
         {
           success: false,
-          error: "Akses ditolak: Anda harus masuk sebagai administrator untuk mengunggah berkas.",
+          error: "Akses ditolak: Anda harus masuk sebagai administrator yang berwenang untuk mengunggah berkas.",
         },
         { status: 401 }
       );
@@ -86,21 +88,50 @@ export async function POST(req: NextRequest) {
     const uploadDir = path.join(process.cwd(), "public", "uploads", safeFolder);
     await mkdir(uploadDir, { recursive: true });
 
-    // 3. Sanitasi ekstensi berkas sesuai MIME type
+    // 3. Sanitasi ekstensi berkas sesuai MIME type & cegah double-extension attack
     const originalExt = path.extname(file.name).toLowerCase();
     const allowedExtsForMime = ALLOWED_MIME_EXTENSIONS[file.type] || [".jpg"];
     const safeExt = allowedExtsForMime.includes(originalExt)
       ? originalExt
       : allowedExtsForMime[0];
 
+    const baseName = path.basename(file.name, originalExt);
+    const secondaryExt = path.extname(baseName).toLowerCase();
+    const dangerousExtensions = [".php", ".phtml", ".sh", ".bash", ".exe", ".bat", ".cmd", ".js", ".vbs", ".py", ".pl", ".cgi", ".jar", ".html", ".htm"];
+    if (dangerousExtensions.includes(secondaryExt)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Peringatan Keamanan: Berkas dengan ekstensi ganda terlarang ditolak.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // 4. Baca buffer dan lakukan sanitasi khusus jika SVG (Anti-Stored XSS)
+    const bytes = await file.arrayBuffer();
+    let buffer = Buffer.from(bytes);
+
+    if (safeExt === ".svg" || file.type === "image/svg+xml") {
+      const svgText = buffer.toString("utf-8");
+      const svgResult = validateAndSanitizeSvg(svgText);
+      if (!svgResult.isValid) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: svgResult.error || "Berkas SVG tidak valid atau berisiko keamanan (XSS).",
+          },
+          { status: 400 }
+        );
+      }
+      buffer = Buffer.from(svgResult.sanitized, "utf-8");
+    }
+
     const timestamp = Date.now();
     const randomSuffix = Math.random().toString(36).substring(2, 8);
     const fileName = `${safeFolder}-${timestamp}-${randomSuffix}${safeExt}`;
     const filePath = path.join(uploadDir, fileName);
 
-    // 4. Tulis buffer ke sistem penyimpanan
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
     await writeFile(filePath, buffer);
 
     const publicUrl = `/uploads/${safeFolder}/${fileName}`;

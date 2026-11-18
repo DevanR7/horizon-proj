@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { AdminActionMenu } from "@/components/admin/AdminActionMenu";
 import { AdminEmptyState } from "@/components/admin/AdminEmptyState";
+import { AdminTableCheckbox } from "@/components/admin/AdminTableCheckbox";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -117,15 +118,14 @@ export function PartnerTableView({
             <tr>
               {onSelectAll && (
                 <th className="py-3 px-3 w-10 text-center">
-                  <input
-                    type="checkbox"
-                    checked={isAllSelected}
-                    ref={(el) => {
-                      if (el) el.indeterminate = isSomeSelected;
-                    }}
-                    onChange={(e) => onSelectAll(e.target.checked)}
-                    className="w-3.5 h-3.5 rounded border-zinc-300 text-purple-600 focus:ring-purple-500"
-                  />
+                  <div className="flex items-center justify-center">
+                    <AdminTableCheckbox
+                      checked={isAllSelected}
+                      indeterminate={isSomeSelected}
+                      onChange={(checked) => onSelectAll(checked)}
+                      aria-label="Pilih semua klien di halaman ini"
+                    />
+                  </div>
                 </th>
               )}
               {onReorder && <th className="py-3 px-2 w-8 text-center" />}
@@ -164,12 +164,13 @@ export function PartnerTableView({
                   {/* Select Checkbox */}
                   {onSelectRow && (
                     <td className="py-3 px-3 text-center">
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={(e) => onSelectRow(partner.id, e.target.checked)}
-                        className="w-3.5 h-3.5 rounded border-zinc-300 text-purple-600 focus:ring-purple-500"
-                      />
+                      <div className="flex items-center justify-center">
+                        <AdminTableCheckbox
+                          checked={isSelected}
+                          onChange={(checked) => onSelectRow(partner.id, checked)}
+                          aria-label={`Pilih klien: ${partner.name}`}
+                        />
+                      </div>
                     </td>
                   )}
 

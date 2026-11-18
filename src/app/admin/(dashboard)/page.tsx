@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
 import { getAnalyticsData } from "@/lib/analytics-service";
 import { AdminTrafficSection } from "@/components/admin/analytics";
@@ -55,23 +55,27 @@ export default async function AdminOverviewPage() {
     recentMessages,
     profile,
   ] = await Promise.all([
-    prisma.project.count(),
-    prisma.project.count({ where: { isFeatured: true } }),
-    prisma.experience.count(),
-    prisma.certification.count(),
-    prisma.activity.count(),
-    prisma.skill.count(),
-    prisma.metric.count(),
-    prisma.message.count({ where: { isRead: false } }),
-    prisma.message.count(),
-    prisma.project.findMany({
-      take: 5,
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.message.findMany({
-      take: 4,
-      orderBy: { createdAt: "desc" },
-    }),
+    withPrismaRetry(() => prisma.project.count()),
+    withPrismaRetry(() => prisma.project.count({ where: { isFeatured: true } })),
+    withPrismaRetry(() => prisma.experience.count()),
+    withPrismaRetry(() => prisma.certification.count()),
+    withPrismaRetry(() => prisma.activity.count()),
+    withPrismaRetry(() => prisma.skill.count()),
+    withPrismaRetry(() => prisma.metric.count()),
+    withPrismaRetry(() => prisma.message.count({ where: { isRead: false } })),
+    withPrismaRetry(() => prisma.message.count()),
+    withPrismaRetry(() =>
+      prisma.project.findMany({
+        take: 5,
+        orderBy: { createdAt: "desc" },
+      })
+    ),
+    withPrismaRetry(() =>
+      prisma.message.findMany({
+        take: 4,
+        orderBy: { createdAt: "desc" },
+      })
+    ),
     getProfile(),
   ]);
 

@@ -221,3 +221,82 @@ export async function reorderActivitiesAction(orderedIds: number[]) {
   }
 }
 
+export async function bulkDeleteActivitiesAction(ids: number[]) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada kegiatan yang dipilih." };
+    }
+
+    await prisma.activity.deleteMany({
+      where: {
+        id: { in: ids },
+      },
+    });
+
+    safeRevalidate(["/admin/activities", "/admin", "/", "/experience", "/activities"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk delete activities error:", error);
+    return {
+      success: false,
+      error: "Gagal menghapus kegiatan terpilih: " + error.message,
+    };
+  }
+}
+
+export async function bulkToggleActivityCurrentAction(ids: number[], isCurrent: boolean) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada kegiatan yang dipilih." };
+    }
+
+    await prisma.activity.updateMany({
+      where: {
+        id: { in: ids },
+      },
+      data: {
+        isCurrent,
+        endDate: isCurrent ? null : new Date(),
+      },
+    });
+
+    safeRevalidate(["/admin/activities", "/admin", "/", "/experience", "/activities"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk toggle activity current error:", error);
+    return {
+      success: false,
+      error: "Gagal memperbarui status keaktifan kegiatan: " + error.message,
+    };
+  }
+}
+
+export async function bulkToggleActivityFeaturedAction(ids: number[], isFeatured: boolean) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada kegiatan yang dipilih." };
+    }
+
+    await prisma.activity.updateMany({
+      where: {
+        id: { in: ids },
+      },
+      data: {
+        isFeatured,
+      },
+    });
+
+    safeRevalidate(["/admin/activities", "/admin", "/", "/experience", "/activities"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk toggle activity featured error:", error);
+    return {
+      success: false,
+      error: "Gagal memperbarui status unggulan kegiatan: " + error.message,
+    };
+  }
+}
+

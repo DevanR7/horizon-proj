@@ -11,10 +11,10 @@ export const metadata = {
 export default async function SkillsPage() {
   let skills: SkillItem[] = [];
   try {
-    const rows = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM "Skill" ORDER BY "order" ASC`
-    );
-    skills = (rows || []).map((r) => ({
+    const rows = await prisma.skill.findMany({
+      orderBy: { order: "asc" },
+    });
+    skills = rows.map((r) => ({
       id: r.id,
       name: r.name,
       category: r.category,

@@ -3,18 +3,21 @@
 import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, ExternalLink, Layers3 } from "lucide-react";
+import { Plus, ExternalLink, Layers3, Trash2, Star } from "lucide-react";
 import { Button, toast, SelectOption, Pagination } from "@/components/ui";
 import {
   AdminPageHeader,
   AdminEmptyState,
   AdminFloatingActionButton,
+  AdminFloatingBar,
 } from "@/components/admin";
 import {
   deleteSkillAction,
   duplicateSkillAction,
   toggleSkillFeaturedAction,
   reorderSkillsAction,
+  bulkDeleteSkillsAction,
+  bulkToggleSkillFeaturedAction,
 } from "./actions";
 import dynamic from "next/dynamic";
 import { useLanguage } from "@/context/LanguageContext";
@@ -54,13 +57,18 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  // Bulk selection state
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+
   // Modal states
   const [deleteTarget, setDeleteTarget] = useState<SkillItem | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  // Reset page when filters change
+  // Reset page and selection when filters change
   React.useEffect(() => {
     setCurrentPage(1);
+    setSelectedIds([]);
   }, [search, selectedCategory, sortBy]);
 
   // Dynamic Category Options
@@ -126,6 +134,67 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
     const start = (currentPage - 1) * pageSize;
     return filteredSkills.slice(start, start + pageSize);
   }, [filteredSkills, currentPage, pageSize]);
+
+  // Bulk Selection Calculations & Handlers
+  const currentPageIds = useMemo(
+    () => paginatedSkills.map((s) => s.id),
+    [paginatedSkills]
+  );
+  const isAllSelected =
+    currentPageIds.length > 0 &&
+    currentPageIds.every((id) => selectedIds.includes(id));
+
+  const handleSelectRow = (id: number, selected: boolean) => {
+    setSelectedIds((prev) =>
+      selected ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...currentPageIds])));
+    } else {
+      setSelectedIds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return;
+    startTransition(async () => {
+      const res = await bulkDeleteSkillsAction(selectedIds);
+      if (res.success) {
+        toast.success(
+          sDict.toastBulkDeleteSuccess.replace("{count}", String(selectedIds.length))
+        );
+        setSkills((prev) => prev.filter((s) => !selectedIds.includes(s.id)));
+        setSelectedIds([]);
+      } else {
+        toast.error(res.error || sDict.toastBulkDeleteFailed);
+      }
+      setBulkDeleteDialogOpen(false);
+    });
+  };
+
+  const handleBulkToggleFeatured = (isFeatured: boolean) => {
+    if (selectedIds.length === 0) return;
+    const targetIds = [...selectedIds];
+    setSkills((prev) =>
+      prev.map((s) => (targetIds.includes(s.id) ? { ...s, isFeatured } : s))
+    );
+
+    startTransition(async () => {
+      const res = await bulkToggleSkillFeaturedAction(targetIds, isFeatured);
+      if (res.success) {
+        toast.success(
+          sDict.toastBulkFeaturedSuccess.replace("{count}", String(targetIds.length))
+        );
+        setSelectedIds([]);
+      } else {
+        setSkills(initialSkills);
+        toast.error(res.error || sDict.toastFeaturedFailed);
+      }
+    });
+  };
 
   // Actions
   const handleOpenAdd = () => {
@@ -268,6 +337,9 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
             totalCount={skills.length}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
             integrated={true}
           />
           <div className="min-h-[340px] flex-1">
@@ -298,6 +370,9 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
             ) : (
               <SkillsTableView
                 skills={paginatedSkills}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
+                onSelectAll={handleSelectAll}
                 onPreview={handleOpenPreview}
                 onEdit={handleOpenEdit}
                 onDelete={(s) => setDeleteTarget(s)}
@@ -336,6 +411,9 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
             totalCount={skills.length}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={handleResetFilters}
+            selectedCount={selectedIds.length}
+            isAllSelected={isAllSelected}
+            onSelectAll={handleSelectAll}
           />
           <div className="min-h-[340px] transition-opacity duration-150">
             {filteredSkills.length === 0 ? (
@@ -365,6 +443,8 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
             ) : (
               <SkillsCardView
                 skills={paginatedSkills}
+                selectedIds={selectedIds}
+                onSelectRow={handleSelectRow}
                 onPreview={handleOpenPreview}
                 onEdit={handleOpenEdit}
                 onDelete={(s) => setDeleteTarget(s)}
@@ -387,7 +467,7 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
         </>
       )}
 
-      {/* 6. Reusable Confirm Delete Dialog */}
+      {/* 6. Reusable Confirm Delete Dialog (Single) */}
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -402,7 +482,65 @@ export function SkillsClient({ initialSkills }: { initialSkills: SkillItem[] }) 
         cancelText={sDict.cancelBtn}
       />
 
-      {/* 7. Floating Action Button (FAB) for Quick Creation & Scroll-to-Top */}
+      {/* 7. Reusable Confirm Delete Dialog (Bulk) */}
+      <ConfirmDialog
+        isOpen={bulkDeleteDialogOpen}
+        onClose={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleBulkDelete}
+        title={sDict.bulkDeleteDialogTitle.replace("{count}", String(selectedIds.length))}
+        description={
+          <>
+            {sDict.bulkDeleteDialogDesc.replace("{count}", String(selectedIds.length))}
+          </>
+        }
+        confirmText={sDict.bulkDeleteConfirmBtn}
+        cancelText={sDict.cancelBtn}
+        isLoading={isPending}
+        variant="danger"
+      />
+
+      {/* 8. Floating Action Bar for Bulk Selection */}
+      {selectedIds.length > 0 && (
+        <AdminFloatingBar
+          show={true}
+          status="changed"
+          message={sDict.bulkSelectedCount.replace("{count}", String(selectedIds.length))}
+          description={sDict.bulkSelectedDesc}
+          saveLabel={sDict.bulkDeleteBtn}
+          saveIcon={<Trash2 className="w-4 h-4" />}
+          onSave={() => setBulkDeleteDialogOpen(true)}
+          isLoading={isPending}
+          onCancel={() => setSelectedIds([])}
+          cancelLabel={sDict.deselectAll}
+          enableKeyboardShortcut={false}
+          extraActions={
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleFeatured(true)}
+                disabled={isPending}
+                leftIcon={<Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />}
+              >
+                {sDict.bulkFeaturedOnBtn}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkToggleFeatured(false)}
+                disabled={isPending}
+                leftIcon={<Star className="w-3.5 h-3.5 text-zinc-400" />}
+              >
+                {sDict.bulkFeaturedOffBtn}
+              </Button>
+            </div>
+          }
+        />
+      )}
+
+      {/* 9. Floating Action Button (FAB) for Quick Creation & Scroll-to-Top */}
       <AdminFloatingActionButton
         href="/admin/skills/create"
         label={sDict.addSkill}

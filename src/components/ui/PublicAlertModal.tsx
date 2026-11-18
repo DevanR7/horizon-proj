@@ -174,7 +174,7 @@ export function PublicAlertModal({
             }}
             className={cn(
               "relative w-full max-w-md rounded-2xl p-6 sm:p-7 overflow-hidden z-10",
-              "bg-white dark:bg-slate-900",
+              "bg-white dark:bg-[#111216]",
               "border shadow-2xl",
               currentTheme.containerBorder,
               currentTheme.glow

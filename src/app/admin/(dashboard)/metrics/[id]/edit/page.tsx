@@ -13,11 +13,10 @@ export async function generateMetadata({
   if (isNaN(numId)) return { title: "Edit Metrik | Horizon Admin" };
 
   try {
-    const rows = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT "label" FROM "Metric" WHERE id = $1`,
-      numId
-    );
-    const metric = rows[0];
+    const metric = await prisma.metric.findUnique({
+      where: { id: numId },
+      select: { label: true },
+    });
     return {
       title: metric
         ? `Edit: ${metric.label} | Horizon Admin`
@@ -43,12 +42,10 @@ export default async function EditMetricPage({
 
   let metric: MetricFormData | null = null;
   try {
-    const rows = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM "Metric" WHERE id = $1`,
-      numId
-    );
-    if (rows && rows[0]) {
-      const r = rows[0];
+    const r = await prisma.metric.findUnique({
+      where: { id: numId },
+    });
+    if (r) {
       metric = {
         id: r.id,
         label: r.label,

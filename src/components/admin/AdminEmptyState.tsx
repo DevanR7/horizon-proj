@@ -36,7 +36,9 @@ export function AdminEmptyState({
       <p className="text-xs font-sans text-zinc-500 dark:text-[#71717a] max-w-sm">
         {description}
       </p>
-      {action && <div className="pt-2">{action}</div>}
+      {action && (
+        <div className="pt-2 flex items-center justify-center">{action}</div>
+      )}
     </div>
   );
 }

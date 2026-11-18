@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import {
@@ -53,15 +53,33 @@ const DEFAULT_TECH_STACK_ITEMS = [
 ];
 
 export default async function Home() {
-  const [profile, dbSkills, dbMetrics] = await Promise.all([
+  const [profile, dbSkills, dbMetrics, dbExploreCards] = await Promise.all([
     getProfile(),
-    (prisma.skill ? prisma.skill.findMany({ orderBy: { order: "asc" } }) : Promise.resolve([])).catch(() => []),
-    (prisma.metric ? prisma.metric.findMany({ orderBy: { order: "asc" } }) : Promise.resolve([])).catch(() => []),
+    (prisma.skill
+      ? withPrismaRetry(() => prisma.skill.findMany({ orderBy: { order: "asc" } }))
+      : Promise.resolve([])
+    ).catch(() => []),
+    (prisma.metric
+      ? withPrismaRetry(() => prisma.metric.findMany({ orderBy: { order: "asc" } }))
+      : Promise.resolve([])
+    ).catch(() => []),
+    (prisma.exploreCard
+      ? withPrismaRetry(() =>
+          prisma.exploreCard.findMany({
+            where: { isActive: true },
+            orderBy: { order: "asc" },
+          })
+        )
+      : Promise.resolve([])
+    ).catch(() => []),
   ]);
 
+  const featuredSkills = dbSkills.filter((s) => s.isFeatured);
+  const displaySkills = featuredSkills.length > 0 ? featuredSkills : dbSkills;
+
   const techStackItems =
-    dbSkills.length > 0
-      ? dbSkills.map((s) => ({
+    displaySkills.length > 0
+      ? displaySkills.map((s) => ({
           label: s.name,
           iconName: s.iconName,
           imageUrl: s.imageUrl,
@@ -80,8 +98,9 @@ export default async function Home() {
       <TelemetrySection
         githubUsername={(profile as any)?.githubUsername}
         discordUserId={(profile as any)?.discordUserId}
+        wakatimeUser={(profile as any)?.wakatimeUser}
       />
-      <ModularExploreGrid />
+      <ModularExploreGrid cards={dbExploreCards} />
     </PortfolioShell>
   );
 }

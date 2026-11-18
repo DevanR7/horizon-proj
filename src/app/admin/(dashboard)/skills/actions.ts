@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { requireAdmin } from "@/lib/auth";
+import { validateAndSanitizeSvg } from "@/lib/sanitize";
 
 export async function saveSkillAction(formData: FormData) {
   try {
@@ -50,7 +51,20 @@ export async function saveSkillAction(formData: FormData) {
       const fileName = `skill-${Date.now()}-${Math.random().toString(36).substring(2, 7)}${rawExt}`;
       const filePath = path.join(uploadDir, fileName);
       const bytes = await iconFile.arrayBuffer();
-      await writeFile(filePath, Buffer.from(bytes));
+      let buffer = Buffer.from(bytes);
+
+      if (rawExt === ".svg" || iconFile.type === "image/svg+xml") {
+        const svgResult = validateAndSanitizeSvg(buffer.toString("utf-8"));
+        if (!svgResult.isValid) {
+          return {
+            success: false,
+            error: svgResult.error || "Berkas ikon SVG tidak valid atau berisiko keamanan (XSS).",
+          };
+        }
+        buffer = Buffer.from(svgResult.sanitized, "utf-8");
+      }
+
+      await writeFile(filePath, buffer);
       imageUrl = `/uploads/skills/${fileName}`;
     }
 
@@ -60,36 +74,34 @@ export async function saveSkillAction(formData: FormData) {
 
     let savedId = id;
     if (id) {
-      await prisma.$executeRawUnsafe(
-        `UPDATE "Skill" 
-         SET "name" = $1, "category" = $2, "iconName" = $3, "imageUrl" = $4, "order" = $5, "description" = $6, "isFeatured" = $7, "proficiency" = $8, "updatedAt" = NOW() 
-         WHERE id = $9`,
-        name,
-        category,
-        iconName,
-        imageUrl,
-        order,
-        description,
-        isFeatured,
-        proficiency,
-        savedId
-      );
+      const updated = await prisma.skill.update({
+        where: { id },
+        data: {
+          name,
+          category,
+          iconName,
+          imageUrl,
+          order,
+          description,
+          isFeatured,
+          proficiency,
+        },
+      });
+      savedId = updated.id;
     } else {
-      const rows = await prisma.$queryRawUnsafe<any[]>(
-        `INSERT INTO "Skill" ("name", "category", "iconName", "imageUrl", "order", "description", "isFeatured", "proficiency", "createdAt", "updatedAt") 
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW()) RETURNING id`,
-        name,
-        category,
-        iconName,
-        imageUrl,
-        order,
-        description,
-        isFeatured,
-        proficiency
-      );
-      if (rows && rows[0]) {
-        savedId = rows[0].id;
-      }
+      const created = await prisma.skill.create({
+        data: {
+          name,
+          category,
+          iconName,
+          imageUrl,
+          order,
+          description,
+          isFeatured,
+          proficiency,
+        },
+      });
+      savedId = created.id;
     }
 
     safeRevalidate(["/admin/skills", savedId ? `/admin/skills/${savedId}` : "", "/admin", "/"].filter(Boolean));
@@ -103,11 +115,10 @@ export async function saveSkillAction(formData: FormData) {
 export async function toggleSkillFeaturedAction(id: number, isFeatured: boolean) {
   try {
     await requireAdmin();
-    await prisma.$executeRawUnsafe(
-      `UPDATE "Skill" SET "isFeatured" = $1, "updatedAt" = NOW() WHERE id = $2`,
-      isFeatured,
-      id
-    );
+    await prisma.skill.update({
+      where: { id },
+      data: { isFeatured },
+    });
     safeRevalidate(["/admin/skills", "/admin", "/"]);
     return { success: true };
   } catch (error: any) {
@@ -119,7 +130,9 @@ export async function toggleSkillFeaturedAction(id: number, isFeatured: boolean)
 export async function deleteSkillAction(id: number) {
   try {
     await requireAdmin();
-    await prisma.$executeRawUnsafe(`DELETE FROM "Skill" WHERE id = $1`, id);
+    await prisma.skill.delete({
+      where: { id },
+    });
 
     safeRevalidate(["/admin/skills", "/admin", "/"]);
     return { success: true };
@@ -132,31 +145,29 @@ export async function deleteSkillAction(id: number) {
 export async function duplicateSkillAction(id: number) {
   try {
     await requireAdmin();
-    const rows = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM "Skill" WHERE id = $1`,
-      id
-    );
-    const original = rows[0];
+    const original = await prisma.skill.findUnique({
+      where: { id },
+    });
 
     if (!original) {
       return { success: false, error: "Skill tidak ditemukan." };
     }
 
-    const newRows = await prisma.$queryRawUnsafe<any[]>(
-      `INSERT INTO "Skill" ("name", "category", "iconName", "imageUrl", "order", "description", "isFeatured", "proficiency", "createdAt", "updatedAt") 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW()) RETURNING *`,
-      `${original.name} (Copy)`,
-      original.category,
-      original.iconName,
-      original.imageUrl,
-      (original.order || 0) + 1,
-      original.description,
-      original.isFeatured,
-      original.proficiency || 85
-    );
+    const duplicated = await prisma.skill.create({
+      data: {
+        name: `${original.name} (Copy)`,
+        category: original.category,
+        iconName: original.iconName,
+        imageUrl: original.imageUrl,
+        order: (original.order || 0) + 1,
+        description: original.description,
+        isFeatured: original.isFeatured,
+        proficiency: original.proficiency || 85,
+      },
+    });
 
     safeRevalidate(["/admin/skills", "/admin", "/"]);
-    return { success: true, skill: newRows[0] };
+    return { success: true, skill: duplicated };
   } catch (error: any) {
     console.error("Duplicate skill error:", error);
     return { success: false, error: "Gagal menduplikasi skill: " + error.message };
@@ -166,20 +177,71 @@ export async function duplicateSkillAction(id: number) {
 export async function reorderSkillsAction(orderedIds: number[]) {
   try {
     await requireAdmin();
-    const updates = orderedIds.map((id, index) =>
-      prisma.$executeRawUnsafe(
-        `UPDATE "Skill" SET "order" = $1, "updatedAt" = NOW() WHERE id = $2`,
-        index,
-        id
+    await prisma.$transaction(
+      orderedIds.map((skillId, index) =>
+        prisma.skill.update({
+          where: { id: skillId },
+          data: { order: index },
+        })
       )
     );
-    await prisma.$transaction(updates);
 
     safeRevalidate(["/admin/skills", "/admin", "/"]);
     return { success: true };
   } catch (error: any) {
     console.error("Reorder skills error:", error);
     return { success: false, error: "Gagal menyimpan urutan baru: " + error.message };
+  }
+}
+
+export async function bulkDeleteSkillsAction(ids: number[]) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada keahlian yang dipilih." };
+    }
+
+    await prisma.skill.deleteMany({
+      where: {
+        id: { in: ids },
+      },
+    });
+
+    safeRevalidate(["/admin/skills", "/admin", "/"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk delete skills error:", error);
+    return {
+      success: false,
+      error: "Gagal menghapus keahlian terpilih: " + error.message,
+    };
+  }
+}
+
+export async function bulkToggleSkillFeaturedAction(ids: number[], isFeatured: boolean) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada keahlian yang dipilih." };
+    }
+
+    await prisma.skill.updateMany({
+      where: {
+        id: { in: ids },
+      },
+      data: {
+        isFeatured,
+      },
+    });
+
+    safeRevalidate(["/admin/skills", "/admin", "/"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk toggle skill featured error:", error);
+    return {
+      success: false,
+      error: "Gagal memperbarui status keahlian terpilih: " + error.message,
+    };
   }
 }
 

@@ -9,10 +9,17 @@ import {
   Filter,
   CheckCircle2,
   HardDrive,
+  Trash2,
 } from "lucide-react";
-import { Button, Input, Chip } from "@/components/ui";
-import { AdminEmptyState, AdminPageHeader } from "@/components/admin";
+import { Button, Input, Chip, ConfirmDialog, toast } from "@/components/ui";
+import {
+  AdminEmptyState,
+  AdminPageHeader,
+  AdminTableCheckbox,
+  AdminFloatingBar,
+} from "@/components/admin";
 import { ResumeCard, ResumeItem } from "./components/ResumeCard";
+import { bulkDeleteResumesAction } from "./actions";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
@@ -38,6 +45,11 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [editingResume, setEditingResume] = useState<ResumeItem | null>(null);
 
+  // Bulk Selection State
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+  const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
+
   // Extract unique tags
   const tags = Array.from(
     new Set(
@@ -62,6 +74,49 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
 
   const handleRefresh = () => {
     router.refresh();
+  };
+
+  const handleToggleSelect = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSelectAll = () => {
+    if (selectedIds.size === filteredResumes.length && filteredResumes.length > 0) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filteredResumes.map((r) => r.id)));
+    }
+  };
+
+  const handleClearSelection = () => {
+    setSelectedIds(new Set());
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    setIsBulkDeleting(true);
+    try {
+      const ids = Array.from(selectedIds);
+      const res = await bulkDeleteResumesAction(ids);
+      if (res.success) {
+        setResumes((prev) => prev.filter((r) => !selectedIds.has(r.id)));
+        toast.success(`${res.count ?? ids.length} berkas CV berhasil dihapus.`);
+        setSelectedIds(new Set());
+        setShowBulkDeleteConfirm(false);
+        handleRefresh();
+      } else {
+        toast.error(res.error || "Gagal menghapus berkas CV.");
+      }
+    } catch {
+      toast.error("Terjadi kesalahan saat menghapus berkas CV.");
+    } finally {
+      setIsBulkDeleting(false);
+    }
   };
 
   const primaryResume = resumes.find((r) => r.isPrimary);
@@ -172,6 +227,38 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
         </div>
       )}
 
+      {/* Quick Selection Strip */}
+      {filteredResumes.length > 0 && (
+        <div className="flex items-center justify-between px-3.5 py-2.5 bg-zinc-50 dark:bg-[#18181b] rounded-xl border border-zinc-200/70 dark:border-[#27272a]/70 text-xs">
+          <div className="flex items-center gap-2.5">
+            <AdminTableCheckbox
+              checked={
+                filteredResumes.length > 0 &&
+                filteredResumes.every((r) => selectedIds.has(r.id))
+              }
+              indeterminate={
+                filteredResumes.some((r) => selectedIds.has(r.id)) &&
+                !filteredResumes.every((r) => selectedIds.has(r.id))
+              }
+              onChange={handleSelectAll}
+              aria-label="Pilih semua berkas CV"
+            />
+            <span className="text-zinc-600 dark:text-zinc-400 font-medium">
+              Pilih Semua ({filteredResumes.length})
+            </span>
+          </div>
+          {selectedIds.size > 0 && (
+            <button
+              type="button"
+              onClick={handleClearSelection}
+              className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline font-medium cursor-pointer"
+            >
+              Batalkan Pilihan ({selectedIds.size})
+            </button>
+          )}
+        </div>
+      )}
+
       {/* 4. Resumes Grid or Empty State */}
       {filteredResumes.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -179,6 +266,8 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
             <ResumeCard
               key={resume.id}
               resume={resume}
+              isSelected={selectedIds.has(resume.id)}
+              onSelect={() => handleToggleSelect(resume.id)}
               onEdit={(r) => setEditingResume(r)}
               onRefresh={handleRefresh}
             />
@@ -222,6 +311,34 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
           onSuccess={handleRefresh}
         />
       )}
+
+      {/* Bulk Floating Action Bar */}
+      <AdminFloatingBar
+        show={selectedIds.size > 0}
+        status="changed"
+        message={`${selectedIds.size} berkas CV dipilih`}
+        description="Lakukan aksi serentak untuk berkas CV yang dipilih"
+        saveLabel="Hapus Terpilih"
+        saveIcon={<Trash2 className="w-4 h-4" />}
+        onSave={() => setShowBulkDeleteConfirm(true)}
+        isLoading={isBulkDeleting}
+        onCancel={handleClearSelection}
+        cancelLabel="Batal"
+        enableKeyboardShortcut={false}
+      />
+
+      {/* Bulk Delete Confirm Dialog */}
+      <ConfirmDialog
+        isOpen={showBulkDeleteConfirm}
+        onClose={() => setShowBulkDeleteConfirm(false)}
+        onConfirm={handleBulkDelete}
+        title="Hapus Berkas CV Terpilih"
+        description={`Apakah Anda yakin ingin menghapus ${selectedIds.size} berkas CV yang dipilih? Berkas fisik PDF akan dihapus permanen dari server.`}
+        confirmText="Hapus Sekarang"
+        cancelText="Batal"
+        variant="danger"
+        isLoading={isBulkDeleting}
+      />
     </div>
   );
 }

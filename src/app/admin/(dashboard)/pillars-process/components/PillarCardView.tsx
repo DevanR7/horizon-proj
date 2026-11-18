@@ -1,13 +1,16 @@
 import React from "react";
+import Link from "next/link";
 import { Edit2, Trash2, Copy, Eye, CheckCircle2 } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem } from "../types";
 import { renderPillarOrStepIcon } from "./iconMap";
 
 interface PillarCardViewProps {
   pillars: PillarItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
   onEdit: (item: PillarItem) => void;
   onDelete: (item: PillarItem) => void;
   onPreview: (item: PillarItem) => void;
@@ -17,6 +20,8 @@ interface PillarCardViewProps {
 
 export function PillarCardView({
   pillars,
+  selectedIds = [],
+  onSelectRow,
   onEdit,
   onDelete,
   onPreview,
@@ -75,25 +80,27 @@ export function PillarCardView({
                 {/* Quick Action Toolbar */}
                 <div className="flex items-center gap-1">
                   <Tooltip content={sDict.previewTooltip} side="top">
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      onClick={() => onPreview(p)}
-                      className="p-1.5"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </Button>
+                    <Link href={`/admin/pillars-process/pillars/${p.id}`} prefetch={true}>
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        className="p-1.5"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </Button>
+                    </Link>
                   </Tooltip>
 
                   <Tooltip content={sDict.editTooltip} side="top">
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      onClick={() => onEdit(p)}
-                      className="p-1.5"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <Link href={`/admin/pillars-process/pillars/${p.id}/edit`} prefetch={true}>
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        className="p-1.5"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </Link>
                   </Tooltip>
 
                   <AdminActionMenu
@@ -123,38 +130,55 @@ export function PillarCardView({
               </div>
 
               {/* Title & Description */}
-              <h3
-                onClick={() => onPreview(p)}
-                className="font-geist text-base font-bold text-zinc-900 dark:text-white mb-2 cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+              <Link
+                href={`/admin/pillars-process/pillars/${p.id}`}
+                prefetch={true}
+                className="font-geist text-base font-bold text-zinc-900 dark:text-white mb-2 block cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
               >
                 {p.title}
-              </h3>
+              </Link>
               <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans mb-4 line-clamp-3">
                 {p.description}
               </p>
             </div>
 
             {/* Specifications Chips */}
-            <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a]/70">
-              <div className="flex items-center justify-between text-[11px] font-geist text-zinc-400 mb-2">
-                <span>{sDict.keySpecsHeading.replace("{count}", specsList.length.toString())}</span>
-              </div>
-              {specsList.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {specsList.map((spec, sIdx) => (
-                    <span
-                      key={sIdx}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-sans bg-zinc-100 dark:bg-[#202025] text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-white/5"
-                    >
-                      <CheckCircle2 className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
-                      <span>{spec}</span>
-                    </span>
-                  ))}
+            <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a]/70 flex items-end justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between text-[11px] font-geist text-zinc-400 mb-2">
+                  <span>{sDict.keySpecsHeading.replace("{count}", specsList.length.toString())}</span>
                 </div>
-              ) : (
-                <span className="text-[11px] text-zinc-400 italic">
-                  {sDict.noSpecsRegistered}
-                </span>
+                {specsList.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {specsList.map((spec, sIdx) => (
+                      <span
+                        key={sIdx}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-sans bg-zinc-100 dark:bg-[#202025] text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-white/5"
+                      >
+                        <CheckCircle2 className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                        <span>{spec}</span>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-[11px] text-zinc-400 italic">
+                    {sDict.noSpecsRegistered}
+                  </span>
+                )}
+              </div>
+
+              {onSelectRow && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-700/60 flex items-center self-end shrink-0 py-1"
+                  title={`Pilih ${p.title}`}
+                >
+                  <AdminTableCheckbox
+                    checked={selectedIds.includes(p.id)}
+                    onChange={(checked) => onSelectRow(p.id, checked)}
+                    ariaLabel={`Pilih pilar ${p.title}`}
+                  />
+                </div>
               )}
             </div>
           </div>

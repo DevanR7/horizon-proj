@@ -1,13 +1,17 @@
 import React, { useState } from "react";
+import Link from "next/link";
 import { Edit2, Trash2, Copy, Eye, CheckCircle2, GripVertical } from "lucide-react";
 import { Button, Tooltip } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem } from "../types";
 import { renderPillarOrStepIcon } from "./iconMap";
 
 interface PillarTableViewProps {
   pillars: PillarItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
+  onSelectAll?: (selected: boolean) => void;
   onEdit: (item: PillarItem) => void;
   onDelete: (item: PillarItem) => void;
   onPreview: (item: PillarItem) => void;
@@ -18,6 +22,9 @@ interface PillarTableViewProps {
 
 export function PillarTableView({
   pillars,
+  selectedIds = [],
+  onSelectRow,
+  onSelectAll,
   onEdit,
   onDelete,
   onPreview,
@@ -27,6 +34,12 @@ export function PillarTableView({
 }: PillarTableViewProps) {
   const { t, language } = useLanguage();
   const sDict = t.admin.pillarsProcess;
+
+  const isAllSelected =
+    pillars.length > 0 && pillars.every((p) => selectedIds.includes(p.id));
+  const isSomeSelected =
+    pillars.some((p) => selectedIds.includes(p.id)) && !isAllSelected;
+
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
 
@@ -67,6 +80,18 @@ export function PillarTableView({
       <table className="w-full text-left border-collapse text-xs min-w-[760px]">
         <thead>
           <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50/50 dark:bg-[#121215]/50 text-zinc-500 dark:text-zinc-400 font-geist font-semibold uppercase text-[10px] tracking-wider whitespace-nowrap">
+            {onSelectAll && (
+              <th className="py-3 px-3 w-10 text-center shrink-0">
+                <div className="flex items-center justify-center">
+                  <AdminTableCheckbox
+                    checked={isAllSelected}
+                    indeterminate={isSomeSelected}
+                    onChange={onSelectAll}
+                    ariaLabel={sDict.selectAllOnPage}
+                  />
+                </div>
+              </th>
+            )}
             {onReorder && <th className="py-3 px-3 w-10 text-center shrink-0">{sDict.colOrder}</th>}
             <th className="py-3 px-4 font-semibold w-16 text-center hidden sm:table-cell">{sDict.colOrder}</th>
             <th className="py-3 px-4 font-semibold min-w-[180px]">{sDict.colTitle}</th>
@@ -97,6 +122,22 @@ export function PillarTableView({
                   isOver ? "border-t-2 border-purple-500" : ""
                 }`}
               >
+                {/* Selection Checkbox */}
+                {onSelectRow && (
+                  <td
+                    onClick={(e) => e.stopPropagation()}
+                    className="py-3 px-3 text-center shrink-0"
+                  >
+                    <div className="flex items-center justify-center">
+                      <AdminTableCheckbox
+                        checked={selectedIds.includes(p.id)}
+                        onChange={(checked) => onSelectRow(p.id, checked)}
+                        ariaLabel={`Pilih pilar ${p.title}`}
+                      />
+                    </div>
+                  </td>
+                )}
+
                 {/* 0. Drag Handle */}
                 {onReorder && (
                   <td className="py-3 px-3 text-center w-10">
@@ -127,12 +168,13 @@ export function PillarTableView({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span
-                          onClick={() => onPreview(p)}
+                        <Link
+                          href={`/admin/pillars-process/pillars/${p.id}`}
+                          prefetch={true}
                           className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
                         >
                           {p.title}
-                        </span>
+                        </Link>
                         <span className="sm:hidden text-[10px] font-geist font-bold text-zinc-400">
                           #{p.order}
                         </span>
@@ -178,25 +220,27 @@ export function PillarTableView({
                 <td className="py-3.5 px-4 text-right shrink-0 whitespace-nowrap">
                   <div className="flex items-center justify-end gap-1">
                     <Tooltip content={sDict.previewTooltip} side="top">
-                      <Button
-                        variant="secondary"
-                        size="xs"
-                        onClick={() => onPreview(p)}
-                        className="p-1.5"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </Button>
+                      <Link href={`/admin/pillars-process/pillars/${p.id}`} prefetch={true}>
+                        <Button
+                          variant="secondary"
+                          size="xs"
+                          className="p-1.5"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      </Link>
                     </Tooltip>
 
                     <Tooltip content={sDict.editTooltip} side="top">
-                      <Button
-                        variant="secondary"
-                        size="xs"
-                        onClick={() => onEdit(p)}
-                        className="p-1.5"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </Button>
+                      <Link href={`/admin/pillars-process/pillars/${p.id}/edit`} prefetch={true}>
+                        <Button
+                          variant="secondary"
+                          size="xs"
+                          className="p-1.5"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </Link>
                     </Tooltip>
 
                     <AdminActionMenu

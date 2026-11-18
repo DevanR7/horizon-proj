@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { getPageHeader } from "@/lib/page-headers";
 import { MessagesClient } from "./MessagesClient";
 import type { Metadata } from "next";
@@ -10,12 +10,23 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminMessagesPage() {
-  const [messages, contactHeader] = await Promise.all([
-    prisma.message.findMany({
-      orderBy: { createdAt: "desc" },
-    }),
-    getPageHeader("contact"),
-  ]);
+  let messages: any[] = [];
+  let contactHeader: any = null;
+
+  try {
+    const [fetchedMessages, header] = await Promise.all([
+      withPrismaRetry(() =>
+        prisma.message.findMany({
+          orderBy: { createdAt: "desc" },
+        })
+      ),
+      getPageHeader("contact"),
+    ]);
+    messages = fetchedMessages;
+    contactHeader = header;
+  } catch (err) {
+    console.error("[AdminMessagesPage] Failed to fetch messages:", err);
+  }
 
   return (
     <MessagesClient

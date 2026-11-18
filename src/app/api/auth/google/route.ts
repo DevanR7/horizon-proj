@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isGoogleAuthConfigured, buildGoogleAuthUrl } from "@/lib/google-auth";
+import { getSafeRedirectUrl } from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
+  const rawRedirect = request.nextUrl.searchParams.get("redirect");
+  const safeRedirect = rawRedirect ? getSafeRedirectUrl(rawRedirect) : null;
 
   // Jika kredensial belum diisi di .env, arahkan kembali dengan info petunjuk
   if (!isGoogleAuthConfigured()) {
-    return NextResponse.redirect(
-      new URL("/admin/login?error=google_unconfigured", origin)
-    );
+    const errorUrl = new URL("/admin/login?error=google_unconfigured", origin);
+    if (safeRedirect) {
+      errorUrl.searchParams.set("redirect", safeRedirect);
+    }
+    return NextResponse.redirect(errorUrl);
   }
 
   try {
@@ -26,6 +31,17 @@ export async function GET(request: NextRequest) {
       path: "/",
       maxAge: 60 * 10,
     });
+
+    // Simpan target redirect yang diminta (jika valid) untuk diteruskan setelah login
+    if (safeRedirect && safeRedirect !== "/admin") {
+      response.cookies.set("google_oauth_redirect", safeRedirect, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 10,
+      });
+    }
 
     return response;
   } catch (error) {

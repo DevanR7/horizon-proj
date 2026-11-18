@@ -16,10 +16,14 @@ export interface ContactSectionProps {
   discordUserId?: string | null;
   availability?: string | null;
   pgpKey?: string | null;
+  matrixHandle?: string | null;
+  appEnvironment?: string | null;
+  appNode?: string | null;
   appSla?: string | null;
   bio?: string | null;
   heroDesc?: string | null;
   header?: PageHeaderItem;
+  dbFaqs?: any[];
 }
 
 export interface ContactTopicItem {
@@ -69,6 +73,9 @@ export interface ContactProfileCardProps {
   githubUsername?: string | null;
   linkedinUrl?: string | null;
   discordUserId?: string | null;
+  matrixHandle?: string | null;
+  appEnvironment?: string | null;
+  appNode?: string | null;
   activeSocialLinks: SocialLinkItem[];
   isId: boolean;
   availability?: string | null;
@@ -88,6 +95,7 @@ export interface ProfessionalChannelsProps {
 
 export interface CommunityChannelsProps {
   discordUserId?: string | null;
+  matrixHandle?: string | null;
   communityLinks: SocialLinkItem[];
   isId: boolean;
 }

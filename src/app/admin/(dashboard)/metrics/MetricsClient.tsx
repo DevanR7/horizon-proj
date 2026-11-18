@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useMemo } from "react";
-import { BarChart2, Radio, ExternalLink, Plus } from "lucide-react";
+import { BarChart2, Radio, ExternalLink, Plus, Trash2, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, toast, Pagination } from "@/components/ui";
@@ -10,12 +10,14 @@ import {
   TabSwitcher,
   AdminEmptyState,
   AdminFloatingActionButton,
+  AdminFloatingBar,
 } from "@/components/admin";
 import {
   deleteMetricAction,
   duplicateMetricAction,
   saveTelemetryAction,
   reorderMetricsAction,
+  bulkDeleteMetricsAction,
 } from "./actions";
 import dynamic from "next/dynamic";
 import { MetricsStatsCards, MetricItem } from "./components/MetricsStatsCards";
@@ -68,12 +70,17 @@ export function MetricsClient({
   // Modals & Confirmation States
   const [deleteTarget, setDeleteTarget] = useState<MetricItem | null>(null);
 
+  // Bulk selection state
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+
   const [isPending, startTransition] = useTransition();
 
-  // Reset page on search or sort change
+  // Reset page and selection on search, sort or tab change
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [search, sortBy]);
+    setSelectedIds([]);
+  }, [search, sortBy, activeTab]);
 
   // Sync initial metrics
   React.useEffect(() => {
@@ -114,6 +121,46 @@ export function MetricsClient({
     const start = (currentPage - 1) * pageSize;
     return filteredMetrics.slice(start, start + pageSize);
   }, [filteredMetrics, currentPage, pageSize]);
+
+  // Bulk Selection Calculations & Handlers
+  const currentPageIds = useMemo(
+    () => paginatedMetrics.map((m) => m.id),
+    [paginatedMetrics]
+  );
+  const isAllSelected =
+    currentPageIds.length > 0 &&
+    currentPageIds.every((id) => selectedIds.includes(id));
+
+  const handleSelectRow = (id: number, selected: boolean) => {
+    setSelectedIds((prev) =>
+      selected ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...currentPageIds])));
+    } else {
+      setSelectedIds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return;
+    startTransition(async () => {
+      const res = await bulkDeleteMetricsAction(selectedIds);
+      if (res.success) {
+        toast.success(
+          sDict.toastBulkDeleteSuccess.replace("{count}", String(selectedIds.length))
+        );
+        setMetrics((prev) => prev.filter((m) => !selectedIds.includes(m.id)));
+        setSelectedIds([]);
+      } else {
+        toast.error(res.error || sDict.toastBulkDeleteFailed);
+      }
+      setBulkDeleteDialogOpen(false);
+    });
+  };
 
   // Handlers
   const handleOpenAdd = () => {
@@ -280,6 +327,9 @@ export function MetricsClient({
                 filteredCount={filteredMetrics.length}
                 totalCount={metrics.length}
                 onResetSearch={() => setSearch("")}
+                selectedCount={selectedIds.length}
+                isAllSelected={isAllSelected}
+                onSelectAll={handleSelectAll}
                 integrated={true}
               />
               <div className="min-h-[340px] flex-1">
@@ -313,6 +363,9 @@ export function MetricsClient({
                 ) : (
                   <MetricTableView
                     metrics={paginatedMetrics}
+                    selectedIds={selectedIds}
+                    onSelectRow={handleSelectRow}
+                    onSelectAll={handleSelectAll}
                     onEdit={handleOpenEdit}
                     onDelete={(m) => setDeleteTarget(m)}
                     onPreview={handleOpenPreview}
@@ -347,6 +400,9 @@ export function MetricsClient({
                 filteredCount={filteredMetrics.length}
                 totalCount={metrics.length}
                 onResetSearch={() => setSearch("")}
+                selectedCount={selectedIds.length}
+                isAllSelected={isAllSelected}
+                onSelectAll={handleSelectAll}
               />
               <div className="min-h-[340px] transition-opacity duration-150">
                 {filteredMetrics.length === 0 ? (
@@ -379,6 +435,8 @@ export function MetricsClient({
                 ) : (
                   <MetricCardView
                     metrics={paginatedMetrics}
+                    selectedIds={selectedIds}
+                    onSelectRow={handleSelectRow}
                     onEdit={handleOpenEdit}
                     onDelete={(m) => setDeleteTarget(m)}
                     onPreview={handleOpenPreview}
@@ -413,6 +471,23 @@ export function MetricsClient({
         </div>
       )}
 
+      {/* Floating Action Bar for Bulk Selection */}
+      {activeTab === "METRICS" && selectedIds.length > 0 && (
+        <AdminFloatingBar
+          show={true}
+          status="changed"
+          message={sDict.bulkSelectedCount.replace("{count}", String(selectedIds.length))}
+          description={sDict.bulkSelectedDesc}
+          saveLabel={sDict.bulkDeleteBtn}
+          saveIcon={<Trash2 className="w-4 h-4" />}
+          onSave={() => setBulkDeleteDialogOpen(true)}
+          isLoading={isPending}
+          onCancel={() => setSelectedIds([])}
+          cancelLabel={sDict.deselectAll}
+          enableKeyboardShortcut={false}
+        />
+      )}
+
       {/* Standalone Action Floating Button */}
       {activeTab === "METRICS" && (
         <AdminFloatingActionButton
@@ -425,7 +500,7 @@ export function MetricsClient({
         />
       )}
 
-      {/* Reusable Confirm Dialog */}
+      {/* Reusable Confirm Dialog (Single) */}
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -434,6 +509,19 @@ export function MetricsClient({
         description={sDict.deleteConfirmDesc.replace("{label}", deleteTarget?.label || "")}
         confirmText={sDict.deleteConfirmBtn}
         cancelText={sDict.btnCancel}
+      />
+
+      {/* Reusable Confirm Dialog (Bulk) */}
+      <ConfirmDialog
+        isOpen={bulkDeleteDialogOpen}
+        onClose={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleBulkDelete}
+        title={sDict.bulkDeleteDialogTitle.replace("{count}", String(selectedIds.length))}
+        description={sDict.bulkDeleteDialogDesc.replace("{count}", String(selectedIds.length))}
+        confirmText={sDict.bulkDeleteConfirmBtn}
+        cancelText={sDict.btnCancel}
+        isLoading={isPending}
+        variant="danger"
       />
     </div>
   );

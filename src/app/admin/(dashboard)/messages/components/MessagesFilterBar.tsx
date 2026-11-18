@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Search, X, CheckSquare, Square, ArrowUpDown } from "lucide-react";
+import { Search, X, ArrowUpDown } from "lucide-react";
 import { Input, TabSwitcher, TabItem, Tooltip } from "@/components/ui";
+import { AdminTableCheckbox } from "@/components/admin";
 import { FilterTab, SortOrder } from "../types";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -18,8 +19,10 @@ interface MessagesFilterBarProps {
   onSortOrderChange: (val: SortOrder) => void;
   hasMessagesOnPage: boolean;
   isCurrentPageAllSelected: boolean;
+  isCurrentPageSomeSelected?: boolean;
   selectedCount: number;
   onToggleSelectAll: () => void;
+  onClearSelection?: () => void;
 }
 
 export function MessagesFilterBar({
@@ -34,8 +37,10 @@ export function MessagesFilterBar({
   onSortOrderChange,
   hasMessagesOnPage,
   isCurrentPageAllSelected,
+  isCurrentPageSomeSelected,
   selectedCount,
   onToggleSelectAll,
+  onClearSelection,
 }: MessagesFilterBarProps) {
   const { t } = useLanguage();
   const mDict = t.admin.messages;
@@ -111,23 +116,36 @@ export function MessagesFilterBar({
       {/* Bulk Selection Bar (Shows when messages exist on page) */}
       {hasMessagesOnPage && (
         <div className="flex items-center justify-between pt-3.5 border-t border-zinc-100 dark:border-[#27272a]/70 text-xs">
-          <button
-            type="button"
-            onClick={onToggleSelectAll}
-            className="flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer select-none font-medium text-xs"
-          >
-            {isCurrentPageAllSelected ? (
-              <CheckSquare className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
-            ) : (
-              <Square className="w-4 h-4 text-zinc-400" />
-            )}
-            <span>{mDict.selectAllOnPage}</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <AdminTableCheckbox
+              checked={isCurrentPageAllSelected}
+              indeterminate={isCurrentPageSomeSelected}
+              onChange={onToggleSelectAll}
+              aria-label={mDict.selectAllOnPage}
+            />
+            <span
+              onClick={onToggleSelectAll}
+              className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer select-none font-medium text-xs"
+            >
+              {mDict.selectAllOnPage}
+            </span>
+          </div>
 
           {selectedCount > 0 && (
-            <span className="text-xs font-geist font-semibold text-[#800020] dark:text-[#ffb2b6]">
-              {mDict.selectedCount.replace("{count}", String(selectedCount))}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-geist font-semibold text-[#800020] dark:text-[#ffb2b6]">
+                {mDict.selectedCount.replace("{count}", String(selectedCount))}
+              </span>
+              {onClearSelection && (
+                <button
+                  type="button"
+                  onClick={onClearSelection}
+                  className="text-xs text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 underline cursor-pointer"
+                >
+                  Batal
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

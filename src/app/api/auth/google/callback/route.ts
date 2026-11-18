@@ -5,7 +5,7 @@ import { createSession } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit-log";
 import crypto from "crypto";
 import { create2FAChallengeToken } from "@/lib/two-factor";
-import { maskEmail } from "@/lib/utils";
+import { maskEmail, getSafeRedirectUrl } from "@/lib/utils";
 import { getClientIp, consumeRateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
@@ -13,6 +13,9 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const clientIp = getClientIp(request.headers);
   const userAgent = request.headers.get("user-agent") || "Unknown";
+
+  const redirectCookie = request.cookies.get("google_oauth_redirect")?.value;
+  const targetRedirect = getSafeRedirectUrl(redirectCookie, "/admin");
 
   // Rate Limiting OAuth: Maksimal 10 request per menit per IP untuk mencegah callback flooding
   const oauthRateLimit = consumeRateLimit(`oauth:${clientIp}`, 10, 60 * 1000);
@@ -29,6 +32,7 @@ export async function GET(request: NextRequest) {
       new URL("/admin/login?error=google_cancelled", origin)
     );
     res.cookies.delete("google_oauth_state");
+    res.cookies.delete("google_oauth_redirect");
     return res;
   }
 
@@ -56,6 +60,7 @@ export async function GET(request: NextRequest) {
       new URL("/admin/login?error=csrf_detected", origin)
     );
     res.cookies.delete("google_oauth_state");
+    res.cookies.delete("google_oauth_redirect");
     return res;
   }
 
@@ -85,6 +90,7 @@ export async function GET(request: NextRequest) {
 
       const res = NextResponse.redirect(deniedUrl);
       res.cookies.delete("google_oauth_state");
+      res.cookies.delete("google_oauth_redirect");
       return res;
     }
 
@@ -112,9 +118,13 @@ export async function GET(request: NextRequest) {
       twoFactorUrl.searchParams.set("step", "2fa");
       twoFactorUrl.searchParams.set("challengeToken", challengeToken);
       twoFactorUrl.searchParams.set("email", maskEmail(user.email));
+      if (targetRedirect !== "/admin") {
+        twoFactorUrl.searchParams.set("redirect", targetRedirect);
+      }
 
       const res = NextResponse.redirect(twoFactorUrl);
       res.cookies.delete("google_oauth_state");
+      res.cookies.delete("google_oauth_redirect");
       return res;
     }
 
@@ -138,9 +148,10 @@ export async function GET(request: NextRequest) {
       details: "Google OAuth 2.0 authentication successful",
     });
 
-    // 6. Alihkan ke dasbor admin dengan cookie state dibersihkan
-    const successRes = NextResponse.redirect(new URL("/admin", origin));
+    // 7. Alihkan ke halaman tujuan admin dengan cookie state & redirect dibersihkan
+    const successRes = NextResponse.redirect(new URL(targetRedirect, origin));
     successRes.cookies.delete("google_oauth_state");
+    successRes.cookies.delete("google_oauth_redirect");
     return successRes;
   } catch (err: any) {
     console.error("[Google Auth Callback] Error:", err);
@@ -148,6 +159,7 @@ export async function GET(request: NextRequest) {
       new URL("/admin/login?error=google_auth_failed", origin)
     );
     errRes.cookies.delete("google_oauth_state");
+    errRes.cookies.delete("google_oauth_redirect");
     return errRes;
   }
 }

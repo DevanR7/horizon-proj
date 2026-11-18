@@ -14,6 +14,8 @@ import {
   Workflow,
   Handshake,
   Share2,
+  Compass,
+  HelpCircle,
   UserCheck,
   ShieldCheck,
   FileText,
@@ -79,6 +81,16 @@ export function AdminSidebarNav({
       icon: Workflow,
     },
     {
+      name: t.admin.nav.explore || "Kartu Beranda",
+      href: "/admin/explore",
+      icon: Compass,
+    },
+    {
+      name: t.admin.nav.faq || "FAQ & Tanya Jawab",
+      href: "/admin/faq",
+      icon: HelpCircle,
+    },
+    {
       name: t.admin.nav.clients || "Klien & Partner",
       href: "/admin/clients",
       icon: Handshake,
@@ -111,7 +123,7 @@ export function AdminSidebarNav({
   ];
 
   return (
-    <nav className="flex flex-col gap-1.5 px-3 w-full">
+    <nav suppressHydrationWarning className="flex flex-col gap-1.5 px-3 w-full">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive =
@@ -122,9 +134,10 @@ export function AdminSidebarNav({
         const isMessages = item.href === "/admin/messages";
 
         return (
-          <div key={item.href} className="relative group w-full">
+          <div key={item.href} suppressHydrationWarning className="relative group w-full">
             <Link
               href={item.href}
+              suppressHydrationWarning
               onClick={() => setMobileOpen(false)}
               className={cn(
                 "flex items-center w-full h-11 px-2 rounded-xl text-xs font-medium transition-colors relative",

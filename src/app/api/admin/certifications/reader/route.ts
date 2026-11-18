@@ -6,7 +6,7 @@ export async function POST(req: NextRequest) {
   try {
     // 1. Authenticate admin session
     const session = await getSession();
-    if (!session) {
+    if (!session || session.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, error: "Akses ditolak: Hanya admin yang diizinkan." },
         { status: 401 }

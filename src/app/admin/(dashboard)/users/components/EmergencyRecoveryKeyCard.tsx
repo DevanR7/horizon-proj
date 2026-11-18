@@ -8,12 +8,12 @@ import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
 
 interface EmergencyRecoveryKeyCardProps {
-  recoveryKey?: string | null;
+  hasKeyConfigured?: boolean;
   isEnabled?: boolean;
 }
 
 export function EmergencyRecoveryKeyCard({
-  recoveryKey,
+  hasKeyConfigured = true,
   isEnabled = true,
 }: EmergencyRecoveryKeyCardProps) {
   const { language } = useLanguage();
@@ -21,21 +21,16 @@ export function EmergencyRecoveryKeyCard({
   const [showKey, setShowKey] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const displayKey = recoveryKey || (isId ? "Tersimpan di server .env" : "Stored in server .env");
+  const displayKey = isId
+    ? "Tersimpan aman di .env server"
+    : "Stored securely in server .env";
 
   const handleCopy = () => {
-    if (!recoveryKey) {
-      toast.info(
-        isId
-          ? "Kunci pemulihan darurat dikonfigurasi di file .env server Anda."
-          : "Emergency recovery key is configured in your server .env file."
-      );
-      return;
-    }
-    navigator.clipboard.writeText(recoveryKey);
-    setCopied(true);
-    toast.success("Master Recovery Key berhasil disalin ke clipboard!");
-    setTimeout(() => setCopied(false), 2000);
+    toast.info(
+      isId
+        ? "Demi keamanan standar OWASP, kunci master darurat tidak ditransmisikan ke browser. Buka berkas .env server untuk menyalin RECOVERY_MASTER_KEY."
+        : "For security, emergency master key is kept offline in server .env. Inspect RECOVERY_MASTER_KEY on the server."
+    );
   };
 
   return (
@@ -59,6 +54,15 @@ export function EmergencyRecoveryKeyCard({
                 {isId ? "Status: Nonaktif (.env)" : "Status: Disabled (.env)"}
               </span>
             )}
+            {hasKeyConfigured ? (
+              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                {isId ? "Enclave .env Siap" : "Enclave .env Ready"}
+              </span>
+            ) : (
+              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                {isId ? "Kunci Belum Diisi" : "Key Missing"}
+              </span>
+            )}
           </div>
 
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
@@ -71,7 +75,7 @@ export function EmergencyRecoveryKeyCard({
       <div className="flex items-center gap-2 shrink-0">
         <div className="flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-xl bg-zinc-100/90 dark:bg-white/[0.04] border border-zinc-200/90 dark:border-white/10">
           <code className="px-2 font-mono text-xs font-bold tracking-wider text-zinc-800 dark:text-zinc-200 select-all min-w-[200px] text-center">
-            {showKey ? displayKey : "HZREC-••••-••••-••••-••••"}
+            {showKey ? displayKey : (hasKeyConfigured ? "HZREC-••••-••••-••••-••••" : "BELUM-DIKONFIGURASI")}
           </code>
 
           <Tooltip content={showKey ? (isId ? "Sembunyikan Kunci" : "Hide Key") : (isId ? "Tampilkan Kunci" : "Show Key")} side="top">

@@ -16,7 +16,7 @@ export interface HeroSectionProps {
 }
 
 export function HeroSection({ profile }: HeroSectionProps) {
-  const displayName = profile?.name || "Kaelen Vance";
+  const displayName = profile?.name || "Devan Ramiro Putra, Tjen";
   const rawTitle = profile?.title?.trim();
 
   // Support multi-title rotating headlines without hardcoded pollution

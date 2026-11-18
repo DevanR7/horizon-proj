@@ -30,36 +30,34 @@ export async function saveMetricAction(formData: FormData) {
     await requireAdmin();
     let savedId = id;
     if (id) {
-      await prisma.$executeRawUnsafe(
-        `UPDATE "Metric" 
-         SET "label" = $1, "value" = $2, "prefix" = $3, "suffix" = $4, "decimals" = $5, "order" = $6, "description" = $7, "isFeatured" = $8, "updatedAt" = NOW() 
-         WHERE id = $9`,
-        label,
-        value,
-        prefix,
-        suffix,
-        decimals,
-        order,
-        description,
-        isFeatured,
-        id
-      );
+      const updated = await prisma.metric.update({
+        where: { id },
+        data: {
+          label,
+          value,
+          prefix,
+          suffix,
+          decimals,
+          order,
+          description,
+          isFeatured,
+        },
+      });
+      savedId = updated.id;
     } else {
-      const rows = await prisma.$queryRawUnsafe<any[]>(
-        `INSERT INTO "Metric" ("label", "value", "prefix", "suffix", "decimals", "order", "description", "isFeatured", "createdAt", "updatedAt") 
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW()) RETURNING id`,
-        label,
-        value,
-        prefix,
-        suffix,
-        decimals,
-        order,
-        description,
-        isFeatured
-      );
-      if (rows && rows[0]) {
-        savedId = rows[0].id;
-      }
+      const created = await prisma.metric.create({
+        data: {
+          label,
+          value,
+          prefix,
+          suffix,
+          decimals,
+          order,
+          description,
+          isFeatured,
+        },
+      });
+      savedId = created.id;
     }
 
     safeRevalidate(["/admin/metrics", savedId ? `/admin/metrics/${savedId}` : "", "/admin", "/", "/about"].filter(Boolean));
@@ -73,11 +71,10 @@ export async function saveMetricAction(formData: FormData) {
 export async function toggleMetricFeaturedAction(id: number, isFeatured: boolean) {
   try {
     await requireAdmin();
-    await prisma.$executeRawUnsafe(
-      `UPDATE "Metric" SET "isFeatured" = $1, "updatedAt" = NOW() WHERE id = $2`,
-      isFeatured,
-      id
-    );
+    await prisma.metric.update({
+      where: { id },
+      data: { isFeatured },
+    });
     safeRevalidate(["/admin/metrics", "/admin", "/", "/about"]);
     return { success: true };
   } catch (error: any) {
@@ -89,30 +86,28 @@ export async function toggleMetricFeaturedAction(id: number, isFeatured: boolean
 export async function duplicateMetricAction(id: number) {
   try {
     await requireAdmin();
-    const rows = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM "Metric" WHERE id = $1`,
-      id
-    );
-    const original = rows[0];
+    const original = await prisma.metric.findUnique({
+      where: { id },
+    });
     if (!original) {
       return { success: false, error: "Metrik tidak ditemukan." };
     }
 
-    const newRows = await prisma.$queryRawUnsafe<any[]>(
-      `INSERT INTO "Metric" ("label", "value", "prefix", "suffix", "decimals", "order", "description", "isFeatured", "createdAt", "updatedAt") 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW()) RETURNING *`,
-      `${original.label} (Salinan)`,
-      original.value,
-      original.prefix,
-      original.suffix,
-      original.decimals,
-      (original.order ?? 0) + 1,
-      original.description,
-      original.isFeatured ?? true
-    );
+    const duplicated = await prisma.metric.create({
+      data: {
+        label: `${original.label} (Salinan)`,
+        value: original.value,
+        prefix: original.prefix,
+        suffix: original.suffix,
+        decimals: original.decimals,
+        order: (original.order ?? 0) + 1,
+        description: original.description,
+        isFeatured: original.isFeatured ?? true,
+      },
+    });
 
     safeRevalidate(["/admin/metrics", "/admin", "/", "/about"]);
-    return { success: true, metric: newRows[0] };
+    return { success: true, metric: duplicated };
   } catch (error: any) {
     console.error("Duplicate metric error:", error);
     return { success: false, error: "Gagal menduplikasi metrik: " + error.message };
@@ -149,7 +144,9 @@ export async function saveTelemetryAction(formData: FormData) {
 export async function deleteMetricAction(id: number) {
   try {
     await requireAdmin();
-    await prisma.$executeRawUnsafe(`DELETE FROM "Metric" WHERE id = $1`, id);
+    await prisma.metric.delete({
+      where: { id },
+    });
 
     safeRevalidate(["/admin/metrics", "/admin", "/", "/about"]);
     return { success: true };
@@ -163,12 +160,11 @@ export async function reorderMetricsAction(orderedIds: number[]) {
   try {
     await requireAdmin();
     await prisma.$transaction(
-      orderedIds.map((id, index) =>
-        prisma.$executeRawUnsafe(
-          `UPDATE "Metric" SET "order" = $1, "updatedAt" = NOW() WHERE id = $2`,
-          index,
-          id
-        )
+      orderedIds.map((metricId, index) =>
+        prisma.metric.update({
+          where: { id: metricId },
+          data: { order: index },
+        })
       )
     );
     safeRevalidate(["/admin/metrics", "/admin", "/", "/about"]);
@@ -176,6 +172,57 @@ export async function reorderMetricsAction(orderedIds: number[]) {
   } catch (error: any) {
     console.error("Reorder metrics error:", error);
     return { success: false, error: "Gagal menyimpan urutan metrik: " + error.message };
+  }
+}
+
+export async function bulkDeleteMetricsAction(ids: number[]) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada metrik yang dipilih." };
+    }
+
+    await prisma.metric.deleteMany({
+      where: {
+        id: { in: ids },
+      },
+    });
+
+    safeRevalidate(["/admin/metrics", "/admin", "/", "/about"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk delete metrics error:", error);
+    return {
+      success: false,
+      error: "Gagal menghapus metrik terpilih: " + error.message,
+    };
+  }
+}
+
+export async function bulkToggleMetricFeaturedAction(ids: number[], isFeatured: boolean) {
+  try {
+    await requireAdmin();
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada metrik yang dipilih." };
+    }
+
+    await prisma.metric.updateMany({
+      where: {
+        id: { in: ids },
+      },
+      data: {
+        isFeatured,
+      },
+    });
+
+    safeRevalidate(["/admin/metrics", "/admin", "/", "/about"]);
+    return { success: true, count: ids.length };
+  } catch (error: any) {
+    console.error("Bulk toggle metric featured error:", error);
+    return {
+      success: false,
+      error: "Gagal memperbarui status unggulan metrik terpilih: " + error.message,
+    };
   }
 }
 

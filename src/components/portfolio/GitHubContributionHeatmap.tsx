@@ -93,12 +93,19 @@ const LANGUAGE_COLORS: Record<string, string> = {
 export function GitHubContributionHeatmap({
   username = "DevanR7",
   discordUserId,
+  wakatimeUser,
 }: {
   username?: string;
   discordUserId?: string | null;
+  wakatimeUser?: string | null;
 }) {
   const [data, setData] = useState<GitHubStatsResponse | null>(null);
   const [discord, setDiscord] = useState<DiscordPresenceResponse | null>(null);
+  const [wakatime, setWakatime] = useState<{
+    connected: boolean;
+    humanReadableTotal?: string;
+    dailyAverage?: string;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hoveredDay, setHoveredDay] = useState<{
     date: string;
@@ -106,6 +113,33 @@ export function GitHubContributionHeatmap({
     x: number;
     y: number;
   } | null>(null);
+
+  // Fetch WakaTime Telemetry
+  useEffect(() => {
+    if (!wakatimeUser) return;
+    let isMounted = true;
+    const controller = new AbortController();
+
+    async function fetchWakatime() {
+      try {
+        const res = await fetch(`/api/stats/wakatime?username=${encodeURIComponent(wakatimeUser!)}`, {
+          signal: controller.signal,
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (isMounted) setWakatime(json);
+        }
+      } catch {
+        // Ignored
+      }
+    }
+
+    fetchWakatime();
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [wakatimeUser]);
 
   // Fetch GitHub Stats
   useEffect(() => {
@@ -297,7 +331,13 @@ export function GitHubContributionHeatmap({
         </div>
 
         {/* Action / Sync Tag */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          {wakatime?.connected && (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 text-xs font-geist font-semibold">
+              <Terminal className="w-3 h-3" />
+              <span>WakaTime: {wakatime.humanReadableTotal}</span>
+            </div>
+          )}
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 dark:bg-sky-500/15 border border-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-geist font-semibold">
             <Radio className="w-3 h-3" />
             Live GitHub Feed

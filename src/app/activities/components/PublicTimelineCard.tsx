@@ -74,18 +74,9 @@ export function PublicTimelineCard({
 
   // The Card Body Content
   const cardContent = (
-    <div
-      tabIndex={0}
-      role="button"
-      onClick={() => onPreview(item)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onPreview(item);
-        }
-      }}
+    <article
       aria-label={`${item.title} - ${item.organization}`}
-      className="group relative p-5 sm:p-6 rounded-2xl bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-accent transition-all duration-300 flex flex-col justify-between cursor-pointer shadow-xs hover:shadow-md motion-reduce:transition-none"
+      className="group relative p-5 sm:p-6 rounded-2xl bg-mono-surface border border-mono-border-subtle hover:border-mono-border-hover transition-all duration-300 flex flex-col justify-between shadow-xs hover:shadow-md motion-reduce:transition-none"
     >
       <div>
         {/* Top Header Row: Category Badge, Active Status, Period Year Badge */}
@@ -123,9 +114,15 @@ export function PublicTimelineCard({
         </div>
 
         {/* Title / Role */}
-        <h3 className="text-lg sm:text-xl font-bold font-sans text-mono-text-primary leading-snug group-hover:text-mono-accent transition-colors">
-          {item.title}
-        </h3>
+        <button
+          type="button"
+          onClick={() => onPreview(item)}
+          className="text-left group/title focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mono-accent rounded cursor-pointer"
+        >
+          <h3 className="text-lg sm:text-xl font-bold font-sans text-mono-text-primary leading-snug group-hover/title:text-mono-accent transition-colors">
+            {item.title}
+          </h3>
+        </button>
 
         {/* Organization Subtitle */}
         <div className="flex flex-col gap-0.5 mt-1.5">
@@ -234,7 +231,7 @@ export function PublicTimelineCard({
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
-    </div>
+    </article>
   );
 
   // If in Grid view mode: return clean bento card directly without timeline stem

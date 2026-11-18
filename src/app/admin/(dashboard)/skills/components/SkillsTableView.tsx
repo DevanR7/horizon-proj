@@ -1,14 +1,18 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Edit2, Trash2, Copy, ImageIcon, Hash, Eye, Star, GripVertical } from "lucide-react";
 import { TechIcon, Tooltip, Button } from "@/components/ui";
-import { AdminActionMenu } from "@/components/admin";
+import { AdminActionMenu, AdminTableCheckbox } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { SkillItem } from "./SkillsCardView";
 
 interface SkillsTableViewProps {
   skills: SkillItem[];
+  selectedIds?: number[];
+  onSelectRow?: (id: number, selected: boolean) => void;
+  onSelectAll?: (selected: boolean) => void;
   onPreview?: (skill: SkillItem) => void;
   onEdit: (skill: SkillItem) => void;
   onDelete: (skill: SkillItem) => void;
@@ -20,6 +24,9 @@ interface SkillsTableViewProps {
 
 export function SkillsTableView({
   skills,
+  selectedIds = [],
+  onSelectRow,
+  onSelectAll,
   onPreview,
   onEdit,
   onDelete,
@@ -30,6 +37,11 @@ export function SkillsTableView({
 }: SkillsTableViewProps) {
   const { t } = useLanguage();
   const sDict = t.admin.skills;
+
+  const isAllSelected =
+    skills.length > 0 && skills.every((s) => selectedIds.includes(s.id));
+  const isSomeSelected =
+    skills.some((s) => selectedIds.includes(s.id)) && !isAllSelected;
 
   const [draggedId, setDraggedId] = React.useState<number | null>(null);
   const [dragOverId, setDragOverId] = React.useState<number | null>(null);
@@ -71,6 +83,18 @@ export function SkillsTableView({
       <table className="w-full text-left text-xs min-w-[760px]">
         <thead>
           <tr className="bg-zinc-50/80 dark:bg-[#121215] border-b border-zinc-200 dark:border-[#27272a] font-sans font-semibold text-[11px] text-zinc-500 dark:text-[#71717a] uppercase tracking-wider whitespace-nowrap">
+            {onSelectAll && (
+              <th className="py-3.5 px-3 w-10 text-center shrink-0">
+                <div className="flex items-center justify-center">
+                  <AdminTableCheckbox
+                    checked={isAllSelected}
+                    indeterminate={isSomeSelected}
+                    onChange={onSelectAll}
+                    ariaLabel={sDict.selectAllOnPage}
+                  />
+                </div>
+              </th>
+            )}
             {onReorder && <th className="py-3.5 px-3 w-10 text-center shrink-0">{sDict.colOrder}</th>}
             <th className="py-3.5 px-4 min-w-[180px]">{sDict.colTech}</th>
             <th className="py-3.5 px-4 hidden md:table-cell min-w-[140px]">{sDict.colCategory}</th>
@@ -98,6 +122,22 @@ export function SkillsTableView({
                     : "hover:bg-zinc-50/80 dark:hover:bg-[#1f1f24]/50"
                 }`}
               >
+                {/* Selection Checkbox */}
+                {onSelectRow && (
+                  <td
+                    onClick={(e) => e.stopPropagation()}
+                    className="py-3.5 px-3 text-center shrink-0"
+                  >
+                    <div className="flex items-center justify-center">
+                      <AdminTableCheckbox
+                        checked={selectedIds.includes(s.id)}
+                        onChange={(checked) => onSelectRow(s.id, checked)}
+                        ariaLabel={`Pilih ${s.name}`}
+                      />
+                    </div>
+                  </td>
+                )}
+
                 {/* Drag Handle */}
                 {onReorder && (
                   <td className="py-3.5 px-2 text-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
@@ -125,9 +165,13 @@ export function SkillsTableView({
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="font-bold text-zinc-900 dark:text-white text-xs sm:text-sm uppercase tracking-wider block font-geist">
+                      <Link
+                        href={`/admin/skills/${s.id}`}
+                        prefetch={true}
+                        className="font-bold text-zinc-900 dark:text-white text-xs sm:text-sm uppercase tracking-wider block font-geist hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
+                      >
                         {s.name}
-                      </span>
+                      </Link>
                       <span className="text-[10px] text-zinc-400 font-sans block">
                         {s.iconName || "Nextjs"}
                       </span>
@@ -218,28 +262,28 @@ export function SkillsTableView({
               {/* 6. Actions */}
               <td className="py-3 px-4 text-right whitespace-nowrap shrink-0">
                 <div className="inline-flex items-center gap-1">
-                  {onPreview && (
-                    <Tooltip content={sDict.viewDetailTooltip} side="top">
+                  <Tooltip content={sDict.viewDetailTooltip} side="top">
+                    <Link href={`/admin/skills/${s.id}`} prefetch={true}>
                       <Button
                         variant="secondary"
                         size="xs"
-                        onClick={() => onPreview(s)}
                         className="p-1.5"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
-                    </Tooltip>
-                  )}
+                    </Link>
+                  </Tooltip>
 
                   <Tooltip content={sDict.editTooltip} side="top">
-                    <Button
-                      variant="secondary"
-                      size="xs"
-                      onClick={() => onEdit(s)}
-                      className="p-1.5"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <Link href={`/admin/skills/${s.id}/edit`} prefetch={true}>
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        className="p-1.5"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </Link>
                   </Tooltip>
 
                   <AdminActionMenu

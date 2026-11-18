@@ -22,9 +22,14 @@ import { T } from "@/context/LanguageContext";
 export interface TelemetrySectionProps {
   githubUsername?: string | null;
   discordUserId?: string | null;
+  wakatimeUser?: string | null;
 }
 
-export function TelemetrySection({ githubUsername, discordUserId }: TelemetrySectionProps) {
+export function TelemetrySection({
+  githubUsername,
+  discordUserId,
+  wakatimeUser,
+}: TelemetrySectionProps) {
   return (
     <section className="relative z-20 w-full py-16 sm:py-20 bg-white dark:bg-[#0b0f17] border-b border-slate-200 dark:border-slate-800">
       <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
@@ -46,6 +51,7 @@ export function TelemetrySection({ githubUsername, discordUserId }: TelemetrySec
           <GitHubContributionHeatmap
             username={githubUsername || "DevanR7"}
             discordUserId={discordUserId || null}
+            wakatimeUser={wakatimeUser || null}
           />
         </ScrollReveal>
       </div>
