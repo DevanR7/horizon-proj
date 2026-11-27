@@ -9,25 +9,21 @@ export const metadata = {
 };
 
 export default async function SkillsPage() {
-  let skills: SkillItem[] = [];
-  try {
-    const rows = await prisma.skill.findMany({
-      orderBy: { order: "asc" },
-    });
-    skills = rows.map((r) => ({
-      id: r.id,
-      name: r.name,
-      category: r.category,
-      iconName: r.iconName,
-      imageUrl: r.imageUrl,
-      order: r.order ?? 0,
-      description: r.description ?? null,
-      isFeatured: Boolean(r.isFeatured),
-      proficiency: r.proficiency ?? 85,
-    }));
-  } catch (err) {
-    console.error("Error fetching skills:", err);
-  }
+  const rows = await prisma.skill.findMany({
+    orderBy: { order: "asc" },
+  });
+
+  const skills: SkillItem[] = rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    category: r.category,
+    iconName: r.iconName,
+    imageUrl: r.imageUrl,
+    order: r.order ?? 0,
+    description: r.description ?? null,
+    isFeatured: Boolean(r.isFeatured),
+    proficiency: r.proficiency ?? 85,
+  }));
 
   return <SkillsClient initialSkills={skills} />;
 }

@@ -1,7 +1,7 @@
 /*  */"use client";
 
 import React, { useState, useTransition, useEffect, useMemo } from "react";
-import { Modal, Button, Alert, toast, PasswordInput } from "@/components/ui";
+import { Modal, Button, Alert, toast, PasswordInput, Input } from "@/components/ui";
 import { Lock, KeyRound, Mail, CheckCircle2, AlertCircle } from "lucide-react";
 import { updateAdminCredentialsAction } from "../actions";
 import { AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
@@ -185,45 +185,24 @@ export function ChangePasswordModal({
 
         {/* 1. Login Email (Identifier) */}
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="new-email-input" className="text-[11px] font-bold font-geist text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
-              Email Login (Identifier)
-            </label>
-            {isEmailChanged && (
-              <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                Email akan diubah
-              </span>
-            )}
-          </div>
-          <div className="relative flex items-center">
-            <div className="absolute left-3.5 text-zinc-400">
-              <Mail className="w-4 h-4" />
-            </div>
-            <input
-              id="new-email-input"
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                clearError("email");
-              }}
-              placeholder="admin@portfolio.com"
-              className={`w-full h-11 pl-10 pr-4 rounded-xl border bg-zinc-50 dark:bg-[#18181b] text-zinc-900 dark:text-white text-xs placeholder:text-zinc-400 focus:outline-none transition-all ${
-                errors.email
-                  ? "border-rose-500 ring-1 ring-rose-500/40"
-                  : "border-zinc-200 dark:border-[#27272a] focus:border-[#800020] dark:focus:border-[#ffb2b6] focus:ring-1 focus:ring-[#800020] dark:focus:ring-[#ffb2b6]"
-              }`}
-            />
-          </div>
-          {errors.email ? (
-            <p className="text-[11px] text-rose-500 font-medium font-sans flex items-center gap-1">
-              <span>•</span> {errors.email}
-            </p>
-          ) : (
-            <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
-              Email ini digunakan sebagai akun login di <code className="font-mono text-[#800020] dark:text-[#ffb2b6]">/admin/login</code>.
-            </span>
-          )}
+          <Input
+            id="new-email-input"
+            type="email"
+            label="Email Login (Identifier)"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              clearError("email");
+            }}
+            placeholder="admin@portfolio.com"
+            error={errors.email}
+            leftIcon={<Mail className="w-4 h-4 text-zinc-400" />}
+            helperText={
+              isEmailChanged
+                ? "Email ini akan diubah dan digunakan saat login di /admin/login."
+                : "Email ini digunakan sebagai akun login di /admin/login."
+            }
+          />
         </div>
 
         <div className="h-px bg-zinc-200/70 dark:bg-[#27272a] my-1" />

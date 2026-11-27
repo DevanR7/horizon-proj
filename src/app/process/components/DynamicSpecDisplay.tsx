@@ -28,11 +28,11 @@ export function DynamicSpecDisplay({
     return (
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-200/60 dark:border-slate-800">
-          <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 font-medium tracking-wide">
+          <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400 font-medium tracking-wide">
             {category}
           </span>
           {milestone && (
-            <span className="text-[11px] font-mono text-stone-400 dark:text-stone-500 truncate max-w-[220px]">
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[220px]">
               {milestone}
             </span>
           )}
@@ -42,9 +42,9 @@ export function DynamicSpecDisplay({
           {list.slice(0, deepDive ? undefined : 3).map((item: string, idx: number) => (
             <div
               key={idx}
-              className="flex items-start gap-2 p-2 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/60 dark:border-slate-800 text-xs text-stone-700 dark:text-stone-300 leading-relaxed font-light"
+              className="flex items-start gap-2 p-2 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/60 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed font-normal"
             >
-              <span className="font-mono text-[11px] text-stone-400 dark:text-stone-500 shrink-0 mt-0.5 w-3.5">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 shrink-0 mt-0.5 w-3.5">
                 {idx + 1}.
               </span>
               <span className="flex-1">{item}</span>
@@ -66,7 +66,7 @@ export function DynamicSpecDisplay({
       return (
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-200/60 dark:border-slate-800">
-            <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 font-medium tracking-wide">
+            <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400 font-medium tracking-wide">
               {isId ? "Aktivitas Utama" : "Key Activities"}
             </span>
           </div>
@@ -75,9 +75,9 @@ export function DynamicSpecDisplay({
             {lines.slice(0, deepDive ? undefined : 3).map((item: string, idx: number) => (
               <div
                 key={idx}
-                className="flex items-start gap-2 p-2 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/60 dark:border-slate-800 text-xs text-stone-700 dark:text-stone-300 leading-relaxed font-light"
+                className="flex items-start gap-2 p-2 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/60 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed font-normal"
               >
-                <span className="font-mono text-[11px] text-stone-400 dark:text-stone-500 shrink-0 mt-0.5 w-3.5">
+                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 shrink-0 mt-0.5 w-3.5">
                   {idx + 1}.
                 </span>
                 <span className="flex-1">{item}</span>
@@ -89,7 +89,7 @@ export function DynamicSpecDisplay({
     }
 
     return (
-      <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800 text-xs text-stone-600 dark:text-stone-400 leading-relaxed font-light">
+      <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
         {data.rawText}
       </div>
     );

@@ -99,7 +99,7 @@ export function PartnerMediaCard({
       <ExpandableCard
         title="2. Logo Brand & Identitas Visual"
         description="Unggah logo resmi entitas. Dilengkapi crop interaktif, rotasi, zoom, filter, dan pratinjau kontras multi-tema."
-        icon={<ImageIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
+        icon={<ImageIcon className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={true}
         badge={
           <Badge variant={previewUrl ? "emerald" : "zinc"} size="sm">
@@ -212,7 +212,7 @@ export function PartnerMediaCard({
               {previewUrl && (
                 <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-black/50 backdrop-blur-xs p-1 rounded-lg">
                   {isSvg ? (
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/80 text-white">
+                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#800020]/90 text-white">
                       SVG
                     </span>
                   ) : (
@@ -220,7 +220,7 @@ export function PartnerMediaCard({
                       type="button"
                       onClick={handleOpenCropper}
                       title="Sesuaikan & Crop Ulang Logo"
-                      className="p-1 rounded-md bg-white/20 hover:bg-white/30 text-white transition-colors cursor-pointer"
+                      className="p-1 rounded-md bg-white/20 hover:bg-white/30 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                     >
                       <Crop className="w-3.5 h-3.5" />
                     </button>
@@ -229,7 +229,7 @@ export function PartnerMediaCard({
                     type="button"
                     onClick={handleRemoveLogo}
                     title="Hapus Logo"
-                    className="p-1 rounded-md bg-rose-500/80 hover:bg-rose-600 text-white transition-colors cursor-pointer"
+                    className="p-1 rounded-md bg-rose-500/80 hover:bg-rose-600 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -245,7 +245,7 @@ export function PartnerMediaCard({
                     type="button"
                     variant="outline"
                     size="xs"
-                    leftIcon={<Crop className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />}
+                    leftIcon={<Crop className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />}
                     onClick={handleOpenCropper}
                     className="flex-1"
                   >

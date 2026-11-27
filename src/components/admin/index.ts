@@ -19,6 +19,8 @@ export * from "./AdminErrorState";
 export * from "./AdminTableCheckbox";
 export * from "./AdminProgressBar";
 export * from "./AdminCommandPalette";
+export * from "./AdminGlobalSearch";
+export * from "./AdminSessionManager";
 
 // ============================================================================
 // ADMIN DATA & PRESENTATION UTILITIES

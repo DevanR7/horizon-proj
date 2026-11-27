@@ -38,6 +38,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { toast } from "@/components/ui/Toast";
+import { stripHtml } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
 import { ExploreCardItem } from "./types";
 import { ExploreStatsCards } from "./components/ExploreStatsCards";
@@ -443,6 +444,16 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
         subtitle="Kelola judul, rute, deskripsi dwibahasa, dan gaya kartu 3D bento di halaman beranda portofolio."
         actions={
           <div className="flex items-center gap-2.5 flex-wrap">
+            <a
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
+            >
+              <span>Lihat Publik</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+            </a>
+
             {cards.length === 0 && (
               <Button
                 type="button"
@@ -516,7 +527,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                   type="button"
                   onClick={() => setViewMode("grid")}
                   aria-label="Tampilan Grid Kartu"
-                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                     viewMode === "grid"
                       ? "bg-white dark:bg-[#2e2e33] text-zinc-900 dark:text-white shadow-xs"
                       : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -530,7 +541,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                   type="button"
                   onClick={() => setViewMode("list")}
                   aria-label="Tampilan Tabel / Daftar"
-                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                     viewMode === "list"
                       ? "bg-white dark:bg-[#2e2e33] text-zinc-900 dark:text-white shadow-xs"
                       : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -568,7 +579,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                 <span>{isAllSelected ? "Batalkan Pilihan" : "Pilih Semua di Halaman Ini"}</span>
               </label>
               {selectedIds.length > 0 && (
-                <Badge variant="purple" size="sm">
+                <Badge variant="burgundy" size="sm">
                   {selectedIds.length} dipilih
                 </Badge>
               )}
@@ -633,11 +644,11 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                 onDragEnd={handleDragEnd}
                 className={`p-5 rounded-2xl bg-white dark:bg-[#111216] border transition-all duration-200 flex flex-col justify-between ${
                   isDragging
-                    ? "opacity-35 scale-[0.98] border-sky-500 shadow-md ring-2 ring-sky-500/20"
+                    ? "opacity-35 scale-[0.98] border-[#800020] shadow-md ring-2 ring-[#800020]/20"
                     : isDragTarget
-                    ? "border-sky-500 ring-2 ring-sky-500/50 bg-sky-500/5 dark:bg-sky-500/10 scale-[1.01]"
+                    ? "border-[#800020] ring-2 ring-[#800020]/50 bg-[#800020]/5 dark:bg-[#800020]/10 scale-[1.01]"
                     : card.isActive
-                    ? "border-zinc-200 dark:border-zinc-800/80 shadow-xs hover:border-sky-500/50"
+                    ? "border-zinc-200 dark:border-zinc-800/80 shadow-xs hover:border-[#800020]/50"
                     : "border-zinc-200/50 dark:border-zinc-800/40 opacity-75"
                 }`}
               >
@@ -726,7 +737,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
 
                   {/* Description */}
                   <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-3 line-clamp-3 leading-relaxed">
-                    {card.description}
+                    {stripHtml(card.description)}
                   </p>
                 </div>
 
@@ -740,7 +751,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                       disabled={index === 0 || isReordering}
                       aria-label={`Pindahkan urutan kartu "${card.title}" ke atas`}
                       title="Pindahkan ke atas"
-                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
                     </button>
@@ -750,7 +761,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                       disabled={index === filteredCards.length - 1 || isReordering}
                       aria-label={`Pindahkan urutan kartu "${card.title}" ke bawah`}
                       title="Pindahkan ke bawah"
-                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
@@ -763,7 +774,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                       onClick={() => handleOpenEdit(card)}
                       aria-label={`Edit kartu eksplorasi: ${card.title}`}
                       title="Edit Kartu"
-                      className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
@@ -838,9 +849,9 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                       onDragEnd={handleDragEnd}
                       className={`transition-colors ${
                         isDragging
-                          ? "opacity-35 bg-sky-500/10 scale-[0.99]"
+                          ? "opacity-35 bg-[#800020]/10 scale-[0.99]"
                           : isDragTarget
-                          ? "bg-sky-500/10 border-y-2 border-sky-500"
+                          ? "bg-[#800020]/10 border-y-2 border-[#800020]"
                           : "hover:bg-zinc-50/80 dark:hover:bg-[#18181b]/60"
                       }`}
                     >
@@ -915,7 +926,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                       {/* Description */}
                       <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-400 max-w-xs">
                         <p className="line-clamp-2 leading-relaxed text-[11px]">
-                          {card.description}
+                          {stripHtml(card.description)}
                         </p>
                       </td>
 
@@ -957,7 +968,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                             disabled={index === 0 || isReordering}
                             aria-label={`Pindahkan urutan kartu "${card.title}" ke atas`}
                             title="Pindahkan ke atas"
-                            className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
                           </button>
@@ -967,7 +978,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                             disabled={index === filteredCards.length - 1 || isReordering}
                             aria-label={`Pindahkan urutan kartu "${card.title}" ke bawah`}
                             title="Pindahkan ke bawah"
-                            className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
                           </button>
@@ -979,7 +990,7 @@ export function ExploreClient({ initialCards }: ExploreClientProps) {
                             onClick={() => handleOpenEdit(card)}
                             aria-label={`Edit kartu: ${card.title}`}
                             title="Edit Kartu"
-                            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>

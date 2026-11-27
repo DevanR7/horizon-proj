@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   Search,
@@ -26,6 +27,9 @@ import {
   CornerDownLeft,
   Compass,
   HelpCircle,
+  Database,
+  Activity,
+  X,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -48,10 +52,15 @@ interface AdminCommandPaletteProps {
 export function AdminCommandPalette({ isOpen, onClose }: AdminCommandPaletteProps) {
   const router = useRouter();
   const { t, language } = useLanguage();
+  const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const isEn = language === "en";
 
@@ -231,11 +240,29 @@ export function AdminCommandPalette({ isOpen, onClose }: AdminCommandPaletteProp
       keywords: ["users", "pengguna", "admin", "2fa", "security", "keamanan"],
     },
     {
+      id: "menu-backup",
+      title: isEn ? "Backup & Data Recovery" : "Cadangan & Pemulihan Data",
+      subtitle: isEn ? "Snapshot JSON backup and disaster recovery" : "Ekspor snapshot dan pemulihan database",
+      category: "menu",
+      href: "/admin/backup",
+      icon: Database,
+      keywords: ["backup", "restore", "cadangan", "snapshot", "json", "database", "pemulihan"],
+    },
+    {
+      id: "menu-diagnostics",
+      title: isEn ? "System Health & Diagnostics" : "Diagnostik & Telemetri Sistem",
+      subtitle: isEn ? "Database latency, OAuth, AI, and APIs health" : "Status koneksi basis data, OAuth, AI, dan API eksternal",
+      category: "menu",
+      href: "/admin",
+      icon: Activity,
+      keywords: ["system", "health", "diagnostics", "telemetry", "status", "database", "api"],
+    },
+    {
       id: "menu-audit",
       title: isEn ? "Security Audit Logs" : "Log Audit Keamanan",
       subtitle: isEn ? "Authentication trace and security logs" : "Riwayat log akses dan aktivitas sistem",
       category: "menu",
-      href: "/admin/security-audit",
+      href: "/admin/users",
       icon: ShieldCheck,
       keywords: ["audit", "log", "security", "keamanan", "aktivitas"],
     },
@@ -329,6 +356,32 @@ export function AdminCommandPalette({ isOpen, onClose }: AdminCommandPaletteProp
     }
   }, [isOpen]);
 
+  // Global Escape key listener to guarantee dismissal from anywhere
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleGlobalEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleGlobalEscape, true);
+    return () => window.removeEventListener("keydown", handleGlobalEscape, true);
+  }, [isOpen, onClose]);
+
+  // Lock background scroll when palette is active
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen]);
+
   // Keyboard navigation inside palette
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
@@ -360,12 +413,14 @@ export function AdminCommandPalette({ isOpen, onClose }: AdminCommandPaletteProp
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-[9999] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={onClose}
+      aria-modal="true"
+      role="dialog"
     >
       <div
         className="w-full max-w-xl bg-white dark:bg-[#151518] rounded-2xl border border-zinc-200 dark:border-[#27272a] shadow-2xl overflow-hidden flex flex-col max-h-[80vh] sm:max-h-[580px] animate-in zoom-in-95 duration-150"
@@ -387,9 +442,19 @@ export function AdminCommandPalette({ isOpen, onClose }: AdminCommandPaletteProp
             }
             className="w-full bg-transparent text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
           />
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-zinc-100 dark:bg-[#202025] text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-white/10 shrink-0">
-            ESC
-          </kbd>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-zinc-100 dark:bg-[#202025] text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-white/10">
+              ESC
+            </kbd>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#202025] transition-colors cursor-pointer"
+              aria-label={isEn ? "Close command palette" : "Tutup pencarian"}
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Results List */}
@@ -484,6 +549,7 @@ export function AdminCommandPalette({ isOpen, onClose }: AdminCommandPaletteProp
           <span>Horizon Command Palette</span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { requireAdmin } from "@/lib/auth";
-import { validateAndSanitizeSvg } from "@/lib/sanitize";
+import { sanitizeHtml, sanitizeUrl, validateAndSanitizeSvg } from "@/lib/sanitize";
 
 export async function saveSkillAction(formData: FormData) {
   try {
@@ -16,10 +16,15 @@ export async function saveSkillAction(formData: FormData) {
     const name = (formData.get("name") as string)?.trim();
     const category = (formData.get("category") as string)?.trim() || null;
     const iconName = (formData.get("iconName") as string)?.trim() || "Nextjs";
-    let imageUrl = (formData.get("imageUrl") as string)?.trim() || null;
+    const rawImageUrl = (formData.get("imageUrl") as string)?.trim() || null;
+    let imageUrl = rawImageUrl ? sanitizeUrl(rawImageUrl, { allowRelative: true }) : null;
+    if (rawImageUrl && !imageUrl) {
+      return { success: false, error: "URL ikon kustom tidak valid." };
+    }
     const orderStr = formData.get("order") as string;
     const order = orderStr ? parseInt(orderStr, 10) : 0;
-    const description = (formData.get("description") as string)?.trim() || null;
+    const rawDescription = (formData.get("description") as string)?.trim() || null;
+    const description = rawDescription ? sanitizeHtml(rawDescription) : null;
     const isFeatured =
       formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
     const proficiencyStr = formData.get("proficiency") as string;

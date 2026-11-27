@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { X, CheckCircle2, ArrowLeft, ArrowRight, Workflow } from "lucide-react";
 import { getStepIcon, parseStepPreviewData } from "@/app/process/components/step-helpers";
 import { FlipCard } from "@/components/ui/FlipCard";
+import { RichTextContent } from "@/components/ui/RichTextContent";
 import type { ProcessStepItem } from "./AboutProcessSection";
 
 export interface ProcessFlipPopUpProps {
@@ -257,7 +258,7 @@ export function ProcessFlipPopUp({
                         <span className="font-mono text-3xl sm:text-4xl font-extrabold text-sky-400">
                           {activeStep.stepNumber || `0${stepIndex + 1}`}
                         </span>
-                        <span className="font-mono text-xs uppercase tracking-wider text-stone-400 font-medium px-2.5 py-0.5 rounded-md bg-stone-800/80 border border-stone-700/60">
+                        <span className="font-geist text-xs uppercase tracking-wider text-stone-400 font-semibold px-2.5 py-0.5 rounded-md bg-stone-800/80 border border-stone-700/60">
                           {phase}
                         </span>
                       </div>
@@ -288,9 +289,12 @@ export function ProcessFlipPopUp({
                       >
                         {title}
                       </h3>
-                      <p className="text-sm sm:text-base text-stone-300 font-light leading-relaxed">
-                        {description}
-                      </p>
+                      <RichTextContent
+                        content={description}
+                        defaultAlign="left"
+                        hyphenatePlain={false}
+                        className="text-sm sm:text-base text-stone-300 font-light leading-relaxed"
+                      />
                     </div>
                   </div>
 
@@ -323,7 +327,7 @@ export function ProcessFlipPopUp({
                         <span>Prev</span>
                       </button>
 
-                      <span className="text-[11px] font-mono text-stone-400 opacity-75 group-hover:opacity-100 group-hover:text-sky-400 transition-all">
+                      <span className="text-[11px] font-geist text-stone-400 opacity-75 group-hover:opacity-100 group-hover:text-sky-400 transition-all">
                         {stepIndex + 1} / {totalSteps} • {isId ? "Klik kartu untuk rincian" : "Click card for details"}
                       </span>
 
@@ -360,7 +364,7 @@ export function ProcessFlipPopUp({
                       <span className="font-mono text-2xl font-bold text-sky-400">
                         {activeStep.stepNumber || `0${stepIndex + 1}`}
                       </span>
-                      <span className="font-mono text-xs uppercase tracking-wider text-stone-400 group-hover/backtitle:text-sky-400 font-medium transition-colors">
+                      <span className="font-geist text-xs uppercase tracking-wider text-stone-400 group-hover/backtitle:text-sky-400 font-semibold transition-colors">
                         {phase}
                       </span>
                     </div>
@@ -388,9 +392,12 @@ export function ProcessFlipPopUp({
                       <h4 className="font-geist text-lg sm:text-xl font-bold text-slate-100">
                         {title}
                       </h4>
-                      <p className="text-xs sm:text-sm text-stone-300 font-light leading-relaxed mt-1.5">
-                        {description}
-                      </p>
+                      <RichTextContent
+                        content={description}
+                        defaultAlign="left"
+                        hyphenatePlain={false}
+                        className="text-xs sm:text-sm text-stone-300 font-light leading-relaxed mt-1.5"
+                      />
                     </div>
 
                     {/* Deliverable Box */}
@@ -409,7 +416,7 @@ export function ProcessFlipPopUp({
                     {/* Key Activities List */}
                     {practicesList && practicesList.length > 0 && (
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 text-xs font-mono text-stone-400 uppercase tracking-wider font-medium">
+                        <div className="flex items-center gap-1.5 text-xs font-geist text-stone-400 uppercase tracking-wider font-semibold">
                           <Workflow className="w-3.5 h-3.5 text-sky-400" />
                           <span>{isId ? "Aktivitas & Standar Eksekusi" : "Execution Activities"}</span>
                         </div>
@@ -433,14 +440,14 @@ export function ProcessFlipPopUp({
                     {/* Methodology Chips */}
                     {tags.length > 0 && (
                       <div className="space-y-1.5">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-stone-400 block font-medium">
+                        <span className="text-[10px] font-geist uppercase tracking-wider text-stone-400 block font-semibold">
                           {isId ? "Alat & Metodologi:" : "Tools & Methodology:"}
                         </span>
                         <div className="flex flex-wrap gap-1">
                           {tags.map((tag: string, tIdx: number) => (
                             <span
                               key={tIdx}
-                              className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-stone-800/80 border border-stone-700/60 text-stone-300"
+                              className="px-2 py-0.5 rounded-md text-[11px] font-geist font-medium bg-stone-800/80 border border-stone-700/60 text-stone-300"
                             >
                               {tag}
                             </span>

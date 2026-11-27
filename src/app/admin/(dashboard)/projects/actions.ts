@@ -5,6 +5,19 @@ import { revalidatePath } from "next/cache";
 import fs from "fs";
 import path from "path";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
+
+function validateOptionalUrlField(raw: string | null, label: string): { url: string | null; error?: string } {
+  if (!raw) return { url: null };
+  const cleaned = sanitizeUrl(raw, { allowRelative: true });
+  if (!cleaned) {
+    return {
+      url: null,
+      error: `${label} tidak valid. Gunakan protokol https://, http://, atau path internal /uploads/...`,
+    };
+  }
+  return { url: cleaned };
+}
 
 export async function saveProjectAction(formData: FormData) {
   const idStr = formData.get("id") as string;
@@ -14,17 +27,32 @@ export async function saveProjectAction(formData: FormData) {
   const category = (formData.get("category") as string)?.trim() || null;
   const metricHighlight = (formData.get("metricHighlight") as string)?.trim() || null;
   const shortDesc = (formData.get("shortDesc") as string)?.trim();
-  const fullDesc = (formData.get("fullDesc") as string)?.trim() || null;
+  const rawFullDesc = (formData.get("fullDesc") as string)?.trim() || null;
+  const fullDesc = rawFullDesc ? sanitizeHtml(rawFullDesc) : null;
   const techStack = (formData.get("techStack") as string)?.trim() || "";
-  const demoUrl = (formData.get("demoUrl") as string)?.trim() || null;
-  const repoUrl = (formData.get("repoUrl") as string)?.trim() || null;
-  const videoUrl = (formData.get("videoUrl") as string)?.trim() || null;
+  const rawDemoUrl = (formData.get("demoUrl") as string)?.trim() || null;
+  const rawRepoUrl = (formData.get("repoUrl") as string)?.trim() || null;
+  const rawVideoUrl = (formData.get("videoUrl") as string)?.trim() || null;
   const isFeatured = formData.get("isFeatured") === "on";
-  const imageUrl = (formData.get("imageUrl") as string)?.trim() || null;
+  const rawImageUrl = (formData.get("imageUrl") as string)?.trim() || null;
 
   if (!title || !shortDesc) {
     return { success: false, error: "Judul dan Deskripsi Singkat wajib diisi." };
   }
+
+  const demoCheck = validateOptionalUrlField(rawDemoUrl, "URL Live Demo");
+  if (demoCheck.error) return { success: false, error: demoCheck.error };
+  const repoCheck = validateOptionalUrlField(rawRepoUrl, "URL Repositori");
+  if (repoCheck.error) return { success: false, error: repoCheck.error };
+  const videoCheck = validateOptionalUrlField(rawVideoUrl, "URL Video Demo");
+  if (videoCheck.error) return { success: false, error: videoCheck.error };
+  const imageCheck = validateOptionalUrlField(rawImageUrl, "URL Gambar Proyek");
+  if (imageCheck.error) return { success: false, error: imageCheck.error };
+
+  const demoUrl = demoCheck.url;
+  const repoUrl = repoCheck.url;
+  const videoUrl = videoCheck.url;
+  const imageUrl = imageCheck.url;
 
   // Generate slug jika kosong
   if (!slug) {
@@ -130,13 +158,13 @@ export async function deleteProjectAction(id: number) {
       include: { images: true },
     });
 
-    const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
+    const uploadsRoot = path.resolve(process.cwd(), "public", "uploads") + path.sep;
 
     if (project?.images && project.images.length > 0) {
       for (const img of project.images) {
         if (img.imageUrl && img.imageUrl.startsWith("/uploads/")) {
           const resolvedPath = path.resolve(process.cwd(), "public", img.imageUrl.replace(/^\//, ""));
-          // Prevent directory traversal during file deletion
+          // Prevent directory traversal & sibling prefix collision during file deletion
           if (resolvedPath.startsWith(uploadsRoot)) {
             try {
               if (fs.existsSync(resolvedPath)) {
@@ -187,7 +215,7 @@ export async function bulkDeleteProjectsAction(ids: number[]) {
       include: { images: true },
     });
 
-    const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
+    const uploadsRoot = path.resolve(process.cwd(), "public", "uploads") + path.sep;
 
     for (const project of projects) {
       if (project.images && project.images.length > 0) {

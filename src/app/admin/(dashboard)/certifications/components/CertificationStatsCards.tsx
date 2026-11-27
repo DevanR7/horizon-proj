@@ -57,8 +57,8 @@ export function CertificationStatsCards({
       value: fileCount,
       subtext: cT.filesSub,
       icon: FileText,
-      color: "text-purple-600 dark:text-purple-400",
-      bg: "bg-purple-50 dark:bg-[#201032] border-purple-200 dark:border-[#421d69]",
+      color: "text-zinc-700 dark:text-zinc-300",
+      bg: "bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700",
     },
   ];
 

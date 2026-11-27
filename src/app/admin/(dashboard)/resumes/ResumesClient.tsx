@@ -10,8 +10,9 @@ import {
   CheckCircle2,
   HardDrive,
   Trash2,
+  ExternalLink,
 } from "lucide-react";
-import { Button, Input, Chip, ConfirmDialog, toast } from "@/components/ui";
+import { Button, Input, Chip, ConfirmDialog, Badge, toast } from "@/components/ui";
 import {
   AdminEmptyState,
   AdminPageHeader,
@@ -31,6 +32,10 @@ const ResumeEditModal = dynamic(
   () => import("./components/ResumeEditModal").then((m) => m.ResumeEditModal),
   { ssr: false }
 );
+const ResumePdfPreviewModal = dynamic(
+  () => import("./components/ResumePdfPreviewModal").then((m) => m.ResumePdfPreviewModal),
+  { ssr: false }
+);
 
 interface ResumesClientProps {
   initialResumes: ResumeItem[];
@@ -44,6 +49,7 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
 
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [editingResume, setEditingResume] = useState<ResumeItem | null>(null);
+  const [previewingResume, setPreviewingResume] = useState<ResumeItem | null>(null);
 
   // Bulk Selection State
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
@@ -130,15 +136,33 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
         title="Berkas CV / Resume"
         subtitle="Kelola beberapa versi Curriculum Vitae (PDF maksimal 5 MB) dengan proteksi validasi signature binary magic-byte."
         actions={
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsUploadOpen(true)}
-            leftIcon={<Plus className="w-4 h-4" />}
-            className="shadow-sm"
-          >
-            Unggah CV Baru
-          </Button>
+          <div className="flex items-center gap-2">
+            {primaryResume && (
+              <a
+                href={primaryResume.fileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hidden md:inline-flex"
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<ExternalLink className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+                >
+                  Unduh CV Utama
+                </Button>
+              </a>
+            )}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsUploadOpen(true)}
+              leftIcon={<Plus className="w-4 h-4" />}
+              className="shadow-sm"
+            >
+              Unggah CV Baru
+            </Button>
+          </div>
         }
       />
 
@@ -246,12 +270,17 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
             <span className="text-zinc-600 dark:text-zinc-400 font-medium">
               Pilih Semua ({filteredResumes.length})
             </span>
+            {selectedIds.size > 0 && (
+              <Badge variant="burgundy" size="sm">
+                {selectedIds.size} dipilih
+              </Badge>
+            )}
           </div>
           {selectedIds.size > 0 && (
             <button
               type="button"
               onClick={handleClearSelection}
-              className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline font-medium cursor-pointer"
+              className="text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-xs"
             >
               Batalkan Pilihan ({selectedIds.size})
             </button>
@@ -269,6 +298,7 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
               isSelected={selectedIds.has(resume.id)}
               onSelect={() => handleToggleSelect(resume.id)}
               onEdit={(r) => setEditingResume(r)}
+              onPreview={(r) => setPreviewingResume(r)}
               onRefresh={handleRefresh}
             />
           ))}
@@ -309,6 +339,21 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
           onClose={() => setEditingResume(null)}
           resume={editingResume}
           onSuccess={handleRefresh}
+        />
+      )}
+
+      {/* PDF Quick Preview Modal */}
+      {Boolean(previewingResume) && (
+        <ResumePdfPreviewModal
+          isOpen={Boolean(previewingResume)}
+          onClose={() => setPreviewingResume(null)}
+          resume={previewingResume}
+          onPrimaryChanged={() => {
+            handleRefresh();
+            if (previewingResume) {
+              setPreviewingResume({ ...previewingResume, isPrimary: true });
+            }
+          }}
         />
       )}
 

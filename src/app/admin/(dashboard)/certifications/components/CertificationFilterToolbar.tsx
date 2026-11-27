@@ -134,7 +134,7 @@ export function CertificationFilterToolbar({
       <div className="flex flex-wrap items-center gap-1.5 pb-2.5 border-b border-zinc-100 dark:border-[#222225]">
         {[
           { id: "ALL", label: cT.filterTypeAll, icon: Filter, color: "text-zinc-500" },
-          { id: "CERTIFICATION", label: cT.filterTypeCert, icon: Award, color: "text-purple-600 dark:text-purple-400" },
+          { id: "CERTIFICATION", label: cT.filterTypeCert, icon: Award, color: "text-[#800020] dark:text-[#ffb2b6]" },
           { id: "COURSE", label: cT.filterTypeCourse, icon: BookOpen, color: "text-sky-600 dark:text-sky-400" },
           { id: "BOOTCAMP", label: cT.filterTypeBootcamp, icon: Terminal, color: "text-emerald-600 dark:text-emerald-400" },
           { id: "WORKSHOP", label: cT.filterTypeWorkshop, icon: GraduationCap, color: "text-amber-600 dark:text-amber-400" },
@@ -146,7 +146,7 @@ export function CertificationFilterToolbar({
               key={item.id}
               type="button"
               onClick={() => onTypeFilterChange(item.id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                 isActive
                   ? "bg-[#800020] dark:bg-[#6b081e] text-white shadow-xs font-semibold"
                   : "bg-zinc-100/80 dark:bg-[#1a1a1e] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-[#25252a]"
@@ -313,11 +313,11 @@ export function CertificationFilterToolbar({
           }
           className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all flex items-center gap-1 ${
             statusFilter === "HAS_FILE"
-              ? "bg-purple-600 text-white shadow-xs font-semibold"
+              ? "bg-[#800020] text-white shadow-xs font-semibold"
               : "bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
           }`}
         >
-          <FileText className="w-3 h-3 text-purple-400" /> {cT.filterPillHasFile}
+          <FileText className="w-3 h-3 text-zinc-500" /> {cT.filterPillHasFile}
         </button>
       </div>
 
@@ -359,7 +359,7 @@ export function CertificationFilterToolbar({
               <span>{isAllSelected ? cT.deselectAll : cT.selectAllOnPage}</span>
             </label>
             {selectedCount > 0 && (
-              <Badge variant="purple" size="sm">
+              <Badge variant="burgundy" size="sm">
                 {selectedCount} {language === "en" ? "selected" : "dipilih"}
               </Badge>
             )}

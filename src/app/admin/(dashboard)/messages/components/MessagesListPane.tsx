@@ -106,9 +106,17 @@ export function MessagesListPane({
           return (
             <div
               key={msg.id}
+              role="button"
+              tabIndex={0}
               onClick={() => onSelectMessage(msg)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectMessage(msg);
+                }
+              }}
               className={cn(
-                "group relative p-4 sm:p-4.5 text-xs cursor-pointer transition-all duration-150 flex items-start gap-3.5 select-none",
+                "group relative p-4 sm:p-4.5 text-xs cursor-pointer transition-all duration-150 flex items-start gap-3.5 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:ring-inset",
                 isSelected
                   ? "bg-[#800020]/5 dark:bg-[#ffb2b6]/5 border-l-4 border-l-[#800020] dark:border-l-[#ffb2b6]"
                   : isUnread
@@ -182,8 +190,8 @@ export function MessagesListPane({
                 </p>
               </div>
 
-              {/* Quick Hover Actions */}
-              <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 self-center shrink-0">
+              {/* Quick Hover & Focus Actions */}
+              <div className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex items-center gap-1 self-center shrink-0">
                 <Tooltip
                   content={msg.isRead ? mDict.tooltipMarkUnread : mDict.tooltipMarkRead}
                   side="top"
@@ -192,7 +200,7 @@ export function MessagesListPane({
                     type="button"
                     onClick={(e) => onToggleRead(msg, e)}
                     aria-label={msg.isRead ? mDict.tooltipMarkUnread : mDict.tooltipMarkRead}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors"
+                    className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                   >
                     {msg.isRead ? (
                       <Mail className="w-3.5 h-3.5" />
@@ -208,7 +216,7 @@ export function MessagesListPane({
                       type="button"
                       onClick={(e) => onQuickDelete(msg, e)}
                       aria-label={mDict.tooltipDeleteMessage}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer transition-colors"
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

@@ -13,6 +13,8 @@ import { parseSocialLinks, SocialLinkItem } from "@/types/social";
 import { ProfileData, ProfileTab, getProfileTabs } from "./types";
 import { useProfileAvatarUpload } from "./hooks/useProfileAvatarUpload";
 import { useLanguage } from "@/context/LanguageContext";
+import { ProfileTitleItem, parseProfileTitles, serializeProfileTitles } from "@/lib/profile-titles";
+import { stripHtml } from "@/lib/utils";
 import {
   ProfileIdentityTab,
   ProfileContactCvTab,
@@ -27,7 +29,7 @@ const ImageCropperModal = dynamic(
 
 interface ProfileFormValues {
   name: string;
-  titles: string[];
+  titles: ProfileTitleItem[];
   bio: string;
   email: string;
 }
@@ -65,8 +67,11 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
     },
     bio: {
       label: (pDict as any).labelBio || "Ringkasan Profil (Bio)",
-      required: "Ringkasan bio wajib diisi.",
-      minLength: [10, "Ringkasan bio minimal terdiri dari 10 karakter."],
+      custom: (val) => {
+        const plain = stripHtml(String(val || "")).trim();
+        if (!plain) return "Ringkasan bio wajib diisi.";
+        return plain.length < 10 ? "Ringkasan bio minimal terdiri dari 10 karakter." : null;
+      },
       tabId: "IDENTITY",
     },
     email: {
@@ -77,39 +82,45 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
     },
   }), [pDict]);
 
-  const { errors, errorList, validate, clearError, clearAllErrors } =
+  const { errors, errorList, validate, clearError, clearAllErrors, setFieldError } =
     useAdminFormValidation<ProfileFormValues>(profileValidationSchema, {
       alertTitle: "Profil Belum Lengkap",
       onTabSwitch: (tabId) => setActiveTab(tabId as ProfileTab),
     });
 
-  // Parse initial multiple titles from profile?.title
-  const parseInitialTitles = (raw?: string | null): string[] => {
-    if (!raw) return ["Principal Distributed & Cloud Systems Architect"];
-    let list: string[] = [];
-    if (raw.includes("//")) list = raw.split("//");
-    else if (raw.includes("|")) list = raw.split("|");
-    else if (raw.includes("\n")) list = raw.split("\n");
-    else if (raw.includes(",")) list = raw.split(",");
-    else list = [raw];
-    const cleaned = list.map((s) => s.trim()).filter(Boolean);
-    return cleaned.length > 0 ? cleaned : [raw];
-  };
-
-  const [titles, setTitles] = useState<string[]>(() => parseInitialTitles(profile?.title));
+  const [titles, setTitles] = useState<ProfileTitleItem[]>(() =>
+    parseProfileTitles(profile?.title)
+  );
   const [newTitleInput, setNewTitleInput] = useState("");
+  const [newTitleIsHeadline, setNewTitleIsHeadline] = useState(true);
 
-  const handleAddTitle = () => {
-    const val = newTitleInput.trim();
+  const handleAddTitle = (titleText?: string, isHeadline: boolean = newTitleIsHeadline) => {
+    const val = (titleText || newTitleInput).trim();
     if (!val) return;
-    if (titles.includes(val)) {
+    if (titles.some((t) => t.title.toLowerCase() === val.toLowerCase())) {
       toast.info(pDict.toastTitleExists);
       return;
     }
-    const updated = [...titles, val];
+    const newId = String(Date.now());
+    const updated = [...titles, { id: newId, title: val, isHeadline }];
     setTitles(updated);
-    setPreviewTitle(updated[0]);
-    setNewTitleInput("");
+    setPreviewTitle(updated[0]?.title || "");
+    if (!titleText) {
+      setNewTitleInput("");
+    }
+  };
+
+  const handleToggleHeadline = (indexToToggle: number) => {
+    const updated = titles.map((t, idx) =>
+      idx === indexToToggle ? { ...t, isHeadline: !t.isHeadline } : t
+    );
+    setTitles(updated);
+    const item = updated[indexToToggle];
+    toast.info(
+      item.isHeadline
+        ? `"${item.title}" diaktifkan di headline hero.`
+        : `"${item.title}" dinonaktifkan dari headline hero.`
+    );
   };
 
   const handleRemoveTitle = (indexToRemove: number) => {
@@ -119,7 +130,7 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
     }
     const updated = titles.filter((_, i) => i !== indexToRemove);
     setTitles(updated);
-    setPreviewTitle(updated[0]);
+    setPreviewTitle(updated[0]?.title || "");
   };
 
   const handleMoveTitle = (index: number, direction: "up" | "down") => {
@@ -130,7 +141,7 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
     copy[index] = copy[targetIndex];
     copy[targetIndex] = temp;
     setTitles(copy);
-    setPreviewTitle(copy[0]);
+    setPreviewTitle(copy[0]?.title || "");
   };
 
   // Avatar upload & cropping lifecycle hook
@@ -139,7 +150,7 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
   // Local state for live preview & fields
   const [previewName, setPreviewName] = useState(profile?.name || "Nama Lengkap");
   const [previewTitle, setPreviewTitle] = useState(
-    titles[0] || profile?.title || "Gelar / Spesialisasi Web Developer"
+    titles[0]?.title || "Gelar / Spesialisasi Web Developer"
   );
   const [previewBio, setPreviewBio] = useState(
     profile?.bio ||
@@ -177,8 +188,15 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
     if (!isValid) return;
 
     const formData = new FormData(e.currentTarget);
+    formData.set("name", previewName.trim());
+    formData.set("title", serializeProfileTitles(titles));
+    formData.set("bio", previewBio.trim());
+    formData.set("email", email.trim());
+    formData.set("phone", phone.trim());
+    formData.set("location", location.trim());
+    formData.set("availability", availability.trim());
+    formData.set("cvUrl", cvUrl.trim());
     formData.set("avatarUrl", avatarUpload.avatarUrl);
-    formData.set("title", titles.join(" // "));
     formData.set("socialLinks", JSON.stringify(socialLinks));
 
     startTransition(async () => {
@@ -187,7 +205,22 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
         toast.success(pDict.toastSaveSuccess);
         router.push("/admin/profile");
       } else {
-        toast.error(res.error || pDict.toastSaveFailed);
+        const errorMsg = res.error || pDict.toastSaveFailed;
+        toast.error(errorMsg);
+
+        // If error relates to identity, switch to IDENTITY tab and set field error
+        if (
+          errorMsg.toLowerCase().includes("nama") ||
+          errorMsg.toLowerCase().includes("gelar") ||
+          errorMsg.toLowerCase().includes("posisi") ||
+          errorMsg.toLowerCase().includes("bio")
+        ) {
+          setActiveTab("IDENTITY");
+          setFieldError("titles", errorMsg, "Gelar / Spesialisasi");
+        } else if (errorMsg.toLowerCase().includes("email")) {
+          setActiveTab("CONTACT");
+          setFieldError("email", errorMsg, "Email Resmi");
+        }
       }
     });
   };
@@ -268,9 +301,9 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
                 />
               </div>
 
-              {/* Form Body */}
+              {/* Form Body - Keep all tabs mounted so inputs and formData are never lost when switching tabs */}
               <div className="p-5 sm:p-6 flex flex-col gap-6 text-xs">
-                {activeTab === "IDENTITY" && (
+                <div className={activeTab === "IDENTITY" ? "block" : "hidden"}>
                   <ProfileIdentityTab
                     avatarUpload={avatarUpload}
                     profile={profile}
@@ -280,7 +313,10 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
                     setTitles={setTitles}
                     newTitleInput={newTitleInput}
                     setNewTitleInput={setNewTitleInput}
+                    newTitleIsHeadline={newTitleIsHeadline}
+                    setNewTitleIsHeadline={setNewTitleIsHeadline}
                     handleAddTitle={handleAddTitle}
+                    handleToggleHeadline={handleToggleHeadline}
                     handleRemoveTitle={handleRemoveTitle}
                     handleMoveTitle={handleMoveTitle}
                     setPreviewTitle={setPreviewTitle}
@@ -288,9 +324,9 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
                     setPreviewBio={setPreviewBio}
                     onNextTab={() => setActiveTab("CONTACT")}
                   />
-                )}
+                </div>
 
-                {activeTab === "CONTACT" && (
+                <div className={activeTab === "CONTACT" ? "block" : "hidden"}>
                   <ProfileContactCvTab
                     email={email}
                     setEmail={setEmail}
@@ -304,11 +340,11 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
                     onPrevTab={() => setActiveTab("IDENTITY")}
                     onNextTab={() => setActiveTab("EXPERIENCE_HEADER")}
                   />
-                )}
+                </div>
 
-                {activeTab === "EXPERIENCE_HEADER" && (
+                <div className={activeTab === "EXPERIENCE_HEADER" ? "block" : "hidden"}>
                   <ProfileExperienceTab profile={profile} />
-                )}
+                </div>
               </div>
             </form>
           </AdminCard>

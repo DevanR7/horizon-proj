@@ -83,14 +83,14 @@ export function PublicTimelineCard({
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2 flex-wrap">
             {/* Category Pill */}
-            <span className="px-2.5 py-0.5 rounded-md bg-mono-surface-muted text-mono-text-secondary text-[11px] font-mono border border-mono-border-subtle flex items-center gap-1.5">
+            <span className="px-2.5 py-0.5 rounded-md bg-mono-surface-muted text-mono-text-secondary text-[11px] font-geist font-medium border border-mono-border-subtle flex items-center gap-1.5">
               <IconComp className="w-3 h-3 text-mono-text-primary" />
               <span>{isId ? groupMeta.labelId : groupMeta.labelEn}</span>
             </span>
 
             {/* Active Status */}
             {item.isCurrent && (
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono font-medium flex items-center gap-1 border border-emerald-500/20">
+              <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-geist font-semibold flex items-center gap-1 border border-emerald-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>{isId ? "Aktif" : "Active"}</span>
               </span>
@@ -98,7 +98,7 @@ export function PublicTimelineCard({
 
             {/* Featured */}
             {item.isFeatured && (
-              <span className="px-2 py-0.5 rounded-md bg-mono-text-primary/10 text-mono-text-primary text-[10px] font-mono font-medium flex items-center gap-1 border border-mono-border-subtle">
+              <span className="px-2 py-0.5 rounded-md bg-mono-text-primary/10 text-mono-text-primary text-[10px] font-geist font-semibold flex items-center gap-1 border border-mono-border-subtle">
                 <BookmarkCheck className="w-3 h-3 text-mono-accent" />
                 <span>{isId ? "Unggulan" : "Featured"}</span>
               </span>
@@ -132,7 +132,7 @@ export function PublicTimelineCard({
             {item.role && item.role !== item.title && (
               <>
                 <span className="text-mono-text-muted">·</span>
-                <span className="font-mono text-xs">{item.role}</span>
+                <span className="font-sans text-xs">{item.role}</span>
               </>
             )}
           </p>
@@ -172,7 +172,7 @@ export function PublicTimelineCard({
               .map((skill, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-0.5 rounded-md bg-mono-surface-muted text-mono-text-secondary text-[10px] font-mono border border-mono-border-subtle"
+                  className="px-2 py-0.5 rounded-md bg-mono-surface-muted text-mono-text-secondary text-[10px] font-geist font-medium border border-mono-border-subtle"
                 >
                   {skill}
                 </span>

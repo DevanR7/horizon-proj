@@ -245,8 +245,7 @@ async function translateWithGemini(
   const apiKey =
     clientApiKey ||
     process.env.GEMINI_API_KEY ||
-    process.env.GOOGLE_API_KEY ||
-    process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    process.env.GOOGLE_API_KEY;
 
   if (!apiKey) {
     throw new Error("No Gemini API key available");
@@ -389,8 +388,7 @@ export async function translateText({
   const hasGeminiKey = Boolean(
     apiKey ||
     process.env.GEMINI_API_KEY ||
-    process.env.GOOGLE_API_KEY ||
-    process.env.NEXT_PUBLIC_GEMINI_API_KEY
+    process.env.GOOGLE_API_KEY
   );
 
   if (hasGeminiKey) {

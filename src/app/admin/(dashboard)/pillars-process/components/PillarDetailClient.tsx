@@ -1,6 +1,5 @@
 "use client";
 
-import { sanitizeHtml } from "@/lib/sanitize";
 import React, { useTransition, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,7 +15,13 @@ import {
   Copy,
   Hash,
 } from "lucide-react";
-import { Button, toast, ConfirmDialog, ExpandableCard } from "@/components/ui";
+import {
+  Button,
+  toast,
+  ConfirmDialog,
+  ExpandableCard,
+  RichTextContent,
+} from "@/components/ui";
 import { AdminPageHeader, AdminFloatingActionButton, AdminBackButton, AdminActionMenu } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
 import { PillarItem } from "../types";
@@ -121,7 +126,7 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
       {/* 2. Top Metric Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] p-4.5 shadow-sm flex items-center gap-3.5">
-          <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+          <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40">
             {renderPillarOrStepIcon(pillar.iconName || "Cpu", "w-5 h-5")}
           </div>
           <div>
@@ -186,9 +191,11 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
             description={sDict.cardNarrativeDesc}
             defaultExpanded={true}
           >
-            <div
-              className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed prose prose-sm dark:prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(pillar.description) }}
+            <RichTextContent
+              content={pillar.description}
+              defaultAlign="left"
+              hyphenatePlain={false}
+              className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed"
             />
           </ExpandableCard>
 
@@ -202,9 +209,9 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
                 {specList.map((spec, i) => (
                   <span
                     key={i}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 text-xs font-medium"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40 text-xs font-medium"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#800020]" />
                     {spec}
                   </span>
                 ))}
@@ -244,14 +251,14 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
               <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 {sDict.cardPublicVisual}
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-mono">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40 font-mono">
                 Order #{pillar.order}
               </span>
             </div>
 
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50 p-5 flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 flex items-center justify-center text-[#800020] dark:text-[#ffb2b6] shadow-xs">
                   {renderPillarOrStepIcon(pillar.iconName || "Cpu", "w-5 h-5")}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -264,9 +271,11 @@ export function PillarDetailClient({ pillar }: { pillar: PillarItem }) {
                 </div>
               </div>
 
-              <div
-                className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-4 prose prose-sm dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(pillar.description) }}
+              <RichTextContent
+                content={pillar.description}
+                defaultAlign="left"
+                hyphenatePlain={false}
+                className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-4"
               />
 
               {specList.length > 0 && (

@@ -8,46 +8,75 @@ import bcrypt from "bcryptjs";
 import { requireAdmin, createSession } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit-log";
 import { checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
+import { parseProfileTitles, serializeProfileTitles } from "@/lib/profile-titles";
+import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
 
 export async function updateProfileAction(formData: FormData) {
   try {
     await requireAdmin();
 
     const name = (formData.get("name") as string)?.trim();
-    const title = (formData.get("title") as string)?.trim();
-    const bio = (formData.get("bio") as string)?.trim();
-    const heroDesc = (formData.get("heroDesc") as string)?.trim() || null;
-    let avatarUrl = (formData.get("avatarUrl") as string)?.trim() || null;
-    const cvUrl = (formData.get("cvUrl") as string)?.trim() || null;
+    let title = (formData.get("title") as string)?.trim();
+    if (title && (title.includes("[object Object]") || title.startsWith("[") || title.includes("//"))) {
+      const parsed = parseProfileTitles(title);
+      title = serializeProfileTitles(parsed);
+    }
+    const rawBio = (formData.get("bio") as string)?.trim();
+    const bio = rawBio ? sanitizeHtml(rawBio) : "";
+    const rawHeroDesc = (formData.get("heroDesc") as string)?.trim() || null;
+    const heroDesc = rawHeroDesc ? sanitizeHtml(rawHeroDesc) : null;
+    const rawAvatarUrl = (formData.get("avatarUrl") as string)?.trim() || null;
+    let avatarUrl = rawAvatarUrl ? sanitizeUrl(rawAvatarUrl, { allowRelative: true }) : null;
+    if (rawAvatarUrl && !avatarUrl) {
+      return { success: false, error: "URL avatar tidak valid." };
+    }
+    const rawCvUrl = (formData.get("cvUrl") as string)?.trim() || null;
+    const cvUrl = rawCvUrl ? sanitizeUrl(rawCvUrl, { allowRelative: true }) : null;
+    if (rawCvUrl && !cvUrl) {
+      return { success: false, error: "URL berkas CV tidak valid." };
+    }
     const email = (formData.get("email") as string)?.trim() || null;
     const phone = (formData.get("phone") as string)?.trim() || null;
     const location = (formData.get("location") as string)?.trim() || null;
-    const socialLinksRaw = (formData.get("socialLinks") as string)?.trim() || null;
-    let githubUrl = (formData.get("githubUrl") as string)?.trim() || null;
-    let linkedinUrl = (formData.get("linkedinUrl") as string)?.trim() || null;
+    let socialLinksRaw = (formData.get("socialLinks") as string)?.trim() || null;
+    const rawGithubUrl = (formData.get("githubUrl") as string)?.trim() || null;
+    let githubUrl = rawGithubUrl ? sanitizeUrl(rawGithubUrl, { allowRelative: false }) : null;
+    const rawLinkedinUrl = (formData.get("linkedinUrl") as string)?.trim() || null;
+    let linkedinUrl = rawLinkedinUrl ? sanitizeUrl(rawLinkedinUrl, { allowRelative: false }) : null;
     const availability = (formData.get("availability") as string)?.trim() || null;
     const socialProof = (formData.get("socialProof") as string)?.trim() || null;
     const pgpKey = (formData.get("pgpKey") as string)?.trim() || null;
     const matrixHandle = (formData.get("matrixHandle") as string)?.trim() || null;
-    const ethosQuote = (formData.get("ethosQuote") as string)?.trim() || null;
-    const ethosQuoteId = (formData.get("ethosQuoteId") as string)?.trim() || null;
+    const rawEthosQuote = (formData.get("ethosQuote") as string)?.trim() || null;
+    const ethosQuote = rawEthosQuote ? sanitizeHtml(rawEthosQuote) : null;
+    const rawEthosQuoteId = (formData.get("ethosQuoteId") as string)?.trim() || null;
+    const ethosQuoteId = rawEthosQuoteId ? sanitizeHtml(rawEthosQuoteId) : null;
     const experienceHeading = (formData.get("experienceHeading") as string)?.trim() || null;
     const experienceHeadingId = (formData.get("experienceHeadingId") as string)?.trim() || null;
-    const experienceDesc = (formData.get("experienceDesc") as string)?.trim() || null;
-    const experienceDescId = (formData.get("experienceDescId") as string)?.trim() || null;
+    const rawExperienceDesc = (formData.get("experienceDesc") as string)?.trim() || null;
+    const experienceDesc = rawExperienceDesc ? sanitizeHtml(rawExperienceDesc) : null;
+    const rawExperienceDescId = (formData.get("experienceDescId") as string)?.trim() || null;
+    const experienceDescId = rawExperienceDescId ? sanitizeHtml(rawExperienceDescId) : null;
 
-    // Auto-sync githubUrl and linkedinUrl if socialLinks is provided
+    // Auto-sync and sanitize socialLinks URLs if provided
     if (socialLinksRaw) {
       try {
         const parsed = JSON.parse(socialLinksRaw);
         if (Array.isArray(parsed)) {
-          const gh = parsed.find((i: any) => i.platform === "github" && i.isEnabled && i.url);
+          const sanitizedItems = parsed.map((item: any) => ({
+            ...item,
+            url: item?.url
+              ? sanitizeUrl(String(item.url), { allowRelative: false, allowMailto: true }) || ""
+              : "",
+          }));
+          socialLinksRaw = JSON.stringify(sanitizedItems);
+          const gh = sanitizedItems.find((i: any) => i.platform === "github" && i.isEnabled && i.url);
           if (gh) githubUrl = gh.url;
-          const li = parsed.find((i: any) => i.platform === "linkedin" && i.isEnabled && i.url);
+          const li = sanitizedItems.find((i: any) => i.platform === "linkedin" && i.isEnabled && i.url);
           if (li) linkedinUrl = li.url;
         }
       } catch {
-        // ignore JSON parse error
+        socialLinksRaw = null;
       }
     }
 

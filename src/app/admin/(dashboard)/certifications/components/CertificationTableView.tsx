@@ -150,12 +150,12 @@ export function CertificationTableView({
                 onDragOver={(e) => handleDragOver(e, cert.id)}
                 onDrop={(e) => handleDrop(e, cert.id)}
                 className={`transition-all ${
-                  isSelected ? "bg-purple-500/5 dark:bg-[#800020]/10" : ""
+                  isSelected ? "bg-[#800020]/5 dark:bg-[#800020]/10" : ""
                 } ${
-                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                  isDragging ? "opacity-35 bg-[#800020]/10 scale-[0.99]" : ""
                 } ${
                   isOver && !isDragging
-                    ? "border-t-2 border-purple-500 bg-purple-500/5 dark:bg-purple-500/10"
+                    ? "border-t-2 border-[#800020] bg-[#800020]/5 dark:bg-[#800020]/10"
                     : "hover:bg-zinc-50 dark:hover:bg-[#1f1f23]"
                 }`}
               >
@@ -199,7 +199,7 @@ export function CertificationTableView({
                             ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
                             : cert.type === "WORKSHOP"
                             ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
-                            : "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800"
+                            : "bg-rose-50 dark:bg-[#6b081e]/30 text-[#800020] dark:text-[#ffb2b6] border-rose-200 dark:border-[#800020]/40"
                         }`}>
                           {cert.type === "COURSE"
                             ? (language === "en" ? "Course" : "Kursus")
@@ -241,7 +241,7 @@ export function CertificationTableView({
                             href={cert.fileUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 text-[10px] text-purple-600 dark:text-purple-400 font-medium hover:underline whitespace-nowrap"
+                            className="inline-flex items-center gap-0.5 text-[10px] text-[#800020] dark:text-[#ffb2b6] font-medium hover:underline whitespace-nowrap"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <FileText className="w-2.5 h-2.5" /> {cT.mobileFile}
@@ -317,7 +317,7 @@ export function CertificationTableView({
                           href={cert.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1 rounded-md text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/30"
+                          className="p-1 rounded-md text-[#800020] dark:text-[#ffb2b6] hover:bg-rose-50 dark:hover:bg-[#6b081e]/30"
                           aria-label={cT.fileTooltip}
                         >
                           <FileText className="w-3.5 h-3.5" />

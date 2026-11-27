@@ -34,7 +34,7 @@ export function ProcessCardView({
   const sDict = t.admin.pillarsProcess;
   const getPhaseColorClasses = (index: number) => {
     const colors = [
-      "text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20",
+      "text-[#800020] dark:text-[#ffb2b6] bg-rose-50/70 dark:bg-[#6b081e]/20 border-rose-200/80 dark:border-[#800020]/40",
       "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20",
       "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
       "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
@@ -47,7 +47,7 @@ export function ProcessCardView({
       {steps.map((s, idx) => (
         <div
           key={s.id}
-          className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/40 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+          className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/30 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
         >
           <div>
             {/* Header: Step Number, Phase, Icon, Actions */}
@@ -133,7 +133,7 @@ export function ProcessCardView({
               <Link
                 href={`/admin/pillars-process/process/${s.id}`}
                 prefetch={true}
-                className="font-geist text-base font-bold text-zinc-900 dark:text-white block cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                className="font-geist text-base font-bold text-zinc-900 dark:text-white block cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
               >
                 {language === "id" && s.titleId ? s.titleId : s.title}
               </Link>
@@ -146,8 +146,8 @@ export function ProcessCardView({
                 ) : null
               ) : (
                 s.titleId && (
-                  <div className="text-xs font-sans text-purple-600 dark:text-purple-400 mt-0.5 flex items-center gap-1.5">
-                    <span className="font-mono text-[10px] text-purple-500 font-semibold">[ID]</span>
+                  <div className="text-xs font-sans text-[#800020] dark:text-[#ffb2b6] mt-0.5 flex items-center gap-1.5">
+                    <span className="font-mono text-[10px] text-[#800020] font-semibold">[ID]</span>
                     <span>{s.titleId}</span>
                   </div>
                 )
@@ -197,7 +197,7 @@ export function ProcessCardView({
 
             <div className="flex items-center gap-2 shrink-0">
               {s.previewType && (
-                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40">
                   {s.previewType}
                 </span>
               )}

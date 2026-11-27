@@ -114,9 +114,9 @@ export function ProcessTableView({
                 onDragOver={(e) => handleDragOver(e, s.id)}
                 onDrop={(e) => handleDrop(e, s.id)}
                 className={`hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition-all group ${
-                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                  isDragging ? "opacity-35 bg-[#800020]/10 scale-[0.99]" : ""
                 } ${
-                  isOver ? "border-t-2 border-purple-500" : ""
+                  isOver ? "border-t-2 border-[#800020]" : ""
                 }`}
               >
                 {/* Selection Checkbox */}
@@ -152,7 +152,7 @@ export function ProcessTableView({
                 )}
               {/* Step Number Badge */}
               <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                <span className="inline-flex items-center shrink-0 whitespace-nowrap font-geist text-base font-extrabold text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/20">
+                <span className="inline-flex items-center shrink-0 whitespace-nowrap font-geist text-base font-extrabold text-[#800020] dark:text-[#ffb2b6] px-2 py-0.5 rounded bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40">
                   {s.stepNumber}
                 </span>
               </td>
@@ -171,8 +171,8 @@ export function ProcessTableView({
                   ) : null
                 ) : (
                   s.phaseId && (
-                    <div className="text-[10px] font-sans text-purple-600 dark:text-purple-400 flex items-center gap-1 mt-0.5">
-                      <span className="font-mono text-[9px] text-purple-500 font-semibold">[ID]</span>
+                    <div className="text-[10px] font-sans text-[#800020] dark:text-[#ffb2b6] flex items-center gap-1 mt-0.5">
+                      <span className="font-mono text-[9px] text-[#800020] font-semibold">[ID]</span>
                       <span>{s.phaseId}</span>
                     </div>
                   )
@@ -185,14 +185,14 @@ export function ProcessTableView({
               {/* Icon & Title */}
               <td className="py-3.5 px-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0 mt-0.5">
                     {renderPillarOrStepIcon(s.iconName, "w-4 h-4")}
                   </div>
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/admin/pillars-process/process/${s.id}`}
                       prefetch={true}
-                      className="font-bold text-zinc-900 dark:text-white block cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                      className="font-bold text-zinc-900 dark:text-white block cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
                     >
                       {language === "id" && s.titleId ? s.titleId : s.title}
                     </Link>
@@ -205,15 +205,15 @@ export function ProcessTableView({
                       ) : null
                     ) : (
                       s.titleId && (
-                        <div className="text-[11px] font-sans text-purple-600 dark:text-purple-400 flex items-center gap-1 mt-0.5">
-                          <span className="font-mono text-[9px] text-purple-500 font-semibold">[ID]</span>
+                        <div className="text-[11px] font-sans text-[#800020] dark:text-[#ffb2b6] flex items-center gap-1 mt-0.5">
+                          <span className="font-mono text-[9px] text-[#800020] font-semibold">[ID]</span>
                           <span>{s.titleId}</span>
                         </div>
                       )
                     )}
                     {/* Mobile phase badge & deliverables */}
                     <div className="flex items-center gap-1.5 flex-wrap mt-1 md:hidden">
-                      <span className="text-[10px] font-geist font-medium px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                      <span className="text-[10px] font-geist font-medium px-1.5 py-0.5 rounded bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6]">
                         {language === "id" && s.phaseId ? s.phaseId : s.phase}
                       </span>
                       {(s.deliverable || s.deliverableId) && (
@@ -272,7 +272,7 @@ export function ProcessTableView({
                       </span>
                     </span>
                     {s.previewType && (
-                      <div className="text-[9px] font-mono font-semibold text-purple-600 dark:text-purple-400 uppercase">
+                      <div className="text-[9px] font-mono font-semibold text-[#800020] dark:text-[#ffb2b6] uppercase">
                         Preview: {s.previewType}
                       </div>
                     )}

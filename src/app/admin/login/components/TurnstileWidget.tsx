@@ -49,9 +49,11 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetRef, TurnstileWidgetPro
     const [token, setToken] = useState<string>("");
     const { resolvedTheme } = useTheme();
 
+    const configuredSiteKey =
+      process.env.NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY?.trim();
     const siteKey =
-      process.env.NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY ||
-      "1x00000000000000000000AA"; // Test key resmi Always Passes
+      configuredSiteKey ||
+      (process.env.NODE_ENV !== "production" ? "1x00000000000000000000AA" : "");
 
     useImperativeHandle(ref, () => ({
       reset: () => {

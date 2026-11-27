@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo } from "react";
+import { useLanguage } from "@/context/LanguageContext";
+import { RichTextContent } from "@/components/ui";
+import { detectHtmlTextAlign, getAlignFlexClasses } from "@/lib/sanitize";
+import { cn, stripHtml } from "@/lib/utils";
 
 export interface MetricItem {
   id?: string | number;
@@ -17,20 +21,23 @@ export interface MetricItem {
 interface AnimatedMetricsProps {
   metrics?: MetricItem[];
   className?: string;
+  staggerItems?: boolean;
 }
 
 export function AnimatedMetrics({
   metrics,
   className = "",
+  staggerItems = false,
 }: AnimatedMetricsProps) {
+  const { language } = useLanguage();
+  const isId = language === "id";
+
   const activeMetrics = useMemo(() => {
     return metrics && metrics.length > 0 ? metrics : [];
   }, [metrics]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasTriggered, setHasTriggered] = useState(false);
-
-  if (activeMetrics.length === 0) return null;
 
   const targets = useMemo(() => {
     return activeMetrics.map((m) => Number(m.target ?? m.value ?? 0));
@@ -41,6 +48,7 @@ export function AnimatedMetrics({
   );
 
   useEffect(() => {
+    if (activeMetrics.length === 0) return;
     const el = containerRef.current;
     if (!el) return;
 
@@ -68,12 +76,11 @@ export function AnimatedMetrics({
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [activeMetrics.length]);
 
   useEffect(() => {
-    if (!hasTriggered) return;
+    if (!hasTriggered || targets.length === 0) return;
 
-    // Respect user's prefers-reduced-motion preference: render final targets immediately
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -82,15 +89,13 @@ export function AnimatedMetrics({
       return;
     }
 
-    const duration = 1400; // ms
+    const duration = 1400;
     const startTime = performance.now();
     let animationFrameId: number;
 
     const animate = (currentTime: number) => {
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / duration, 1);
-
-      // Smooth Ease-Out Expo curve
       const ease = progress >= 1 ? 1 : 1 - Math.pow(2, -10 * progress);
 
       setValues(targets.map((val) => val * ease));
@@ -98,7 +103,6 @@ export function AnimatedMetrics({
       if (progress < 1) {
         animationFrameId = requestAnimationFrame(animate);
       } else {
-        // Ensure exact target value on finish and terminate animation
         setValues(targets);
       }
     };
@@ -110,13 +114,15 @@ export function AnimatedMetrics({
     };
   }, [hasTriggered, targets]);
 
+  if (activeMetrics.length === 0) return null;
+
   return (
     <div
       ref={containerRef}
       role="region"
-      aria-label="Key Performance Metrics"
+      aria-label={isId ? "Metrik Kinerja Utama" : "Key Performance Metrics"}
       aria-live="polite"
-      className={`flex flex-wrap items-center justify-center gap-6 sm:gap-8 lg:gap-12 mt-12 pt-8 border-t border-zinc-200 dark:border-white/[0.08] ${className}`}
+      className={`flex flex-wrap items-start gap-6 sm:gap-8 lg:gap-12 mt-10 pt-8 border-t border-mono-border-subtle ${className}`}
     >
       {activeMetrics.map((item, index) => {
         const val = values[index] ?? (hasTriggered ? Number(item.target ?? item.value ?? 0) : 0);
@@ -126,27 +132,48 @@ export function AnimatedMetrics({
             ? val.toFixed(decimals)
             : Math.round(val).toLocaleString();
 
+        const align = detectHtmlTextAlign(item.description) || "left";
+        const alignClasses = getAlignFlexClasses(align);
+        const hasDesc = stripHtml(item.description).trim().length > 0;
+
         return (
           <div
             key={item.id ?? index}
-            className="flex-1 min-w-[130px] sm:min-w-[160px] max-w-[220px] flex flex-col items-center group transition-transform duration-300 hover:-translate-y-0.5"
+            data-gsap-item={staggerItems ? "" : undefined}
+            className={cn(
+              "flex-1 min-w-[130px] sm:min-w-[150px] max-w-[220px] flex flex-col group",
+              alignClasses.container
+            )}
           >
-            <div className="font-geist text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight flex items-baseline">
+            <div
+              className={cn(
+                "font-geist text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight flex items-baseline",
+                alignClasses.valueRow
+              )}
+            >
               {item.prefix && (
-                <span className="text-zinc-500 dark:text-zinc-400 mr-0.5 text-2xl sm:text-3xl font-normal">
+                <span className="text-slate-600 dark:text-slate-400 mr-0.5 text-2xl sm:text-3xl font-normal">
                   {item.prefix}
                 </span>
               )}
               <span className="tabular-nums font-geist">{formattedNumber}</span>
               {item.suffix && (
-                <span className="text-sky-600 dark:text-sky-400 ml-0.5 transition-colors group-hover:text-sky-500">
+                <span className="text-sky-700 dark:text-sky-400 ml-0.5">
                   {item.suffix}
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-sans font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mt-1.5 text-center">
+            <span className="text-xs font-sans font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider mt-1.5">
               {item.label}
             </span>
+            {hasDesc && (
+              <RichTextContent
+                content={item.description}
+                defaultAlign={align}
+                hyphenatePlain={false}
+                className="text-[11px] font-sans font-light text-slate-600 dark:text-slate-400 mt-1.5 leading-snug w-full"
+              />
+            )}
           </div>
         );
       })}

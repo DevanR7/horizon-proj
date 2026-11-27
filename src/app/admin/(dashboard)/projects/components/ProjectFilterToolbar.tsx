@@ -28,7 +28,7 @@ export const PROJECT_STATUS_FILTER_OPTIONS: SelectOption[] = [
 ];
 
 export const PROJECT_SORT_OPTIONS: SelectOption[] = [
-  { value: "ORDER_ASC", label: "Urutan Kustom (Drag & Drop)", icon: <ArrowUpDown className="w-3.5 h-3.5 text-purple-500" /> },
+  { value: "ORDER_ASC", label: "Urutan Kustom (Drag & Drop)", icon: <ArrowUpDown className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" /> },
   { value: "FEATURED_FIRST", label: "Unggulan Pertama", icon: <Star className="w-3.5 h-3.5 text-amber-500" /> },
   { value: "LATEST", label: "Terbaru Ditambahkan", icon: <ArrowUpDown className="w-3.5 h-3.5" /> },
   { value: "OLDEST", label: "Terlama Ditambahkan", icon: <ArrowUpDown className="w-3.5 h-3.5" /> },
@@ -48,7 +48,7 @@ export function getProjectStatusFilterOptions(t: TranslationSchema): SelectOptio
 
 export function getProjectSortOptions(t: TranslationSchema): SelectOption[] {
   return [
-    { value: "ORDER_ASC", label: t.admin.projects.sortCustomOrder, icon: <ArrowUpDown className="w-3.5 h-3.5 text-purple-500" /> },
+    { value: "ORDER_ASC", label: t.admin.projects.sortCustomOrder, icon: <ArrowUpDown className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" /> },
     { value: "FEATURED_FIRST", label: t.admin.projects.sortFeaturedFirst, icon: <Star className="w-3.5 h-3.5 text-amber-500" /> },
     { value: "LATEST", label: t.admin.projects.sortLatest, icon: <ArrowUpDown className="w-3.5 h-3.5" /> },
     { value: "OLDEST", label: t.admin.projects.sortOldest, icon: <ArrowUpDown className="w-3.5 h-3.5" /> },
@@ -179,7 +179,7 @@ export function ProjectFilterToolbar({
                 onClick={() => onViewModeChange("grid")}
                 className={`relative z-10 p-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${
                   viewMode === "grid"
-                    ? "text-purple-700 dark:text-purple-300"
+                    ? "text-[#800020] dark:text-[#ffb2b6]"
                     : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                 }`}
                 aria-label={t.admin.projects.gridViewTooltip}
@@ -200,7 +200,7 @@ export function ProjectFilterToolbar({
                 onClick={() => onViewModeChange("table")}
                 className={`relative z-10 p-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${
                   viewMode === "table"
-                    ? "text-purple-700 dark:text-purple-300"
+                    ? "text-[#800020] dark:text-[#ffb2b6]"
                     : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                 }`}
                 aria-label={t.admin.projects.tableViewTooltip}
@@ -237,7 +237,7 @@ export function ProjectFilterToolbar({
           {hasActiveFilters && (
             <div className="flex flex-wrap items-center gap-1.5 ml-1">
               {search && (
-                <Badge variant="purple" size="sm">
+                <Badge variant="zinc" size="sm">
                   {language === "id" ? "Pencarian" : "Search"}: &ldquo;{search}&rdquo;
                 </Badge>
               )}
@@ -254,7 +254,7 @@ export function ProjectFilterToolbar({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="text-purple-600 dark:text-purple-400 hover:underline font-medium text-[11px] ml-1 cursor-pointer"
+                className="text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium text-[11px] ml-1 cursor-pointer"
               >
                 <Trans>{t.admin.projects.resetFilters}</Trans>
               </button>
@@ -274,7 +274,7 @@ export function ProjectFilterToolbar({
               <span>{isAllSelected ? t.admin.projects.deselectAll : t.admin.projects.selectAllOnPage}</span>
             </label>
             {selectedCount > 0 && (
-              <Badge variant="purple" size="sm">
+              <Badge variant="zinc" size="sm">
                 {selectedCount} {language === "id" ? "dipilih" : "selected"}
               </Badge>
             )}

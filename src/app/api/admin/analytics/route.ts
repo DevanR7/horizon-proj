@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAnalyticsData } from "@/lib/analytics-service";
-import { getSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session || session.role !== "ADMIN") {
+    try {
+      await requireAdmin(true);
+    } catch {
       return NextResponse.json(
         { success: false, error: "Akses ditolak: Hanya administrator yang berwenang." },
         { status: 401 }

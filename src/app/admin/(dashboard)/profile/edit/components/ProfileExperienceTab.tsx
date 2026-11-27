@@ -2,7 +2,14 @@
 
 import React, { useState } from "react";
 import { Sliders, RefreshCw, Eye, ExternalLink, Languages } from "lucide-react";
-import { Input, Textarea, Button, toast, Switch } from "@/components/ui";
+import {
+  Input,
+  Button,
+  toast,
+  Switch,
+  RichTextEditor,
+  RichTextContent,
+} from "@/components/ui";
 import { ProfileData } from "../types";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSmartTranslate } from "@/app/admin/(dashboard)/pillars-process/hooks/useSmartTranslate";
@@ -263,15 +270,15 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
                 />
               </div>
             </div>
-            <Textarea
+            <RichTextEditor
               value={descId}
-              onChange={(e) => {
-                const val = e.target.value;
+              onChange={(val) => {
                 setDescId(val);
                 debouncedTranslateField("desc", val, "id", setDescEn, "subheading");
               }}
               placeholder={DEFAULT_ID_DESC}
-              rows={3}
+              minHeight={96}
+              maxHeight={260}
               helperText={`Default: ${DEFAULT_ID_DESC}`}
             />
           </div>
@@ -324,15 +331,15 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
                 />
               </div>
             </div>
-            <Textarea
+            <RichTextEditor
               value={descEn}
-              onChange={(e) => {
-                const val = e.target.value;
+              onChange={(val) => {
                 setDescEn(val);
                 debouncedTranslateField("desc", val, "en", setDescId, "subheading");
               }}
               placeholder={DEFAULT_EN_DESC}
-              rows={3}
+              minHeight={96}
+              maxHeight={260}
               helperText={`Default: ${DEFAULT_EN_DESC}`}
             />
           </div>
@@ -368,9 +375,12 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
             <span className="text-[10px] font-semibold text-[#800020] dark:text-[#ffb2b6] uppercase tracking-wider block mb-1">
               {pDict.activeSubHeaderLabel}
             </span>
-            <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-light">
-              {activePreviewDesc}
-            </p>
+            <RichTextContent
+              content={activePreviewDesc}
+              defaultAlign="left"
+              hyphenatePlain={false}
+              className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-light"
+            />
           </div>
         </div>
       </div>

@@ -215,9 +215,9 @@ export function ExperienceFilterToolbar({
               <button
                 type="button"
                 onClick={() => onViewModeChange("timeline")}
-                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                   viewMode === "timeline"
-                    ? "bg-white dark:bg-[#1f1f23] text-purple-700 dark:text-purple-300 shadow-sm border-zinc-200/80 dark:border-white/10"
+                    ? "bg-white dark:bg-[#1f1f23] text-[#800020] dark:text-[#ffb2b6] shadow-sm border-zinc-200/80 dark:border-white/10"
                     : "border-transparent text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                 }`}
                 aria-label={t.admin.experience.timelineViewTooltip}
@@ -229,9 +229,9 @@ export function ExperienceFilterToolbar({
               <button
                 type="button"
                 onClick={() => onViewModeChange("table")}
-                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                   viewMode === "table"
-                    ? "bg-white dark:bg-[#1f1f23] text-purple-700 dark:text-purple-300 shadow-sm border-zinc-200/80 dark:border-white/10"
+                    ? "bg-white dark:bg-[#1f1f23] text-[#800020] dark:text-[#ffb2b6] shadow-sm border-zinc-200/80 dark:border-white/10"
                     : "border-transparent text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                 }`}
                 aria-label={t.admin.experience.tableViewTooltip}
@@ -295,7 +295,7 @@ export function ExperienceFilterToolbar({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline cursor-pointer font-medium ml-1"
+                className="text-[11px] text-[#800020] dark:text-[#ffb2b6] hover:underline cursor-pointer font-medium ml-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020]"
               >
                 {t.admin.experience.resetFilters}
               </button>
@@ -314,7 +314,7 @@ export function ExperienceFilterToolbar({
                 <span>{isAllSelected ? t.admin.experience.deselectAll : t.admin.experience.selectAllOnPage}</span>
               </label>
               {selectedCount > 0 && (
-                <Badge variant="purple" size="sm">
+                <Badge variant="burgundy" size="sm">
                   {selectedCount} {language === "en" ? "selected" : "dipilih"}
                 </Badge>
               )}

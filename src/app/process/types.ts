@@ -1,5 +1,7 @@
 import type { PageHeaderItem } from "@/lib/page-headers-types";
 
+export type ProcessViewMode = "timeline" | "studio" | "matrix";
+
 export interface ProcessFlowStep {
   id?: number;
   stepNumber: string;
@@ -30,5 +32,10 @@ export interface DynamicSpecData {
   milestoneId?: string;
   practices?: string[];
   practicesId?: string[];
+  tooling?: string[];
+  exitCriteria?: string;
+  exitCriteriaId?: string;
+  inputs?: string;
+  inputsId?: string;
   rawText?: string;
 }

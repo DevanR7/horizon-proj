@@ -1,9 +1,10 @@
-import prisma from "@/lib/prisma";
+import prisma, { isBuildPhase } from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { CertificatesPublicClient } from "./components";
 import type { PublicCertificationItem, ProfileDTO } from "./types";
 import { getPageHeader } from "@/lib/page-headers";
+import { stripHtml } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -12,16 +13,27 @@ export async function generateMetadata() {
   try {
     const pageHeader = await getPageHeader("certificates");
     return {
-      title: `${pageHeader.heading || "Sertifikasi & Kredensial"} | Horizon`,
+      title: "Certificates",
       description:
-        pageHeader.subheading ||
+        stripHtml(pageHeader.subheading) ||
         "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.",
+      openGraph: {
+        title: "Horizon | Certificates",
+        description:
+          stripHtml(pageHeader.subheading) ||
+          "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.",
+      },
     };
   } catch {
     return {
-      title: "Sertifikasi & Kredensial | Horizon",
+      title: "Certificates",
       description:
         "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.",
+      openGraph: {
+        title: "Horizon | Certificates",
+        description:
+          "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.",
+      },
     };
   }
 }
@@ -29,22 +41,15 @@ export async function generateMetadata() {
 export default async function CertificatesPage() {
   const fetchCerts = async (): Promise<any[]> => {
     try {
-      const queryPromise = prisma.certification.findMany({
+      return await prisma.certification.findMany({
         orderBy: [{ order: "asc" }, { issueDate: "desc" }],
       });
-      const timeoutPromise = new Promise<any[]>((resolve) =>
-        setTimeout(() => {
-          console.warn("[CertificatesPage] Database query exceeded 12000ms timeout, returning empty array.");
-          resolve([]);
-        }, 12000)
-      );
-      return await Promise.race([queryPromise, timeoutPromise]);
     } catch (error) {
-      console.warn(
-        "[CertificatesPage] Failed to fetch certifications from database:",
-        error instanceof Error ? error.message : error
-      );
-      return [];
+      if (isBuildPhase()) {
+        console.warn("[CertificatesPage] Database unavailable during build:", error);
+        return [];
+      }
+      throw error;
     }
   };
 
@@ -88,7 +93,7 @@ export default async function CertificatesPage() {
   }));
 
   return (
-    <PortfolioShell showScanner={false} themeScheme="monochrome">
+    <PortfolioShell showBeams={true} showScanner={false} themeScheme="monochrome">
       <CertificatesPublicClient
         certifications={certifications}
         profile={profile}

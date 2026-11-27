@@ -35,10 +35,10 @@ export function PillarPublishingSidebar({
       <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-sm overflow-hidden p-5">
         <div className="flex items-center justify-between pb-3 mb-4 border-b border-zinc-200/80 dark:border-zinc-800">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-            <Eye className="w-3.5 h-3.5 text-purple-500" />
+            <Eye className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />
             {sDict.livePreviewPillarTitle}
           </div>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-mono font-medium">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40 font-mono font-medium">
             Order #{order}
           </span>
         </div>
@@ -46,7 +46,7 @@ export function PillarPublishingSidebar({
         {/* Rendered Pillar Card mimicking public /about */}
         <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50 p-5 flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 flex items-center justify-center text-[#800020] dark:text-[#ffb2b6] shadow-xs">
               {renderPillarOrStepIcon(iconName, "w-5 h-5")}
             </div>
             <div className="flex-1 min-w-0">
@@ -135,8 +135,8 @@ export function PillarPublishingSidebar({
       </div>
 
       {/* Guidelines info card */}
-      <div className="rounded-2xl bg-purple-500/5 dark:bg-purple-900/10 border border-purple-500/20 p-4 flex gap-3 text-xs text-purple-900 dark:text-purple-200">
-        <Info className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
+      <div className="rounded-2xl bg-rose-50/50 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 p-4 flex gap-3 text-xs text-zinc-900 dark:text-zinc-200">
+        <Info className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6] shrink-0 mt-0.5" />
         <div className="leading-relaxed">
           <strong>{sDict.tipPillarTitle}</strong> {sDict.tipPillarDesc}
         </div>

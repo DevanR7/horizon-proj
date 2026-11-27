@@ -101,7 +101,7 @@ export function ProjectCardView({
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-zinc-900 via-[#181820] to-[#0e0e12] text-zinc-500">
                   <div className="p-3 rounded-2xl bg-white/5 border border-white/5 text-zinc-400 group-hover:scale-110 transition-transform">
-                    <FolderKanban className="w-8 h-8 text-purple-400" />
+                    <FolderKanban className="w-8 h-8 text-[#800020] dark:text-[#ffb2b6]" />
                   </div>
                   <span className="text-[11px] font-geist font-medium text-zinc-500 uppercase tracking-widest">
                     {t.admin.projects.noCoverText}
@@ -184,7 +184,7 @@ export function ProjectCardView({
                     <Link
                       href={`/admin/projects/${project.id}`}
                       prefetch={true}
-                      className="hover:text-purple-600 dark:hover:text-purple-400 cursor-pointer transition-colors"
+                      className="hover:text-[#800020] dark:hover:text-[#ffb2b6] cursor-pointer transition-colors focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-hidden"
                     >
                       {project.title}
                     </Link>

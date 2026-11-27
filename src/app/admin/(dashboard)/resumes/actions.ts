@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
 import { unlink } from "fs/promises";
 import path from "path";
 
@@ -62,18 +63,20 @@ export async function createResumeAction(formData: FormData) {
     await requireAdmin();
 
     const title = (formData.get("title") as string)?.trim();
-    const fileUrl = (formData.get("fileUrl") as string)?.trim();
+    const rawFileUrl = (formData.get("fileUrl") as string)?.trim();
+    const fileUrl = rawFileUrl ? sanitizeUrl(rawFileUrl, { allowRelative: true }) : null;
     const fileName = (formData.get("fileName") as string)?.trim() || "Resume.pdf";
     const fileSize = parseInt((formData.get("fileSize") as string) || "0", 10);
     const versionTag = (formData.get("versionTag") as string)?.trim() || null;
-    const description = (formData.get("description") as string)?.trim() || null;
+    const rawDescription = (formData.get("description") as string)?.trim() || null;
+    const description = rawDescription ? sanitizeHtml(rawDescription) : null;
     const isPrimary = formData.get("isPrimary") === "true";
 
     if (!title) {
       return { success: false, error: "Judul / Nama Versi CV wajib diisi." };
     }
     if (!fileUrl) {
-      return { success: false, error: "Berkas PDF CV wajib diunggah." };
+      return { success: false, error: "URL atau berkas PDF CV tidak valid." };
     }
 
     // Check count of existing resumes
@@ -121,7 +124,8 @@ export async function updateResumeAction(id: number, formData: FormData) {
 
     const title = (formData.get("title") as string)?.trim();
     const versionTag = (formData.get("versionTag") as string)?.trim() || null;
-    const description = (formData.get("description") as string)?.trim() || null;
+    const rawDescription = (formData.get("description") as string)?.trim() || null;
+    const description = rawDescription ? sanitizeHtml(rawDescription) : null;
     const isPrimary = formData.get("isPrimary") === "true";
 
     if (!title) {
@@ -216,10 +220,10 @@ export async function deleteResumeAction(id: number) {
       where: { id },
     });
 
-    // Delete file from disk if local path (with path traversal defense)
+    // Delete file from disk if local path (with path traversal & prefix boundary defense)
     if (target.fileUrl && target.fileUrl.startsWith("/uploads/resumes/")) {
       try {
-        const resumesRoot = path.resolve(process.cwd(), "public", "uploads", "resumes");
+        const resumesRoot = path.resolve(process.cwd(), "public", "uploads", "resumes") + path.sep;
         const resolvedPath = path.resolve(process.cwd(), "public", target.fileUrl.replace(/^\//, ""));
         if (resolvedPath.startsWith(resumesRoot)) {
           await unlink(resolvedPath);
@@ -277,7 +281,7 @@ export async function bulkDeleteResumesAction(ids: number[]): Promise<{
     });
 
     // Clean up physical files from disk
-    const resumesRoot = path.resolve(process.cwd(), "public", "uploads", "resumes");
+    const resumesRoot = path.resolve(process.cwd(), "public", "uploads", "resumes") + path.sep;
     for (const target of targets) {
       if (target.fileUrl && target.fileUrl.startsWith("/uploads/resumes/")) {
         try {

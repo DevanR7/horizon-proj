@@ -32,7 +32,7 @@ export function ActivitiesSpotlight({
             {isId ? "Sorotan Kepemimpinan Utama" : "Key Leadership Highlights"}
           </h2>
         </div>
-        <span className="font-mono text-xs text-mono-text-muted">
+        <span className="font-geist font-medium text-xs text-mono-text-muted">
           {featuredActivities.length} {isId ? "Posisi Terpilih" : "Selected Roles"}
         </span>
       </div>
@@ -65,7 +65,7 @@ export function ActivitiesSpotlight({
                 <div className="flex flex-col gap-4">
                   {/* Top Row: Badge + Year Range */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 rounded bg-mono-text-primary text-mono-canvas font-mono text-xs font-semibold">
+                    <span className="px-2.5 py-1 rounded bg-mono-text-primary text-mono-canvas font-geist text-xs font-semibold">
                       {isId ? "Sorotan Pilihan" : "Featured Role"}
                     </span>
                     <span className="font-mono text-xs text-mono-text-secondary bg-mono-surface-muted px-2.5 py-0.5 rounded border border-mono-border-subtle">
@@ -115,7 +115,7 @@ export function ActivitiesSpotlight({
                       {skillList.slice(0, 5).map((skill, sIdx) => (
                         <span
                           key={sIdx}
-                          className="px-2 py-0.5 rounded bg-mono-surface-muted text-mono-text-secondary font-mono text-[11px] border border-mono-border-subtle"
+                          className="px-2 py-0.5 rounded bg-mono-surface-muted text-mono-text-secondary font-geist font-medium text-[11px] border border-mono-border-subtle"
                         >
                           {skill}
                         </span>
@@ -133,7 +133,7 @@ export function ActivitiesSpotlight({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 font-mono text-xs text-mono-text-primary hover:text-mono-accent transition-colors"
+                        className="inline-flex items-center gap-1 font-geist font-medium text-xs text-mono-text-primary hover:text-mono-accent transition-colors"
                       >
                         <span>{isId ? "Dokumentasi & Laporan" : "Documentation"}</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -146,7 +146,7 @@ export function ActivitiesSpotlight({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 font-mono text-xs text-mono-text-secondary hover:text-mono-text-primary transition-colors"
+                        className="inline-flex items-center gap-1 font-geist font-medium text-xs text-mono-text-secondary hover:text-mono-text-primary transition-colors"
                       >
                         <span>{isId ? "Publikasi Web" : "Web Release"}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -157,7 +157,7 @@ export function ActivitiesSpotlight({
                   <button
                     type="button"
                     onClick={() => onPreview(act)}
-                    className="font-mono text-xs text-mono-text-primary hover:text-mono-accent transition-colors flex items-center gap-1 cursor-pointer"
+                    className="font-geist font-medium text-xs text-mono-text-primary hover:text-mono-accent transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <span>{isId ? "Rincian" : "Details"}</span>
                   </button>

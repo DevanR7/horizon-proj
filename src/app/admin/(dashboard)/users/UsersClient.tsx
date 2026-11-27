@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Users, ShieldCheck, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { toast } from "@/components/ui/Toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { AdminPageHeader } from "@/components/admin";
+import { AdminPageHeader, TabSwitcher } from "@/components/admin";
 import {
   deleteAdminUserAction,
   revokeUserSessionsAction,
@@ -18,6 +19,7 @@ import {
   UsersTwoFactorBanner,
   UsersTableView,
   EmergencyRecoveryKeyCard,
+  SecurityAuditLogCard,
 } from "./components";
 
 const UserCreateModal = dynamic(
@@ -42,9 +44,12 @@ export function UsersClient({
   currentUserId,
   hasMasterRecoveryKey = false,
   isRecoveryEnabled = true,
+  initialAuditLogs = [],
+  totalAuditLogsCount = 0,
 }: UsersClientProps) {
   const [users, setUsers] = useState<UserItem[]>(initialUsers);
   const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState<"ACCOUNTS" | "AUDIT_LOGS">("ACCOUNTS");
   const [isPending, startTransition] = useTransition();
 
   // Modal Dialog States
@@ -57,6 +62,7 @@ export function UsersClient({
 
   // Confirmation States
   const [userToDelete, setUserToDelete] = useState<UserItem | null>(null);
+  const [deletePassword, setDeletePassword] = useState("");
   const [userToRevoke, setUserToRevoke] = useState<UserItem | null>(null);
 
   const currentUser = users.find((u) => u.id === currentUserId);
@@ -119,14 +125,19 @@ export function UsersClient({
   // Confirm Delete Admin
   const handleConfirmDelete = async () => {
     if (!userToDelete) return;
+    if (!deletePassword.trim()) {
+      toast.error("Masukkan kata sandi Anda saat ini untuk mengonfirmasi penghapusan akun.");
+      return;
+    }
     const { id, email } = userToDelete;
 
-    const res = await deleteAdminUserAction(id);
+    const res = await deleteAdminUserAction(id, deletePassword);
     if (!res.success) {
       toast.error(res.error || "Gagal menghapus akun pengelola.");
     } else {
       toast.success(`Akun ${email} berhasil dihapus.`);
       setUsers((prev) => prev.filter((u) => u.id !== id));
+      setDeletePassword("");
       setUserToDelete(null);
     }
   };
@@ -174,30 +185,71 @@ export function UsersClient({
       {/* 2. KPI / Metrics Cards */}
       <UsersStatsCards users={users} currentUserId={currentUserId} />
 
-      {/* 3. Banner Status 2FA Pengguna Aktif */}
-      <UsersTwoFactorBanner
-        isEnabled={isMy2FAEnabled}
-        onEnableClick={handleStart2FASetup}
-        onDisableClick={() => setShow2FADisableModal(true)}
-        isLoading={isPending}
-      />
+      {/* 3. Section Navigation Tabs */}
+      <div className="flex items-center justify-between border-b border-zinc-200 dark:border-[#27272a] pb-3">
+        <TabSwitcher<"ACCOUNTS" | "AUDIT_LOGS">
+          tabs={[
+            {
+              id: "ACCOUNTS",
+              label: "Pengelola & Hak Akses",
+              icon: <Users className="w-4 h-4" />,
+              badge: users.length,
+            },
+            {
+              id: "AUDIT_LOGS",
+              label: "Riwayat Audit Keamanan",
+              icon: <ShieldCheck className="w-4 h-4" />,
+              badge: totalAuditLogsCount || initialAuditLogs.length,
+            },
+          ]}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          size="md"
+        />
+      </div>
 
-      {/* 4. Enclave Emergency Master Recovery Key Card */}
-      <EmergencyRecoveryKeyCard hasKeyConfigured={hasMasterRecoveryKey} isEnabled={isRecoveryEnabled} />
+      {/* TAB 1: ACCOUNTS & CREDENTIALS */}
+      {activeTab === "ACCOUNTS" && (
+        <div className="space-y-6 animate-fadeIn">
+          {/* Banner Status 2FA Pengguna Aktif */}
+          <UsersTwoFactorBanner
+            isEnabled={isMy2FAEnabled}
+            onEnableClick={handleStart2FASetup}
+            onDisableClick={() => setShow2FADisableModal(true)}
+            isLoading={isPending}
+          />
 
-      {/* 5. Daftar Akun Administrator Table */}
-      <UsersTableView
-        users={users}
-        currentUserId={currentUserId}
-        search={search}
-        onSearchChange={setSearch}
-        onEditUser={(user) => {
-          setUserToEdit(user);
-          setShowEditModal(true);
-        }}
-        onRevokeSession={(user) => setUserToRevoke(user)}
-        onDeleteUser={(user) => setUserToDelete(user)}
-      />
+          {/* Enclave Emergency Master Recovery Key Card */}
+          <EmergencyRecoveryKeyCard
+            hasKeyConfigured={hasMasterRecoveryKey}
+            isEnabled={isRecoveryEnabled}
+          />
+
+          {/* Daftar Akun Administrator Table */}
+          <UsersTableView
+            users={users}
+            currentUserId={currentUserId}
+            search={search}
+            onSearchChange={setSearch}
+            onEditUser={(user) => {
+              setUserToEdit(user);
+              setShowEditModal(true);
+            }}
+            onRevokeSession={(user) => setUserToRevoke(user)}
+            onDeleteUser={(user) => setUserToDelete(user)}
+          />
+        </div>
+      )}
+
+      {/* TAB 2: LIVE SECURITY AUDIT LOGS */}
+      {activeTab === "AUDIT_LOGS" && (
+        <div className="animate-fadeIn">
+          <SecurityAuditLogCard
+            initialLogs={initialAuditLogs}
+            initialTotal={totalAuditLogsCount}
+          />
+        </div>
+      )}
 
       {/* MODAL 1: Tambah Pengelola Baru */}
       {showCreateModal && (
@@ -244,17 +296,33 @@ export function UsersClient({
       {/* DIALOG: Konfirmasi Hapus Akun Admin */}
       <ConfirmDialog
         isOpen={Boolean(userToDelete)}
-        onClose={() => setUserToDelete(null)}
+        onClose={() => {
+          setDeletePassword("");
+          setUserToDelete(null);
+        }}
         onConfirm={handleConfirmDelete}
         title="Hapus Akun Pengelola"
         description={
-          <span>
-            Apakah Anda yakin ingin menghapus akun pengelola{" "}
-            <strong className="text-zinc-900 dark:text-white font-mono">
-              {userToDelete?.email}
-            </strong>
-            ? Hak akses administratif akun ini akan dicabut secara permanen.
-          </span>
+          <div className="space-y-3 text-left">
+            <p>
+              Apakah Anda yakin ingin menghapus akun pengelola{" "}
+              <strong className="text-zinc-900 dark:text-white font-mono">
+                {userToDelete?.email}
+              </strong>
+              ? Hak akses administratif akun ini akan dicabut secara permanen.
+            </p>
+            <PasswordInput
+              id="delete-admin-current-password"
+              name="currentPassword"
+              required
+              label="Konfirmasi Kata Sandi Anda"
+              placeholder="Masukkan kata sandi Anda..."
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              leftIcon={<Lock className="w-4 h-4" />}
+              addonVariant="inline"
+            />
+          </div>
         }
         confirmText="Ya, Hapus Akun"
         cancelText="Batal"

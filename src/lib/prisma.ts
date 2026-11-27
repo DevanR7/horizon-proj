@@ -1,95 +1,216 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { PrismaClient } from "@prisma/client";
 
+const MAX_CONCURRENT_DB_OPERATIONS = 6;
+const retryGuardStorage = new AsyncLocalStorage<boolean>();
+
+let activeOperations = 0;
+const waitQueue: Array<() => void> = [];
+
 /**
- * Checks whether an error is a transient database connection/network drop
- * (e.g., P1001 Can't reach database server, P1002 Timeout, P1017 Server closed connection, P2024 Pool timeout)
+ * Mengecek apakah proses saat ini sedang berada pada fase kompilasi statis `next build`.
+ */
+export function isBuildPhase(): boolean {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
+/**
+ * Menormalkan URL koneksi PostgreSQL agar endpoint PgBouncer (seperti pooled.db.prisma.io)
+ * selalu mengaktifkan `pgbouncer=true` serta batas koneksi dan timeout yang aman.
+ */
+export function normalizeDatabaseUrl(rawUrl?: string): string | undefined {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) return undefined;
+
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    const isPooledHost =
+      host.includes("pooled.") ||
+      host.includes("pooler.") ||
+      host.includes("pgbouncer") ||
+      parsed.port === "6543";
+
+    if (isPooledHost && !parsed.searchParams.has("pgbouncer")) {
+      parsed.searchParams.set("pgbouncer", "true");
+    }
+
+    if (!parsed.searchParams.has("connection_limit")) {
+      parsed.searchParams.set("connection_limit", "10");
+    }
+
+    if (!parsed.searchParams.has("connect_timeout")) {
+      parsed.searchParams.set("connect_timeout", "10");
+    }
+
+    if (!parsed.searchParams.has("pool_timeout")) {
+      parsed.searchParams.set("pool_timeout", "15");
+    }
+
+    return parsed.toString();
+  } catch {
+    return trimmed;
+  }
+}
+
+/**
+ * Membatasi jumlah operasi query paralel dalam satu proses Node.js agar lonjakan
+ * `Promise.all` saat refresh tidak membuat antrean koneksi PgBouncer kehabisan slot.
+ */
+export async function runWithDbConcurrency<T>(
+  operation: () => Promise<T>
+): Promise<T> {
+  if (activeOperations >= MAX_CONCURRENT_DB_OPERATIONS) {
+    await new Promise<void>((resolve) => {
+      waitQueue.push(resolve);
+    });
+  }
+
+  activeOperations += 1;
+  try {
+    return await operation();
+  } finally {
+    activeOperations -= 1;
+    const next = waitQueue.shift();
+    if (next) next();
+  }
+}
+
+/**
+ * Memeriksa apakah error berasal dari gangguan jaringan transien, penutupan soket idle,
+ * atau benturan prepared statement PgBouncer.
  */
 export function isTransientPrismaError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
-  const err = error as { code?: string; message?: string };
-  const code = err.code || "";
-  const msg = (err.message || "").toLowerCase();
+  const err = error as {
+    code?: string;
+    message?: string;
+    meta?: { code?: string; message?: string };
+  };
+  const code = (err.code || err.meta?.code || "").toUpperCase();
+  const msg = `${err.message || ""} ${err.meta?.message || ""}`.toLowerCase();
 
   return (
     code === "P1001" || // Can't reach database server
     code === "P1002" || // Database server reached but timed out
     code === "P1008" || // Operations timed out
+    code === "P1011" || // Error opening a TLS connection
     code === "P1017" || // Server closed the connection
     code === "P2024" || // Timed out fetching a new connection from the connection pool
+    code === "42P05" || // PgBouncer prepared statement already exists
+    code === "26000" || // PgBouncer prepared statement does not exist
+    code === "57P01" || // Terminating connection due to administrator command
+    code === "57P02" || // Crash shutdown
+    code === "57P03" || // Cannot connect now
+    code === "53300" || // Too many connections
+    code === "08000" || // Connection exception
+    code === "08001" || // SQL client unable to establish SQL connection
+    code === "08003" || // Connection does not exist
+    code === "08006" || // Connection failure
     msg.includes("connection pool") ||
     msg.includes("pool timeout") ||
     msg.includes("timed out fetching a new connection") ||
     msg.includes("can't reach database server") ||
     msg.includes("server has closed the connection") ||
+    msg.includes("closed the connection") ||
+    msg.includes("connection closed") ||
+    msg.includes("connection terminated") ||
+    msg.includes("prepared statement") ||
     msg.includes("econnreset") ||
     msg.includes("connectionreset") ||
+    msg.includes("econnrefused") ||
+    msg.includes("epipe") ||
+    msg.includes("socket hang up") ||
     msg.includes("forcibly closed by the remote host") ||
     msg.includes("etimedout") ||
     msg.includes("client was closed")
   );
 }
 
-/**
- * Executes a Prisma query or operation with exponential backoff retries for transient connection drops.
- */
-export async function withPrismaRetry<T>(
+async function executeRetryLoop<T>(
   operation: () => Promise<T>,
-  retries = 2,
-  delayMs = 450
+  retries: number,
+  delayMs: number
 ): Promise<T> {
   try {
     return await operation();
   } catch (error: unknown) {
-    const err = error as { code?: string; message?: string };
-    // For connection pool timeout (P2024), limit retry to 1 with quick backoff to avoid freezing the request
-    const effectiveRetries = err?.code === "P2024" ? Math.min(retries, 1) : retries;
+    const err = error as { code?: string };
+    const effectiveRetries =
+      err?.code === "P2024" ? Math.min(retries, 1) : retries;
 
     if (effectiveRetries > 0 && isTransientPrismaError(error)) {
       console.warn(
-        `[PrismaRetry] Transient DB connection failure (${err.code || "network"}). Retrying in ${delayMs}ms... (${effectiveRetries} attempts left)`
+        `[PrismaRetry] Gangguan koneksi DB transien (${err?.code || "network"}). Mencoba ulang dalam ${delayMs}ms... (${effectiveRetries} sisa percobaan)`
       );
       await new Promise((resolve) => setTimeout(resolve, delayMs));
-      return withPrismaRetry(operation, effectiveRetries - 1, delayMs * 1.5);
+      return executeRetryLoop(operation, effectiveRetries - 1, Math.round(delayMs * 1.5));
     }
     throw error;
   }
 }
 
+/**
+ * Menjalankan operasi Prisma dengan exponential backoff untuk koneksi transien.
+ * Dilengkapi guard AsyncLocalStorage agar pemanggilan bersarang tidak menggandakan retry (maksimal 3 percobaan, bukan 9).
+ */
+export async function withPrismaRetry<T>(
+  operation: () => Promise<T>,
+  retries = 2,
+  delayMs = 350
+): Promise<T> {
+  if (retryGuardStorage.getStore()) {
+    return operation();
+  }
+
+  return retryGuardStorage.run(true, () =>
+    executeRetryLoop(operation, retries, delayMs)
+  );
+}
+
 function createPrismaClient() {
-  const baseClient = new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-  });
-
-  const extendedClient = baseClient.$extends({
-    query: {
-      $allModels: {
-        async $allOperations({ args, query }) {
-          return withPrismaRetry(() => query(args));
-        },
-      },
-    },
-  });
-
   if (typeof window !== "undefined") {
-    // Defensive stub if somehow bundled into client side: prevents module evaluation crash
-    return new Proxy({} as typeof extendedClient, {
+    return new Proxy({} as PrismaClient, {
       get() {
         throw new Error(
           "PrismaClient cannot be executed in the browser environment. Move database operations to Server Components, Route Handlers, or Server Actions."
         );
       },
-    });
+    }) as unknown as ReturnType<typeof buildExtendedClient>;
   }
 
-  return extendedClient;
+  return buildExtendedClient();
+}
+
+function buildExtendedClient() {
+  const datasourceUrl = normalizeDatabaseUrl(process.env.DATABASE_URL);
+
+  const baseClient = new PrismaClient({
+    ...(datasourceUrl ? { datasourceUrl } : {}),
+    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+  });
+
+  return baseClient.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ args, query }) {
+          return withPrismaRetry(() =>
+            runWithDbConcurrency(() => query(args))
+          );
+        },
+      },
+    },
+  });
 }
 
 type ExtendedPrismaClient = ReturnType<typeof createPrismaClient>;
 
-const globalForPrisma = globalThis as unknown as { prisma: ExtendedPrismaClient | undefined };
+const globalForPrisma = globalThis as unknown as {
+  prisma: ExtendedPrismaClient | undefined;
+};
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+globalForPrisma.prisma = prisma;
 
 export default prisma;

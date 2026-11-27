@@ -20,6 +20,7 @@ import {
   GripVertical,
   LayoutGrid,
   List,
+  ExternalLink,
 } from "lucide-react";
 import {
   AdminPageHeader,
@@ -34,7 +35,9 @@ import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { RichTextContent } from "@/components/ui/RichTextContent";
 import { toast } from "@/components/ui/Toast";
+import { stripHtml } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
 import { FaqItemDTO } from "./types";
 import { FaqStatsCards } from "./components/FaqStatsCards";
@@ -536,6 +539,16 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
         }
         actions={
           <div className="flex items-center gap-2.5 flex-wrap">
+            <a
+              href="/contact#faq"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
+            >
+              <span>Lihat Publik</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+            </a>
+
             {activeSectionTab === "POLICIES" ? (
               <>
                 {policyFaqs.length === 0 && (
@@ -682,7 +695,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                   type="button"
                   onClick={() => setViewMode("list")}
                   aria-label="Tampilan Daftar Akordeon"
-                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                     viewMode === "list"
                       ? "bg-white dark:bg-[#2e2e33] text-zinc-900 dark:text-white shadow-xs"
                       : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -696,7 +709,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                   type="button"
                   onClick={() => setViewMode("grid")}
                   aria-label="Tampilan Grid Kartu"
-                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                     viewMode === "grid"
                       ? "bg-white dark:bg-[#2e2e33] text-zinc-900 dark:text-white shadow-xs"
                       : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -719,9 +732,9 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
             <button
               type="button"
               onClick={() => setSelectedCategory("ALL")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer min-h-[36px] flex items-center ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer min-h-[36px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                 selectedCategory === "ALL"
-                  ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold"
+                  ? "bg-[#800020] text-white font-semibold shadow-xs"
                   : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
               }`}
             >
@@ -732,9 +745,9 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                 type="button"
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer min-h-[36px] flex items-center ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer min-h-[36px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                   selectedCategory === cat
-                    ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold"
+                    ? "bg-[#800020] text-white font-semibold shadow-xs"
                     : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                 }`}
               >
@@ -765,13 +778,18 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
               </span>
             </div>
             {selectedIds.size > 0 && (
-              <button
-                type="button"
-                onClick={handleClearSelection}
-                className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline font-medium cursor-pointer"
-              >
-                Batalkan Pilihan ({selectedIds.size})
-              </button>
+              <div className="flex items-center gap-2">
+                <Badge variant="burgundy" size="sm">
+                  {selectedIds.size} dipilih
+                </Badge>
+                <button
+                  type="button"
+                  onClick={handleClearSelection}
+                  className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] rounded"
+                >
+                  Batalkan Pilihan
+                </button>
+              </div>
             )}
           </div>
         )}
@@ -854,9 +872,9 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                 onDragEnd={handleDragEnd}
                 className={`rounded-2xl bg-white dark:bg-[#111216] border transition-all duration-200 overflow-hidden ${
                   isDragging
-                    ? "opacity-35 scale-[0.99] border-sky-500 shadow-sm"
+                    ? "opacity-35 scale-[0.99] border-[#800020] shadow-sm"
                     : isDragTarget
-                    ? "border-sky-500 ring-2 ring-sky-500/50 bg-sky-500/5 scale-[1.005]"
+                    ? "border-[#800020] ring-2 ring-[#800020]/50 bg-[#800020]/5 scale-[1.005]"
                     : faq.isPublished
                     ? "border-zinc-200 dark:border-zinc-800 shadow-xs"
                     : "border-zinc-200/60 dark:border-zinc-800/40 opacity-75"
@@ -898,7 +916,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                       aria-expanded={isExpanded}
                       aria-controls={`faq-answer-${faq.id}`}
                       onClick={() => setExpandedId(isExpanded ? null : faq.id)}
-                      className="flex items-center gap-3 sm:gap-3.5 flex-1 min-w-0 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-xl p-1 transition-colors"
+                      className="flex items-center gap-3 sm:gap-3.5 flex-1 min-w-0 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] rounded-xl p-1 transition-colors"
                     >
                       <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500 shrink-0 font-medium">
                         #{String(faq.order).padStart(2, "0")}
@@ -943,7 +961,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                         disabled={index === 0 || isReordering}
                         aria-label={`Pindahkan urutan item "${faq.question}" ke atas`}
                         title="Pindahkan ke atas"
-                        className="p-1.5 min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                        className="p-1.5 min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -953,7 +971,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                         disabled={index === filteredFaqs.length - 1 || isReordering}
                         aria-label={`Pindahkan urutan item "${faq.question}" ke bawah`}
                         title="Pindahkan ke bawah"
-                        className="p-1.5 min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                        className="p-1.5 min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -997,7 +1015,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                         onClick={() => handleOpenEdit(faq)}
                         aria-label={`Edit item: ${faq.question}`}
                         title={isPolicy ? "Edit Panduan" : "Edit FAQ"}
-                        className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                        className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
@@ -1021,7 +1039,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                       aria-expanded={isExpanded}
                       aria-controls={`faq-answer-${faq.id}`}
                       onClick={() => setExpandedId(isExpanded ? null : faq.id)}
-                      className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg transition-colors"
+                      className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] rounded-lg transition-colors"
                     >
                       <ChevronDown
                         className={`w-4 h-4 transition-transform duration-200 ${
@@ -1044,19 +1062,25 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                       <span className="font-mono text-[10px] uppercase font-semibold text-zinc-500 dark:text-zinc-400 block mb-1">
                         {isPolicy ? "Deskripsi (English / Default):" : "Jawaban (English / Default):"}
                       </span>
-                      <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans whitespace-pre-line">
-                        {faq.answer}
-                      </p>
+                      <RichTextContent
+                        content={faq.answer}
+                        defaultAlign="left"
+                        hyphenatePlain={false}
+                        className="text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans"
+                      />
                     </div>
 
-                    {faq.answerId && (
+                    {stripHtml(faq.answerId).trim() && (
                       <div className="pt-2 border-t border-zinc-200/50 dark:border-zinc-800/50">
                         <span className="font-mono text-[10px] uppercase font-semibold text-sky-600 dark:text-sky-400 block mb-1">
                           {isPolicy ? "Deskripsi (Bahasa Indonesia):" : "Jawaban (Bahasa Indonesia):"}
                         </span>
-                        <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans whitespace-pre-line">
-                          {faq.answerId}
-                        </p>
+                        <RichTextContent
+                          content={faq.answerId}
+                          defaultAlign="left"
+                          hyphenatePlain={false}
+                          className="text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans"
+                        />
                       </div>
                     )}
                   </div>
@@ -1086,11 +1110,11 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                 onDragEnd={handleDragEnd}
                 className={`p-5 rounded-2xl bg-white dark:bg-[#111216] border transition-all duration-200 flex flex-col justify-between ${
                   isDragging
-                    ? "opacity-35 scale-[0.98] border-sky-500 shadow-md ring-2 ring-sky-500/20"
+                    ? "opacity-35 scale-[0.98] border-[#800020] shadow-md ring-2 ring-[#800020]/20"
                     : isDragTarget
-                    ? "border-sky-500 ring-2 ring-sky-500/50 bg-sky-500/5 dark:bg-sky-500/10 scale-[1.01]"
+                    ? "border-[#800020] ring-2 ring-[#800020]/50 bg-[#800020]/5 dark:bg-[#800020]/10 scale-[1.01]"
                     : faq.isPublished
-                    ? "border-zinc-200 dark:border-zinc-800/80 shadow-xs hover:border-sky-500/50"
+                    ? "border-zinc-200 dark:border-zinc-800/80 shadow-xs hover:border-[#800020]/50"
                     : "border-zinc-200/50 dark:border-zinc-800/40 opacity-75"
                 }`}
               >
@@ -1180,7 +1204,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
 
                   {/* Answer Snippet */}
                   <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-3 line-clamp-3 leading-relaxed">
-                    {faq.answerId || faq.answer}
+                    {stripHtml(faq.answerId).trim() || stripHtml(faq.answer)}
                   </p>
                 </div>
 
@@ -1194,7 +1218,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                       disabled={index === 0 || isReordering}
                       aria-label={`Pindahkan urutan item "${faq.question}" ke atas`}
                       title="Pindahkan ke atas"
-                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
                     </button>
@@ -1204,7 +1228,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                       disabled={index === filteredFaqs.length - 1 || isReordering}
                       aria-label={`Pindahkan urutan item "${faq.question}" ke bawah`}
                       title="Pindahkan ke bawah"
-                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
@@ -1217,7 +1241,7 @@ export function FaqClient({ initialFaqs }: FaqClientProps) {
                       onClick={() => handleOpenEdit(faq)}
                       aria-label={`Edit item: ${faq.question}`}
                       title={isPolicy ? "Edit Panduan" : "Edit FAQ"}
-                      className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>

@@ -2,8 +2,10 @@
 
 import React from "react";
 import { Star, Activity, CheckCircle2 } from "lucide-react";
-import { ExpandableCard, Switch } from "@/components/ui";
+import { ExpandableCard, Switch, RichTextContent } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
+import { detectHtmlTextAlign, getAlignFlexClasses } from "@/lib/sanitize";
+import { cn, stripHtml } from "@/lib/utils";
 
 interface MetricPublishingSidebarProps {
   isFeatured: boolean;
@@ -30,6 +32,9 @@ export function MetricPublishingSidebar({
 }: MetricPublishingSidebarProps) {
   const { t, language } = useLanguage();
   const sDict = t.admin.metrics;
+  const activeAlign = detectHtmlTextAlign(description) || "left";
+  const hasDescriptionText = stripHtml(description).trim().length > 0;
+  const alignBoxClass = getAlignFlexClasses(activeAlign).container;
 
   return (
     <div className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-20">
@@ -46,7 +51,7 @@ export function MetricPublishingSidebar({
             onChange={setIsFeatured}
             label={sDict.switchActiveLabel}
             description={sDict.switchActiveDesc}
-            color="purple"
+            color="primary"
           />
 
           <div className="flex items-center gap-2 pt-2 border-t border-zinc-200/60 dark:border-white/5">
@@ -71,15 +76,20 @@ export function MetricPublishingSidebar({
       <ExpandableCard
         title={sDict.sidebarCounterPreviewTitle}
         description={sDict.sidebarCounterPreviewDesc}
-        icon={<Activity className="w-4 h-4 text-purple-500" />}
+        icon={<Activity className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={true}
       >
-        <div className="p-4 rounded-xl bg-purple-500/5 dark:bg-purple-950/20 border border-purple-500/20 flex flex-col gap-3">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-purple-600 dark:text-purple-400 font-bold">
+        <div className="p-4 rounded-xl bg-rose-50/50 dark:bg-[#6b081e]/20 border border-rose-200/60 dark:border-[#800020]/40 flex flex-col gap-3">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#800020] dark:text-[#ffb2b6] font-bold">
             {sDict.previewHomepageLabel}
           </span>
 
-          <div className="p-4 rounded-xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-sm flex flex-col gap-1">
+          <div
+            className={cn(
+              "p-4 rounded-xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] shadow-sm flex flex-col gap-1",
+              alignBoxClass
+            )}
+          >
             <span className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white font-geist tracking-tight">
               {prefix}
               {formattedVal}
@@ -88,6 +98,14 @@ export function MetricPublishingSidebar({
             <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-sans">
               {label || (language === "en" ? "METRIC LABEL" : "LABEL METRIK")}
             </span>
+            {hasDescriptionText && (
+              <RichTextContent
+                content={description}
+                defaultAlign={activeAlign}
+                hyphenatePlain={false}
+                className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 leading-snug w-full"
+              />
+            )}
             <span className="text-[10px] text-zinc-400 font-mono mt-1">
               {sDict.previewOrderBadge.replace("{order}", order.toString())}
             </span>
@@ -122,14 +140,12 @@ export function MetricPublishingSidebar({
           <li className="flex items-center gap-1.5">
             <span
               className={
-                description && description.trim() !== "<p></p>" && description.trim() !== ""
+                hasDescriptionText
                   ? "text-emerald-500 font-bold"
                   : "text-zinc-400"
               }
             >
-              {description && description.trim() !== "<p></p>" && description.trim() !== ""
-                ? "✓"
-                : "○"}
+              {hasDescriptionText ? "✓" : "○"}
             </span>
             <span>{sDict.checkMethodologyLogged}</span>
           </li>

@@ -120,9 +120,9 @@ export function MetricTableView({
                 onDragOver={(e) => handleDragOver(e, m.id)}
                 onDrop={(e) => handleDrop(e, m.id)}
                 className={`hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition-all group ${
-                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                  isDragging ? "opacity-35 bg-[#800020]/10 scale-[0.99]" : ""
                 } ${
-                  isOver ? "border-t-2 border-purple-500" : ""
+                  isOver ? "border-t-2 border-[#800020]" : ""
                 }`}
               >
                 {/* Selection Checkbox */}
@@ -168,7 +168,7 @@ export function MetricTableView({
                   <Link
                     href={`/admin/metrics/${m.id}`}
                     prefetch={true}
-                    className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors uppercase tracking-wider block"
+                    className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors uppercase tracking-wider block focus-visible:outline-none focus-visible:underline"
                   >
                     {m.label}
                   </Link>
@@ -177,7 +177,7 @@ export function MetricTableView({
                     <span className="sm:hidden font-semibold text-zinc-500">#{m.order}</span>
                     <span className="md:hidden">
                       {idx === 0 ? (
-                        <span className="text-purple-600 dark:text-purple-400 font-medium">{sDict.slotHero}</span>
+                        <span className="text-[#800020] dark:text-[#ffb2b6] font-medium">{sDict.slotHero}</span>
                       ) : isTopFour ? (
                         <span className="text-emerald-600 dark:text-emerald-400 font-medium">{sDict.slotStrip.replace("{slot}", String(idx + 1))}</span>
                       ) : (
@@ -207,7 +207,7 @@ export function MetricTableView({
                     )}
                     <span>{formattedVal}</span>
                     {m.suffix && (
-                      <span className="text-purple-600 dark:text-purple-400 ml-0.5 text-xs sm:text-sm">
+                      <span className="text-[#800020] dark:text-[#ffb2b6] ml-0.5 text-xs sm:text-sm">
                         {m.suffix}
                       </span>
                     )}
@@ -217,7 +217,7 @@ export function MetricTableView({
                 {/* Placement */}
                 <td className="py-3.5 px-4 hidden md:table-cell whitespace-nowrap">
                   {idx === 0 ? (
-                    <span className="inline-flex items-center shrink-0 whitespace-nowrap gap-1 text-[10px] font-geist px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-semibold">
+                    <span className="inline-flex items-center shrink-0 whitespace-nowrap gap-1 text-[10px] font-geist px-2 py-0.5 rounded-full bg-rose-50 dark:bg-[#6b081e]/30 text-[#800020] dark:text-[#ffb2b6] border border-rose-200 dark:border-[#800020]/40 font-semibold">
                       {sDict.slotHero}
                     </span>
                   ) : isTopFour ? (

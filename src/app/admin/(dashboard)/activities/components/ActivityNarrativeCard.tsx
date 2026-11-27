@@ -50,7 +50,7 @@ export function ActivityNarrativeCard({
     <ExpandableCard
       title={t.admin.activities.tabDesc}
       description={t.admin.activities.tabDescDesc}
-      icon={<FileText className="w-4 h-4 text-purple-500" />}
+      icon={<FileText className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
       defaultExpanded={true}
     >
       {/* RichTextEditor for Description */}
@@ -98,7 +98,7 @@ export function ActivityNarrativeCard({
           value={skills}
           onChange={(e) => setSkills(e.target.value)}
           placeholder={t.admin.activities.fieldSkillsPlaceholder}
-          leftIcon={<Tag className="w-4 h-4 text-purple-500" />}
+          leftIcon={<Tag className="w-4 h-4 text-zinc-400" />}
         />
 
         {/* Recommended Skill Chips */}
@@ -114,7 +114,7 @@ export function ActivityNarrativeCard({
               <Chip
                 key={sk}
                 size="sm"
-                variant="purple"
+                variant="primary"
                 selected={isActive}
                 onClick={() => handleAddSkill(sk)}
                 label={sk}
@@ -130,7 +130,7 @@ export function ActivityNarrativeCard({
                 key={idx}
                 label={sk}
                 size="sm"
-                variant="purple"
+                variant="primary"
                 selected={true}
                 onRemove={() => handleAddSkill(sk)}
               />

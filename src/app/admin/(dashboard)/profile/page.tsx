@@ -1,6 +1,6 @@
 import { getProfile } from "@/lib/profile";
 import { getPageHeader } from "@/lib/page-headers";
-import { getSession } from "@/lib/auth";
+import { getVerifiedSession } from "@/lib/auth";
 import { ProfileOverviewClient } from "./ProfileOverviewClient";
 import type { Metadata } from "next";
 
@@ -14,7 +14,7 @@ export default async function AdminProfilePage() {
   const [profile, aboutHeader, session] = await Promise.all([
     getProfile(),
     getPageHeader("about"),
-    getSession(),
+    getVerifiedSession(),
   ]);
 
   return (

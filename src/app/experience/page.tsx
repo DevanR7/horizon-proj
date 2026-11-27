@@ -1,9 +1,10 @@
-import prisma from "@/lib/prisma";
+import prisma, { isBuildPhase } from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { ExperiencePublicClient } from "./components";
 import type { ExperienceItemDTO, ProfileDTO } from "./types";
 import { getPageHeader } from "@/lib/page-headers";
+import { stripHtml } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -12,16 +13,27 @@ export async function generateMetadata() {
   try {
     const pageHeader = await getPageHeader("experience");
     return {
-      title: `${pageHeader.heading || "Experience & Trajectory"} | Horizon`,
+      title: "Experience",
       description:
-        pageHeader.subheading ||
-        "Chronological documentation of production software engineering, systems architecture, and academic foundations.",
+        stripHtml(pageHeader.subheading) ||
+        "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.",
+      openGraph: {
+        title: "Horizon | Experience",
+        description:
+          stripHtml(pageHeader.subheading) ||
+          "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.",
+      },
     };
   } catch {
     return {
-      title: "Experience & Trajectory | Horizon",
+      title: "Experience",
       description:
-        "Chronological documentation of production software engineering, systems architecture, and academic foundations.",
+        "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.",
+      openGraph: {
+        title: "Horizon | Experience",
+        description:
+          "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.",
+      },
     };
   }
 }
@@ -29,28 +41,35 @@ export async function generateMetadata() {
 export default async function ExperiencePage() {
   const fetchExperiences = async (): Promise<any[]> => {
     try {
-      const queryPromise = prisma.experience.findMany({
+      return await prisma.experience.findMany({
         orderBy: [{ order: "asc" }, { startDate: "desc" }],
       });
-      // Safety timeout for remote database connection
-      const timeoutPromise = new Promise<any[]>((resolve) =>
-        setTimeout(() => {
-          console.warn("[ExperiencePage] Database query exceeded 12000ms timeout.");
-          resolve([]);
-        }, 12000)
-      );
-      return await Promise.race([queryPromise, timeoutPromise]);
     } catch (error) {
-      console.warn(
-        "[ExperiencePage] Database query failed:",
-        error instanceof Error ? error.message : error
-      );
-      return [];
+      if (isBuildPhase()) {
+        console.warn("[ExperiencePage] Database unavailable during build:", error);
+        return [];
+      }
+      throw error;
     }
   };
 
-  const [experiences, profileData, pageHeader] = await Promise.all([
+  const fetchActivities = async (): Promise<any[]> => {
+    try {
+      return await prisma.activity.findMany({
+        orderBy: [{ order: "asc" }, { startDate: "desc" }],
+      });
+    } catch (error) {
+      if (isBuildPhase()) {
+        console.warn("[ExperiencePage] Database unavailable during build:", error);
+        return [];
+      }
+      throw error;
+    }
+  };
+
+  const [experiences, activities, profileData, pageHeader] = await Promise.all([
     fetchExperiences(),
+    fetchActivities(),
     getProfile(),
     getPageHeader("experience"),
   ]);
@@ -66,7 +85,7 @@ export default async function ExperiencePage() {
       }
     : null;
 
-  const serializeItem = (item: any): ExperienceItemDTO => ({
+  const serializeExperience = (item: any): ExperienceItemDTO => ({
     id: item.id,
     type: item.type,
     employmentType: item.employmentType ?? (item.type === "WORK" ? "FULL_TIME" : null),
@@ -87,24 +106,54 @@ export default async function ExperiencePage() {
     order: item.order ?? 0,
   });
 
-  const allItems = experiences.map(serializeItem);
+  const serializeActivity = (item: any): ExperienceItemDTO => ({
+    // Negative ID avoids key collisions with positive Experience.id values
+    id: -Math.abs(item.id),
+    type: "ORGANIZATION",
+    employmentType: null,
+    position: item.title,
+    institution: item.organization,
+    location: item.location ?? null,
+    startDate:
+      item.startDate instanceof Date
+        ? item.startDate.toISOString()
+        : new Date(item.startDate).toISOString(),
+    endDate: item.endDate
+      ? item.endDate instanceof Date
+        ? item.endDate.toISOString()
+        : new Date(item.endDate).toISOString()
+      : null,
+    isCurrent: Boolean(item.isCurrent),
+    description: item.description ?? null,
+    order: item.order ?? 0,
+    activityType: item.type ?? "ORGANIZATION",
+    activityRole: item.role ?? null,
+    skillsRaw: item.skills ?? null,
+    attachmentUrl: item.attachmentUrl ?? null,
+    attachmentName: item.attachmentName ?? null,
+    linkUrl: item.linkUrl ?? null,
+    isFeatured: Boolean(item.isFeatured),
+  });
 
-  const rawWork = allItems.filter((e) => e.type === "WORK");
-  const rawEducation = allItems.filter((e) => e.type === "EDUCATION");
-  const rawOrganization = allItems.filter((e) => e.type === "ORGANIZATION");
+  const allExperienceItems = experiences.map(serializeExperience);
+  const workExperiences = allExperienceItems.filter((e) => e.type === "WORK");
+  const educationExperiences = allExperienceItems.filter((e) => e.type === "EDUCATION");
 
-  // Pure real data connected with DB & Admin panel
-  const workExperiences = rawWork;
-  const educationExperiences = rawEducation;
-  const organizationExperiences = rawOrganization;
+  const mergedOrganizations = [
+    ...allExperienceItems.filter((e) => e.type === "ORGANIZATION"),
+    ...activities.map(serializeActivity),
+  ].sort((a, b) => {
+    if (a.order !== b.order) return a.order - b.order;
+    return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
+  });
 
   return (
-    <PortfolioShell showScanner={false} themeScheme="monochrome">
+    <PortfolioShell showDotGrid={true} showScanner={false} themeScheme="monochrome">
       <ExperiencePublicClient
         header={pageHeader}
         workExperiences={workExperiences}
         educationExperiences={educationExperiences}
-        organizationExperiences={organizationExperiences}
+        organizationExperiences={mergedOrganizations}
         profile={profile}
       />
     </PortfolioShell>

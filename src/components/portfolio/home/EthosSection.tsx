@@ -1,7 +1,9 @@
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
+"use client";
+
+import { GsapStaggerContainer } from "@/components/ui/GsapReveal";
 import { EthosQuote } from "@/components/portfolio/EthosQuote";
 import { AnimatedMetrics } from "@/components/portfolio/AnimatedMetrics";
-import { T } from "@/context/LanguageContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 export interface EthosSectionProps {
   ethosQuote?: string | null;
@@ -10,31 +12,31 @@ export interface EthosSectionProps {
 }
 
 export function EthosSection({ ethosQuote, ethosQuoteId, metrics }: EthosSectionProps) {
+  const { language } = useLanguage();
+  const isId = language === "id";
+
   return (
     <section
-      className="relative z-20 w-full py-20 sm:py-24 bg-white dark:bg-[#0b0f17] border-b border-slate-200 dark:border-slate-800"
+      className="relative z-20 w-full py-16 sm:py-20 bg-mono-canvas"
       id="about"
+      aria-label={isId ? "Etos Kerja" : "Work Ethos"}
     >
-      <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-col items-center">
-        <div className="max-w-4xl text-center w-full">
-          <ScrollReveal direction="up" distance={18} delay={0}>
-            <span className="font-sans text-xs font-semibold text-sky-600 dark:text-sky-400 font-mono uppercase tracking-widest block mb-4">
-              <T k="philosophy.tag" fallback="ARCHITECTURAL ETHOS" />
-            </span>
-          </ScrollReveal>
+      <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
+        <div className="max-w-4xl mx-auto">
+          <EthosQuote
+            customQuoteEn={ethosQuote}
+            customQuoteId={ethosQuoteId}
+            align="center"
+          />
 
-          <ScrollReveal direction="up" distance={22} delay={100}>
-            <EthosQuote
-              customQuoteEn={ethosQuote}
-              customQuoteId={ethosQuoteId}
-            />
-          </ScrollReveal>
-
-          {/* ANIMATED METRICS */}
           {metrics && metrics.length > 0 && (
-            <ScrollReveal direction="up" distance={24} delay={200}>
-              <AnimatedMetrics metrics={metrics} />
-            </ScrollReveal>
+            <GsapStaggerContainer stagger={0.075} yOffset={16} duration={0.62}>
+              <AnimatedMetrics
+                metrics={metrics}
+                className="justify-center"
+                staggerItems={true}
+              />
+            </GsapStaggerContainer>
           )}
         </div>
       </div>

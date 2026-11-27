@@ -23,7 +23,7 @@ export function ActivitiesImpactRibbon({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 bg-white dark:bg-slate-900 p-5 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-md">
           {/* Metric 1: Total Activities */}
           <div className="flex flex-col gap-1 pr-4 border-r border-slate-200/60 dark:border-slate-800">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500 font-semibold">
+            <span className="font-geist text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">
               {isId ? "TOTAL REKAM JEJAK" : "TOTAL INITIATIVES"}
             </span>
             <div className="font-geist text-2xl sm:text-3xl font-bold text-sky-600 dark:text-sky-400 tracking-tight">
@@ -36,7 +36,7 @@ export function ActivitiesImpactRibbon({
 
           {/* Metric 2: Organizations Count */}
           <div className="flex flex-col gap-1 pr-4 lg:border-r border-slate-200/60 dark:border-slate-800">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500 font-semibold">
+            <span className="font-geist text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">
               {isId ? "LEMBAGA & ORGANISASI" : "ORGANIZATIONS"}
             </span>
             <div className="font-geist text-2xl sm:text-3xl font-bold text-sky-600 dark:text-sky-400 tracking-tight">
@@ -49,7 +49,7 @@ export function ActivitiesImpactRibbon({
 
           {/* Metric 3: Active Status */}
           <div className="flex flex-col gap-1 pr-4 border-r border-slate-200/60 dark:border-slate-800 pt-3 lg:pt-0 border-t lg:border-t-0">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500 font-semibold">
+            <span className="font-geist text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">
               {isId ? "PERAN AKTIF" : "CURRENTLY ACTIVE"}
             </span>
             <div className="font-geist text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight flex items-center gap-2">
@@ -65,7 +65,7 @@ export function ActivitiesImpactRibbon({
 
           {/* Metric 4: Dedication Span */}
           <div className="flex flex-col gap-1 pt-3 lg:pt-0 border-t lg:border-t-0">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500 font-semibold">
+            <span className="font-geist text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">
               {isId ? "RENTANG TAHUN" : "TIMELINE SPAN"}
             </span>
             <div className="font-geist text-2xl sm:text-3xl font-bold text-sky-600 dark:text-sky-400 tracking-tight">

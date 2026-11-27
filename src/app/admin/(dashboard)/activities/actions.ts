@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { parseDatePrecision } from "@/lib/date-utils";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
 
 function safeRevalidate(paths: string[]) {
   for (const path of paths) {
@@ -26,17 +27,35 @@ export async function saveActivityAction(formData: FormData) {
   const startDateStr = formData.get("startDate") as string;
   const endDateStr = formData.get("endDate") as string;
   const isCurrent = formData.get("isCurrent") === "true" || formData.get("isCurrent") === "on";
-  const description = (formData.get("description") as string)?.trim() || null;
-  const attachmentUrl = (formData.get("attachmentUrl") as string)?.trim() || null;
+  const rawDescription = (formData.get("description") as string)?.trim() || null;
+  const description = rawDescription ? sanitizeHtml(rawDescription) : null;
+  const rawAttachmentUrl = (formData.get("attachmentUrl") as string)?.trim() || null;
   const attachmentName = (formData.get("attachmentName") as string)?.trim() || null;
   const skills = (formData.get("skills") as string)?.trim() || null;
-  const linkUrl = (formData.get("linkUrl") as string)?.trim() || null;
+  const rawLinkUrl = (formData.get("linkUrl") as string)?.trim() || null;
   const isFeatured = formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
 
   if (!title || !organization || !startDateStr) {
     return {
       success: false,
       error: "Nama kegiatan / peran, institusi/organisasi, dan tanggal mulai wajib diisi.",
+    };
+  }
+
+  const attachmentUrl = rawAttachmentUrl
+    ? sanitizeUrl(rawAttachmentUrl, { allowRelative: true })
+    : null;
+  if (rawAttachmentUrl && !attachmentUrl) {
+    return { success: false, error: "URL lampiran kegiatan tidak valid." };
+  }
+
+  const linkUrl = rawLinkUrl
+    ? sanitizeUrl(rawLinkUrl, { allowRelative: false })
+    : null;
+  if (rawLinkUrl && !linkUrl) {
+    return {
+      success: false,
+      error: "Tautan eksternal dokumentasi tidak valid. Gunakan https:// atau http://.",
     };
   }
 

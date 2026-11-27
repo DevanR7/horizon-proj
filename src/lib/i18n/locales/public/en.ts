@@ -19,8 +19,8 @@ export const publicEn: PublicTranslations = {
     availableDefault: "Available for systems advisory, creative projects & growth strategy",
     elevatorPitchDefault:
       "Bridging structured systems analysis, modern web engineering, and creative marketing strategy to deliver measurable, high-impact digital solutions.",
-    getInTouch: "Get in Touch",
-    viewWorks: "View Works",
+    getInTouch: "Contact",
+    viewWorks: "View Selected Works",
     trustedMain: "Multidisciplinary Portfolio",
     trustedSub: "Systems, Content & Growth",
     roleFallback: "Systems Analyst & Growth Strategist",

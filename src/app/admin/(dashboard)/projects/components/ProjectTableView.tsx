@@ -160,9 +160,9 @@ export function ProjectTableView({
                     ? "bg-[#800020]/5 dark:bg-[#800020]/15"
                     : "hover:bg-zinc-50/80 dark:hover:bg-[#1f1f24]/50"
                 } ${
-                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                  isDragging ? "opacity-35 bg-[#800020]/10 scale-[0.99]" : ""
                 } ${
-                  isOver ? "border-t-2 border-purple-500" : ""
+                  isOver ? "border-t-2 border-[#800020] dark:border-[#ffb2b6]" : ""
                 }`}
               >
                 {/* Selection Checkbox */}
@@ -198,7 +198,7 @@ export function ProjectTableView({
                     <Link
                       href={`/admin/projects/${p.id}`}
                       prefetch={true}
-                      className="w-14 h-9 sm:w-16 sm:h-10 rounded-lg overflow-hidden shrink-0 object-cover bg-zinc-900 border border-zinc-200 dark:border-zinc-700/60 cursor-pointer group-hover:ring-2 group-hover:ring-purple-500/40 transition-all relative mt-0.5 block"
+                      className="w-14 h-9 sm:w-16 sm:h-10 rounded-lg overflow-hidden shrink-0 object-cover bg-zinc-900 border border-zinc-200 dark:border-zinc-700/60 cursor-pointer group-hover:ring-2 group-hover:ring-[#800020]/40 dark:group-hover:ring-[#ffb2b6]/40 transition-all relative mt-0.5 block"
                     >
                       {cover ? (
                         <img
@@ -218,7 +218,7 @@ export function ProjectTableView({
                         <Link
                           href={`/admin/projects/${p.id}`}
                           prefetch={true}
-                          className="font-bold text-zinc-900 dark:text-white text-sm hover:text-purple-600 dark:hover:text-purple-400 cursor-pointer transition-colors truncate max-w-xs"
+                          className="font-bold text-zinc-900 dark:text-white text-sm hover:text-[#800020] dark:hover:text-[#ffb2b6] cursor-pointer transition-colors truncate max-w-xs focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-hidden"
                         >
                           {p.title}
                         </Link>

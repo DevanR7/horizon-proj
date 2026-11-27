@@ -60,10 +60,10 @@ export function SkillsStatsCards({
       value: total,
       subtext: sDict.statTotalSkillsSub.replace("{count}", String(customLogoCount)),
       badge: sDict.badgeTicker,
-      badgeColor: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+      badgeColor: "bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border-rose-200/80 dark:border-[#800020]/40",
       icon: Layers3,
-      iconColor: "text-purple-600 dark:text-purple-400",
-      glowColor: "from-purple-500/10 to-transparent",
+      iconColor: "text-[#800020] dark:text-[#ffb2b6]",
+      glowColor: "from-[#800020]/10 to-transparent",
       active: selectedCategory === "ALL",
     },
     {
@@ -115,9 +115,9 @@ export function SkillsStatsCards({
             key={item.id}
             type="button"
             onClick={() => onSelectCategory(item.id)}
-            className={`group text-left p-4 rounded-2xl bg-white dark:bg-[#18181b] border transition-all duration-200 cursor-pointer ${
+            className={`group text-left p-4 rounded-2xl bg-white dark:bg-[#18181b] border transition-all duration-200 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-none ${
               item.active
-                ? "border-purple-500/50 shadow-xs ring-1 ring-purple-500/20"
+                ? "border-[#800020]/50 shadow-xs ring-1 ring-[#800020]/20"
                 : "border-zinc-200/90 dark:border-[#27272a] hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-xs"
             }`}
           >

@@ -371,7 +371,7 @@ export function CertificateDetailModal({
                       dangerouslySetInnerHTML={{
                         __html: sanitizeHtml(previewCert.description),
                       }}
-                      className="font-sans text-xs sm:text-sm text-mono-text-secondary leading-relaxed space-y-2 prose prose-sm dark:prose-invert max-w-none"
+                      className="rich-text-content font-sans text-xs sm:text-sm text-mono-text-secondary leading-relaxed space-y-2 prose prose-sm dark:prose-invert max-w-none"
                     />
                   ) : (
                     <p className="font-sans text-xs sm:text-sm text-mono-text-secondary leading-relaxed whitespace-pre-line">

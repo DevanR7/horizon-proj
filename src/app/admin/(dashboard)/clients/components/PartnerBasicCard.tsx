@@ -44,7 +44,7 @@ export function PartnerBasicCard({
     <ExpandableCard
       title="1. Identitas & Kategori Entitas"
       description="Tentukan nama resmi entitas dan klasifikasi hubungannya dengan portofolio Anda."
-      icon={<Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
+      icon={<Building2 className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
       defaultExpanded={true}
       badge={<Badge variant="burgundy" size="sm">Wajib Diisi</Badge>}
     >
@@ -81,15 +81,15 @@ export function PartnerBasicCard({
                   key={opt.value}
                   type="button"
                   onClick={() => setType(opt.value)}
-                  className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
+                  className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] cursor-pointer ${
                     isSelected
-                      ? "bg-purple-50 dark:bg-purple-950/20 border-purple-500 text-purple-900 dark:text-purple-200 shadow-xs ring-1 ring-purple-500/30"
+                      ? "bg-rose-50/70 dark:bg-[#6b081e]/20 border-[#800020] text-[#800020] dark:text-[#ffb2b6] shadow-xs ring-1 ring-[#800020]/30"
                       : "bg-zinc-50/60 dark:bg-[#202024] border-zinc-200 dark:border-[#27272a] hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-300"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold">{opt.label}</span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />}
                   </div>
                   <span className="text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                     {opt.desc}

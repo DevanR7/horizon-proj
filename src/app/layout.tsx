@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -34,6 +34,12 @@ const geistMono = localFont({
   preload: false,
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0b0f17",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ||
@@ -41,12 +47,37 @@ export const metadata: Metadata = {
       process.env.NEXTAUTH_URL ||
       "http://localhost:3000"
   ),
-  title: "Project Horizon Arc | Developer Portfolio & CMS Management",
-  description: "Executive developer portfolio and headless CMS powered by Next.js & Prisma Postgres",
+  title: {
+    default: "Horizon",
+    template: "Horizon | %s",
+  },
+  description: "Personal developer portfolio, systems architecture, and engineering case studies.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
     apple: "/favicon.svg",
+  },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Horizon",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    alternateLocale: "en_US",
+    url: "/",
+    siteName: "Horizon",
+    title: "Horizon",
+    description:
+      "Personal developer portfolio, systems architecture, and engineering case studies.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Horizon",
+    description:
+      "Personal developer portfolio, systems architecture, and engineering case studies.",
   },
 };
 

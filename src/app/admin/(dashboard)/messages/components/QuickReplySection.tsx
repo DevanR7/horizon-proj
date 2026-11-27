@@ -234,7 +234,7 @@ export function QuickReplySection({ message }: QuickReplySectionProps) {
                   key={tmpl.id}
                   type="button"
                   onClick={() => handleSelectTemplate(tmpl.id)}
-                  className={`text-xs px-3 py-1.5 rounded-xl font-geist font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`text-xs px-3 py-1.5 rounded-xl font-geist font-medium transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] ${
                     isSelected
                       ? "bg-[#800020] text-white shadow-xs"
                       : "bg-white dark:bg-[#1b1b1e] border border-zinc-200 dark:border-[#27272a] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#27272a]"
@@ -262,7 +262,7 @@ export function QuickReplySection({ message }: QuickReplySectionProps) {
               <button
                 type="button"
                 onClick={handleResetToTemplate}
-                className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 flex items-center gap-1 text-[11px] cursor-pointer shrink-0"
+                className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 flex items-center gap-1 text-[11px] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] rounded"
                 title="Reset text to default template"
               >
                 <RotateCcw className="w-3 h-3" /> {mDict.btnResetToTemplate}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useCallback, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 export interface MagnetProps {
   children: ReactNode;
@@ -11,19 +11,25 @@ export interface MagnetProps {
 }
 
 /**
- * Magnet — Subtle interactive spring cursor attractor (React Bits pattern)
+ * Magnet — Subtle interactive spring cursor attractor (fine-pointer desktop only)
  */
 export function Magnet({
   children,
   className = "",
-  range = 40,
-  strength = 0.22,
+  range = 36,
+  strength = 0.2,
 }: MagnetProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const prefersReduced = useReducedMotion();
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (prefersReduced || e.pointerType === "touch") return;
+      if (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches) {
+        return;
+      }
+
       const el = ref.current;
       if (!el) return;
       const { left, top, width, height } = el.getBoundingClientRect();
@@ -39,20 +45,24 @@ export function Magnet({
         setPosition({ x: 0, y: 0 });
       }
     },
-    [range, strength]
+    [range, strength, prefersReduced]
   );
 
-  const handleMouseLeave = useCallback(() => {
+  const handlePointerLeave = useCallback(() => {
     setPosition({ x: 0, y: 0 });
   }, []);
+
+  if (prefersReduced) {
+    return <div className={`inline-block ${className}`}>{children}</div>;
+  }
 
   return (
     <motion.div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       animate={{ x: position.x, y: position.y }}
-      transition={{ type: "spring", stiffness: 350, damping: 25, mass: 0.5 }}
+      transition={{ type: "spring", stiffness: 360, damping: 26, mass: 0.5 }}
       className={`inline-block ${className}`}
     >
       {children}
@@ -61,4 +71,3 @@ export function Magnet({
 }
 
 export default Magnet;
-

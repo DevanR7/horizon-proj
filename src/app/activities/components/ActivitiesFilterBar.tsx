@@ -99,7 +99,7 @@ export function ActivitiesFilterBar({
               value={sortCriteria}
               onChange={(e) => setSortCriteria(e.target.value as ActivitySortCriteria)}
               aria-label={isId ? "Urutkan kegiatan" : "Sort activities"}
-              className="appearance-none bg-mono-surface-muted hover:bg-mono-border-subtle/50 text-mono-text-primary pl-3.5 pr-8 py-2.5 rounded-xl font-mono text-xs border border-mono-border-subtle cursor-pointer focus:outline-none focus:ring-1 focus:ring-mono-border-strong transition-colors"
+              className="appearance-none bg-mono-surface-muted hover:bg-mono-border-subtle/50 text-mono-text-primary pl-3.5 pr-8 py-2.5 rounded-xl font-geist font-medium text-xs border border-mono-border-subtle cursor-pointer focus:outline-none focus:ring-1 focus:ring-mono-border-strong transition-colors"
             >
               <option value="latest">{isId ? "Periode Terbaru" : "Latest First"}</option>
               <option value="oldest">{isId ? "Periode Terlama" : "Oldest First"}</option>
@@ -114,7 +114,7 @@ export function ActivitiesFilterBar({
               type="button"
               onClick={() => setViewMode("timeline")}
               title={isId ? "Tampilan Garis Waktu" : "Timeline View"}
-              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1 rounded-lg text-xs font-mono flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1 rounded-lg text-xs font-geist flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 viewMode === "timeline"
                   ? "bg-mono-surface text-mono-text-primary shadow-xs font-medium"
                   : "text-mono-text-muted hover:text-mono-text-primary"
@@ -128,7 +128,7 @@ export function ActivitiesFilterBar({
               type="button"
               onClick={() => setViewMode("grid")}
               title={isId ? "Tampilan Kisi Bento" : "Bento Grid View"}
-              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1 rounded-lg text-xs font-mono flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1 rounded-lg text-xs font-geist flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 viewMode === "grid"
                   ? "bg-mono-surface text-mono-text-primary shadow-xs font-medium"
                   : "text-mono-text-muted hover:text-mono-text-primary"
@@ -156,7 +156,7 @@ export function ActivitiesFilterBar({
               role="tab"
               aria-selected={isActive}
               onClick={() => setSelectedType(cat.value)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 min-h-[36px] motion-reduce:transition-none ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-geist whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 min-h-[36px] motion-reduce:transition-none ${
                 isActive
                   ? "bg-mono-text-primary text-mono-canvas font-semibold shadow-xs"
                   : "bg-mono-surface-muted hover:bg-mono-border-subtle text-mono-text-secondary hover:text-mono-text-primary border border-mono-border-subtle"

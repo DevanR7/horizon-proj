@@ -338,12 +338,12 @@ function ActivityTablePure({
               onDragOver={(e) => onDragOver?.(e, item.id)}
               onDrop={(e) => onDrop?.(e, item.id)}
               className={`transition-all ${
-                isSelected ? "bg-purple-500/5 dark:bg-[#800020]/10" : ""
+                isSelected ? "bg-[#800020]/5 dark:bg-[#800020]/10" : ""
               } ${
-                isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                isDragging ? "opacity-35 bg-[#800020]/10 scale-[0.99]" : ""
               } ${
                 isOver && !isDragging
-                  ? "border-t-2 border-purple-500 bg-purple-500/5 dark:bg-purple-500/10"
+                  ? "border-t-2 border-[#800020] bg-[#800020]/5 dark:bg-[#800020]/10"
                   : "hover:bg-zinc-50 dark:hover:bg-[#1f1f23]"
               }`}
             >
@@ -414,7 +414,7 @@ function ActivityTablePure({
                           href={item.attachmentUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-purple-600 dark:text-zinc-400 dark:hover:text-purple-400 underline whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-[#800020] dark:text-zinc-400 dark:hover:text-[#ffb2b6] underline whitespace-nowrap"
                         >
                           <FileText className="w-3 h-3" />
                           <span className="truncate max-w-[150px]">{item.attachmentName || t.admin.activities.colAttachment}</span>
@@ -450,7 +450,7 @@ function ActivityTablePure({
                         href={item.attachmentUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1 rounded-md text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/30"
+                        className="p-1 rounded-md text-[#800020] dark:text-[#ffb2b6] hover:bg-rose-50 dark:hover:bg-[#6b081e]/30"
                         aria-label={t.admin.activities.openProofTooltip}
                       >
                         <FileText className="w-4 h-4" />

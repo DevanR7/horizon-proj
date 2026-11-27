@@ -64,7 +64,7 @@ export function ExperienceBasicCard({
     <ExpandableCard
       title={t.admin.experience.tabIdentity}
       description={t.admin.experience.tabIdentityDesc}
-      icon={<Building className="w-4 h-4 text-purple-500" />}
+      icon={<Building className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
       badge={
         <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 font-mono">
           {t.admin.experience.requiredBadge}
@@ -173,7 +173,7 @@ export function ExperienceBasicCard({
             }}
             error={errors.institution}
             required
-            leftIcon={<Building className="w-4 h-4 text-purple-500" />}
+            leftIcon={<Building className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             placeholder={
               selectedType === "EDUCATION"
                 ? t.admin.experience.fieldInstitutionPlaceholderEdu

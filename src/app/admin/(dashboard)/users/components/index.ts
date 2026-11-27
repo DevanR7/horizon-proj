@@ -6,4 +6,6 @@ export { UserEditModal } from "./UserEditModal";
 export { UserTwoFactorSetupModal } from "./UserTwoFactorSetupModal";
 export { UserTwoFactorDisableModal } from "./UserTwoFactorDisableModal";
 export { EmergencyRecoveryKeyCard } from "./EmergencyRecoveryKeyCard";
+export { SecurityAuditLogCard } from "./SecurityAuditLogCard";
+
 

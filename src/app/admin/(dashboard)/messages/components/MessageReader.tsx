@@ -120,7 +120,7 @@ export function MessageReader({
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="p-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                    className="p-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
                     aria-label={mDict.copyEmailSuccess}
                   >
                     {copiedEmail ? (

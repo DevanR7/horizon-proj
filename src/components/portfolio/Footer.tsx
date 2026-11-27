@@ -52,7 +52,7 @@ export function Footer({
 
   return (
     <footer
-      className={`w-full pt-16 pb-12 relative overflow-hidden font-sans transition-colors z-10 ${
+      className={`w-full pt-7 pb-8 sm:py-7 relative overflow-hidden font-sans transition-colors z-10 ${
         isMono
           ? "bg-mono-canvas border-t border-mono-border-subtle"
           : "bg-white dark:bg-[#0b0f17] border-t border-slate-200 dark:border-slate-800"
@@ -70,7 +70,7 @@ export function Footer({
       <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
         {/* Multi-Column Main Footer Grid */}
         <div
-          className={`grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 ${
+          className={`grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 pb-5 ${
             isMono
               ? "border-b border-mono-border-subtle"
               : "border-b border-slate-200 dark:border-slate-800"
@@ -96,10 +96,10 @@ export function Footer({
               <div className="flex flex-col">
                 <InteractiveBrandText showSubtitle={false} />
                 <span
-                  className={`text-[10px] font-sans font-medium tracking-wider uppercase mt-0.5 ${
+                  className={`text-[11px] font-sans font-semibold tracking-wider uppercase mt-0.5 ${
                     isMono
-                      ? "text-mono-accent"
-                      : "text-sky-600 dark:text-sky-400"
+                      ? "text-sky-700 dark:text-mono-accent"
+                      : "text-sky-700 dark:text-sky-400"
                   }`}
                 >
                   <Trans>{t.footer.brandSub}</Trans>
@@ -110,8 +110,8 @@ export function Footer({
             <p
               className={`text-xs sm:text-[13px] leading-relaxed font-normal max-w-md ${
                 isMono
-                  ? "text-mono-text-muted"
-                  : "text-zinc-600 dark:text-[#A8A29E]"
+                  ? "text-slate-600 dark:text-mono-text-muted"
+                  : "text-slate-600 dark:text-slate-400"
               }`}
             >
               <Trans>{t.footer.brandDesc}</Trans>
@@ -119,7 +119,7 @@ export function Footer({
           </div>
 
           {/* Navigation Column (lg:col-span-3) */}
-          <div className="md:col-span-5 lg:col-span-3 flex flex-col gap-3.5 text-left">
+          <div className="md:col-span-5 lg:col-span-3 flex flex-col gap-2 text-left">
             <span
               className={`font-sans text-xs font-bold uppercase tracking-wider ${
                 isMono
@@ -130,19 +130,19 @@ export function Footer({
               <Trans>{t.footer.navigation}</Trans>
             </span>
             <ul
-              className={`flex flex-col gap-2.5 text-xs sm:text-[13px] font-sans ${
+              className={`flex flex-col gap-0 text-xs sm:text-[13px] font-sans ${
                 isMono
-                  ? "text-mono-text-secondary"
-                  : "text-zinc-600 dark:text-[#A8A29E]"
+                  ? "text-slate-700 dark:text-mono-text-secondary"
+                  : "text-slate-700 dark:text-slate-300"
               }`}
             >
               <li>
                 <Link
-                  className={
+                  className={`inline-flex items-center py-1 ${
                     isMono
-                      ? "hover:text-mono-accent transition-colors"
-                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
-                  }
+                      ? "hover:text-sky-700 dark:hover:text-mono-accent transition-colors"
+                      : "hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                  }`}
                   href="/"
                 >
                   <Trans>{t.nav.home}</Trans>
@@ -150,11 +150,11 @@ export function Footer({
               </li>
               <li>
                 <Link
-                  className={
+                  className={`inline-flex items-center py-1 ${
                     isMono
-                      ? "hover:text-mono-accent transition-colors"
-                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
-                  }
+                      ? "hover:text-sky-700 dark:hover:text-mono-accent transition-colors"
+                      : "hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                  }`}
                   href="/about"
                 >
                   <Trans>{t.nav.about}</Trans>
@@ -162,23 +162,23 @@ export function Footer({
               </li>
               <li>
                 <Link
-                  className={
+                  className={`inline-flex items-center py-1 ${
                     isMono
-                      ? "hover:text-mono-accent transition-colors"
-                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
-                  }
-                  href="/process"
+                      ? "hover:text-sky-700 dark:hover:text-mono-accent transition-colors"
+                      : "hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                  }`}
+                  href="/about#process"
                 >
                   <Trans>{t.nav.process}</Trans>
                 </Link>
               </li>
               <li>
                 <Link
-                  className={
+                  className={`inline-flex items-center py-1 ${
                     isMono
-                      ? "hover:text-mono-accent transition-colors"
-                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
-                  }
+                      ? "hover:text-sky-700 dark:hover:text-mono-accent transition-colors"
+                      : "hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                  }`}
                   href="/projects"
                 >
                   <Trans>{t.nav.projects}</Trans>
@@ -186,11 +186,11 @@ export function Footer({
               </li>
               <li>
                 <Link
-                  className={
+                  className={`inline-flex items-center py-1 ${
                     isMono
-                      ? "hover:text-mono-accent transition-colors"
-                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
-                  }
+                      ? "hover:text-sky-700 dark:hover:text-mono-accent transition-colors"
+                      : "hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                  }`}
                   href="/experience"
                 >
                   <Trans>{t.nav.experience}</Trans>
@@ -198,11 +198,11 @@ export function Footer({
               </li>
               <li>
                 <Link
-                  className={
+                  className={`inline-flex items-center py-1 ${
                     isMono
-                      ? "hover:text-mono-accent transition-colors"
-                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
-                  }
+                      ? "hover:text-sky-700 dark:hover:text-mono-accent transition-colors"
+                      : "hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                  }`}
                   href="/certificates"
                 >
                   <Trans>{t.nav.certificates}</Trans>
@@ -210,23 +210,11 @@ export function Footer({
               </li>
               <li>
                 <Link
-                  className={
+                  className={`inline-flex items-center py-1 ${
                     isMono
-                      ? "hover:text-mono-accent transition-colors"
-                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
-                  }
-                  href="/activities"
-                >
-                  <Trans>{t.nav.activities}</Trans>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className={
-                    isMono
-                      ? "hover:text-mono-accent transition-colors"
-                      : "hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
-                  }
+                      ? "hover:text-sky-700 dark:hover:text-mono-accent transition-colors"
+                      : "hover:text-sky-700 dark:hover:text-sky-400 transition-colors"
+                  }`}
                   href="/contact"
                 >
                   <Trans>{t.nav.contact}</Trans>
@@ -236,7 +224,7 @@ export function Footer({
           </div>
 
           {/* Network & Contact Column (lg:col-span-4) */}
-          <div className="md:col-span-7 lg:col-span-4 flex flex-col gap-3.5 text-left">
+          <div className="md:col-span-7 lg:col-span-4 flex flex-col gap-2 text-left">
             <span
               className={`font-sans text-xs font-bold uppercase tracking-wider ${
                 isMono
@@ -250,10 +238,10 @@ export function Footer({
             {/* Network Social Channels */}
             {activeSocialLinks && activeSocialLinks.length > 0 ? (
               <ul
-                className={`flex flex-col gap-1.5 text-xs sm:text-[13px] font-sans ${
+                className={`flex flex-col gap-0.5 text-xs sm:text-[13px] font-sans ${
                   isMono
                     ? "text-mono-text-secondary"
-                    : "text-zinc-600 dark:text-[#A8A29E]"
+                    : "text-slate-600 dark:text-slate-400"
                 }`}
               >
                 {activeSocialLinks.map((item) => {
@@ -267,10 +255,10 @@ export function Footer({
                   return (
                     <li key={item.id}>
                       <a
-                        className={`transition-colors grid grid-cols-[104px_1fr] items-center gap-2.5 py-1.5 px-2 -mx-2 rounded-lg group ${
+                        className={`transition-colors grid grid-cols-[104px_1fr] items-center gap-2.5 py-1.5 px-2.5 -mx-2.5 rounded-lg group ${
                           isMono
                             ? "hover:bg-mono-surface-muted hover:text-mono-text-primary"
-                            : "hover:bg-slate-100/70 dark:hover:bg-slate-800/80 hover:text-sky-600 dark:hover:text-sky-400"
+                            : "hover:bg-slate-100/70 dark:hover:bg-slate-800/80 hover:text-sky-700 dark:hover:text-sky-400"
                         }`}
                         href={item.url}
                         target="_blank"
@@ -281,17 +269,17 @@ export function Footer({
                         <span className="flex items-center gap-2 min-w-0">
                           <SocialIcon
                             platform={item.icon || item.platform}
-                            className={`w-4 h-4 opacity-75 group-hover:opacity-100 transition-opacity shrink-0 ${
+                            className={`w-4 h-4 shrink-0 transition-colors ${
                               isMono
-                                ? "text-mono-accent"
-                                : "text-sky-600 dark:text-sky-400"
+                                ? "text-sky-700 dark:text-mono-accent"
+                                : "text-sky-700 dark:text-sky-400"
                             }`}
                           />
                           <span
                             className={`font-medium whitespace-nowrap text-xs sm:text-[13px] transition-colors ${
                               isMono
-                                ? "text-mono-text-primary group-hover:text-mono-accent"
-                                : "text-slate-800 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400"
+                                ? "text-mono-text-primary group-hover:text-sky-700 dark:group-hover:text-mono-accent"
+                                : "text-slate-800 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-sky-400"
                             }`}
                           >
                             {item.label}
@@ -304,8 +292,8 @@ export function Footer({
                             <span
                               className={`text-[11px] font-sans truncate block transition-colors ${
                                 isMono
-                                  ? "text-mono-text-muted group-hover:text-mono-text-secondary"
-                                  : "text-zinc-400 dark:text-[#78716C] group-hover:text-zinc-600 dark:group-hover:text-[#A8A29E]"
+                                  ? "text-slate-600 dark:text-slate-400 group-hover:text-mono-text-primary"
+                                  : "text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200"
                               }`}
                             >
                               {handle}
@@ -319,10 +307,10 @@ export function Footer({
               </ul>
             ) : (
               <ul
-                className={`flex flex-col gap-1.5 text-xs font-sans ${
+                className={`flex flex-col gap-0.5 text-xs font-sans ${
                   isMono
                     ? "text-mono-text-secondary"
-                    : "text-zinc-500 dark:text-[#A8A29E]"
+                    : "text-slate-600 dark:text-slate-400"
                 }`}
               >
                 <li>
@@ -330,26 +318,26 @@ export function Footer({
                     href="https://github.com"
                     target="_blank"
                     rel="noreferrer"
-                    className={`transition-colors grid grid-cols-[104px_1fr] items-center gap-2.5 py-1.5 px-2 -mx-2 rounded-lg group ${
+                    className={`transition-colors grid grid-cols-[104px_1fr] items-center gap-2.5 py-1.5 px-2.5 -mx-2.5 rounded-lg group ${
                       isMono
                         ? "hover:bg-mono-surface-muted hover:text-mono-text-primary"
-                        : "hover:bg-slate-100/70 dark:hover:bg-slate-800/80 hover:text-sky-600 dark:hover:text-sky-400"
+                        : "hover:bg-slate-100/70 dark:hover:bg-slate-800/80 hover:text-sky-700 dark:hover:text-sky-400"
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <SocialIcon
                         platform="github"
-                        className={`w-4 h-4 opacity-75 group-hover:opacity-100 transition-opacity shrink-0 ${
+                        className={`w-4 h-4 shrink-0 transition-colors ${
                           isMono
-                            ? "text-mono-accent"
-                            : "text-sky-600 dark:text-sky-400"
+                            ? "text-sky-700 dark:text-mono-accent"
+                            : "text-sky-700 dark:text-sky-400"
                         }`}
                       />
                       <span
                         className={`font-medium whitespace-nowrap ${
                           isMono
-                            ? "text-mono-text-primary group-hover:text-mono-accent"
-                            : "text-slate-800 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400"
+                            ? "text-mono-text-primary group-hover:text-sky-700 dark:group-hover:text-mono-accent"
+                            : "text-slate-800 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-sky-400"
                         }`}
                       >
                         GitHub
@@ -358,8 +346,8 @@ export function Footer({
                     <span
                       className={`min-w-0 text-left text-[11px] font-sans truncate ${
                         isMono
-                          ? "text-mono-text-muted"
-                          : "text-zinc-400 dark:text-[#78716C]"
+                          ? "text-slate-600 dark:text-slate-400"
+                          : "text-slate-600 dark:text-slate-400"
                       }`}
                     >
                       @github
@@ -371,26 +359,26 @@ export function Footer({
                     href="https://linkedin.com"
                     target="_blank"
                     rel="noreferrer"
-                    className={`transition-colors grid grid-cols-[104px_1fr] items-center gap-2.5 py-1.5 px-2 -mx-2 rounded-lg group ${
+                    className={`transition-colors grid grid-cols-[104px_1fr] items-center gap-2.5 py-1.5 px-2.5 -mx-2.5 rounded-lg group ${
                       isMono
                         ? "hover:bg-mono-surface-muted hover:text-mono-text-primary"
-                        : "hover:bg-slate-100/70 dark:hover:bg-slate-800/80 hover:text-sky-600 dark:hover:text-sky-400"
+                        : "hover:bg-slate-100/70 dark:hover:bg-slate-800/80 hover:text-sky-700 dark:hover:text-sky-400"
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <SocialIcon
                         platform="linkedin"
-                        className={`w-4 h-4 opacity-75 group-hover:opacity-100 transition-opacity shrink-0 ${
+                        className={`w-4 h-4 shrink-0 transition-colors ${
                           isMono
-                            ? "text-mono-accent"
-                            : "text-sky-600 dark:text-sky-400"
+                            ? "text-sky-700 dark:text-mono-accent"
+                            : "text-sky-700 dark:text-sky-400"
                         }`}
                       />
                       <span
                         className={`font-medium whitespace-nowrap ${
                           isMono
-                            ? "text-mono-text-primary group-hover:text-mono-accent"
-                            : "text-slate-800 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400"
+                            ? "text-mono-text-primary group-hover:text-sky-700 dark:group-hover:text-mono-accent"
+                            : "text-slate-800 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-sky-400"
                         }`}
                       >
                         LinkedIn
@@ -399,8 +387,8 @@ export function Footer({
                     <span
                       className={`min-w-0 text-left text-[11px] font-sans truncate ${
                         isMono
-                          ? "text-mono-text-muted"
-                          : "text-zinc-400 dark:text-[#78716C]"
+                          ? "text-slate-600 dark:text-slate-400"
+                          : "text-slate-600 dark:text-slate-400"
                       }`}
                     >
                       in/profile
@@ -414,10 +402,10 @@ export function Footer({
 
         {/* Bottom Sub-Footer Bar */}
         <div
-          className={`pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left text-xs font-sans ${
+          className={`pt-4 flex flex-col md:flex-row items-center justify-between gap-2.5 text-center md:text-left text-xs font-sans ${
             isMono
-              ? "text-mono-text-muted"
-              : "text-zinc-500 dark:text-[#A8A29E]"
+              ? "text-slate-600 dark:text-slate-400"
+              : "text-slate-600 dark:text-slate-400"
           }`}
         >
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3">
@@ -426,33 +414,34 @@ export function Footer({
             </span>
             {(appEnvironment || appNode) && (
               <>
-                <span className="text-zinc-300 dark:text-zinc-700 hidden sm:inline">·</span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>{appEnvironment || "Production Enclave"}</span>
+                <span className="text-slate-400 dark:text-slate-600 hidden sm:inline" aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1.5 font-geist font-medium text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+                  <span>{appEnvironment || "Production"}</span>
                   {appNode && (
-                    <span className="text-zinc-400 dark:text-zinc-500">[{appNode}]</span>
+                    <span className="text-slate-600 dark:text-slate-400">[{appNode}]</span>
                   )}
                 </span>
               </>
             )}
           </div>
 
-          <div className="flex items-center gap-5 text-[11px] sm:text-xs font-medium">
+          <div className="flex items-center gap-5 text-xs font-medium">
             <button
               type="button"
               onClick={scrollToTop}
-              className={`transition-colors flex items-center gap-1 cursor-pointer ${
+              className={`transition-colors inline-flex items-center gap-1.5 min-h-[44px] px-3 -mx-3 rounded-xl cursor-pointer ${
                 isMono
-                  ? "text-mono-text-secondary hover:text-mono-accent"
-                  : "hover:text-sky-600 dark:hover:text-sky-400"
+                  ? "text-slate-700 dark:text-mono-text-secondary hover:text-sky-700 dark:hover:text-mono-accent"
+                  : "text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-400"
               }`}
               aria-label={t.footer.top}
             >
               <ArrowUp
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  isMono ? "text-mono-accent" : "text-sky-600 dark:text-sky-400"
+                  isMono ? "text-sky-700 dark:text-mono-accent" : "text-sky-700 dark:text-sky-400"
                 }`}
+                aria-hidden="true"
               />
               <span><Trans>{t.footer.top}</Trans></span>
             </button>

@@ -11,6 +11,7 @@ import {
   FormValidationSchema,
 } from "@/components/admin";
 import { useLanguage } from "@/context/LanguageContext";
+import { detectHtmlTextAlign, setHtmlTextAlign, type RichTextAlign } from "@/lib/sanitize";
 import { saveMetricAction } from "../actions";
 import {
   MetricIdentityCard,
@@ -190,6 +191,10 @@ export function MetricForm({ initialMetric, mode }: MetricFormProps) {
             setDecimals={setDecimals}
             order={order}
             setOrder={setOrder}
+            align={detectHtmlTextAlign(description) || "left"}
+            onAlignChange={(nextAlign: RichTextAlign) =>
+              setDescription((prev) => setHtmlTextAlign(prev, nextAlign))
+            }
             errors={errors}
             clearError={clearError}
             handleApplyPreset={handleApplyPreset}

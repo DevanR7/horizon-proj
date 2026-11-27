@@ -12,7 +12,9 @@ export type AuditAction =
   | "USER_CREATED"
   | "USER_DELETED"
   | "TWO_FACTOR_ENABLED"
-  | "TWO_FACTOR_DISABLED";
+  | "TWO_FACTOR_DISABLED"
+  | "BACKUP_EXPORTED"
+  | "BACKUP_RESTORED";
 
 export interface RecordAuditLogParams {
   action: AuditAction;

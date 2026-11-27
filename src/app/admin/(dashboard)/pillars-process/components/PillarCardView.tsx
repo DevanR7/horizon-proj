@@ -33,7 +33,7 @@ export function PillarCardView({
 
   const getIconColorClasses = (index: number) => {
     const colors = [
-      "text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20",
+      "text-[#800020] dark:text-[#ffb2b6] bg-rose-50/70 dark:bg-[#6b081e]/20 border-rose-200/80 dark:border-[#800020]/40",
       "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20",
       "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
       "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
@@ -54,7 +54,7 @@ export function PillarCardView({
         return (
           <div
             key={p.id}
-            className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/40 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+            className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/30 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
           >
             <div>
               {/* Header: Icon, Order & Action Buttons */}
@@ -133,7 +133,7 @@ export function PillarCardView({
               <Link
                 href={`/admin/pillars-process/pillars/${p.id}`}
                 prefetch={true}
-                className="font-geist text-base font-bold text-zinc-900 dark:text-white mb-2 block cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                className="font-geist text-base font-bold text-zinc-900 dark:text-white mb-2 block cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
               >
                 {p.title}
               </Link>
@@ -155,7 +155,7 @@ export function PillarCardView({
                         key={sIdx}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-sans bg-zinc-100 dark:bg-[#202025] text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-white/5"
                       >
-                        <CheckCircle2 className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
+                        <CheckCircle2 className="w-3 h-3 text-[#800020] dark:text-[#ffb2b6] shrink-0" />
                         <span>{spec}</span>
                       </span>
                     ))}

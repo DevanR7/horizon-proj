@@ -110,7 +110,7 @@ export function PartnerPublishingSidebar({
                   href={websiteUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-purple-600 dark:text-purple-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-xs"
                 >
                   <span>Uji Buka Website</span>
                   <ExternalLink className="w-3 h-3" />
@@ -125,7 +125,7 @@ export function PartnerPublishingSidebar({
       <ExpandableCard
         title="Pratinjau Kartu Portofolio"
         description="Tampilan visual entitas di halaman publik."
-        icon={<Eye className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
+        icon={<Eye className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={true}
       >
         <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#16171b] space-y-3">
@@ -161,7 +161,7 @@ export function PartnerPublishingSidebar({
                 {industry || "Sektor Industri Belum Diisi"}
               </p>
               {projectScope && (
-                <p className="text-[10px] text-purple-600 dark:text-purple-400 font-medium truncate mt-0.5">
+                <p className="text-[10px] text-[#800020] dark:text-[#ffb2b6] font-medium truncate mt-0.5">
                   {projectScope}
                 </p>
               )}

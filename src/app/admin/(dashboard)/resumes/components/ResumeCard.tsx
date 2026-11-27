@@ -9,6 +9,7 @@ import {
   Trash2,
   Clock,
   HardDrive,
+  Eye,
 } from "lucide-react";
 import { Button, Badge, ConfirmDialog, Tooltip, toast } from "@/components/ui";
 import { AdminTableCheckbox } from "@/components/admin";
@@ -30,6 +31,7 @@ export interface ResumeItem {
 interface ResumeCardProps {
   resume: ResumeItem;
   onEdit: (resume: ResumeItem) => void;
+  onPreview?: (resume: ResumeItem) => void;
   onRefresh: () => void;
   isSelected?: boolean;
   onSelect?: () => void;
@@ -55,6 +57,7 @@ function formatDate(dateInput: Date | string) {
 export function ResumeCard({
   resume,
   onEdit,
+  onPreview,
   onRefresh,
   isSelected,
   onSelect,
@@ -124,7 +127,20 @@ export function ResumeCard({
 
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-sm font-bold font-geist text-zinc-900 dark:text-white truncate">
+                <h4
+                  onClick={() => onPreview && onPreview(resume)}
+                  className={`text-sm font-bold font-geist text-zinc-900 dark:text-white truncate ${
+                    onPreview ? "cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors focus-visible:outline-none focus-visible:underline" : ""
+                  }`}
+                  tabIndex={onPreview ? 0 : undefined}
+                  role={onPreview ? "button" : undefined}
+                  onKeyDown={onPreview ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onPreview(resume);
+                    }
+                  } : undefined}
+                >
                   {resume.title}
                 </h4>
                 {resume.isPrimary && (
@@ -164,15 +180,27 @@ export function ResumeCard({
         {/* Bottom Actions */}
         <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a] flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <a
-              href={resume.fileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center font-medium transition-all active:scale-[0.98] select-none text-[11px] px-2.5 py-1 rounded-lg gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#27272a] dark:hover:bg-[#3f3f46] text-zinc-800 dark:text-[#e4e1e5] border border-zinc-200 dark:border-transparent cursor-pointer"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>Pratinjau PDF</span>
-            </a>
+            {onPreview ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="xs"
+                onClick={() => onPreview(resume)}
+                leftIcon={<Eye className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />}
+              >
+                Pratinjau PDF
+              </Button>
+            ) : (
+              <a
+                href={resume.fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center font-medium transition-all active:scale-[0.98] select-none text-[11px] px-2.5 py-1 rounded-lg gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-[#27272a] dark:hover:bg-[#3f3f46] text-zinc-800 dark:text-[#e4e1e5] border border-zinc-200 dark:border-transparent cursor-pointer"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Pratinjau PDF</span>
+              </a>
+            )}
 
             <Tooltip content="Edit Informasi Versi CV" side="top">
               <Button

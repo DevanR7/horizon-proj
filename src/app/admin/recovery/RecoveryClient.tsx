@@ -129,7 +129,7 @@ export function RecoveryClient() {
             value={recoveryKey}
             onChange={(e) => setRecoveryKey(e.target.value.toUpperCase())}
             label={isId ? "Recovery Key (dari .env)" : "Recovery Key (from .env)"}
-            placeholder="HZREC-7892-A8K4-M2P9-W5Q1"
+            placeholder="HZREC-XXXX-XXXX-XXXX-XXXX"
             leftIcon={<KeyRound className="w-4 h-4 text-rose-600 dark:text-rose-400" />}
             addonVariant="inline"
             wrapperClassName="bg-white/80 dark:bg-[#0e0e11]/80 border-zinc-200/90 dark:border-white/10 shadow-2xs dark:shadow-none font-mono"

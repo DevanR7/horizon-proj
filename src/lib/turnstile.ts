@@ -12,8 +12,19 @@ interface TurnstileServerResponse {
   cdata?: string;
 }
 
+const CLOUDFLARE_DEV_TEST_SECRET = "1x0000000000000000000000000000000AA";
+
+function isCloudflareDummyKey(key: string): boolean {
+  return (
+    key.startsWith("1x0000") ||
+    key.startsWith("2x0000") ||
+    key.startsWith("3x0000")
+  );
+}
+
 /**
  * Memvalidasi token Turnstile yang dikirim dari klien.
+ * Fail-closed pada lingkungan produksi apabila secret key belum dikonfigurasi atau masih berupa kunci uji.
  *
  * @param token Token respons dari widget Turnstile klien (cf-turnstile-response)
  * @param remoteIp IP address klien (opsional namun direkomendasikan untuk keamanan)
@@ -22,10 +33,21 @@ export async function verifyTurnstileToken(
   token: string | null | undefined,
   remoteIp?: string
 ): Promise<{ success: boolean; error?: string }> {
-  // Gunakan secret key dari .env atau fallback ke test key resmi Cloudflare (Always Passes)
-  const secretKey =
-    process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY ||
-    "1x0000000000000000000000000000000AA";
+  const configuredSecret = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim();
+  const isProd = process.env.NODE_ENV === "production";
+
+  if (isProd && (!configuredSecret || isCloudflareDummyKey(configuredSecret))) {
+    console.error(
+      "[Turnstile Security] CLOUDFLARE_TURNSTILE_SECRET_KEY belum dikonfigurasi dengan kunci produksi yang sah!"
+    );
+    return {
+      success: false,
+      error:
+        "Layanan verifikasi keamanan CAPTCHA belum dikonfigurasi pada server produksi. Hubungi administrator.",
+    };
+  }
+
+  const secretKey = configuredSecret || CLOUDFLARE_DEV_TEST_SECRET;
 
   if (!token || token.trim().length === 0) {
     return {

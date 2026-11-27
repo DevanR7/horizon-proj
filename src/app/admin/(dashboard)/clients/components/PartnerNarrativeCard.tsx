@@ -4,7 +4,7 @@ import React from "react";
 import { Layers, Calendar } from "lucide-react";
 import {
   Input,
-  Textarea,
+  RichTextEditor,
   DatePicker,
   ExpandableCard,
   Switch,
@@ -84,14 +84,13 @@ export function PartnerNarrativeCard({
 
           {/* Deskripsi Kolaborasi */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200 mb-1.5">
-              Uraian Kolaborasi & Dampak Solusi
-            </label>
-            <Textarea
-              rows={4}
+            <RichTextEditor
+              label="Uraian Kolaborasi & Dampak Solusi"
               placeholder="Deskripsikan latar belakang kerjasama, arsitektur yang dibangun, tantangan bisnis yang diselesaikan, atau hasil nyata yang diraih bersama klien ini..."
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={setDescription}
+              minHeight={120}
+              maxHeight={340}
             />
           </div>
         </div>

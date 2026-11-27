@@ -90,9 +90,9 @@ export function ProcessFilterToolbar({
               <button
                 type="button"
                 onClick={() => onViewModeChange("grid")}
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-none ${
                   viewMode === "grid"
-                    ? "bg-white dark:bg-[#1f1f23] text-purple-700 dark:text-purple-300 shadow-sm border border-zinc-200/80 dark:border-white/10"
+                    ? "bg-white dark:bg-[#1f1f23] text-[#800020] dark:text-[#ffb2b6] shadow-sm border border-zinc-200/80 dark:border-white/10"
                     : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-transparent"
                 }`}
                 aria-label={sDict.gridViewTooltip}
@@ -104,9 +104,9 @@ export function ProcessFilterToolbar({
               <button
                 type="button"
                 onClick={() => onViewModeChange("table")}
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-none ${
                   viewMode === "table"
-                    ? "bg-white dark:bg-[#1f1f23] text-purple-700 dark:text-purple-300 shadow-sm border border-zinc-200/80 dark:border-white/10"
+                    ? "bg-white dark:bg-[#1f1f23] text-[#800020] dark:text-[#ffb2b6] shadow-sm border border-zinc-200/80 dark:border-white/10"
                     : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-transparent"
                 }`}
                 aria-label={sDict.tableViewTooltip}
@@ -137,7 +137,7 @@ export function ProcessFilterToolbar({
             <button
               type="button"
               onClick={onResetSearch}
-              className="text-purple-600 dark:text-purple-400 hover:underline font-medium cursor-pointer text-[11px] ml-1"
+              className="text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer text-[11px] ml-1"
             >
               {sDict.resetSearch}
             </button>
@@ -156,7 +156,7 @@ export function ProcessFilterToolbar({
               <span>{isAllSelected ? sDict.deselectAll : sDict.selectAllOnPage}</span>
             </label>
             {selectedCount > 0 && (
-              <Badge variant="purple" size="sm">
+              <Badge variant="burgundy" size="sm">
                 {selectedCount} {language === "en" ? "selected" : "dipilih"}
               </Badge>
             )}

@@ -24,6 +24,7 @@ interface UserCreateFormValues {
   name: string;
   email: string;
   password: string;
+  currentPassword: string;
 }
 
 export function UserCreateModal({
@@ -35,6 +36,7 @@ export function UserCreateModal({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
 
   const userCreateSchema = useMemo<FormValidationSchema<UserCreateFormValues>>(
     () => ({
@@ -55,6 +57,11 @@ export function UserCreateModal({
         minLength: [8, "Kata sandi minimal harus 8 karakter."],
         elementId: "new-user-password",
       },
+      currentPassword: {
+        label: "Kata Sandi Anda Saat Ini",
+        required: "Kata sandi Anda saat ini wajib diisi untuk otorisasi keamanan.",
+        elementId: "new-user-current-password",
+      },
     }),
     []
   );
@@ -70,6 +77,7 @@ export function UserCreateModal({
     setName("");
     setEmail("");
     setPassword("");
+    setCurrentPassword("");
     clearAllErrors();
   };
 
@@ -87,6 +95,7 @@ export function UserCreateModal({
       name,
       email,
       password,
+      currentPassword,
     });
     if (!isValid) return;
 
@@ -94,6 +103,7 @@ export function UserCreateModal({
     formData.append("name", name);
     formData.append("email", email);
     formData.append("password", password);
+    formData.append("currentPassword", currentPassword);
     formData.append("role", "ADMIN");
 
     startTransition(async () => {
@@ -102,6 +112,8 @@ export function UserCreateModal({
         const errorMsg = res.error || "Gagal membuat pengguna baru.";
         if (errorMsg.toLowerCase().includes("email")) {
           setFieldError("email", errorMsg, "Alamat Email");
+        } else if (errorMsg.toLowerCase().includes("verifikasi")) {
+          setFieldError("currentPassword", errorMsg, "Kata Sandi Anda Saat Ini");
         } else if (
           errorMsg.toLowerCase().includes("sandi") ||
           errorMsg.toLowerCase().includes("password")
@@ -182,6 +194,23 @@ export function UserCreateModal({
           showStrengthMeter={true}
           showRequirements={true}
           helperText="Gunakan kombinasi huruf besar, kecil, angka, dan simbol untuk keamanan maksimal."
+        />
+
+        <PasswordInput
+          id="new-user-current-password"
+          name="currentPassword"
+          required
+          label="Konfirmasi Kata Sandi Anda Saat Ini"
+          placeholder="Masukkan kata sandi akun Anda..."
+          value={currentPassword}
+          onChange={(e) => {
+            setCurrentPassword(e.target.value);
+            if (errors.currentPassword) clearError("currentPassword");
+          }}
+          error={errors.currentPassword}
+          leftIcon={<Lock className="w-4 h-4" />}
+          addonVariant="inline"
+          helperText="Wajib diisi untuk mengotorisasi penambahan pengelola baru."
         />
 
         <div className="flex justify-end gap-2.5 mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800">

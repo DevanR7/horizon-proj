@@ -3,7 +3,7 @@
 import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FolderKanban, Plus, ExternalLink, Trash2, Star } from "lucide-react";
+import { FolderKanban, Plus, ExternalLink, Trash2, Star, Sliders } from "lucide-react";
 import { Button, toast, SelectOption, Pagination } from "@/components/ui";
 import {
   AdminPageHeader,
@@ -68,7 +68,7 @@ export function ProjectsClient({
   initialProjects: ProjectItem[];
   initialPageHeader: PageHeaderItem;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [projects, setProjects] = useState<ProjectItem[]>(initialProjects);
   const [pageHeader, setPageHeader] = useState(initialPageHeader);
   const [headerModalOpen, setHeaderModalOpen] = useState(false);
@@ -382,12 +382,21 @@ export function ProjectsClient({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 1. Page Header (Eyebrow text removed) */}
+      {/* 1. Page Header */}
       <AdminPageHeader
         title={t.admin.projects.pageTitle}
         subtitle={t.admin.projects.pageSubtitle}
         actions={
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setHeaderModalOpen(true)}
+              leftIcon={<Sliders className="w-3.5 h-3.5" />}
+              className="hidden md:inline-flex"
+            >
+              <span>{language === "id" ? "Header Halaman" : "Page Header"}</span>
+            </Button>
             <a
               href="/projects"
               target="_blank"
@@ -408,14 +417,31 @@ export function ProjectsClient({
         }
       />
 
-      {/* Page Header Customization for /projects (Eyebrow Tag removed) */}
-      <PageHeaderCard
-        pageKey="projects"
-        header={pageHeader}
-        showTag={false}
-        onEdit={() => setHeaderModalOpen(true)}
-        publicPath="/projects"
-      />
+      {/* Compact Page Header Customization Bar */}
+      <div className="rounded-xl border border-zinc-200/80 dark:border-[#27272a] bg-zinc-50/70 dark:bg-[#141416] p-3 text-xs shadow-2xs">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 truncate">
+            <span className="p-1 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+              <Sliders className="w-3.5 h-3.5" />
+            </span>
+            <div className="truncate">
+              <span className="font-semibold text-zinc-800 dark:text-zinc-200 font-sans">
+                {language === "id" ? "Header Publik /projects:" : "Public /projects Header:"}
+              </span>{" "}
+              <span className="text-zinc-500 dark:text-zinc-400 font-geist">
+                {pageHeader?.headingId || pageHeader?.heading || "Katalog Proyek"}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setHeaderModalOpen(true)}
+            className="text-xs font-semibold text-[#800020] dark:text-[#ffb2b6] hover:underline cursor-pointer px-2 py-1 shrink-0 font-geist"
+          >
+            {language === "id" ? "Edit Header →" : "Edit Header →"}
+          </button>
+        </div>
+      </div>
 
       {/* 2. Interactive KPI Overview Cards */}
       <ProjectStatsCards

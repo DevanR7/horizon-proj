@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FolderKanban, ExternalLink } from "lucide-react";
 import { toast } from "@/components/ui";
+import { stripHtml } from "@/lib/utils";
 import {
   AdminFloatingBar,
   AdminBackButton,
@@ -50,10 +51,13 @@ const projectValidationSchema: FormValidationSchema = {
     elementId: "project-form-title",
   },
   shortDesc: {
-    required: true,
     label: "Deskripsi Singkat",
-    minLength: 10,
     elementId: "project-form-short-desc",
+    custom: (val) => {
+      const plain = stripHtml(String(val || "")).trim();
+      if (!plain) return "Deskripsi Singkat wajib diisi.";
+      return plain.length < 10 ? "Deskripsi Singkat minimal terdiri dari 10 karakter." : null;
+    },
   },
   demoUrl: {
     type: "url",
@@ -219,7 +223,7 @@ export function ProjectForm({ initialProject, mode }: ProjectFormProps) {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-3">
-              <span className="p-2.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+              <span className="p-2.5 rounded-xl bg-zinc-100 dark:bg-[#1f1f22] text-[#800020] dark:text-[#ffb2b6] border border-zinc-200 dark:border-[#27272a]">
                 <FolderKanban className="w-6 h-6" />
               </span>
               <span>

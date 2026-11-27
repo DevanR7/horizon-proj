@@ -3,6 +3,7 @@
 import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
 import { ExploreCardItem } from "./types";
 
 function safeRevalidate(paths: string[]) {
@@ -29,9 +30,14 @@ export async function saveExploreCardAction(formData: FormData): Promise<{
     const id = idStr ? parseInt(idStr, 10) : null;
     const title = (formData.get("title") as string)?.trim();
     const titleId = (formData.get("titleId") as string)?.trim() || null;
-    const description = (formData.get("description") as string)?.trim();
-    const descriptionId = (formData.get("descriptionId") as string)?.trim() || null;
-    const href = (formData.get("href") as string)?.trim();
+    const rawDescription = (formData.get("description") as string)?.trim();
+    const description = rawDescription ? sanitizeHtml(rawDescription) : "";
+    const rawDescriptionId = (formData.get("descriptionId") as string)?.trim() || null;
+    const descriptionId = rawDescriptionId ? sanitizeHtml(rawDescriptionId) : null;
+    const rawHref = (formData.get("href") as string)?.trim();
+    const href = rawHref
+      ? sanitizeUrl(rawHref, { allowRelative: true, allowHash: true })
+      : null;
     const iconName = (formData.get("iconName") as string)?.trim() || "Cpu";
     const badgeText = (formData.get("badgeText") as string)?.trim() || null;
     const badgeTextId = (formData.get("badgeTextId") as string)?.trim() || null;
@@ -42,10 +48,17 @@ export async function saveExploreCardAction(formData: FormData): Promise<{
     const order = orderStr ? parseInt(orderStr, 10) : 0;
     const isActive = formData.get("isActive") === "true" || formData.get("isActive") === "on";
 
-    if (!title || !description || !href) {
+    if (!title || !description || !rawHref) {
       return {
         success: false,
         error: "Judul, deskripsi, dan URL target rute wajib diisi.",
+      };
+    }
+
+    if (!href) {
+      return {
+        success: false,
+        error: "Target rute URL tidak aman atau tidak valid. Gunakan rute internal (misal /about) atau https://.",
       };
     }
 
@@ -261,7 +274,7 @@ export async function seedDefaultExploreCardsAction(): Promise<{
         titleId: "Alur & Metodologi",
         description: "4-stage execution cycle: discovery & scoping, strategic design, verified delivery, and measurable growth.",
         descriptionId: "Siklus eksekusi 4 tahap: penjajakan, perancangan arsitektur, implementasi teruji, dan pertumbuhan.",
-        href: "/process",
+        href: "/about#process",
         iconName: "ShieldCheck",
         badgeText: "Methodology",
         badgeTextId: "Metodologi",

@@ -3,11 +3,12 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
-import { Textarea } from "@/components/ui/Textarea";
+import { RichTextEditor } from "@/components/ui/RichTextEditor";
 import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
 import { CustomSelect, SelectOption } from "@/components/ui/Select";
 import { AdminFormAlert, InlineAITranslateAssist } from "@/components/admin";
+import { stripHtml } from "@/lib/utils";
 import { FaqItemDTO } from "../types";
 
 export interface FaqFormModalProps {
@@ -125,7 +126,7 @@ export function FaqFormModal({
     const trimmedQuestion = question.trim();
     const trimmedAnswer = answer.trim();
 
-    if (!trimmedQuestion || !trimmedAnswer) {
+    if (!trimmedQuestion || !stripHtml(trimmedAnswer).trim()) {
       setErrorMessage("Pertanyaan utama (English/Default) dan Jawaban utama wajib diisi.");
       return;
     }
@@ -139,7 +140,7 @@ export function FaqFormModal({
     formData.set("question", trimmedQuestion);
     formData.set("questionId", questionId.trim());
     formData.set("answer", trimmedAnswer);
-    formData.set("answerId", answerId.trim());
+    formData.set("answerId", stripHtml(answerId).trim() ? answerId.trim() : "");
     formData.set("category", resolvedCategory);
     formData.set("order", String(order));
     formData.set("isPublished", isPublished ? "true" : "false");
@@ -235,6 +236,7 @@ export function FaqFormModal({
                 id="faq-publish-switch"
                 checked={isPublished}
                 onChange={setIsPublished}
+                color="primary"
               />
               <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
                 {isPublished ? "Aktif (Live)" : "Draft"}
@@ -332,16 +334,16 @@ export function FaqFormModal({
                 showPolishEyd={false}
               />
             </div>
-            <Textarea
-              id="faq-answer-en"
+            <RichTextEditor
               placeholder={
                 isPolicyItem
                   ? "e.g. All incoming inquiries are reviewed every business day..."
                   : "Describe the answer comprehensively..."
               }
               value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-              rows={4}
+              onChange={setAnswer}
+              minHeight={110}
+              maxHeight={300}
               required
             />
           </div>
@@ -365,16 +367,16 @@ export function FaqFormModal({
                 showPolishEyd={true}
               />
             </div>
-            <Textarea
-              id="faq-answer-id"
+            <RichTextEditor
               placeholder={
                 isPolicyItem
                   ? "e.g. Seluruh pesan masuk disortir dan ditinjau setiap hari kerja..."
                   : "Jelaskan jawaban secara terstruktur dan komprehensif..."
               }
               value={answerId}
-              onChange={(e) => setAnswerId(e.target.value)}
-              rows={4}
+              onChange={setAnswerId}
+              minHeight={110}
+              maxHeight={300}
             />
           </div>
         </div>

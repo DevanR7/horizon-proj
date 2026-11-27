@@ -78,8 +78,8 @@ export function getTypeConfig(t: Translations): Record<
       label: t.admin.activities.catAcademicLabel,
       description: t.admin.activities.catAcademicDesc,
       icon: BookOpen,
-      color: "text-purple-600 dark:text-purple-400",
-      badgeBg: "bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800/40",
+      color: "text-[#800020] dark:text-[#ffb2b6]",
+      badgeBg: "bg-rose-50/70 dark:bg-[#6b081e]/20 border-rose-200/80 dark:border-[#800020]/40",
     },
     VOLUNTEER: {
       label: t.admin.activities.catVolunteerLabel,
@@ -448,7 +448,7 @@ function ActivityTimelineCard({
                   href={item.attachmentUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/20 text-purple-600 dark:text-purple-400 text-[11px] font-medium border border-purple-200 dark:border-purple-800/40 hover:bg-purple-100 transition-colors flex items-center gap-1.5"
+                  className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] text-[11px] font-medium border border-rose-200 dark:border-[#800020]/40 hover:bg-rose-100 dark:hover:bg-[#6b081e]/30 transition-colors flex items-center gap-1.5"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>

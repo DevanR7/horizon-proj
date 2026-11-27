@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import prisma, { withPrismaRetry } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
 import { ExploreClient } from "./ExploreClient";
 import { ExploreCardItem } from "./types";
 
@@ -11,18 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ExploreAdminPage() {
-  let cards: ExploreCardItem[] = [];
-  try {
-    const rawCards = await withPrismaRetry(() =>
-      prisma.exploreCard.findMany({
-        orderBy: { order: "asc" },
-      })
-    );
-    cards = rawCards as unknown as ExploreCardItem[];
-  } catch (err) {
-    console.error("[ExploreAdminPage] Failed to fetch cards:", err);
-    cards = [];
-  }
+  const rawCards = await prisma.exploreCard.findMany({
+    orderBy: { order: "asc" },
+  });
+  const cards = rawCards as unknown as ExploreCardItem[];
 
   return <ExploreClient initialCards={cards} />;
 }

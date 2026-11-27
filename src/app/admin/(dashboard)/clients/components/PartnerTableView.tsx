@@ -155,9 +155,9 @@ export function PartnerTableView({
                   onDrop={(e) => handleDrop(e, partner.id)}
                   className={`transition-colors ${
                     isDragTarget
-                      ? "bg-purple-500/10 border-y-2 border-purple-500"
+                      ? "bg-[#800020]/10 border-y-2 border-[#800020]"
                       : isSelected
-                      ? "bg-purple-50/50 dark:bg-purple-950/20"
+                      ? "bg-rose-50/40 dark:bg-[#6b081e]/15"
                       : "hover:bg-zinc-50/80 dark:hover:bg-[#202024]/50"
                   }`}
                 >
@@ -207,7 +207,7 @@ export function PartnerTableView({
                       <div>
                         <Link
                           href={`/admin/clients/${partner.id}`}
-                          className="font-bold text-zinc-900 dark:text-zinc-100 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                          className="font-bold text-zinc-900 dark:text-zinc-100 hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
                         >
                           {partner.name}
                         </Link>
@@ -216,7 +216,7 @@ export function PartnerTableView({
                             href={partner.websiteUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                            className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
                           >
                             <span className="truncate max-w-[160px]">
                               {partner.websiteUrl.replace(/^https?:\/\/(www\.)?/, "")}
@@ -298,7 +298,7 @@ export function PartnerTableView({
                         items={[
                           {
                             label: "Lihat Detail Klien",
-                            icon: <Eye className="w-4 h-4 text-purple-600 dark:text-purple-400" />,
+                            icon: <Eye className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />,
                             href: `/admin/clients/${partner.id}`,
                           },
                           {

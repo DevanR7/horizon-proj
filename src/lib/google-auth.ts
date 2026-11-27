@@ -115,5 +115,9 @@ export async function exchangeGoogleCodeForUser(
     throw new Error("Akun Google ini tidak memiliki alamat email publik.");
   }
 
+  if (userInfo.email_verified !== true) {
+    throw new Error("Alamat email akun Google ini belum terverifikasi.");
+  }
+
   return userInfo;
 }

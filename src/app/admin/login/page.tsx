@@ -1,6 +1,9 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getVerifiedSession } from "@/lib/auth";
+import { TWO_FACTOR_CHALLENGE_COOKIE, verify2FAChallengeToken } from "@/lib/two-factor";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import {
@@ -12,12 +15,26 @@ import {
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = {
+  title: "Admin Sign In | Horizon",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default async function AdminLoginPage() {
-  // Jika sudah terautentikasi sebagai ADMIN, langsung arahkan ke dasbor
-  const session = await getSession();
+  // Jika sudah terautentikasi aktif sebagai ADMIN di DB, langsung arahkan ke dasbor
+  const session = await getVerifiedSession();
   if (session && session.role === "ADMIN") {
     redirect("/admin");
   }
+
+  const cookieStore = await cookies();
+  const pendingChallengeCookie = cookieStore.get(TWO_FACTOR_CHALLENGE_COOKIE)?.value;
+  const hasPending2FAChallenge = Boolean(
+    await verify2FAChallengeToken(pendingChallengeCookie)
+  );
 
   const isRecoveryEnabled =
     process.env.ADMIN_RECOVERY_ENABLED === "true" ||
@@ -54,7 +71,10 @@ export default async function AdminLoginPage() {
                     </div>
                   }
                 >
-                  <AdminLoginForm isRecoveryEnabled={isRecoveryEnabled} />
+                  <AdminLoginForm
+                    isRecoveryEnabled={isRecoveryEnabled}
+                    hasPending2FAChallenge={hasPending2FAChallenge}
+                  />
                 </Suspense>
               </div>
             </div>

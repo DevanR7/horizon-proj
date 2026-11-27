@@ -91,7 +91,7 @@ export function ProjectFormTechTab({
           name="techStack"
           value={techStack}
           onChange={(e) => setTechStack(e.target.value)}
-          leftIcon={<Code className="w-4 h-4 text-purple-500" />}
+          leftIcon={<Code className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
           placeholder="Next.js, Meta Ads, Figma, Google Analytics, PostgreSQL"
           helperText="Ketik nama teknologi, platform ads, atau software desain dipisahkan dengan koma atau klik rekomendasi di bawah."
         />
@@ -104,7 +104,7 @@ export function ProjectFormTechTab({
           <div className="flex flex-col gap-2">
             {TOOL_GROUPS.map((grp) => (
               <div key={grp.category} className="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400 w-32 shrink-0">
+                <span className="text-[10px] font-semibold text-[#800020] dark:text-[#ffb2b6] w-32 shrink-0">
                   {grp.category}:
                 </span>
                 <div className="flex flex-wrap gap-1">
@@ -113,7 +113,7 @@ export function ProjectFormTechTab({
                       key={tech}
                       type="button"
                       onClick={() => onAddTech(tech)}
-                      className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-white hover:bg-purple-100 text-zinc-700 hover:text-purple-700 dark:bg-zinc-800 dark:hover:bg-purple-950/60 dark:text-zinc-300 dark:hover:text-purple-300 border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-white hover:bg-[#800020]/10 text-zinc-700 hover:text-[#800020] dark:bg-zinc-800 dark:hover:bg-[#800020]/20 dark:text-zinc-300 dark:hover:text-[#ffb2b6] border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
                     >
                       <Plus className="w-2.5 h-2.5" />
                       {tech}

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
-import { requireAdmin } from "@/lib/auth";
+import { assertSameOrigin, requireAdmin } from "@/lib/auth";
 
 // Strict 5MB limit as requested by user
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -12,8 +12,24 @@ const PDF_MAGIC_BYTES = Buffer.from([0x25, 0x50, 0x44, 0x46, 0x2d]);
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Enforce Administrator Session
-    await requireAdmin();
+    try {
+      assertSameOrigin(req.headers);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Permintaan lintas domain (CSRF) ditolak." },
+        { status: 403 }
+      );
+    }
+
+    // 1. Enforce Administrator Session against DB tokenVersion
+    try {
+      await requireAdmin(true);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Akses ditolak: Sesi administrator diperlukan." },
+        { status: 401 }
+      );
+    }
 
     const formData = await req.formData();
     const file = formData.get("file") as File | null;

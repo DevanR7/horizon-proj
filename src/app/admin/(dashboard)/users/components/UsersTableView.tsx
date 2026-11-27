@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { RefreshCw, Trash2, Search, UserCheck, Eye, EyeOff, Pencil } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin";
-import { Tooltip } from "@/components/ui/Tooltip";
+import { Input, Badge, Tooltip } from "@/components/ui";
 import { maskEmail } from "@/lib/utils";
 import { UserItem } from "../types";
 
@@ -52,14 +52,13 @@ export function UsersTableView({
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
           {/* Search Input */}
-          <div className="relative flex-1 sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 dark:text-zinc-500 pointer-events-none" />
-            <input
+          <div className="w-full sm:w-64">
+            <Input
               type="text"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari nama atau email..."
-              className="w-full text-xs pl-9 pr-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#800020] dark:focus:ring-[#ffb2b6] focus:border-transparent transition-all"
+              leftIcon={<Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />}
             />
           </div>
 
@@ -68,7 +67,7 @@ export function UsersTableView({
             <button
               type="button"
               onClick={() => setShowEmails(!showEmails)}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-700/60 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors shrink-0 cursor-pointer"
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-700/60 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020]"
               aria-label={showEmails ? "Samarkan Email Pengelola" : "Tampilkan Email Penuh"}
             >
               {showEmails ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -119,9 +118,9 @@ export function UsersTableView({
                           <div className="font-semibold text-zinc-900 dark:text-white flex items-center gap-1.5 truncate">
                             <span>{u.name || "Administrator"}</span>
                             {isSelf && (
-                              <span className="text-[10px] font-medium text-[#800020] dark:text-[#ffb2b6] bg-rose-50 dark:bg-[#2a0e14] px-1.5 py-0.2 rounded border border-rose-200 dark:border-[#521320] shrink-0">
+                              <Badge variant="burgundy" size="sm">
                                 Anda
-                              </span>
+                              </Badge>
                             )}
                           </div>
                           <span className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono block truncate">
@@ -175,7 +174,7 @@ export function UsersTableView({
                             type="button"
                             onClick={() => onEditUser(u)}
                             aria-label={isSelf ? "Edit Akun Saya" : "Edit Akun Pengelola"}
-                            className="p-1.5 rounded-lg text-zinc-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020]"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -186,7 +185,7 @@ export function UsersTableView({
                             type="button"
                             onClick={() => onRevokeSession(u)}
                             aria-label="Cabut Seluruh Sesi Login Aktif"
-                            className="p-1.5 rounded-lg text-zinc-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020]"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                           </button>
@@ -198,7 +197,7 @@ export function UsersTableView({
                               type="button"
                               onClick={() => onDeleteUser(u)}
                               aria-label="Hapus Akun Pengelola"
-                              className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020]"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

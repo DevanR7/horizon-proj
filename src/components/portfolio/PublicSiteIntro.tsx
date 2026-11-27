@@ -287,9 +287,9 @@ export function PublicSiteIntro() {
       >
         {/* Animated Horizon Logo Vector Mark */}
         <div className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center shrink-0">
-          {/* Neon Ring Glow Pulse */}
-          <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-500/30 to-slate-700/25 blur-md animate-pulse" />
-          <div className="absolute -inset-1 rounded-full border border-sky-500/30 animate-ping opacity-30 pointer-events-none" />
+          {/* Neon Ring Glow */}
+          <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-500/20 to-slate-700/20 blur-md" />
+          <div className="absolute -inset-1 rounded-full border border-sky-500/20 opacity-30 pointer-events-none" />
 
           {/* High-res Horizon Vector Mark */}
           <svg
@@ -392,7 +392,7 @@ export function PublicSiteIntro() {
         {/* Telemetry Status Line */}
         <div className="w-full flex items-center justify-between text-[11px] font-geist font-medium tracking-wider text-slate-400">
           <span className="flex items-center gap-1.5 text-slate-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping" />
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
             <span className="text-[10px] text-sky-400 font-semibold">{telemetryStatus}</span>
           </span>
           <span className="text-slate-500 font-bold">{progress}%</span>

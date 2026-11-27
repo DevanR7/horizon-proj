@@ -1,6 +1,5 @@
 "use client";
 
-import { sanitizeHtml } from "@/lib/sanitize";
 import React, { useTransition, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,7 +16,13 @@ import {
   Target,
   ArrowLeft,
 } from "lucide-react";
-import { Button, toast, ConfirmDialog, ExpandableCard } from "@/components/ui";
+import {
+  Button,
+  toast,
+  ConfirmDialog,
+  ExpandableCard,
+  RichTextContent,
+} from "@/components/ui";
 import {
   AdminPageHeader,
   AdminFloatingActionButton,
@@ -154,7 +159,7 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
       {/* 2. Top Metric Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] p-4.5 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 font-mono font-bold text-base">
+          <div className="w-10 h-10 rounded-xl bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 flex items-center justify-center text-[#800020] dark:text-[#ffb2b6] font-mono font-bold text-base">
             {step.stepNumber}
           </div>
           <div>
@@ -213,7 +218,7 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
       {/* 3. Language Selector Toggle */}
       <div className="flex items-center justify-between bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] p-3 rounded-2xl shadow-sm">
         <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-2 pl-2">
-          <Globe className="w-4 h-4 text-purple-500" />
+          <Globe className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
           {language === "id" ? "Tinjau Bahasa Tampilan:" : "Preview Display Language:"}
         </span>
         <TabSwitcher<"en" | "id">
@@ -236,9 +241,11 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
             description={`${activePhase} - ${activeTitle}`}
             defaultExpanded={true}
           >
-            <div
-              className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed prose prose-sm dark:prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeDesc) }}
+            <RichTextContent
+              content={activeDesc}
+              defaultAlign="left"
+              hyphenatePlain={false}
+              className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed"
             />
           </ExpandableCard>
 
@@ -269,8 +276,8 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
               )}
 
               {activeMilestone && (
-                <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-900 dark:text-purple-200 flex items-center gap-2">
-                  <Target className="w-4 h-4 text-purple-500 shrink-0" />
+                <div className="p-3 rounded-xl bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 text-xs text-zinc-900 dark:text-zinc-200 flex items-center gap-2">
+                  <Target className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6] shrink-0" />
                   <div>
                     <strong>{sDict.targetMilestoneLabel}</strong> {activeMilestone}
                   </div>
@@ -342,17 +349,17 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
               <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 {sDict.cardPublicStepVisual}
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-mono">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40 font-mono">
                 Slot #{step.order}
               </span>
             </div>
 
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50 p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400">
+                <span className="font-mono text-xs font-bold text-[#800020] dark:text-[#ffb2b6]">
                   STEP {step.stepNumber}
                 </span>
-                <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                <span className="p-1.5 rounded-lg bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40">
                   {renderPillarOrStepIcon(step.iconName || "Search", "w-4 h-4")}
                 </span>
               </div>
@@ -366,9 +373,11 @@ export function ProcessStepDetailClient({ step }: { step: StepItem }) {
                 </h4>
               </div>
 
-              <div
-                className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3 prose prose-sm dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeDesc) }}
+              <RichTextContent
+                content={activeDesc}
+                defaultAlign="left"
+                hyphenatePlain={false}
+                className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3"
               />
 
               {activeDeliverable && (

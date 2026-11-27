@@ -1,12 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { assertSameOrigin, requireAdmin } from "@/lib/auth";
+import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
 import { ExtractedCertificateData } from "@/lib/certificate-reader/types";
+
+const MAX_READER_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const ALLOWED_READER_MIMES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Authenticate admin session
-    const session = await getSession();
-    if (!session || session.role !== "ADMIN") {
+    try {
+      assertSameOrigin(req.headers);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Permintaan lintas domain (CSRF) ditolak." },
+        { status: 403 }
+      );
+    }
+
+    // 1. Authenticate admin session against database tokenVersion
+    try {
+      await requireAdmin(true);
+    } catch {
       return NextResponse.json(
         { success: false, error: "Akses ditolak: Hanya admin yang diizinkan." },
         { status: 401 }
@@ -17,19 +36,39 @@ export async function POST(req: NextRequest) {
     const file = formData.get("file") as File | null;
     const clientApiKey = (formData.get("apiKey") as string) || "";
 
-    if (!file) {
+    if (!file || file.size === 0) {
       return NextResponse.json(
-        { success: false, error: "Berkas tidak ditemukan." },
+        { success: false, error: "Berkas tidak ditemukan atau kosong." },
         { status: 400 }
       );
     }
 
-    // Check for Gemini API key
+    if (file.size > MAX_READER_FILE_SIZE) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Ukuran dokumen melebihi batas maksimal 10 MB untuk pemindaian AI.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const mimeType = file.type || "application/pdf";
+    if (!ALLOWED_READER_MIMES.has(mimeType)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Format berkas tidak didukung. Gunakan PDF, JPG, PNG, atau WebP.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Check for Gemini API key (server-only env or explicit client header/form)
     const apiKey =
       clientApiKey ||
       process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY ||
-      process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+      process.env.GOOGLE_API_KEY;
 
     if (!apiKey) {
       // Signal to client to run local OCR engine
@@ -44,7 +83,6 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
     const base64Data = buffer.toString("base64");
-    const mimeType = file.type || "application/pdf";
 
     // 3. System prompt for certificate extraction
     const prompt = `You are an expert Document AI assistant specialized in analyzing professional credentials, certifications, diplomas, and licenses (supporting Indonesian and English).
@@ -143,6 +181,13 @@ Return ONLY valid JSON matching this schema.`;
     if (parsedAi.skills) detectedFields.push("skills");
     if (parsedAi.description) detectedFields.push("description");
 
+    const safeCredentialUrl = parsedAi.credentialUrl
+      ? sanitizeUrl(String(parsedAi.credentialUrl), { allowRelative: false })
+      : null;
+    const safeDescription = parsedAi.description
+      ? sanitizeHtml(String(parsedAi.description))
+      : "";
+
     const result: ExtractedCertificateData = {
       name: parsedAi.name || "Sertifikat Kompetensi",
       issuer: parsedAi.issuer || "Institusi / Lembaga Penerbit",
@@ -151,9 +196,9 @@ Return ONLY valid JSON matching this schema.`;
       expiryDate: parsedAi.expiryDate || null,
       doesNotExpire: parsedAi.doesNotExpire ?? (parsedAi.expiryDate ? false : true),
       credentialId: parsedAi.credentialId || null,
-      credentialUrl: parsedAi.credentialUrl || null,
+      credentialUrl: safeCredentialUrl,
       skills: parsedAi.skills || "",
-      description: parsedAi.description || "",
+      description: safeDescription,
       confidence: 96,
       sourceEngine: "gemini",
       detectedFields,

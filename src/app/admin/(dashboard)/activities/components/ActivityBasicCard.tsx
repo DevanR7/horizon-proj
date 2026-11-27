@@ -66,7 +66,7 @@ export function ActivityBasicCard({
     <ExpandableCard
       title={t.admin.activities.tabIdentity}
       description={t.admin.activities.tabIdentityDesc}
-      icon={<Users2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
+      icon={<Users2 className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
       badge={
         <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-mono">
           {t.admin.activities.requiredBadge}

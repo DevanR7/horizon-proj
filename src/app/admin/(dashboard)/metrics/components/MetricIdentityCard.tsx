@@ -11,7 +11,9 @@ import {
   Input,
   ExpandableCard,
   Chip,
+  AlignmentPicker,
 } from "@/components/ui";
+import type { RichTextAlign } from "@/lib/sanitize";
 import { useLanguage } from "@/context/LanguageContext";
 
 export const METRIC_PRESETS = [
@@ -36,6 +38,8 @@ interface MetricIdentityCardProps {
   setDecimals: (val: number) => void;
   order: number;
   setOrder: (val: number) => void;
+  align: RichTextAlign;
+  onAlignChange: (align: RichTextAlign) => void;
   errors: Record<string, string>;
   clearError: (field: string) => void;
   handleApplyPreset: (preset: typeof METRIC_PRESETS[0]) => void;
@@ -54,6 +58,8 @@ export function MetricIdentityCard({
   setDecimals,
   order,
   setOrder,
+  align,
+  onAlignChange,
   errors,
   clearError,
   handleApplyPreset,
@@ -65,7 +71,7 @@ export function MetricIdentityCard({
     <ExpandableCard
       title={sDict.tabNumerical}
       description={sDict.tabNumericalDesc}
-      icon={<Calculator className="w-4 h-4 text-purple-500" />}
+      icon={<Calculator className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
       badge={
         <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 font-mono">
           {sDict.requiredBadge}
@@ -92,7 +98,7 @@ export function MetricIdentityCard({
           }}
           error={errors.label}
           placeholder={sDict.fieldLabelPlaceholder}
-          leftIcon={<BarChart2 className="w-4 h-4 text-purple-500" />}
+          leftIcon={<BarChart2 className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
           required
         />
 
@@ -105,7 +111,7 @@ export function MetricIdentityCard({
             <Chip
               key={p.label}
               size="sm"
-              variant="purple"
+              variant="primary"
               selected={label.toLowerCase() === p.label.toLowerCase()}
               onClick={() => handleApplyPreset(p)}
               label={p.label}
@@ -191,6 +197,16 @@ export function MetricIdentityCard({
             helperText={sDict.fieldOrderHelper}
           />
         </div>
+      </div>
+
+      {/* Public Alignment Sync */}
+      <div className="pt-3 border-t border-zinc-100 dark:border-white/5">
+        <AlignmentPicker
+          value={align}
+          onChange={onAlignChange}
+          label="Perataan Teks & Kartu (Web Publik)"
+          helperText="Menentukan posisi angka, label, dan metodologi di Beranda dan halaman About. Otomatis disinkronkan dengan editor metodologi di bawah."
+        />
       </div>
     </ExpandableCard>
   );

@@ -110,6 +110,11 @@ model Experience {
   order       Int            @default(0)
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
+
+  @@index([order])
+  @@index([startDate])
+  @@index([type])
+  @@index([isCurrent])
 }
 
 // 4. Manajemen Proyek Portfolio
@@ -130,6 +135,11 @@ model Project {
   images          ProjectImage[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+
+  @@index([isFeatured])
+  @@index([order])
+  @@index([createdAt])
+  @@index([isFeatured, order, createdAt])
 }
 
 // 5. Galeri Screenshot / Gambar Proyek
@@ -141,6 +151,9 @@ model ProjectImage {
   caption   String?
   isPrimary Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([projectId])
+  @@index([isPrimary])
 }
 
 // 6. Pesan Masuk & Inquiries dari Formulir Kontak Publik
@@ -171,6 +184,10 @@ model Skill {
   proficiency Int?     @default(85) // Persentase tingkat kemahiran (0-100)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([order])
+  @@index([isFeatured])
+  @@index([category])
 }
 
 
@@ -187,6 +204,9 @@ model Metric {
   isFeatured  Boolean  @default(true) // Ditampilkan aktif di beranda
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([order])
+  @@index([isFeatured])
 }
 
 // 9. Pilar Kapabilitas Rekayasa / Architectural Pillars (Ditampilkan di /about)
@@ -199,6 +219,8 @@ model CapabilityPillar {
   order       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([order])
 }
 
 // 10. Tahapan Metodologi Rekayasa / Engineering Process (Ditampilkan di /process)
@@ -221,6 +243,8 @@ model ProcessStep {
   order         Int      @default(0)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  @@index([order])
 }
 
 // 11. Pelacak Kunjungan Web & Analitik Lalu Lintas Pengunjung (Traffic Analytics)
@@ -282,6 +306,7 @@ model Certification {
   @@index([order])
   @@index([issueDate])
   @@index([type])
+  @@index([isFeatured])
 }
 
 // 14. Kegiatan Organisasi, Aktivitas Kampus, Kepanitiaan, & Relawan
@@ -307,6 +332,8 @@ model Activity {
 
   @@index([order])
   @@index([startDate])
+  @@index([type])
+  @@index([isFeatured])
 }
 
 // 15. Klien, Mitra Kolaborasi, & Brand Partner
@@ -365,6 +392,7 @@ model FaqItem {
 
   @@index([order])
   @@index([isPublished])
+  @@index([category])
 }
 
 // 18. Kartu Pintasan Eksplorasi Modular Beranda (Ditampilkan di Homepage & modul CMS Admin)

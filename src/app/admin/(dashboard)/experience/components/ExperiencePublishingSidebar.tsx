@@ -63,7 +63,7 @@ export function ExperiencePublishingSidebar({
       <ExpandableCard
         title={t.admin.experience.sidebarStatusTitle}
         description={t.admin.experience.sidebarStatusDesc}
-        icon={<CheckCircle2 className="w-4 h-4 text-purple-500" />}
+        icon={<CheckCircle2 className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={true}
       >
         {/* Active Status Badge Indicator */}
@@ -130,17 +130,17 @@ export function ExperiencePublishingSidebar({
       <ExpandableCard
         title={t.admin.experience.sidebarPreviewTitle}
         description={t.admin.experience.sidebarPreviewDesc}
-        icon={<Eye className="w-4 h-4 text-purple-500" />}
+        icon={<Eye className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={true}
       >
         <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-white/10 flex flex-col gap-2.5">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+              <div className="p-2 rounded-lg bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6]">
                 {getTypeIcon()}
               </div>
               <div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400 block font-mono">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#800020] dark:text-[#ffb2b6] block font-mono">
                   {selectedType}
                   {selectedType === "WORK" && (
                     <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9px] bg-rose-500/10 text-rose-600 dark:text-rose-400 font-sans font-medium">
@@ -203,7 +203,7 @@ export function ExperiencePublishingSidebar({
                 ? "End"
                 : "Selesai"}
             </span>
-            {liveDuration && <span className="font-semibold text-purple-600 dark:text-purple-400">{liveDuration}</span>}
+            {liveDuration && <span className="font-semibold text-[#800020] dark:text-[#ffb2b6]">{liveDuration}</span>}
           </div>
         </div>
       </ExpandableCard>

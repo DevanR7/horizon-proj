@@ -138,7 +138,7 @@ export function CertificationGridView({
                     ? "bg-emerald-600/90 text-white border-emerald-400/30"
                     : cert.type === "WORKSHOP"
                     ? "bg-amber-600/90 text-white border-amber-400/30"
-                    : "bg-purple-600/90 text-white border-purple-400/30"
+                    : "bg-[#800020]/90 text-white border-[#800020]/40"
                 }`}>
                   {cert.type === "COURSE"
                     ? (language === "en" ? "Course" : "Kursus")
@@ -238,7 +238,7 @@ export function CertificationGridView({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={cT.verifyOnlineTooltip}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors"
+                        className="p-1.5 rounded-lg text-zinc-400 hover:text-[#800020] dark:hover:text-[#ffb2b6] hover:bg-zinc-100 dark:hover:bg-[#25252a] transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>

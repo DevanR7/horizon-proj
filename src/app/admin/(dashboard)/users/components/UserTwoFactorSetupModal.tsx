@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
-import { Check, Copy, KeyRound } from "lucide-react";
+import { Check, Copy, KeyRound, Lock } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -23,6 +24,7 @@ export function UserTwoFactorSetupModal({
   onSuccess,
 }: UserTwoFactorSetupModalProps) {
   const [isPending, startTransition] = useTransition();
+  const [currentPassword, setCurrentPassword] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
   const [copiedSecret, setCopiedSecret] = useState(false);
 
@@ -36,14 +38,15 @@ export function UserTwoFactorSetupModal({
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!setupData || verificationCode.length !== 6) return;
+    if (!setupData || verificationCode.length !== 6 || !currentPassword.trim()) return;
 
     startTransition(async () => {
-      const res = await confirmMy2FAAction(setupData.secret, verificationCode);
+      const res = await confirmMy2FAAction(currentPassword, verificationCode);
       if (!res.success) {
         toast.error(res.error || "Kode autentikasi tidak valid.");
       } else {
         toast.success("Two-Factor Authentication (2FA) berhasil diaktifkan!");
+        setCurrentPassword("");
         setVerificationCode("");
         onSuccess();
         onClose();
@@ -99,11 +102,27 @@ export function UserTwoFactorSetupModal({
 
           {/* Verification Code Form */}
           <form onSubmit={handleConfirm} className="w-full flex flex-col gap-3 mt-2">
+            <PasswordInput
+              id="setup-2fa-current-password"
+              name="currentPassword"
+              required
+              label="Kata Sandi Akun Saat Ini"
+              placeholder="Masukkan kata sandi Anda..."
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              leftIcon={<Lock className="w-4 h-4" />}
+              addonVariant="inline"
+            />
+
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 text-center uppercase tracking-wider">
+              <label
+                htmlFor="setup-2fa-otp-code"
+                className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 text-center uppercase tracking-wider"
+              >
                 Masukkan Kode 6-Digit dari Aplikasi:
               </label>
               <input
+                id="setup-2fa-otp-code"
                 type="text"
                 maxLength={6}
                 inputMode="numeric"
@@ -133,7 +152,7 @@ export function UserTwoFactorSetupModal({
                 variant="primary"
                 size="sm"
                 isLoading={isPending}
-                disabled={verificationCode.length !== 6}
+                disabled={verificationCode.length !== 6 || !currentPassword.trim()}
                 leftIcon={<KeyRound className="w-4 h-4" />}
               >
                 Verifikasi & Aktifkan

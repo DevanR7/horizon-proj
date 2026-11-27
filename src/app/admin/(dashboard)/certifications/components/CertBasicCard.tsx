@@ -53,7 +53,7 @@ export function CertBasicCard({
     <ExpandableCard
       title={cT.tabBasic}
       description={cT.tabBasicDesc}
-      icon={<Award className="w-4 h-4 text-purple-500" />}
+      icon={<Award className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
       badge={
         <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 font-mono">
           {cT.requiredBadge}
@@ -78,9 +78,9 @@ export function CertBasicCard({
               id: "CERTIFICATION" as const,
               label: cT.typeCertification,
               icon: Award,
-              color: "text-purple-600 dark:text-purple-400",
+              color: "text-[#800020] dark:text-[#ffb2b6]",
               borderActive:
-                "border-purple-500 bg-purple-500/10 text-purple-700 dark:text-purple-300",
+                "border-[#800020] bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6]",
             },
             {
               id: "COURSE" as const,
@@ -154,7 +154,7 @@ export function CertBasicCard({
           }}
           error={errors.name}
           required
-          leftIcon={<Award className="w-4 h-4 text-purple-500" />}
+          leftIcon={<Award className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         />
       </div>
 
@@ -222,7 +222,7 @@ export function CertBasicCard({
                 key={cat}
                 label={cat}
                 size="xs"
-                variant="purple"
+                variant="primary"
                 selected={category.toLowerCase() === cat.toLowerCase()}
                 onClick={() => setCategory(cat)}
               />

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Search, X, ArrowUpDown } from "lucide-react";
-import { Input, TabSwitcher, TabItem, Tooltip } from "@/components/ui";
+import { Input, TabSwitcher, TabItem, Tooltip, Badge } from "@/components/ui";
 import { AdminTableCheckbox } from "@/components/admin";
 import { FilterTab, SortOrder } from "../types";
 import { useLanguage } from "@/context/LanguageContext";
@@ -81,7 +81,7 @@ export function MessagesFilterBar({
             onClick={() =>
               onSortOrderChange(sortOrder === "NEWEST" ? "OLDEST" : "NEWEST")
             }
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#1e1e22] text-xs font-geist font-medium text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors cursor-pointer select-none"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#1e1e22] text-xs font-geist font-medium text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
             aria-label={mDict.sortToggleTitle}
           >
             <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400" />
@@ -132,15 +132,15 @@ export function MessagesFilterBar({
           </div>
 
           {selectedCount > 0 && (
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-geist font-semibold text-[#800020] dark:text-[#ffb2b6]">
+            <div className="flex items-center gap-2.5">
+              <Badge variant="burgundy" size="sm">
                 {mDict.selectedCount.replace("{count}", String(selectedCount))}
-              </span>
+              </Badge>
               {onClearSelection && (
                 <button
                   type="button"
                   onClick={onClearSelection}
-                  className="text-xs text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 underline cursor-pointer"
+                  className="text-xs text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] rounded"
                 >
                   Batal
                 </button>

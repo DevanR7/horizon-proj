@@ -7,6 +7,12 @@ export interface NavItemDef {
   icon: LucideIcon;
 }
 
+export interface NavGroupDef {
+  id: string;
+  title?: string;
+  items: NavItemDef[];
+}
+
 export interface AdminSidebarProps {
   unreadCount?: number;
   adminName?: string;

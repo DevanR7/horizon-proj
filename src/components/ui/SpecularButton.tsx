@@ -3,11 +3,9 @@
 import React, {
   useEffect,
   useRef,
-  useState,
   useImperativeHandle,
   forwardRef,
   type ButtonHTMLAttributes,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
@@ -52,7 +50,6 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
       size = "none",
       radius = 28,
       tint,
-      tintOpacity = 0.88,
       blur = 16,
       textColor,
       lineColor = "#0284c7",
@@ -78,13 +75,10 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
     ref
   ) => {
     const buttonRef = useRef<HTMLButtonElement>(null);
+    const rimRef = useRef<HTMLDivElement>(null);
+    const haloRef = useRef<HTMLDivElement>(null);
+    const flareRef = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => buttonRef.current!);
-
-    // Specular angle in degrees (0 = top, 90 = right, 180 = bottom, 270 = left)
-    const [angle, setAngle] = useState(135);
-    const [currentIntensity, setCurrentIntensity] = useState(idleIntensity);
-    const [isPressed, setIsPressed] = useState(false);
-    const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
     const animFrameRef = useRef<number | null>(null);
     const targetAngleRef = useRef(135);
@@ -93,16 +87,104 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
     const currentIntensityRef = useRef(idleIntensity);
     const targetTiltRef = useRef({ x: 0, y: 0 });
     const currentTiltRef = useRef({ x: 0, y: 0 });
+    const isPressedRef = useRef(false);
 
     useEffect(() => {
       const button = buttonRef.current;
       if (!button) return;
 
-      let lastTime = performance.now();
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
       let active = true;
+      let lastTime = performance.now();
+
+      const applyVisuals = () => {
+        const angle = currentAngleRef.current;
+        const curInt = currentIntensityRef.current;
+        const tilt = currentTiltRef.current;
+        const pressed = isPressedRef.current;
+
+        const rotationDeg = angle - 90;
+        const rad = (angle * Math.PI) / 180;
+        const lightX = Math.round(50 + 38 * Math.cos(rad));
+        const lightY = Math.round(50 + 38 * Math.sin(rad));
+        const finalIntensity = Math.min(
+          1.5,
+          Math.max(0.15, curInt * (pressed ? 1.3 : 1.0))
+        );
+
+        if (rimRef.current) {
+          rimRef.current.style.background = `conic-gradient(from ${rotationDeg.toFixed(1)}deg, transparent 0deg, transparent 65deg, ${lineColor} 180deg, transparent 295deg, transparent 360deg)`;
+          rimRef.current.style.opacity = String(finalIntensity);
+        }
+
+        if (haloRef.current) {
+          haloRef.current.style.background = `conic-gradient(from ${rotationDeg.toFixed(1)}deg, transparent 0deg, transparent 80deg, ${lineColor} 180deg, transparent 280deg, transparent 360deg)`;
+          haloRef.current.style.opacity = String(finalIntensity * glow * 0.7);
+        }
+
+        if (flareRef.current) {
+          flareRef.current.style.background = `radial-gradient(circle at ${lightX}% ${lightY}%, ${lineColor}33 0%, transparent 65%)`;
+          flareRef.current.style.opacity = String(finalIntensity * 0.9);
+        }
+
+        if (!prefersReduced) {
+          if (tilt3d) {
+            button.style.transform = `perspective(600px) rotateX(${tilt.x.toFixed(2)}deg) rotateY(${tilt.y.toFixed(2)}deg) translateY(${pressed ? 1.5 : 0}px)`;
+          } else {
+            button.style.transform = pressed ? "translateY(1.5px)" : "";
+          }
+        }
+      };
+
+      const scheduleTick = () => {
+        if (!active || prefersReduced || animFrameRef.current !== null) return;
+        lastTime = performance.now();
+        animFrameRef.current = requestAnimationFrame(tick);
+      };
+
+      const tick = (now: number) => {
+        animFrameRef.current = null;
+        if (!active || prefersReduced) return;
+
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        if (autoAnimate && !followMouse) {
+          targetAngleRef.current = (targetAngleRef.current + speed * 120 * dt) % 360;
+        }
+
+        let diff = targetAngleRef.current - currentAngleRef.current;
+        while (diff < -180) diff += 360;
+        while (diff > 180) diff -= 360;
+
+        currentAngleRef.current += diff * Math.min(1, dt * 10);
+        currentIntensityRef.current +=
+          (targetIntensityRef.current - currentIntensityRef.current) * Math.min(1, dt * 8);
+        currentTiltRef.current.x +=
+          (targetTiltRef.current.x - currentTiltRef.current.x) * Math.min(1, dt * 10);
+        currentTiltRef.current.y +=
+          (targetTiltRef.current.y - currentTiltRef.current.y) * Math.min(1, dt * 10);
+
+        applyVisuals();
+
+        // Only continue scheduling rAF while actively converging or auto-animating
+        const settled =
+          !autoAnimate &&
+          Math.abs(diff) < 0.08 &&
+          Math.abs(targetIntensityRef.current - currentIntensityRef.current) < 0.005 &&
+          Math.abs(targetTiltRef.current.x - currentTiltRef.current.x) < 0.02 &&
+          Math.abs(targetTiltRef.current.y - currentTiltRef.current.y) < 0.02;
+
+        if (!settled) {
+          animFrameRef.current = requestAnimationFrame(tick);
+        }
+      };
 
       const handlePointerMove = (e: PointerEvent) => {
-        if (!followMouse || disabled) return;
+        if (!followMouse || disabled || prefersReduced || e.pointerType === "touch") return;
         const rect = button.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
@@ -111,12 +193,19 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
         const dy = e.clientY - cy;
         const dist = Math.hypot(dx, dy);
 
-        // Calculate angle to cursor in degrees (-180 to 180)
-        const rad = Math.atan2(dy, dx);
-        const deg = (rad * 180) / Math.PI;
-        targetAngleRef.current = deg;
+        // Skip waking animation loop when pointer is far outside proximity and already idle
+        if (
+          dist > proximity &&
+          Math.abs(targetIntensityRef.current - idleIntensity) < 0.005 &&
+          Math.abs(currentTiltRef.current.x) < 0.02 &&
+          Math.abs(currentTiltRef.current.y) < 0.02
+        ) {
+          return;
+        }
 
-        // 3D subtle tilt calculation (max ±5 degrees)
+        const rad = Math.atan2(dy, dx);
+        targetAngleRef.current = (rad * 180) / Math.PI;
+
         if (tilt3d && dist <= proximity) {
           const factor = Math.max(0, 1 - dist / proximity);
           const maxTilt = 4.5;
@@ -128,26 +217,31 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
           targetTiltRef.current = { x: 0, y: 0 };
         }
 
-        // Proximity calculation: closer = brighter specular sheen
         if (dist <= proximity) {
           const t = Math.max(0, 1 - dist / proximity);
           const ease = t * t * (3 - 2 * t);
-          targetIntensityRef.current =
-            idleIntensity + (intensity - idleIntensity) * ease;
+          targetIntensityRef.current = idleIntensity + (intensity - idleIntensity) * ease;
         } else {
           targetIntensityRef.current = idleIntensity;
         }
+
+        scheduleTick();
       };
 
       const handlePointerDown = () => {
         if (disabled) return;
-        setIsPressed(true);
+        isPressedRef.current = true;
         targetIntensityRef.current = intensity * 1.35;
+        applyVisuals();
+        scheduleTick();
       };
 
       const handlePointerUp = () => {
-        setIsPressed(false);
+        if (!isPressedRef.current) return;
+        isPressedRef.current = false;
         targetIntensityRef.current = idleIntensity;
+        applyVisuals();
+        scheduleTick();
       };
 
       const handlePointerLeave = () => {
@@ -155,45 +249,14 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
         if (!autoAnimate) {
           targetIntensityRef.current = idleIntensity;
         }
+        scheduleTick();
       };
 
-      // Smooth animation loop to interpolate angle, intensity, and 3D tilt
-      const tick = (now: number) => {
-        if (!active) return;
-        const dt = Math.min((now - lastTime) / 1000, 0.1);
-        lastTime = now;
-
-        if (autoAnimate && !followMouse) {
-          targetAngleRef.current = (targetAngleRef.current + speed * 120 * dt) % 360;
-        }
-
-        // Shortest angular difference interpolation
-        let diff = targetAngleRef.current - currentAngleRef.current;
-        while (diff < -180) diff += 360;
-        while (diff > 180) diff -= 360;
-
-        currentAngleRef.current += diff * Math.min(1, dt * 10);
-        currentIntensityRef.current +=
-          (targetIntensityRef.current - currentIntensityRef.current) *
-          Math.min(1, dt * 8);
-
-        // Interpolate 3D tilt
-        currentTiltRef.current.x +=
-          (targetTiltRef.current.x - currentTiltRef.current.x) * Math.min(1, dt * 10);
-        currentTiltRef.current.y +=
-          (targetTiltRef.current.y - currentTiltRef.current.y) * Math.min(1, dt * 10);
-
-        setAngle(currentAngleRef.current);
-        setCurrentIntensity(currentIntensityRef.current);
-        setTilt({
-          x: Math.round(currentTiltRef.current.x * 100) / 100,
-          y: Math.round(currentTiltRef.current.y * 100) / 100,
-        });
-
-        animFrameRef.current = requestAnimationFrame(tick);
-      };
-
-      animFrameRef.current = requestAnimationFrame(tick);
+      // Set initial visual state once without starting a permanent rAF loop
+      applyVisuals();
+      if (autoAnimate && !prefersReduced) {
+        scheduleTick();
+      }
 
       window.addEventListener("pointermove", handlePointerMove, { passive: true });
       window.addEventListener("pointerup", handlePointerUp, { passive: true });
@@ -202,82 +265,30 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
 
       return () => {
         active = false;
-        if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+        if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
         window.removeEventListener("pointermove", handlePointerMove);
         window.removeEventListener("pointerup", handlePointerUp);
         button.removeEventListener("pointerdown", handlePointerDown);
         button.removeEventListener("pointerleave", handlePointerLeave);
       };
-    }, [followMouse, disabled, proximity, intensity, idleIntensity, autoAnimate, speed, tilt3d]);
+    }, [followMouse, disabled, proximity, intensity, idleIntensity, autoAnimate, speed, tilt3d, lineColor, glow]);
 
-    // Conic gradient rotation:
-    // Peak highlight is placed at (angle - 90) so it aligns with the pointer position
-    const rotationDeg = angle - 90;
-
-    // Inner highlight coordinate percentage (for radial glass reflection flare)
-    const rad = (angle * Math.PI) / 180;
-    const lightX = Math.round(50 + 38 * Math.cos(rad));
-    const lightY = Math.round(50 + 38 * Math.sin(rad));
-
-    const finalIntensity = Math.min(
-      1.5,
-      Math.max(0.15, currentIntensity * (isPressed ? 1.3 : 1.0))
-    );
-
-    // Multi-tier 3D Embossed Box Shadow Stack
-    // Theme-aware: in Dark Mode, deep extruded ridge & contrast; in Light Mode, soft diffused elevation & ambient glow
     const embossedShadow = embossed
       ? isDark
-        ? isPressed
-          ? [
-              "0 0 0 1px rgba(2, 132, 199, 0.45)",
-              "inset 0 2.5px 3px 0 rgba(0, 0, 0, 0.75)",
-              "inset 0 -1px 2px 0 rgba(255, 255, 255, 0.15)",
-              "0 1px 0 0 rgba(11, 15, 23, 0.95)",
-              "0 2px 5px -1px rgba(0, 0, 0, 0.65)",
-              "0 6px 16px -3px rgba(0, 0, 0, 0.75)",
-            ].join(", ")
-          : [
-              // Outer crisp boundary & sky rim accent
-              "0 0 0 1px rgba(255, 255, 255, 0.08)",
-              "0 0 0 1.5px rgba(2, 132, 199, 0.35)",
-              // Top overhead bevel highlight (light catching top edge)
-              "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.25)",
-              // Bottom concave inner bevel (gives dome/embossed curvature)
-              "inset 0 -2.5px 3.5px 0 rgba(0, 0, 0, 0.7)",
-              // Internal subtle ambient glow
-              "inset 0 0 14px 0 rgba(2, 132, 199, 0.12)",
-              // Physical extruded 3D base ridge / bezel bottom
-              "0 2.5px 0 0 rgba(11, 15, 23, 0.95)",
-              "0 3.5px 1px 0 rgba(2, 132, 199, 0.28)",
-              // Contact shadow right underneath
-              "0 5px 8px -1px rgba(0, 0, 0, 0.55)",
-              // Deep floating drop shadow
-              "0 14px 28px -4px rgba(0, 0, 0, 0.75)",
-              // Subtle sky ambient underglow
-              "0 20px 40px -6px rgba(2, 132, 199, 0.2)",
-            ].join(", ")
-        : isPressed
         ? [
-            "0 0 0 1px rgba(2, 132, 199, 0.35)",
-            "inset 0 1.5px 2px 0 rgba(15, 23, 42, 0.08)",
-            "0 2px 4px -1px rgba(15, 23, 42, 0.08)",
-            "0 4px 10px -2px rgba(2, 132, 199, 0.15)",
+            "0 0 0 1px rgba(255, 255, 255, 0.08)",
+            "0 0 0 1.5px rgba(2, 132, 199, 0.35)",
+            "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.25)",
+            "inset 0 -2.5px 3.5px 0 rgba(0, 0, 0, 0.7)",
+            "inset 0 0 14px 0 rgba(2, 132, 199, 0.12)",
+            "0 10px 24px -4px rgba(0, 0, 0, 0.65)",
           ].join(", ")
         : [
-            // Outer crisp boundary & sky rim accent for light mode
             "0 0 0 1px rgba(15, 23, 42, 0.05)",
             "0 0 0 1.5px rgba(2, 132, 199, 0.25)",
-            // Top overhead bevel highlight (light catching top edge)
             "inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95)",
-            // Subtle internal sky glow
             "inset 0 0 12px 0 rgba(2, 132, 199, 0.08)",
-            // Soft, natural diffuse contact shadow
-            "0 2px 5px -1px rgba(15, 23, 42, 0.07)",
-            // Smooth floating drop shadow (no harsh black)
-            "0 10px 22px -3px rgba(15, 23, 42, 0.11)",
-            // Soft sky ambient underglow
-            "0 16px 32px -4px rgba(2, 132, 199, 0.18)",
+            "0 8px 20px -4px rgba(15, 23, 42, 0.12)",
           ].join(", ")
       : undefined;
 
@@ -292,7 +303,7 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
           "font-medium leading-none tracking-[0.01em]",
           "transition-[transform,box-shadow] duration-200 ease-out",
           "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2",
-          "disabled:cursor-default disabled:opacity-50 disabled:active:scale-100",
+          "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
           SIZES[size],
           className
         )}
@@ -303,16 +314,10 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
           WebkitBackdropFilter: `blur(${blur}px)`,
           ...(textColor ? { color: textColor } : {}),
           ...(embossedShadow ? { boxShadow: embossedShadow } : {}),
-          transform: tilt3d
-            ? `perspective(600px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${isPressed ? 1.5 : 0}px)`
-            : isPressed
-            ? "translateY(1.5px)"
-            : undefined,
           ...style,
         }}
         {...rest}
       >
-        {/* Ambient base rim stroke */}
         <div
           className="pointer-events-none absolute inset-0 rounded-[inherit]"
           style={{
@@ -322,7 +327,6 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
           aria-hidden="true"
         />
 
-        {/* 3D Convex Lens Surface Sheen (Dome curve reflection) */}
         {embossed && (
           <div
             className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
@@ -334,49 +338,43 @@ export const SpecularButton = forwardRef<HTMLButtonElement, SpecularButtonProps>
           />
         )}
 
-
-
-        {/* Dynamic Specular Edge Rim (follows cursor 360°) */}
         <div
+          ref={rimRef}
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-150"
           style={{
             padding: `${thickness}px`,
-            background: `conic-gradient(from ${rotationDeg}deg, transparent 0deg, transparent 65deg, ${lineColor} 180deg, transparent 295deg, transparent 360deg)`,
             WebkitMask:
               "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
             WebkitMaskComposite: "xor",
             maskComposite: "exclude",
-            opacity: finalIntensity,
+            opacity: idleIntensity,
           }}
           aria-hidden="true"
         />
 
-        {/* Specular Edge Glow Halo (Atmospheric light scatter) */}
         <div
+          ref={haloRef}
           className="pointer-events-none absolute -inset-[1px] rounded-[inherit] blur-[2px] transition-opacity duration-200"
           style={{
             padding: `${thickness + 1}px`,
-            background: `conic-gradient(from ${rotationDeg}deg, transparent 0deg, transparent 80deg, ${lineColor} 180deg, transparent 280deg, transparent 360deg)`,
             WebkitMask:
               "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
             WebkitMaskComposite: "xor",
             maskComposite: "exclude",
-            opacity: finalIntensity * glow * 0.7,
+            opacity: idleIntensity * glow * 0.7,
           }}
           aria-hidden="true"
         />
 
-        {/* Inner Glass Flare (Light catching the internal bevel) */}
         <div
+          ref={flareRef}
           className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden transition-opacity duration-200"
           style={{
-            background: `radial-gradient(circle at ${lightX}% ${lightY}%, ${lineColor}33 0%, transparent 65%)`,
-            opacity: finalIntensity * 0.9,
+            opacity: idleIntensity * 0.9,
           }}
           aria-hidden="true"
         />
 
-        {/* Button Content / Icon */}
         <span className="relative z-10 inline-flex items-center justify-center">
           {children}
         </span>

@@ -140,10 +140,10 @@ export function ProfileSocialLinksManager({
   return (
     <div className="flex flex-col gap-4">
       {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-purple-500/[0.04] dark:bg-purple-500/[0.03] border border-purple-500/20">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#800020]/[0.04] dark:bg-[#800020]/[0.06] border border-[#800020]/20">
         <div>
           <div className="flex items-center gap-2">
-            <Share2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <Share2 className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
             <h4 className="font-semibold text-zinc-900 dark:text-white text-xs uppercase tracking-wider">
               {pDict.socialManagerTitle}
             </h4>
@@ -168,7 +168,7 @@ export function ProfileSocialLinksManager({
       {/* Quick Add Pills from top platforms */}
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium mr-1 flex items-center gap-1">
-          <Zap className="w-3 h-3 text-purple-500" />
+          <Zap className="w-3 h-3 text-amber-500" />
           {pDict.popularOptions}
         </span>
         {SOCIAL_PLATFORM_PRESETS.slice(0, 7).map((preset) => {
@@ -179,7 +179,7 @@ export function ProfileSocialLinksManager({
               key={preset.key}
               type="button"
               onClick={() => handleOpenAdd(preset.key)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-zinc-700 dark:text-zinc-300 hover:text-purple-700 dark:hover:text-purple-300 border border-zinc-200/80 dark:border-zinc-700/80 hover:border-purple-300 dark:hover:border-purple-700 text-[11px] transition-all cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 hover:bg-rose-50 dark:hover:bg-[#6b081e]/30 text-zinc-700 dark:text-zinc-300 hover:text-[#800020] dark:hover:text-[#ffb2b6] border border-zinc-200/80 dark:border-zinc-700/80 hover:border-rose-300 dark:hover:border-[#800020]/50 text-[11px] transition-all cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020]"
             >
               <SocialIcon platform={preset.defaultIcon} className="w-3 h-3" />
               <span>+ {preset.name}</span>
@@ -249,7 +249,7 @@ export function ProfileSocialLinksManager({
                         {item.label}
                       </span>
                       {item.username && (
-                        <span className="text-[11px] font-geist font-medium text-purple-600 dark:text-purple-400 truncate">
+                        <span className="text-[11px] font-geist font-medium text-[#800020] dark:text-[#ffb2b6] truncate">
                           {item.username}
                         </span>
                       )}
@@ -263,7 +263,7 @@ export function ProfileSocialLinksManager({
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] text-zinc-500 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-300 transition-colors truncate block flex items-center gap-1 font-sans mt-0.5"
+                      className="text-[11px] text-zinc-500 dark:text-zinc-400 hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors truncate block flex items-center gap-1 font-sans mt-0.5"
                     >
                       <span className="truncate">{item.url}</span>
                       <ExternalLink className="w-2.5 h-2.5 opacity-60 shrink-0" />

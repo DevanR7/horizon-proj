@@ -54,7 +54,7 @@ export function CertSkillsNarrativeCard({
                 key={idx}
                 label={sk}
                 size="sm"
-                variant="purple"
+                variant="primary"
                 selected={true}
                 onRemove={() => onAddSkill(sk)}
               />

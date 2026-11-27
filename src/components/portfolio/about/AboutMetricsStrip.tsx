@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, useMemo } from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { RichTextContent } from "@/components/ui";
+import { detectHtmlTextAlign, getAlignFlexClasses } from "@/lib/sanitize";
+import { cn, stripHtml } from "@/lib/utils";
 import type { MetricItem } from "@/components/portfolio/AnimatedMetrics";
 
 export interface AboutMetricsStripProps {
@@ -115,8 +118,8 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
         ref={containerRef}
         className="w-full py-6 sm:py-10 my-8 sm:my-12"
       >
-        {/* Seamless centered metrics without boxy card frame */}
-        <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 lg:gap-16 text-center">
+        {/* Seamless aligned metrics without boxy card frame */}
+        <div className="flex flex-wrap items-start justify-center gap-6 sm:gap-10 lg:gap-16">
           {activeMetrics.map((m, idx) => {
             const currentVal = animatedValues[idx] ?? (hasTriggered ? Number(m.value ?? m.target ?? 0) : 0);
             const decimals = typeof m.decimals === "number" && m.decimals > 0 ? m.decimals : 0;
@@ -126,20 +129,29 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
                 : Math.round(currentVal).toLocaleString();
 
             const fullAriaLabel = `${m.prefix || ""}${m.value ?? m.target ?? ""}${m.suffix || ""} ${m.label}`;
+            const align = detectHtmlTextAlign(m.description) || "center";
+            const alignClasses = getAlignFlexClasses(align);
+            const hasDesc = stripHtml(m.description).trim().length > 0;
 
             return (
               <div
                 key={m.id || idx}
                 aria-label={fullAriaLabel}
-                className="flex-1 min-w-[130px] sm:min-w-[160px] max-w-[220px] py-2 px-2 text-center group transition-transform duration-300 hover:-translate-y-0.5"
+                className={cn(
+                  "flex-1 min-w-[130px] sm:min-w-[160px] max-w-[220px] py-2 px-2 flex flex-col group transition-transform duration-300 hover:-translate-y-0.5",
+                  alignClasses.container
+                )}
               >
                 <div
                   aria-live="polite"
                   aria-atomic="true"
-                  className="font-geist text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-slate-100 flex items-baseline justify-center tracking-tight"
+                  className={cn(
+                    "font-geist text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-slate-100 flex items-baseline tracking-tight",
+                    alignClasses.valueRow
+                  )}
                 >
                   {m.prefix && (
-                    <span className="text-stone-400 dark:text-stone-500 mr-0.5 font-normal text-2xl sm:text-3xl">
+                    <span className="text-stone-500 dark:text-stone-400 mr-0.5 font-normal text-2xl sm:text-3xl">
                       {m.prefix}
                     </span>
                   )}
@@ -153,10 +165,13 @@ export function AboutMetricsStrip({ metrics = [] }: AboutMetricsStripProps) {
                 <span className="text-[11px] sm:text-xs font-geist font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider mt-1.5 block">
                   {m.label}
                 </span>
-                {m.description && (
-                  <span className="text-[10px] text-stone-400 dark:text-stone-500 mt-0.5 block line-clamp-1 font-light">
-                    {m.description}
-                  </span>
+                {hasDesc && (
+                  <RichTextContent
+                    content={m.description}
+                    defaultAlign={align}
+                    hyphenatePlain={false}
+                    className="text-[11px] text-stone-600 dark:text-stone-400 mt-1 leading-snug font-light w-full"
+                  />
                 )}
               </div>
             );

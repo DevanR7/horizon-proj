@@ -50,7 +50,7 @@ export function SkillsCardView({
       {skills.map((s) => (
         <div
           key={s.id}
-          className="p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/40 dark:hover:border-purple-500/40 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3 group relative"
+          className="p-4 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/30 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3 group relative"
         >
           {/* Top Row: Icon + Name + Category + Featured Star */}
           <div className="flex items-start gap-3 min-w-0">
@@ -107,7 +107,7 @@ export function SkillsCardView({
                 )}
 
                 {s.imageUrl ? (
-                  <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[9px] font-geist font-medium px-1.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                  <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[9px] font-geist font-medium px-1.5 py-0.5 rounded-full bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40">
                     {sDict.customLogoBadge}
                   </span>
                 ) : (
@@ -126,7 +126,7 @@ export function SkillsCardView({
           {/* Proficiency Mini Progress Bar */}
           <div className="w-full h-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-[#800020] to-[#c29b72] transition-all duration-300"
               style={{ width: `${s.proficiency ?? 85}%` }}
             />
           </div>

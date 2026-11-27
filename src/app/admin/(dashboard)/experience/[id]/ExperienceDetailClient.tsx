@@ -233,7 +233,7 @@ export function ExperienceDetailClient({
           <ExpandableCard
             title={t.admin.experience.detailOverviewTitle}
             description={t.admin.experience.detailOverviewDesc}
-            icon={<Building className="w-4 h-4 text-purple-500" />}
+            icon={<Building className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             badge={
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${theme.badgeBg}`}>
                 {theme.title}
@@ -291,7 +291,7 @@ export function ExperienceDetailClient({
                         experience.employmentType === "INTERNSHIP"
                           ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                           : experience.employmentType === "CONTRACT"
-                          ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+                          ? "bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border-[#800020]/20"
                           : experience.employmentType === "FREELANCE"
                           ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20"
                           : experience.employmentType === "PART_TIME"
@@ -346,7 +346,7 @@ export function ExperienceDetailClient({
             icon={<Calendar className="w-4 h-4 text-amber-500" />}
             badge={
               duration ? (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-300">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6]">
                   {duration}
                 </span>
               ) : undefined
@@ -372,11 +372,11 @@ export function ExperienceDetailClient({
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-purple-500/5 border border-purple-500/20">
-                <span className="text-[10px] uppercase font-bold text-purple-600 dark:text-purple-400 tracking-wider block mb-1">
+              <div className="p-3.5 rounded-xl bg-[#800020]/5 border border-[#800020]/20">
+                <span className="text-[10px] uppercase font-bold text-[#800020] dark:text-[#ffb2b6] tracking-wider block mb-1">
                   {t.admin.experience.totalEstDuration}
                 </span>
-                <span className="text-xs font-bold text-purple-700 dark:text-purple-300 font-mono">
+                <span className="text-xs font-bold text-[#800020] dark:text-[#ffb2b6] font-mono">
                   {duration || t.admin.experience.lessThanMonth}
                 </span>
               </div>
@@ -420,13 +420,13 @@ export function ExperienceDetailClient({
           <ExpandableCard
             title={t.admin.experience.detailVisualNodeTitle}
             description={t.admin.experience.detailVisualNodeDesc}
-            icon={<Eye className="w-4 h-4 text-purple-500" />}
+            icon={<Eye className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             defaultExpanded={true}
           >
             <div className="relative pl-12 sm:pl-14 py-2">
               {/* Continuous Vertical Timeline Track (Mathematically centered on X axis at left-5 / sm:left-6) */}
               <div
-                className="absolute left-5 sm:left-6 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-purple-500/20 via-purple-500/40 to-purple-500/10 dark:from-purple-500/10 dark:via-purple-500/30 dark:to-purple-500/5 pointer-events-none"
+                className="absolute left-5 sm:left-6 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#800020]/20 via-[#800020]/40 to-[#800020]/10 dark:from-[#800020]/10 dark:via-[#800020]/30 dark:to-[#800020]/5 pointer-events-none"
                 aria-hidden="true"
               />
 
@@ -447,7 +447,7 @@ export function ExperienceDetailClient({
               </div>
 
               {/* Card Container */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/90 dark:border-white/10 hover:border-purple-500/30 transition-all shadow-xs flex flex-col gap-2.5">
+              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/90 dark:border-white/10 hover:border-[#800020]/30 transition-all shadow-xs flex flex-col gap-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
@@ -459,7 +459,7 @@ export function ExperienceDetailClient({
                           experience.employmentType === "INTERNSHIP"
                             ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                             : experience.employmentType === "CONTRACT"
-                            ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+                            ? "bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border-[#800020]/20"
                             : experience.employmentType === "FREELANCE"
                             ? "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20"
                             : experience.employmentType === "PART_TIME"
@@ -493,7 +493,7 @@ export function ExperienceDetailClient({
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono pt-0.5">
                   <span className="flex items-center gap-1 text-zinc-700 dark:text-zinc-300">
-                    <Calendar className="w-3 h-3 text-purple-500" />
+                    <Calendar className="w-3 h-3 text-[#800020] dark:text-[#ffb2b6]" />
                     {startFormatted} - {endFormatted}
                   </span>
                   {duration && (

@@ -125,7 +125,7 @@ export function ExperienceTableView({
         }
         if (item.employmentType === "CONTRACT") {
           return (
-            <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+            <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist font-semibold px-2 py-0.5 rounded-md bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border border-[#800020]/20">
               CONTRACT
             </span>
           );
@@ -214,10 +214,10 @@ export function ExperienceTableView({
                     ? "bg-[#800020]/5 dark:bg-[#800020]/15"
                     : "hover:bg-zinc-50/80 dark:hover:bg-[#1f1f24]/50"
                 } ${
-                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                  isDragging ? "opacity-35 bg-[#800020]/10 scale-[0.99]" : ""
                 } ${
                   isOver && !isDragging
-                    ? "border-t-2 border-purple-500 bg-purple-500/5 dark:bg-purple-500/10"
+                    ? "border-t-2 border-[#800020] bg-[#800020]/5 dark:bg-[#800020]/10"
                     : ""
                 }`}
               >
@@ -258,7 +258,7 @@ export function ExperienceTableView({
                         <Link
                           href={`/admin/experience/${item.id}`}
                           prefetch={true}
-                          className="font-bold text-zinc-900 dark:text-white text-xs sm:text-sm hover:text-purple-600 dark:hover:text-purple-400 cursor-pointer transition-colors truncate max-w-[200px] sm:max-w-xs block"
+                          className="font-bold text-zinc-900 dark:text-white text-xs sm:text-sm hover:text-[#800020] dark:hover:text-[#ffb2b6] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-sm cursor-pointer transition-colors truncate max-w-[200px] sm:max-w-xs block"
                         >
                           {item.position}
                         </Link>

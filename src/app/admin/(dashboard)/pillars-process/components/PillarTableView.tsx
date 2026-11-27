@@ -117,9 +117,9 @@ export function PillarTableView({
                 onDragOver={(e) => handleDragOver(e, p.id)}
                 onDrop={(e) => handleDrop(e, p.id)}
                 className={`hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition-all group ${
-                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                  isDragging ? "opacity-35 bg-[#800020]/10 scale-[0.99]" : ""
                 } ${
-                  isOver ? "border-t-2 border-purple-500" : ""
+                  isOver ? "border-t-2 border-[#800020]" : ""
                 }`}
               >
                 {/* Selection Checkbox */}
@@ -163,7 +163,7 @@ export function PillarTableView({
                 {/* Icon & Title */}
                 <td className="py-3.5 px-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-9 h-9 rounded-xl bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0 mt-0.5">
                       {renderPillarOrStepIcon(p.iconName, "w-4 h-4")}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -171,7 +171,7 @@ export function PillarTableView({
                         <Link
                           href={`/admin/pillars-process/pillars/${p.id}`}
                           prefetch={true}
-                          className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                          className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
                         >
                           {p.title}
                         </Link>
@@ -204,12 +204,12 @@ export function PillarTableView({
                         key={idx}
                         className="inline-flex items-center shrink-0 whitespace-nowrap gap-1 text-[10px] font-sans px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/60"
                       >
-                        <CheckCircle2 className="w-2.5 h-2.5 text-purple-500" />
+                        <CheckCircle2 className="w-2.5 h-2.5 text-[#800020] dark:text-[#ffb2b6]" />
                         {s}
                       </span>
                     ))}
                     {specsList.length > 2 && (
-                      <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist text-purple-600 dark:text-purple-400 font-semibold px-1">
+                      <span className="inline-flex items-center shrink-0 whitespace-nowrap text-[10px] font-geist text-[#800020] dark:text-[#ffb2b6] font-semibold px-1">
                         +{specsList.length - 2} {language === "id" ? "lagi" : "more"}
                       </span>
                     )}

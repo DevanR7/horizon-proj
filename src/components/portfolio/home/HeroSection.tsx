@@ -1,180 +1,327 @@
+"use client";
+
+import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import dynamic from "next/dynamic";
+import { ArrowUpRight, Mail, Pause, Play } from "lucide-react";
 import { HeroGreeting } from "@/components/portfolio/HeroGreeting";
 import { RotatingStaggeredText, StaggeredText } from "@/components/ui/StaggeredText";
-import { T } from "@/context/LanguageContext";
+import { RichTextContent } from "@/components/ui/RichTextContent";
+import { getHeadlineTitles } from "@/lib/profile-titles";
+import { useLanguage } from "@/context/LanguageContext";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const HeroLanyardCard = dynamic(
+  () =>
+    import("@/components/portfolio/HeroLanyardCard").then(
+      (mod) => mod.HeroLanyardCard
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="relative w-full h-[430px] sm:h-[490px] lg:h-full flex items-center justify-center lg:justify-end lg:pr-[10%] pointer-events-none">
+        <div className="w-[230px] sm:w-[260px] aspect-[1.6/2.25] rounded-2xl bg-slate-900/90 border border-slate-700/70 shadow-2xl animate-pulse" />
+      </div>
+    ),
+  }
+);
 
 export interface HeroSectionProps {
   profile?: {
     name?: string | null;
     title?: string | null;
-    availability?: string | null;
-    socialProof?: string | null;
-    heroDesc?: string | null;
     avatarUrl?: string | null;
+    heroDesc?: string | null;
   } | null;
 }
 
 export function HeroSection({ profile }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const leftColRef = useRef<HTMLDivElement>(null);
+  const lanyardWrapRef = useRef<HTMLDivElement>(null);
+  const { t, language } = useLanguage();
+  const isId = language === "id";
+  const [isRolePaused, setIsRolePaused] = useState(false);
+
   const displayName = profile?.name || "Devan Ramiro Putra, Tjen";
-  const rawTitle = profile?.title?.trim();
+  const titleWords = getHeadlineTitles(profile?.title);
 
-  // Support multi-title rotating headlines without hardcoded pollution
-  const titleWords = (() => {
-    if (!rawTitle) {
-      return [
-        "Systems Analyst & Solution Architect",
-        "Digital Marketing & Growth Strategist",
-        "Creative Technologist & UI Engineer",
-        "Full-Stack Web Developer",
-      ];
-    }
-    let list: string[] = [];
-    if (rawTitle.includes("//")) {
-      list = rawTitle.split("//");
-    } else if (rawTitle.includes("|")) {
-      list = rawTitle.split("|");
-    } else if (rawTitle.includes("\n")) {
-      list = rawTitle.split("\n");
-    } else if (rawTitle.includes(",")) {
-      list = rawTitle.split(",");
-    } else {
-      list = [rawTitle];
-    }
-    const filtered = list.map((s) => s.trim()).filter(Boolean);
-    return filtered.length > 0 ? filtered : [rawTitle];
-  })();
+  const handleCtaPointerMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
 
-  const customAvailability = profile?.availability;
-  const socialProofRaw = profile?.socialProof;
-  const socialProofParts = socialProofRaw
-    ? (socialProofRaw.includes("|") ? socialProofRaw.split("|") : socialProofRaw.split("//"))
-    : null;
-  const customSocialMain = socialProofParts?.[0]?.trim();
-  const customSocialSub = socialProofParts?.[1]?.trim();
-  const customPitch = profile?.heroDesc?.trim() || null;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const heroEl = sectionRef.current;
+    const leftColEl = leftColRef.current;
+    const lanyardEl = lanyardWrapRef.current;
+    if (!heroEl || !lanyardEl || !leftColEl) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isDesktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        isTabletOrMobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const isDesktop = Boolean(context.conditions?.isDesktop);
+        const seqItems = gsap.utils.toArray<HTMLElement>("[data-hero-seq]", leftColEl);
+
+        if (seqItems.length > 0) {
+          gsap.fromTo(
+            seqItems,
+            {
+              opacity: 0.08,
+              y: isDesktop ? 14 : 10,
+            },
+            {
+              opacity: 1,
+              y: 0,
+              duration: isDesktop ? 0.58 : 0.48,
+              delay: 0.08,
+              stagger: 0.07,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
+
+        if (!isDesktop) return;
+
+        gsap.to(leftColEl, {
+          y: -22,
+          opacity: 0.84,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.1,
+          },
+        });
+
+        gsap.to(lanyardEl, {
+          y: 14,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.1,
+          },
+        });
+      },
+      sectionRef
+    );
+
+    return () => mm.revert();
+  }, []);
 
   return (
-    <section className="relative w-full pt-4 pb-0 overflow-hidden">
+    <section
+      ref={sectionRef}
+      aria-label={isId ? "Pengenalan Utama" : "Hero Introduction"}
+      className="relative z-30 w-full pt-2 sm:pt-4 lg:pt-6 pb-4 sm:pb-8 overflow-x-clip"
+    >
       <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative">
-        <div className="flex flex-col items-center text-center relative z-20">
-          <HeroGreeting name={profile?.name || "Devan"} />
-          <div className="mt-2 sm:mt-3 mb-6 min-h-[48px] sm:min-h-[56px] flex items-center justify-center">
-            {titleWords.length > 1 ? (
-              <RotatingStaggeredText
-                words={titleWords}
-                duration={3500}
-                animationDuration={0.45}
-                segmentBy="chars"
-                direction="top"
-                blur={true}
-                delay={25}
-                className="font-geist text-3xl sm:text-4xl lg:text-5xl text-sky-600 dark:text-sky-400 font-semibold tracking-tight text-center"
-              />
-            ) : (
-              <StaggeredText
-                text={titleWords[0]}
-                as="span"
-                segmentBy="chars"
-                direction="top"
-                blur={true}
-                delay={25}
-                duration={0.45}
-                className="font-geist text-3xl sm:text-4xl lg:text-5xl text-sky-600 dark:text-sky-400 font-semibold tracking-tight text-center px-2"
-              />
-            )}
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          {/* Left Column: Primary Heading, Role, Pitch & Direct Actions */}
+          <div
+            ref={leftColRef}
+            className="lg:col-span-7 relative z-20 flex flex-col items-center lg:items-start text-center lg:text-left py-2 sm:py-4 lg:py-10"
+          >
+            <HeroGreeting name={profile?.name || "Devan"} />
 
-          {/* Mobile-only View of Badges & Elevator Pitch (Placed cleanly above portrait) */}
-          <div className="animate-hero-2 flex lg:hidden flex-col items-center gap-4 mb-6 max-w-md mx-auto text-center px-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-zinc-900/90 border border-emerald-500/30 shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span className="text-xs text-emerald-800 dark:text-emerald-200 font-medium">
-                {customAvailability || <T k="hero.availableDefault" fallback="Available for systems advisory, creative projects & growth strategy" />}
-              </span>
+            <div
+              data-hero-seq
+              className="mt-3 sm:mt-4 min-h-[64px] sm:min-h-[52px] flex flex-wrap items-center justify-center lg:justify-start gap-2"
+            >
+              {titleWords.length > 1 ? (
+                <>
+                  <RotatingStaggeredText
+                    words={titleWords}
+                    duration={3500}
+                    animationDuration={0.38}
+                    segmentBy="chars"
+                    direction="top"
+                    blur={false}
+                    delay={18}
+                    paused={isRolePaused}
+                    className="font-geist text-2xl sm:text-3xl lg:text-[2.25rem] text-sky-700 dark:text-sky-400 font-semibold tracking-tight leading-snug text-center lg:text-left"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsRolePaused((prev) => !prev)}
+                    aria-pressed={isRolePaused}
+                    aria-label={
+                      isRolePaused
+                        ? isId
+                          ? "Lanjutkan rotasi peran"
+                          : "Resume role rotation"
+                        : isId
+                        ? "Jeda rotasi peran"
+                        : "Pause role rotation"
+                    }
+                    title={
+                      isRolePaused
+                        ? isId
+                          ? "Lanjutkan rotasi peran"
+                          : "Resume role rotation"
+                        : isId
+                        ? "Jeda rotasi peran"
+                        : "Pause role rotation"
+                    }
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0"
+                  >
+                    {isRolePaused ? (
+                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </>
+              ) : (
+                <StaggeredText
+                  text={titleWords[0]}
+                  as="p"
+                  segmentBy="chars"
+                  direction="top"
+                  blur={false}
+                  delay={18}
+                  duration={0.38}
+                  className="font-geist text-2xl sm:text-3xl lg:text-[2.25rem] text-sky-700 dark:text-sky-400 font-semibold tracking-tight leading-snug text-center lg:text-left"
+                />
+              )}
             </div>
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 font-light leading-relaxed">
-              {customPitch || <T k="hero.elevatorPitchDefault" fallback="Bridging structured systems analysis, modern web engineering, and creative marketing strategy to deliver measurable, high-impact digital solutions." />}
-            </p>
-            <div className="flex items-center gap-3">
+
+            <div data-hero-seq className="mt-3 sm:mt-4 max-w-xl w-full text-center lg:text-left">
+              <RichTextContent
+                content={profile?.heroDesc}
+                fallback={t.hero.elevatorPitchDefault}
+                defaultAlign="inherit"
+                hyphenatePlain={true}
+                lang={isId ? "id" : "en"}
+                className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 font-normal"
+              />
+            </div>
+
+            {/* Primary & Secondary Action CTAs */}
+            <div
+              data-hero-seq
+              className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3.5"
+            >
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-xs font-medium transition-all"
+                onPointerMove={handleCtaPointerMove}
+                className="group relative isolate inline-flex items-center justify-between gap-3.5 min-h-[46px] pl-6 pr-2 py-1.5 rounded-full overflow-hidden bg-slate-950 text-white dark:bg-white dark:text-slate-950 border border-slate-800/80 dark:border-white/80 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.4),inset_0_1px_0_rgba(255,255,255,0.16)] dark:shadow-[0_12px_28px_-10px_rgba(56,189,248,0.22),inset_0_1px_0_rgba(255,255,255,0.92)] active:scale-[0.985] transition-[box-shadow,border-color,transform] duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-mono-canvas"
               >
-                <span>
-                  <T k="hero.viewWorks" fallback="View Works" />
+                {/* Cursor-reactive hairline rim light */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-px rounded-[inherit] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{
+                    padding: "1.5px",
+                    background:
+                      "radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.9), transparent 70%)",
+                    mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    maskComposite: "exclude",
+                    WebkitMaskComposite: "xor",
+                  }}
+                />
+                {/* Soft surface catchlight */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{
+                    background:
+                      "radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.22), transparent 72%)",
+                  }}
+                />
+                {/* Single diagonal light-sweep glint on hover */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/15 dark:via-sky-400/20 to-transparent group-hover:translate-x-[260%] transition-transform duration-700 ease-out motion-reduce:hidden"
+                />
+
+                <span className="relative z-10 font-geist text-sm font-semibold tracking-tight whitespace-nowrap">
+                  {t.hero.viewWorks}
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+
+                <span
+                  aria-hidden="true"
+                  className="relative z-10 w-8 h-8 rounded-full flex items-center justify-center overflow-hidden bg-white/12 dark:bg-slate-950/10 border border-white/15 dark:border-slate-950/15 group-hover:bg-sky-500 group-hover:border-sky-400 group-hover:text-white dark:group-hover:bg-sky-500 dark:group-hover:border-sky-500 dark:group-hover:text-white transition-colors duration-300 shrink-0"
+                >
+                  <ArrowUpRight className="w-4 h-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-5 group-hover:-translate-y-5 group-hover:opacity-0 motion-reduce:transform-none" />
+                  <ArrowUpRight className="w-4 h-4 absolute -translate-x-5 translate-y-5 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:hidden" />
+                </span>
+              </Link>
+
+              <Link
+                href="/contact"
+                onPointerMove={handleCtaPointerMove}
+                className="group relative isolate inline-flex items-center gap-2.5 min-h-[46px] px-5.5 py-2 rounded-full overflow-hidden bg-white/80 dark:bg-slate-900/55 backdrop-blur-md border border-slate-900/15 dark:border-white/18 text-slate-900 dark:text-slate-100 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] active:scale-[0.985] transition-[box-shadow,border-color,color,transform] duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-mono-canvas"
+              >
+                {/* Cursor-reactive hairline rim light */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-px rounded-[inherit] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{
+                    padding: "1.5px",
+                    background:
+                      "radial-gradient(110px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.85), transparent 70%)",
+                    mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    maskComposite: "exclude",
+                    WebkitMaskComposite: "xor",
+                  }}
+                />
+                {/* Soft surface catchlight */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{
+                    background:
+                      "radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.14), transparent 72%)",
+                  }}
+                />
+
+                <Mail
+                  className="relative z-10 w-4 h-4 text-sky-600 dark:text-sky-400 transition-colors duration-200 group-hover:text-sky-500 dark:group-hover:text-sky-300 shrink-0"
+                  aria-hidden="true"
+                />
+
+                <span className="relative z-10 font-geist text-sm font-medium tracking-tight group-hover:text-slate-950 dark:group-hover:text-white transition-colors duration-200">
+                  {t.hero.getInTouch}
+                </span>
               </Link>
             </div>
           </div>
+
+          {/* Right Column Grid Spacer on Desktop */}
+          <div
+            className="hidden lg:block lg:col-span-5 h-[520px] xl:h-[550px] pointer-events-none"
+            aria-hidden="true"
+          />
         </div>
 
-        {/* Hero Visual Composition with Cutout Portrait and Flanking Cards */}
-        <div className="relative w-full max-w-5xl mx-auto mt-2 min-h-[420px] sm:min-h-[480px] md:min-h-[520px] flex items-end justify-center">
-          {/* Left Flanking Elements (Status Pill & Social Proof) */}
-          <div className="animate-hero-card-left hidden lg:flex flex-col gap-4 absolute left-4 bottom-24 z-20 max-w-xs text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-zinc-900/90 backdrop-blur-md border border-emerald-500/30 shadow-lg">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-              <span className="font-sans text-xs text-emerald-800 dark:text-emerald-200 font-medium">
-                {customAvailability || <T k="hero.availableDefault" fallback="Available for systems advisory, creative projects & growth strategy" />}
-              </span>
-            </div>
-            <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xl flex items-center gap-3">
-              <div className="flex flex-col">
-                <span className="text-xs font-semibold text-zinc-900 dark:text-white font-geist">
-                  {customSocialMain || <T k="hero.trustedMain" fallback="Multidisciplinary Portfolio" />}
-                </span>
-                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-sans mt-0.5">
-                  {customSocialSub || <T k="hero.trustedSub" fallback="Systems, Content & Growth" />}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Center Hero Cutout Portrait: Cleanly anchored into the ribbon with cinematic rise reveal */}
-          <div className="animate-hero-portrait relative z-10 flex flex-col justify-end items-center mx-auto">
-            <div className="relative flex justify-center items-end">
-              {/* Very Soft Ambient Depth Shadow */}
-              <div className="absolute inset-x-8 top-14 bottom-6 rounded-full bg-black/20 dark:bg-black/35 blur-3xl pointer-events-none -z-10" />
-
-              {/* Soft Radial Backlight Aura behind the cutout with synchronized bloom */}
-              <div className="animate-hero-aura absolute inset-x-2 top-8 bottom-6 rounded-full bg-gradient-to-t from-transparent via-sky-500/20 to-slate-800/20 blur-3xl pointer-events-none -z-20" />
-
-              {/* Cutout Portrait Image: 100% solid & opaque with soft contour drop-shadow */}
-              <img
-                src={profile?.avatarUrl || "/stitch/hero-portrait.png"}
-                alt={displayName}
-                width={460}
-                height={580}
-                fetchPriority="high"
-                decoding="async"
-                style={{
-                  maskImage: "linear-gradient(to bottom, black 0%, black 85%, rgba(0,0,0,0.7) 93%, transparent 100%)",
-                  WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, rgba(0,0,0,0.7) 93%, transparent 100%)",
-                }}
-                className="w-72 sm:w-96 md:w-[420px] lg:w-[460px] max-h-[480px] sm:max-h-[540px] md:max-h-[580px] aspect-[460/580] object-contain object-bottom filter brightness-[1.02] contrast-[1.02] drop-shadow-[0_12px_24px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_16px_36px_rgba(0,0,0,0.4)] block select-none pointer-events-none relative z-10"
-              />
-            </div>
-          </div>
-
-          {/* Right Flanking Elements (Elevator Pitch & CTA Button) */}
-          <div className="animate-hero-card-right hidden lg:flex flex-col items-start gap-3 absolute right-2 xl:right-4 bottom-16 xl:bottom-20 z-20 max-w-xs text-left">
-            <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xl">
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-slate-200 font-light leading-relaxed">
-                {customPitch || <T k="hero.elevatorPitchDefault" fallback="Bridging structured systems analysis, modern web engineering, and creative marketing strategy to deliver measurable, high-impact digital solutions." />}
-              </p>
-            </div>
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-xs font-medium transition-all shadow-sm group"
-            >
-              <span>
-                <T k="hero.viewWorks" fallback="View Works" />
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          </div>
+        {/* Unboxed Lanyard Canvas Layer: Spans full Hero width on desktop & full viewport width on mobile */}
+        <div
+          ref={lanyardWrapRef}
+          className="relative -mx-4 sm:-mx-6 lg:mx-0 lg:absolute lg:-top-6 lg:-bottom-10 lg:-inset-x-6 xl:-inset-x-10 z-30 pointer-events-none will-change-transform"
+        >
+          <HeroLanyardCard
+            avatarUrl={profile?.avatarUrl}
+            displayName={displayName}
+            roleTitle={titleWords[0]}
+            isId={isId}
+          />
         </div>
       </div>
     </section>

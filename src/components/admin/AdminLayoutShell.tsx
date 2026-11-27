@@ -1,11 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { SidebarProvider, useSidebar } from "./SidebarContext";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader, NotificationItem } from "./AdminHeader";
 import { AdminFooter } from "./AdminFooter";
 import { AdminProgressBar } from "./AdminProgressBar";
+import { AdminSessionManager } from "./AdminSessionManager";
 import { cn } from "@/lib/utils";
 
 interface AdminLayoutShellProps {
@@ -28,11 +30,22 @@ function AdminLayoutShellContent({
   appVersion = "v1.0.0",
 }: AdminLayoutShellProps) {
   const { isCollapsed } = useSidebar();
+  const pathname = usePathname();
+
+  // Reset scroll to top on every route transition within admin layout
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [pathname]);
 
   return (
     <div className="min-h-screen bg-[#f8f7f9] dark:bg-[#131316] text-zinc-900 dark:text-[#e4e1e5] antialiased flex flex-col relative w-full overflow-x-hidden font-sans">
       {/* Top Navigation Progress Indicator for instantaneous transition feedback */}
       <AdminProgressBar />
+
+      {/* Automatic Administrator Session Expiry & Warning Monitor */}
+      <AdminSessionManager />
 
       {/* Sidebar with Drawer on Mobile & Collapsible + Locking on Desktop */}
       <AdminSidebar

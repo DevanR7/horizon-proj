@@ -1,85 +1,166 @@
 "use client";
 
-import { useLanguage, Trans } from "@/context/LanguageContext";
+import { useEffect, useRef } from "react";
+import { useLanguage } from "@/context/LanguageContext";
+import { cn } from "@/lib/utils";
+import { RichTextContent } from "@/components/ui/RichTextContent";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 interface EthosQuoteProps {
   customQuoteEn?: string | null;
   customQuoteId?: string | null;
+  align?: "left" | "center";
 }
 
-function renderHighlightedText(text: string) {
-  const parts = text.split(/(\*[^*]+\*|_[^_]+_)/g);
-  return parts.map((part, index) => {
-    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
-      return (
-        <span key={index} className="text-zinc-900 dark:text-white font-medium">
-          {part.slice(1, -1)}
-        </span>
-      );
+const DEFAULT_QUOTE_ID =
+  "Fokus utama adalah memadukan *analisis sistem terstruktur*, *desain antarmuka intuitif*, dan _strategi pertumbuhan berbasis data_ untuk menciptakan produk yang kokoh dan berdampak nyata.";
+
+const DEFAULT_QUOTE_EN =
+  "Focus is on blending *structured systems analysis*, *intuitive creative design*, and _data-driven growth strategy_ to build resilient, high-impact digital products.";
+
+/**
+ * Wraps text-node words inside [data-ethos-word] spans without modifying rich HTML tags or alignment,
+ * and returns a cleanup callback that restores clean normalized text nodes (StrictMode safe).
+ */
+function wrapWordsForScrub(root: HTMLElement): {
+  words: HTMLElement[];
+  restore: () => void;
+} {
+  const existing = root.querySelectorAll("[data-ethos-word]");
+  if (existing.length > 0) {
+    return {
+      words: Array.from(existing) as HTMLElement[],
+      restore: () => {},
+    };
+  }
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  let current = walker.nextNode();
+  while (current) {
+    if (current.nodeValue && current.nodeValue.trim().length > 0) {
+      textNodes.push(current as Text);
     }
-    if (part.startsWith("_") && part.endsWith("_") && part.length > 2) {
-      return (
-        <span
-          key={index}
-          className="font-geist text-sky-600 dark:text-sky-400 font-medium"
-        >
-          {part.slice(1, -1)}
-        </span>
-      );
+    current = walker.nextNode();
+  }
+
+  const createdSpans: HTMLElement[] = [];
+
+  for (const node of textNodes) {
+    const parent = node.parentNode;
+    if (!parent) continue;
+
+    const fragment = document.createDocumentFragment();
+    const parts = (node.nodeValue || "").split(/(\s+)/);
+
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        fragment.appendChild(document.createTextNode(part));
+      } else {
+        const span = document.createElement("span");
+        span.setAttribute("data-ethos-word", "");
+        span.className = "inline";
+        span.textContent = part;
+        fragment.appendChild(span);
+        createdSpans.push(span);
+      }
     }
-    return part;
-  });
+
+    parent.replaceChild(fragment, node);
+  }
+
+  const restore = () => {
+    for (const span of createdSpans) {
+      const parent = span.parentNode;
+      if (!parent) continue;
+      parent.replaceChild(document.createTextNode(span.textContent || ""), span);
+      parent.normalize();
+    }
+  };
+
+  return { words: createdSpans, restore };
 }
 
-export function EthosQuote({ customQuoteEn, customQuoteId }: EthosQuoteProps) {
+export function EthosQuote({
+  customQuoteEn,
+  customQuoteId,
+  align = "left",
+}: EthosQuoteProps) {
   const { language } = useLanguage();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const rawText =
+    language === "id"
+      ? customQuoteId?.trim() || customQuoteEn?.trim() || DEFAULT_QUOTE_ID
+      : customQuoteEn?.trim() || DEFAULT_QUOTE_EN;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const container = containerRef.current;
+    if (!container) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const { words, restore } = wrapWordsForScrub(container);
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        container,
+        { y: 14 },
+        {
+          y: 0,
+          duration: 0.65,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: container,
+            start: "top 88%",
+            once: true,
+          },
+        }
+      );
+
+      if (words.length > 0) {
+        gsap.fromTo(
+          words,
+          { opacity: 0.22 },
+          {
+            opacity: 1,
+            ease: "none",
+            stagger: 0.06,
+            scrollTrigger: {
+              trigger: container,
+              start: "top 85%",
+              end: "bottom 54%",
+              scrub: 0.55,
+            },
+          }
+        );
+      }
+    }, container);
+
+    return () => {
+      ctx.revert();
+      restore();
+    };
+  }, [rawText, language]);
 
   return (
-    <Trans
-      as="p"
-      className="font-sans text-2xl sm:text-3xl md:text-4xl text-slate-600 dark:text-slate-300 font-light leading-relaxed max-w-3xl mx-auto"
-    >
-      {language === "id" ? (
-        customQuoteId?.trim() ? (
-          <>{renderHighlightedText(customQuoteId.trim())}</>
-        ) : customQuoteEn?.trim() ? (
-          <>{renderHighlightedText(customQuoteEn.trim())}</>
-        ) : (
-          <>
-            Fokus utama adalah memadukan{" "}
-            <span className="text-slate-900 dark:text-slate-100 font-medium">
-              analisis sistem terstruktur
-            </span>
-            ,{" "}
-            <span className="text-slate-900 dark:text-slate-100 font-medium">
-              desain antarmuka intuitif
-            </span>
-            , dan{" "}
-            <span className="font-geist text-sky-600 dark:text-sky-400 font-medium">
-              strategi pertumbuhan berbasis data
-            </span>{" "}
-            untuk menciptakan produk yang kokoh dan berdampak nyata.
-          </>
-        )
-      ) : customQuoteEn?.trim() ? (
-        <>{renderHighlightedText(customQuoteEn.trim())}</>
-      ) : (
-        <>
-          Focus is on blending{" "}
-          <span className="text-slate-900 dark:text-slate-100 font-medium">
-            structured systems analysis
-          </span>
-          ,{" "}
-          <span className="text-slate-900 dark:text-slate-100 font-medium">
-            intuitive creative design
-          </span>
-          , and{" "}
-          <span className="font-geist text-sky-600 dark:text-sky-400 font-medium">
-            data-driven growth strategy
-          </span>{" "}
-          to build resilient, high-impact digital products.
-        </>
-      )}
-    </Trans>
+    <div ref={containerRef} className={cn("w-full", align === "center" ? "mx-auto max-w-4xl" : "max-w-3xl")}>
+      <RichTextContent
+        key={`${language}:${rawText}`}
+        as="blockquote"
+        content={rawText}
+        defaultAlign={align}
+        parseMarkdownAccents={true}
+        hyphenatePlain={true}
+        lang={language === "id" ? "id" : "en"}
+        className="font-sans text-xl sm:text-2xl md:text-3xl leading-relaxed text-slate-700 dark:text-slate-300 font-normal"
+      />
+    </div>
   );
 }

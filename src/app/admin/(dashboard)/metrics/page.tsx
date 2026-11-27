@@ -11,27 +11,24 @@ export const metadata = {
 };
 
 export default async function MetricsPage() {
-  let metrics: MetricItem[] = [];
-  try {
-    const rows = await prisma.metric.findMany({
+  const [rows, profile] = await Promise.all([
+    prisma.metric.findMany({
       orderBy: { order: "asc" },
-    });
-    metrics = rows.map((r) => ({
-      id: r.id,
-      label: r.label,
-      value: Number(r.value),
-      prefix: r.prefix ?? null,
-      suffix: r.suffix ?? null,
-      decimals: r.decimals ?? 0,
-      order: r.order ?? 0,
-      description: r.description ?? null,
-      isFeatured: r.isFeatured ?? true,
-    }));
-  } catch (err) {
-    console.error("Error fetching metrics:", err);
-  }
+    }),
+    getProfile(),
+  ]);
 
-  const profile = await getProfile();
+  const metrics: MetricItem[] = rows.map((r) => ({
+    id: r.id,
+    label: r.label,
+    value: Number(r.value),
+    prefix: r.prefix ?? null,
+    suffix: r.suffix ?? null,
+    decimals: r.decimals ?? 0,
+    order: r.order ?? 0,
+    description: r.description ?? null,
+    isFeatured: r.isFeatured ?? true,
+  }));
 
   return (
     <MetricsClient

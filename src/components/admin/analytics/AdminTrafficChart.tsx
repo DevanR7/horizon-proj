@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import {
   Area,
   AreaChart,
@@ -30,7 +30,9 @@ import { useLanguage, Trans } from "@/context/LanguageContext";
 
 interface AdminTrafficChartProps {
   initialData: AnalyticsTimeframeData;
+  currentTimeframe?: "24h" | "7d" | "30d" | "all";
   onDataChange?: (newData: AnalyticsTimeframeData) => void;
+  onLoadingChange?: (isLoading: boolean) => void;
   className?: string;
 }
 
@@ -47,20 +49,50 @@ const chartConfig = {
 
 export function AdminTrafficChart({
   initialData,
+  currentTimeframe,
   onDataChange,
+  onLoadingChange,
   className = "",
 }: AdminTrafficChartProps) {
   const { t } = useLanguage();
   const [data, setData] = useState<AnalyticsTimeframeData>(initialData);
   const [timeframe, setTimeframe] = useState<"24h" | "7d" | "30d" | "all">(
-    initialData.timeframe || "7d"
+    currentTimeframe || initialData.timeframe || "7d"
   );
   const [chartType, setChartType] = useState<"area" | "bar">("area");
   const [isPending, startTransition] = useTransition();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  // Synchronize when initialData or currentTimeframe changes
+  useEffect(() => {
+    setData(initialData);
+    if (initialData.timeframe) {
+      setTimeframe(initialData.timeframe);
+    }
+  }, [initialData]);
+
+  useEffect(() => {
+    if (currentTimeframe && currentTimeframe !== timeframe) {
+      setTimeframe(currentTimeframe);
+    }
+  }, [currentTimeframe, timeframe]);
+
+  const updateUrlParam = (tf: "24h" | "7d" | "30d" | "all") => {
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (tf === "7d") {
+        url.searchParams.delete("range");
+      } else {
+        url.searchParams.set("range", tf);
+      }
+      window.history.replaceState(null, "", url.toString());
+    }
+  };
+
   const fetchTimeframe = (tf: "24h" | "7d" | "30d" | "all") => {
     setTimeframe(tf);
+    updateUrlParam(tf);
+    onLoadingChange?.(true);
     startTransition(async () => {
       try {
         const res = await fetch(`/api/admin/analytics?range=${tf}`);
@@ -71,12 +103,15 @@ export function AdminTrafficChart({
         }
       } catch (err) {
         console.error("Failed to fetch analytics:", err);
+      } finally {
+        onLoadingChange?.(false);
       }
     });
   };
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
+    onLoadingChange?.(true);
     try {
       const res = await fetch(`/api/admin/analytics?range=${timeframe}`);
       if (res.ok) {
@@ -87,7 +122,10 @@ export function AdminTrafficChart({
     } catch (err) {
       console.error("Failed to refresh analytics:", err);
     } finally {
-      setTimeout(() => setIsRefreshing(false), 500);
+      setTimeout(() => {
+        setIsRefreshing(false);
+        onLoadingChange?.(false);
+      }, 500);
     }
   };
 

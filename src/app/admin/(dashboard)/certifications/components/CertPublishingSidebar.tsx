@@ -58,7 +58,7 @@ export function CertPublishingSidebar({
       <ExpandableCard
         title={cT.sidebarStatusTitle}
         description={cT.sidebarStatusDesc}
-        icon={<CheckCircle2 className="w-4 h-4 text-purple-500" />}
+        icon={<CheckCircle2 className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={true}
       >
         {/* Featured Switch */}
@@ -122,9 +122,9 @@ export function CertPublishingSidebar({
         defaultExpanded={true}
       >
         {/* Auto-read toggle */}
-        <div className="p-2.5 rounded-xl bg-purple-500/5 border border-purple-500/20 mb-3 flex items-center justify-between gap-2">
+        <div className="p-2.5 rounded-xl bg-[#800020]/5 border border-[#800020]/20 mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ScanText className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+            <ScanText className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6] shrink-0" />
             <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
               {cT.readerAutoReadToggle}
             </span>
@@ -132,7 +132,7 @@ export function CertPublishingSidebar({
           <Switch
             checked={autoReadOnUpload}
             onChange={setAutoReadOnUpload}
-            color="purple"
+            color="primary"
             size="sm"
           />
         </div>
@@ -150,7 +150,7 @@ export function CertPublishingSidebar({
         />
 
         {isSidebarReading && (
-          <div className="mt-2.5 p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs flex items-center gap-2 text-purple-700 dark:text-purple-300 animate-pulse">
+          <div className="mt-2.5 p-2.5 rounded-xl bg-[#800020]/10 border border-[#800020]/20 text-xs flex items-center gap-2 text-[#800020] dark:text-[#ffb2b6] animate-pulse">
             <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
             <span className="font-medium">
               {sidebarProgress.message || "Memindai dokumen & membaca kredensial..."}

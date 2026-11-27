@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { exchangeGoogleCodeForUser } from "@/lib/google-auth";
 import prisma from "@/lib/prisma";
-import { createSession } from "@/lib/auth";
+import { COOKIE_NAME, createSession, getSessionCookieOptions } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit-log";
 import crypto from "crypto";
-import { create2FAChallengeToken } from "@/lib/two-factor";
+import {
+  TWO_FACTOR_CHALLENGE_COOKIE,
+  create2FAChallengeToken,
+} from "@/lib/two-factor";
 import { maskEmail, getSafeRedirectUrl } from "@/lib/utils";
 import { getClientIp, consumeRateLimit } from "@/lib/rate-limit";
 
@@ -106,30 +109,37 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // 5. Jika admin mengaktifkan Two-Factor Authentication (2FA), alihkan ke verifikasi 2FA
+    // 5. Jika admin mengaktifkan Two-Factor Authentication (2FA), simpan challenge di httpOnly cookie
     if (user.twoFactorEnabled && user.twoFactorSecret) {
       const challengeToken = await create2FAChallengeToken(
         user.id,
         user.email,
-        true
+        true,
+        user.tokenVersion ?? 1
       );
 
       const twoFactorUrl = new URL("/admin/login", origin);
       twoFactorUrl.searchParams.set("step", "2fa");
-      twoFactorUrl.searchParams.set("challengeToken", challengeToken);
       twoFactorUrl.searchParams.set("email", maskEmail(user.email));
       if (targetRedirect !== "/admin") {
         twoFactorUrl.searchParams.set("redirect", targetRedirect);
       }
 
       const res = NextResponse.redirect(twoFactorUrl);
+      res.cookies.set(TWO_FACTOR_CHALLENGE_COOKIE, challengeToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 5,
+      });
       res.cookies.delete("google_oauth_state");
       res.cookies.delete("google_oauth_redirect");
       return res;
     }
 
     // 6. Terbitkan tiket sesi login JWT dengan tokenVersion
-    await createSession(
+    const sessionToken = await createSession(
       {
         userId: user.id,
         email: user.email,
@@ -148,8 +158,9 @@ export async function GET(request: NextRequest) {
       details: "Google OAuth 2.0 authentication successful",
     });
 
-    // 7. Alihkan ke halaman tujuan admin dengan cookie state & redirect dibersihkan
+    // 7. Alihkan ke halaman tujuan admin dengan cookie sesi terikat & cookie state dibersihkan
     const successRes = NextResponse.redirect(new URL(targetRedirect, origin));
+    successRes.cookies.set(COOKIE_NAME, sessionToken, getSessionCookieOptions(true));
     successRes.cookies.delete("google_oauth_state");
     successRes.cookies.delete("google_oauth_redirect");
     return successRes;

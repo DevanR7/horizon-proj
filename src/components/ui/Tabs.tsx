@@ -196,7 +196,7 @@ export function TabsList({ className = "", children }: TabsListProps) {
           <button
             type="button"
             onClick={scrollLeftBy}
-            className="p-1 rounded-full bg-white dark:bg-zinc-800 shadow-md text-zinc-700 dark:text-zinc-200 hover:text-purple-600 dark:hover:text-purple-400 hover:scale-110 active:scale-95 transition-all pointer-events-auto border border-zinc-200/90 dark:border-white/10 cursor-pointer"
+            className="p-1 rounded-full bg-white dark:bg-zinc-800 shadow-md text-zinc-700 dark:text-zinc-200 hover:text-[#800020] dark:hover:text-[#ffb2b6] hover:scale-110 active:scale-95 transition-all pointer-events-auto border border-zinc-200/90 dark:border-white/10 cursor-pointer"
             title="Geser menu ke kiri"
             aria-label="Scroll left"
           >
@@ -239,7 +239,7 @@ export function TabsList({ className = "", children }: TabsListProps) {
           <button
             type="button"
             onClick={scrollRightBy}
-            className="p-1 rounded-full bg-white dark:bg-zinc-800 shadow-md text-zinc-700 dark:text-zinc-200 hover:text-purple-600 dark:hover:text-purple-400 hover:scale-110 active:scale-95 transition-all pointer-events-auto border border-zinc-200/90 dark:border-white/10 cursor-pointer"
+            className="p-1 rounded-full bg-white dark:bg-zinc-800 shadow-md text-zinc-700 dark:text-zinc-200 hover:text-[#800020] dark:hover:text-[#ffb2b6] hover:scale-110 active:scale-95 transition-all pointer-events-auto border border-zinc-200/90 dark:border-white/10 cursor-pointer"
             title="Geser menu ke kanan"
             aria-label="Scroll right"
           >
@@ -275,15 +275,28 @@ export function TabsTrigger({
   const isActive = activeValue === value;
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // Auto-scroll the active tab into view within the scrollable container
+  // Auto-scroll the active tab into view within its horizontal scrollable container ONLY
   useEffect(() => {
     if (isActive && buttonRef.current) {
       const timer = setTimeout(() => {
-        buttonRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-          inline: "nearest",
-        });
+        const btn = buttonRef.current;
+        if (!btn) return;
+        const parent = btn.closest("[role='tablist']") as HTMLElement | null;
+        if (parent && parent.scrollWidth > parent.clientWidth) {
+          const btnLeft = btn.offsetLeft;
+          const btnRight = btnLeft + btn.offsetWidth;
+          const parentLeft = parent.scrollLeft;
+          const parentRight = parentLeft + parent.clientWidth;
+
+          if (btnLeft < parentLeft) {
+            parent.scrollTo({ left: btnLeft - 12, behavior: "smooth" });
+          } else if (btnRight > parentRight) {
+            parent.scrollTo({
+              left: btnRight - parent.clientWidth + 12,
+              behavior: "smooth",
+            });
+          }
+        }
       }, 50);
       return () => clearTimeout(timer);
     }
@@ -306,7 +319,7 @@ export function TabsTrigger({
         onClick={() => onValueChange(value)}
         className={`relative flex items-center font-medium cursor-pointer whitespace-nowrap shrink-0 pb-2.5 pt-1.5 px-3.5 transition-colors duration-150 select-none ${sizeClasses} ${
           isActive
-            ? "text-purple-600 dark:text-purple-300"
+            ? "text-[#800020] dark:text-[#ffb2b6]"
             : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
         } ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
       >
@@ -316,7 +329,7 @@ export function TabsTrigger({
           <span
             className={`relative z-10 px-1.5 py-0.5 rounded-full text-[10px] font-geist leading-none transition-colors ${
               isActive
-                ? "bg-purple-500/20 text-purple-700 dark:text-purple-300 font-semibold"
+                ? "bg-[#800020]/15 text-[#800020] dark:text-[#ffb2b6] font-semibold"
                 : "bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500 font-medium"
             }`}
           >
@@ -332,7 +345,7 @@ export function TabsTrigger({
               damping: 32,
               mass: 0.6,
             }}
-            className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-purple-600 dark:bg-purple-400 rounded-full shadow-[0_0_12px_rgba(168,85,247,0.7)] z-20"
+            className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#800020] dark:bg-[#ffb2b6] rounded-full shadow-[0_0_12px_rgba(128,0,32,0.5)] z-20"
           />
         )}
       </button>
@@ -351,7 +364,7 @@ export function TabsTrigger({
       onClick={() => onValueChange(value)}
       className={`relative inline-flex items-center font-medium rounded-lg cursor-pointer whitespace-nowrap shrink-0 select-none transition-colors duration-150 ${sizeClasses} ${
         isActive
-          ? "text-purple-700 dark:text-purple-200"
+          ? "text-zinc-900 dark:text-white font-semibold"
           : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
       } ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
     >
@@ -365,7 +378,7 @@ export function TabsTrigger({
             damping: 32,
             mass: 0.6,
           }}
-          className="absolute inset-0 rounded-lg bg-white dark:bg-[#1e1e24] shadow-sm shadow-black/10 dark:shadow-purple-950/20 border border-zinc-200/90 dark:border-white/[0.12] z-0"
+          className="absolute inset-0 rounded-lg bg-white dark:bg-[#1e1e24] shadow-sm shadow-black/10 dark:shadow-black/20 border border-zinc-200/90 dark:border-white/[0.12] z-0"
         />
       )}
 
@@ -377,7 +390,7 @@ export function TabsTrigger({
           <span
             className={`px-1.5 py-0.5 rounded-full text-[10px] font-geist leading-none transition-colors ${
               isActive
-                ? "bg-purple-600/15 text-purple-700 dark:text-purple-300 font-semibold"
+                ? "bg-[#800020]/15 text-[#800020] dark:text-[#ffb2b6] font-semibold"
                 : "bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500 font-medium"
             }`}
           >

@@ -81,7 +81,7 @@ export function ProcessPhaseDeepDive({
               <span className="font-mono text-3xl sm:text-4xl font-bold text-sky-600 dark:text-sky-400">
                 {activeStep.stepNumber}
               </span>
-              <span className="font-mono text-xs tracking-wider uppercase text-stone-400 dark:text-stone-500 font-medium">
+              <span className="font-geist text-xs tracking-wider uppercase text-stone-400 dark:text-stone-500 font-semibold">
                 {isId && activeStep.phaseId ? activeStep.phaseId : activeStep.phase}
               </span>
             </div>
@@ -113,14 +113,14 @@ export function ProcessPhaseDeepDive({
             if (!tags.length) return null;
             return (
               <div className="space-y-2 pt-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-stone-400 block font-medium">
+                <span className="text-[11px] font-geist uppercase tracking-wider text-stone-400 block font-semibold">
                   <Trans>{t.processPage.methodologyLabel}</Trans>
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {tags.map((tag, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-stone-700 dark:text-stone-300 font-medium"
+                      className="px-3 py-1 rounded-lg text-xs font-geist bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-stone-700 dark:text-stone-300 font-medium"
                     >
                       {tag}
                     </span>

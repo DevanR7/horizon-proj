@@ -8,6 +8,8 @@ import {
   Mail,
   ArrowLeft,
   RotateCcw,
+  FileSpreadsheet,
+  ExternalLink,
 } from "lucide-react";
 import { Button, toast } from "@/components/ui";
 import {
@@ -289,6 +291,158 @@ export function MessagesClient({
     });
   };
 
+  // Export Messages to Microsoft Excel / Spreadsheet format
+  const handleExportExcel = () => {
+    const dataToExport: MessageItem[] =
+      selectedIds.length > 0
+        ? initialMessages.filter((m: MessageItem) => selectedIds.includes(m.id))
+        : filtered;
+
+    if (dataToExport.length === 0) {
+      toast.error(
+        language === "en"
+          ? "No messages to export."
+          : "Tidak ada pesan untuk diekspor."
+      );
+      return;
+    }
+
+    const exportTime = new Date().toLocaleString("id-ID", {
+      dateStyle: "full",
+      timeStyle: "medium",
+    });
+
+    const escapeHtml = (str: string | null | undefined) => {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/\n/g, "<br/>");
+    };
+
+    const tableRows = dataToExport
+      .map((m: MessageItem, idx: number) => {
+        const formattedDate = new Date(m.createdAt).toLocaleString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        const isUnread = !m.isRead;
+        const statusStyle = isUnread
+          ? "background-color: #fef3c7; color: #b45309; font-weight: bold; text-align: center; border-radius: 4px;"
+          : "background-color: #dcfce7; color: #15803d; font-weight: bold; text-align: center; border-radius: 4px;";
+        const statusText = isUnread ? "BELUM DIBACA" : "DIBACA";
+        const rowBg = idx % 2 === 1 ? "background-color: #f9f9fb;" : "background-color: #ffffff;";
+
+        return `
+          <tr style="${rowBg}">
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; text-align: center; font-family: monospace;">${m.id}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; white-space: nowrap;">${formattedDate}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; font-weight: 600;">${escapeHtml(m.name)}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; color: #1d4ed8;">${escapeHtml(m.email)}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; font-weight: 500;">${escapeHtml(m.subject || "(Tanpa Subjek)")}</td>
+            <td style="padding: 6px 10px; border: 1px solid #e4e4e7; ${statusStyle}">${statusText}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; line-height: 1.4;">${escapeHtml(m.message)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const template = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
+        <!--[if gte mso 9]>
+        <xml>
+          <x:ExcelWorkbook>
+            <x:ExcelWorksheets>
+              <x:ExcelWorksheet>
+                <x:Name>Pesan Masuk Horizon</x:Name>
+                <x:WorksheetOptions>
+                  <x:DisplayGridlines/>
+                </x:WorksheetOptions>
+              </x:ExcelWorksheet>
+            </x:ExcelWorksheets>
+          </x:ExcelWorkbook>
+        </xml>
+        <![endif]-->
+        <style>
+          body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+          th {
+            background-color: #800020;
+            color: #ffffff;
+            font-weight: bold;
+            padding: 10px;
+            border: 1px solid #600018;
+            text-align: left;
+            font-size: 11pt;
+          }
+          td {
+            font-size: 10pt;
+            vertical-align: top;
+          }
+        </style>
+      </head>
+      <body>
+        <table style="margin-bottom: 16px;">
+          <tr>
+            <td colspan="7" style="font-size: 16pt; font-weight: bold; color: #800020; padding-bottom: 4px;">
+              Laporan Pesan Masuk Portfolio Horizon
+            </td>
+          </tr>
+          <tr>
+            <td colspan="7" style="font-size: 10pt; color: #71717a; padding-bottom: 12px;">
+              Waktu Ekspor: ${exportTime} &bull; Total: ${dataToExport.length} pesan
+            </td>
+          </tr>
+        </table>
+
+        <table border="1" style="border-collapse: collapse; width: 100%;">
+          <thead>
+            <tr>
+              <th style="width: 50px; text-align: center;">ID</th>
+              <th style="width: 150px;">Waktu Masuk</th>
+              <th style="width: 160px;">Nama Pengirim</th>
+              <th style="width: 180px;">Email</th>
+              <th style="width: 200px;">Subjek Pesan</th>
+              <th style="width: 120px; text-align: center;">Status</th>
+              <th style="width: 400px;">Isi Pesan Lengkap</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob([template], {
+      type: "application/vnd.ms-excel;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `laporan_pesan_horizon_${today}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast.success(
+      language === "en"
+        ? `${dataToExport.length} messages exported to Excel Spreadsheet.`
+        : `${dataToExport.length} pesan berhasil diekspor ke Excel Spreadsheet.`
+    );
+  };
+
   return (
     <div className="flex flex-col gap-7 font-sans pb-24">
       {/* 1. Page Header */}
@@ -298,7 +452,17 @@ export function MessagesClient({
         title={mDict.pageTitle}
         subtitle={mDict.pageSubtitle}
         actions={
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <a
+              href="/contact"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
+            >
+              <span>{language === "en" ? "View Public Form" : "Lihat Halaman Publik"}</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+            </a>
+
             {(filter !== "ALL" || search) && (
               <Button
                 variant="ghost"
@@ -309,6 +473,16 @@ export function MessagesClient({
                 {mDict.btnResetFilter}
               </Button>
             )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportExcel}
+              disabled={initialMessages.length === 0}
+              leftIcon={<FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+            >
+              {language === "en" ? "Export to Excel" : "Ekspor ke Excel"}
+            </Button>
 
             {unreadCount > 0 && (
               <Button
@@ -451,7 +625,19 @@ export function MessagesClient({
         cancelLabel={mDict.btnCancelSelection}
         onCancel={() => setSelectedIds([])}
         extraActions={
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportExcel}
+              leftIcon={<FileSpreadsheet className="w-3.5 h-3.5 text-emerald-500" />}
+              className="font-medium cursor-pointer"
+            >
+              {language === "en"
+                ? `Export Selected to Excel (${selectedIds.length})`
+                : `Ekspor ke Excel (${selectedIds.length})`}
+            </Button>
             <Button
               type="button"
               variant="outline"

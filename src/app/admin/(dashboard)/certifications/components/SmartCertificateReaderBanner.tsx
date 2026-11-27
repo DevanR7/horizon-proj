@@ -117,11 +117,11 @@ export function SmartCertificateReaderBanner({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-500/[0.07] via-indigo-500/[0.04] to-zinc-900/5 dark:to-zinc-950/40 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-[#800020]/20 bg-gradient-to-br from-[#800020]/[0.07] via-rose-500/[0.03] to-zinc-900/5 dark:to-zinc-950/40 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 shadow-sm">
       {/* Header Bar */}
       <div className="flex items-center justify-between gap-3 relative z-10">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20 shadow-inner">
+          <div className="p-2.5 rounded-xl bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border border-[#800020]/20 shadow-inner">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
@@ -129,7 +129,7 @@ export function SmartCertificateReaderBanner({
               <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white tracking-tight">
                 Smart Certificate Reader
               </h2>
-              <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20">
+              <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded-md bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border border-[#800020]/20">
                 Auto-Fill
               </span>
             </div>
@@ -172,10 +172,10 @@ export function SmartCertificateReaderBanner({
 
       {/* Config Drawer for Optional Gemini Key */}
       {isConfigOpen && (
-        <div className="mt-4 pt-3.5 border-t border-purple-500/15 relative z-10 flex flex-col gap-2.5 bg-white/40 dark:bg-black/20 p-3.5 rounded-xl border border-zinc-200/60 dark:border-white/5">
+        <div className="mt-4 pt-3.5 border-t border-[#800020]/15 relative z-10 flex flex-col gap-2.5 bg-white/40 dark:bg-black/20 p-3.5 rounded-xl border border-zinc-200/60 dark:border-white/5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-              <Key className="w-3.5 h-3.5 text-purple-500" />
+              <Key className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />
               <span>Pengaturan Google Gemini API Key (Opsional)</span>
             </div>
             <button
@@ -234,12 +234,12 @@ export function SmartCertificateReaderBanner({
               onClick={() => fileInputRef.current?.click()}
               className={`group relative flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl border-2 border-dashed transition-all cursor-pointer ${
                 isDragging
-                  ? "border-purple-500 bg-purple-500/10 scale-[0.99]"
-                  : "border-purple-500/30 hover:border-purple-500/60 bg-white/50 dark:bg-black/20 hover:bg-purple-500/[0.04]"
+                  ? "border-[#800020] bg-[#800020]/10 scale-[0.99]"
+                  : "border-[#800020]/30 hover:border-[#800020]/60 bg-white/50 dark:bg-black/20 hover:bg-[#800020]/[0.04]"
               }`}
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <UploadCloud className="w-5 h-5" />
                 </div>
                 <div className="text-left">
@@ -253,7 +253,7 @@ export function SmartCertificateReaderBanner({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-[11px] font-medium text-purple-600 dark:text-purple-400 bg-purple-500/10 px-3 py-1.5 rounded-lg border border-purple-500/20 group-hover:bg-purple-500/20 transition-colors">
+                <span className="text-[11px] font-medium text-[#800020] dark:text-[#ffb2b6] bg-[#800020]/10 px-3 py-1.5 rounded-lg border border-[#800020]/20 group-hover:bg-[#800020]/20 transition-colors">
                   Pindai & Ekstrak Data
                 </span>
               </div>
@@ -262,15 +262,15 @@ export function SmartCertificateReaderBanner({
 
           {/* Reading / Scanning Active Progress Indicator */}
           {isReading && (
-            <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-500/[0.05] flex flex-col gap-3">
+            <div className="p-4 rounded-xl border border-[#800020]/30 bg-[#800020]/[0.05] flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <RefreshCw className="w-4 h-4 text-purple-500 animate-spin" />
+                  <RefreshCw className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6] animate-spin" />
                   <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                     {progress.message || "Sedang memindai dan membaca dokumen sertifikat..."}
                   </span>
                 </div>
-                <span className="text-xs font-mono font-bold text-purple-600 dark:text-purple-400">
+                <span className="text-xs font-mono font-bold text-[#800020] dark:text-[#ffb2b6]">
                   {progress.percent}%
                 </span>
               </div>
@@ -278,7 +278,7 @@ export function SmartCertificateReaderBanner({
               {/* Progress Bar */}
               <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 transition-all duration-300 rounded-full"
+                  className="h-full bg-gradient-to-r from-[#800020] to-[#b32d44] transition-all duration-300 rounded-full"
                   style={{ width: `${progress.percent}%` }}
                 />
               </div>

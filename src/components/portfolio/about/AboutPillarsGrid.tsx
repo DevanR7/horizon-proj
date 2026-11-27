@@ -3,6 +3,7 @@
 import React from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { BorderGlow } from "@/components/ui/BorderGlow";
+import { RichTextContent } from "@/components/ui/RichTextContent";
 import { CheckCircle2, Cpu } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -14,24 +15,24 @@ import { hyphenateText } from "@/lib/syllabify";
 
 const PILLAR_BORDER_THEMES = [
   {
-    // Systems & Business Workflow Analysis (Warm Bronze / Gold)
+    // Systems & Business Workflow Analysis
     colors: ["#38bdf8", "#0284c7", "#64748b"],
-    glowColor: "35 75 75",
-  },
-  {
-    // Modern Web & Application Engineering (Sky / Blue / Cyan)
-    colors: ["#38bdf8", "#818cf8", "#0284c7"],
     glowColor: "205 85 75",
   },
   {
-    // Data-Driven Marketing & Growth Strategy (Amber / Orange)
-    colors: ["#f59e0b", "#fb923c", "#d97706"],
-    glowColor: "35 90 70",
+    // Modern Web & Application Engineering
+    colors: ["#38bdf8", "#0284c7", "#0f172a"],
+    glowColor: "205 85 75",
   },
   {
-    // Creative Direction & Content Systems (Emerald / Mint)
-    colors: ["#10b981", "#2dd4bf", "#059669"],
-    glowColor: "160 75 65",
+    // Data-Driven Systems & Growth Strategy
+    colors: ["#0284c7", "#38bdf8", "#475569"],
+    glowColor: "205 85 75",
+  },
+  {
+    // Creative Direction & Interface Systems
+    colors: ["#38bdf8", "#64748b", "#0284c7"],
+    glowColor: "205 85 75",
   },
 ];
 
@@ -122,9 +123,12 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
                   <h3 className="font-geist text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2.5">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light mb-6">
-                    {pillar.description}
-                  </p>
+                  <RichTextContent
+                    content={pillar.description}
+                    defaultAlign="left"
+                    hyphenatePlain={false}
+                    className="text-xs sm:text-sm text-stone-600 dark:text-[#A8A29E] leading-relaxed font-light mb-6"
+                  />
                 </div>
 
                 {pillar.specs.length > 0 && (

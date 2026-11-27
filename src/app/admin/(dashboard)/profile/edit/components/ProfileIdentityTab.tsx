@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import { User, FileText, BookOpen, Quote, ArrowRight } from "lucide-react";
-import { Button, Input, Textarea } from "@/components/ui";
+import { Button, Input, RichTextEditor } from "@/components/ui";
 import { ProfileAvatarUpload } from "./ProfileAvatarUpload";
 import { ProfileTitlesManager } from "./ProfileTitlesManager";
 import { ProfileData } from "../types";
 import { useProfileAvatarUpload } from "../hooks/useProfileAvatarUpload";
+import { ProfileTitleItem } from "@/lib/profile-titles";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSmartTranslate } from "@/app/admin/(dashboard)/pillars-process/hooks/useSmartTranslate";
 import { FieldTranslateButton } from "@/app/admin/(dashboard)/pillars-process/components/FieldTranslateButton";
@@ -17,11 +18,14 @@ interface ProfileIdentityTabProps {
   profile: ProfileData | null;
   previewName: string;
   setPreviewName: (val: string) => void;
-  titles: string[];
-  setTitles: React.Dispatch<React.SetStateAction<string[]>>;
+  titles: ProfileTitleItem[];
+  setTitles: React.Dispatch<React.SetStateAction<ProfileTitleItem[]>>;
   newTitleInput: string;
   setNewTitleInput: (val: string) => void;
-  handleAddTitle: () => void;
+  newTitleIsHeadline: boolean;
+  setNewTitleIsHeadline: (val: boolean) => void;
+  handleAddTitle: (titleText?: string, isHeadline?: boolean) => void;
+  handleToggleHeadline: (index: number) => void;
   handleRemoveTitle: (index: number) => void;
   handleMoveTitle: (index: number, direction: "up" | "down") => void;
   setPreviewTitle: (val: string) => void;
@@ -39,7 +43,10 @@ export function ProfileIdentityTab({
   setTitles,
   newTitleInput,
   setNewTitleInput,
+  newTitleIsHeadline,
+  setNewTitleIsHeadline,
   handleAddTitle,
+  handleToggleHeadline,
   handleRemoveTitle,
   handleMoveTitle,
   setPreviewTitle,
@@ -112,13 +119,16 @@ export function ProfileIdentityTab({
         setTitles={setTitles}
         newTitleInput={newTitleInput}
         setNewTitleInput={setNewTitleInput}
+        newTitleIsHeadline={newTitleIsHeadline}
+        setNewTitleIsHeadline={setNewTitleIsHeadline}
         handleAddTitle={handleAddTitle}
+        handleToggleHeadline={handleToggleHeadline}
         handleRemoveTitle={handleRemoveTitle}
         handleMoveTitle={handleMoveTitle}
         setPreviewTitle={setPreviewTitle}
       />
 
-      {/* 4. Hero Elevator Pitch with AI Assistant */}
+      {/* 4. Hero Elevator Pitch with Rich Text Alignment & AI Assistant */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
@@ -130,13 +140,16 @@ export function ProfileIdentityTab({
             fieldType="subheading"
           />
         </div>
-        <Input
+        <RichTextEditor
           name="heroDesc"
           leftIcon={<FileText className="w-4 h-4 text-zinc-500" />}
           value={heroDesc}
-          onChange={(e) => setHeroDesc(e.target.value)}
+          onChange={setHeroDesc}
+          minHeight={96}
+          maxHeight={260}
+          expandTitle={pDict.labelHeroElevator}
           placeholder={pDict.placeholderHeroElevator}
-          helperText={pDict.helperHeroElevator}
+          helperText={`${pDict.helperHeroElevator} Atur perataan teks (Center / Justify / Left / Right) langsung dari toolbar editor.`}
         />
       </div>
 
@@ -169,17 +182,18 @@ export function ProfileIdentityTab({
               }
             />
           </div>
-          <Textarea
+          <RichTextEditor
             name="ethosQuote"
-            rows={3}
             value={ethosEn}
-            onChange={(e) => {
-              const val = e.target.value;
+            minHeight={108}
+            maxHeight={280}
+            expandTitle={pDict.labelEthosEn}
+            onChange={(val) => {
               setEthosEn(val);
               debouncedTranslateField("ethosEn", val, "en", setEthosId, "quote");
             }}
             placeholder="Focus is on blending *structured systems analysis*, *intuitive creative design*, and _data-driven growth strategy_ to build resilient, high-impact digital products."
-            helperText={pDict.helperEthosEn}
+            helperText={`${pDict.helperEthosEn} Konfigurasi perataan (Center / Justify) dari toolbar otomatis diikuti di web publik.`}
           />
         </div>
 
@@ -197,22 +211,23 @@ export function ProfileIdentityTab({
               }
             />
           </div>
-          <Textarea
+          <RichTextEditor
             name="ethosQuoteId"
-            rows={3}
             value={ethosId}
-            onChange={(e) => {
-              const val = e.target.value;
+            minHeight={108}
+            maxHeight={280}
+            expandTitle={pDict.labelEthosId}
+            onChange={(val) => {
               setEthosId(val);
               debouncedTranslateField("ethosId", val, "id", setEthosEn, "quote");
             }}
             placeholder="Fokus utama adalah memadukan *analisis sistem terstruktur*, *desain antarmuka intuitif*, dan _strategi pertumbuhan berbasis data_ untuk menciptakan produk yang kokoh dan berdampak nyata."
-            helperText={pDict.helperEthosId}
+            helperText={`${pDict.helperEthosId} Mendukung Center, Justify, Left, dan Right alignment.`}
           />
         </div>
       </div>
 
-      {/* 6. Bio with Inline AI Translation Assist */}
+      {/* 6. Bio with Rich Text Alignment & Inline AI Translation Assist */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
@@ -224,15 +239,17 @@ export function ProfileIdentityTab({
             fieldType="description"
           />
         </div>
-        <Textarea
+        <RichTextEditor
           name="bio"
           leftIcon={<BookOpen className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
           required
-          rows={5}
+          minHeight={160}
+          maxHeight={420}
+          expandTitle={pDict.labelFullBio}
           value={previewBio}
-          onChange={(e) => setPreviewBio(e.target.value)}
+          onChange={setPreviewBio}
           placeholder={pDict.placeholderFullBio}
-          helperText={pDict.helperFullBio}
+          helperText={`${pDict.helperFullBio} Gunakan tombol perataan di toolbar untuk mengatur rata tengah atau justify pada halaman About.`}
         />
       </div>
 

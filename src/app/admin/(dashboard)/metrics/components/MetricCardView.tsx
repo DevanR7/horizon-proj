@@ -35,8 +35,8 @@ export function MetricCardView({
   const getSlotBadge = (order: number, index: number) => {
     if (index === 0) {
       return (
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-geist px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-semibold whitespace-nowrap">
-          <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-geist px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-[#6b081e]/30 text-[#800020] dark:text-[#ffb2b6] border border-rose-200 dark:border-[#800020]/40 font-semibold whitespace-nowrap">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#800020] dark:bg-[#ffb2b6]" />
           {sDict.slotHero}
         </span>
       );
@@ -68,7 +68,7 @@ export function MetricCardView({
         return (
           <div
             key={m.id}
-            className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/50 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+            className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] hover:border-[#800020]/50 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
           >
             <div>
               {/* Header: Order & Actions */}
@@ -136,7 +136,7 @@ export function MetricCardView({
               <Link
                 href={`/admin/metrics/${m.id}`}
                 prefetch={true}
-                className="font-geist text-4xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-900 dark:text-white tracking-tight flex items-baseline cursor-pointer hover:text-purple-600 dark:hover:text-purple-400 transition-colors my-2"
+                className="font-geist text-4xl sm:text-4xl lg:text-5xl font-extrabold text-zinc-900 dark:text-white tracking-tight flex items-baseline cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors my-2 focus-visible:outline-none focus-visible:underline"
               >
                 {m.prefix && (
                   <span className="text-zinc-400 dark:text-zinc-500 mr-1 text-2xl sm:text-3xl font-normal">
@@ -145,7 +145,7 @@ export function MetricCardView({
                 )}
                 <span className="tabular-nums font-geist">{formattedVal}</span>
                 {m.suffix && (
-                  <span className="text-purple-600 dark:text-purple-400 ml-1 text-3xl sm:text-4xl transition-colors">
+                  <span className="text-[#800020] dark:text-[#ffb2b6] ml-1 text-3xl sm:text-4xl transition-colors">
                     {m.suffix}
                   </span>
                 )}

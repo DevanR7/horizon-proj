@@ -121,7 +121,7 @@ export function ProjectFormBasicTab({
               clearError?.("title");
             }}
             error={errors?.title}
-            leftIcon={<FolderKanban className="w-4 h-4 text-purple-500" />}
+            leftIcon={<FolderKanban className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             required
             placeholder="Contoh: ERP System - Trois Dinamika / Q3 Growth Campaign"
             helperText="Nama resmi proyek yang tampil pada judul kartu."
@@ -136,7 +136,7 @@ export function ProjectFormBasicTab({
             <button
               type="button"
               onClick={onGenerateSlug}
-              className="inline-flex items-center gap-1 text-[11px] text-purple-600 dark:text-purple-400 hover:underline cursor-pointer font-medium"
+              className="inline-flex items-center gap-1 text-[11px] text-[#800020] dark:text-[#ffb2b6] hover:underline cursor-pointer font-medium"
             >
               <Wand2 className="w-3 h-3" />
               Generate dari Judul
@@ -186,7 +186,7 @@ export function ProjectFormBasicTab({
                       onClick={() => setCategory(sug)}
                       className={`text-[10px] px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
                         category === sug
-                          ? "bg-purple-600 text-white font-medium"
+                          ? "bg-[#800020] text-white font-medium"
                           : "bg-white hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700"
                       }`}
                     >

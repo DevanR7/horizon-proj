@@ -60,19 +60,29 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
     };
   }
 
-  // 2. Rate Limiting: Maksimal 5 percobaan per 15 menit
+  // 2. Rate Limiting Berlapis: per IP+email, per email murni, dan global (tahan terhadap pemalsuan IP)
   const rateLimitKey = `recovery:${clientIp}:${email}`;
+  const accountRateKey = `recovery_account:${email}`;
+  const globalRateKey = "recovery_global";
+
   const rateCheck = checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000);
-  if (!rateCheck.allowed) {
-    const minutesLeft = Math.ceil(rateCheck.retryAfterSeconds / 60);
+  const accountRateCheck = checkRateLimit(accountRateKey, 5, 15 * 60 * 1000);
+  const globalRateCheck = checkRateLimit(globalRateKey, 10, 15 * 60 * 1000);
+
+  if (!rateCheck.allowed || !accountRateCheck.allowed || !globalRateCheck.allowed) {
+    const retrySeconds = Math.max(
+      rateCheck.retryAfterSeconds,
+      accountRateCheck.retryAfterSeconds,
+      globalRateCheck.retryAfterSeconds
+    );
+    const minutesLeft = Math.ceil(retrySeconds / 60);
     return {
       success: false,
       error: `Terlalu banyak percobaan gagal. Akses pemulihan ditangguhkan sementara selama ${minutesLeft} menit.`,
     };
   }
 
-  // 3. Verifikasi Recovery Key dengan Constant-Time Comparison
-  // Keamanan Kritis: Tidak menggunakan fallback default key yang terekspos di repo
+  // 3. Verifikasi Recovery Key dengan Constant-Time Comparison & Blokir Kunci Placeholder/Contoh
   const configuredMasterKey = process.env.RECOVERY_MASTER_KEY;
   if (!configuredMasterKey || configuredMasterKey.trim().length === 0) {
     console.error("[Recovery Alert] RECOVERY_MASTER_KEY is not defined in environment variables!");
@@ -86,6 +96,24 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
   const userKeyNorm = normalize(recoveryKey);
   const masterKeyNorm = normalize(configuredMasterKey);
 
+  const FORBIDDEN_EXAMPLE_KEYS = new Set([
+    "HZRECXXX",
+    "HZRECXXXXXXXXXXXXXXXX",
+    "HZREC7892A8K4M2P9W5Q1",
+    "YOURRECOVERYMASTERKEY",
+  ]);
+
+  if (masterKeyNorm.length < 16 || FORBIDDEN_EXAMPLE_KEYS.has(masterKeyNorm)) {
+    console.error(
+      "[Recovery Security] RECOVERY_MASTER_KEY menggunakan nilai contoh/placeholder atau terlalu pendek!"
+    );
+    return {
+      success: false,
+      error:
+        "Fitur pemulihan darurat dikunci karena RECOVERY_MASTER_KEY di server masih menggunakan nilai contoh. Harap perbarui .env.",
+    };
+  }
+
   // Mencegah timing attack dengan crypto.timingSafeEqual
   const userBuffer = Buffer.from(userKeyNorm, "utf-8");
   const masterBuffer = Buffer.from(masterKeyNorm, "utf-8");
@@ -95,6 +123,8 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
 
   if (!isMatch) {
     recordFailedAttempt(rateLimitKey);
+    recordFailedAttempt(accountRateKey);
+    recordFailedAttempt(globalRateKey);
     await recordAuditLog({
       action: "LOGIN_FAILED",
       email,
@@ -103,7 +133,10 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
       details: "Percobaan pemulihan: Recovery Key tidak valid",
     });
 
-    const remaining = rateCheck.remainingAttempts - 1;
+    const remaining = Math.min(
+      rateCheck.remainingAttempts - 1,
+      accountRateCheck.remainingAttempts - 1
+    );
     const warning = remaining > 0 ? ` (Sisa ${remaining} kesempatan)` : "";
     return {
       success: false,
@@ -118,6 +151,8 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
 
     if (!user || user.role !== "ADMIN") {
       recordFailedAttempt(rateLimitKey);
+      recordFailedAttempt(accountRateKey);
+      recordFailedAttempt(globalRateKey);
       await recordAuditLog({
         action: "LOGIN_FAILED",
         email,
@@ -151,6 +186,8 @@ export async function executeEmergencyRecoveryAction(formData: FormData) {
     });
 
     resetRateLimit(rateLimitKey);
+    resetRateLimit(accountRateKey);
+    resetRateLimit(globalRateKey);
 
     await recordAuditLog({
       action: "PASSWORD_CHANGE",

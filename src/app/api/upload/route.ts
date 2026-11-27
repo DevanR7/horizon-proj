@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
-import { requireAdmin } from "@/lib/auth";
+import { assertSameOrigin, requireAdmin } from "@/lib/auth";
 import { validateAndSanitizeSvg } from "@/lib/sanitize";
 
 // Allow up to 25MB for images/documents, and up to 100MB for video demo uploads
@@ -37,6 +37,15 @@ const VALID_FOLDERS = [
 
 export async function POST(req: NextRequest) {
   try {
+    try {
+      assertSameOrigin(req.headers);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Permintaan lintas domain (CSRF) ditolak." },
+        { status: 403 }
+      );
+    }
+
     // 1. Enforce Administrator Session Authentication & Role Validation
     try {
       await requireAdmin(true);

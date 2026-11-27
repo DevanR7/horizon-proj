@@ -7,6 +7,8 @@ export interface SessionPayload {
   email: string;
   role: string;
   tokenVersion?: number;
+  exp?: number;
+  iat?: number;
 }
 
 /**

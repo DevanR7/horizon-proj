@@ -94,7 +94,7 @@ export function SkillIdentityCard({
       <ExpandableCard
         title={sDict.tabIdentity}
         description={sDict.tabIdentityDesc}
-        icon={<Layers className="w-4 h-4 text-purple-500" />}
+        icon={<Layers className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         badge={
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 font-mono">
             {sDict.requiredBadge}
@@ -121,7 +121,7 @@ export function SkillIdentityCard({
             }}
             error={errors.name}
             placeholder={sDict.fieldNamePlaceholder}
-            leftIcon={<Layers className="w-4 h-4 text-purple-500" />}
+            leftIcon={<Layers className="w-4 h-4 text-zinc-400" />}
             required
           />
 
@@ -134,7 +134,7 @@ export function SkillIdentityCard({
               <Chip
                 key={sug}
                 size="sm"
-                variant="purple"
+                variant="primary"
                 selected={name.toUpperCase() === sug.toUpperCase()}
                 onClick={() => handleSelectTech(sug)}
                 label={sug}

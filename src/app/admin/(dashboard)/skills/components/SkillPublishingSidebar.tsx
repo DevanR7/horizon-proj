@@ -48,7 +48,7 @@ export function SkillPublishingSidebar({
             onChange={setIsFeatured}
             label={sDict.switchFeaturedLabel}
             description={sDict.switchFeaturedDesc}
-            color="purple"
+            color="primary"
           />
 
           <div className="flex items-center gap-2 pt-2 border-t border-zinc-200/60 dark:border-white/5">
@@ -56,7 +56,7 @@ export function SkillPublishingSidebar({
               {sDict.currentStatusLabel}
             </span>
             {isFeatured ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-geist">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-geist">
                 <Star className="w-3 h-3 fill-current" />
                 {sDict.featuredBadge}
               </span>
@@ -73,12 +73,12 @@ export function SkillPublishingSidebar({
       <ExpandableCard
         title={sDict.sidebarRibbonPreviewTitle}
         description={sDict.sidebarRibbonPreviewDesc}
-        icon={<Eye className="w-4 h-4 text-purple-500" />}
+        icon={<Eye className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={true}
       >
-        <div className="p-4 rounded-xl bg-purple-500/5 dark:bg-purple-950/20 border border-purple-500/20 flex flex-col gap-3">
+        <div className="p-4 rounded-xl bg-rose-50/50 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-purple-600 dark:text-purple-400 font-bold">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#800020] dark:text-[#ffb2b6] font-bold">
               {sDict.homepageRibbonNotice}
             </span>
             {isFeatured && (

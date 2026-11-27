@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import prisma, { withPrismaRetry } from "@/lib/prisma";
+import prisma from "@/lib/prisma";
 import { ClientsClient } from "./ClientsClient";
 import { PartnerItem } from "./types";
+import { getPageHeader } from "@/lib/page-headers";
 
 export const dynamic = "force-dynamic";
 
@@ -11,18 +12,20 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminClientsPage() {
-  let partners: PartnerItem[] = [];
-  try {
-    const rawPartners = await withPrismaRetry(() =>
-      prisma.partner.findMany({
-        orderBy: [{ order: "asc" }, { createdAt: "desc" }],
-      })
-    );
-    partners = rawPartners as unknown as PartnerItem[];
-  } catch (err) {
-    console.error("Failed to fetch partners:", err);
-    partners = [];
-  }
+  const [rawPartners, aboutHeader] = await Promise.all([
+    prisma.partner.findMany({
+      orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+    }),
+    getPageHeader("about"),
+  ]);
 
-  return <ClientsClient initialPartners={partners} />;
+  const partners = rawPartners as unknown as PartnerItem[];
+  const isSectionVisible = aboutHeader?.badge !== "hidden";
+
+  return (
+    <ClientsClient
+      initialPartners={partners}
+      initialSectionVisible={isSectionVisible}
+    />
+  );
 }

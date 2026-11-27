@@ -37,7 +37,7 @@ export function ExperiencePeriodCard({
       icon={<Calendar className="w-4 h-4 text-amber-500" />}
       badge={
         liveDuration ? (
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-300">
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6]">
             {liveDuration}
           </span>
         ) : undefined
@@ -100,11 +100,11 @@ export function ExperiencePeriodCard({
           }}
           label={t.admin.experience.currentlyActiveLabel}
           description={t.admin.experience.currentlyActiveDesc}
-          color="purple"
+          color="primary"
         />
 
         {liveDuration && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-mono px-3 py-1 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 font-medium shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono px-3 py-1 rounded-lg bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border border-[#800020]/20 font-medium shrink-0">
             <Clock className="w-3.5 h-3.5" />
             <span>{t.admin.experience.estimatedDuration} {liveDuration}</span>
           </span>

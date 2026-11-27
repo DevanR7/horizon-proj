@@ -179,7 +179,7 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
           <ExpandableCard
             title={sDict.cardIdentityTitle}
             description={sDict.cardIdentityDesc}
-            icon={<Layers className="w-4 h-4 text-purple-500" />}
+            icon={<Layers className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             defaultExpanded={true}
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -235,7 +235,7 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
                 </Badge>
               )}
               {skill.imageUrl ? (
-                <Badge variant="purple" size="sm">
+                <Badge variant="burgundy" size="sm">
                   <ImageIcon className="w-3 h-3 mr-1" />
                   {sDict.customLogoBadge}
                 </Badge>
@@ -256,7 +256,7 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
               </div>
               <div className="w-full h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-emerald-500 transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-[#800020] via-rose-600 to-emerald-500 transition-all duration-300"
                   style={{ width: `${skill.proficiency ?? 85}%` }}
                 />
               </div>
@@ -292,7 +292,7 @@ export function SkillDetailClient({ skill }: { skill: SkillDetailData }) {
             defaultExpanded={true}
           >
             <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] flex flex-col gap-4">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-purple-600 dark:text-purple-400 font-bold">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#800020] dark:text-[#ffb2b6] font-bold">
                 {sDict.liveRibbonBadgePreview}
               </span>
 

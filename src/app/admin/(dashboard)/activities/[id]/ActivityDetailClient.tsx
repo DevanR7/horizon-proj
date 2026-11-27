@@ -26,6 +26,7 @@ import {
 import {
   Button,
   Badge,
+  Chip,
   ConfirmDialog,
   ExpandableCard,
   toast,
@@ -301,7 +302,7 @@ export function ActivityDetailClient({
           <ExpandableCard
             title={actDict.cardNarrativeTitle}
             description={actDict.cardNarrativeDesc}
-            icon={<FileText className="w-4 h-4 text-purple-500" />}
+            icon={<FileText className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             defaultExpanded={true}
           >
             {activity.description ? (
@@ -328,12 +329,12 @@ export function ActivityDetailClient({
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {parsedSkills.map((sk, idx) => (
-                    <span
+                    <Chip
                       key={idx}
-                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
-                    >
-                      {sk}
-                    </span>
+                      label={sk}
+                      size="sm"
+                      variant="primary"
+                    />
                   ))}
                 </div>
               </div>

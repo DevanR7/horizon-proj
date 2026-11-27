@@ -39,7 +39,7 @@ export function ProjectIdentitySection({
     <ExpandableCard
       title={t.admin.projects.tabIdentity}
       description={t.admin.projects.tabIdentityDesc}
-      icon={<FolderKanban className="w-4 h-4 text-purple-500" />}
+      icon={<FolderKanban className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
       defaultExpanded={true}
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -119,7 +119,7 @@ export function ProjectIdentitySection({
                     key={cat}
                     label={cat}
                     size="xs"
-                    variant="purple"
+                    variant="primary"
                     selected={category.toUpperCase() === cat.toUpperCase()}
                     onClick={() => setCategory(cat)}
                   />

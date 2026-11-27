@@ -6,6 +6,7 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { useLanguage } from "@/context/LanguageContext";
 import { ArrowRight, Quote, MessageSquare, Briefcase } from "lucide-react";
 import { DEFAULT_ETHOS } from "./constants";
+import { RichTextContent } from "@/components/ui/RichTextContent";
 
 export interface AboutCollaborationCtaProps {
   ethosQuote?: string | null;
@@ -42,14 +43,19 @@ export function AboutCollaborationCta({
             <div className="max-w-3xl mb-10 pb-8 border-b border-slate-200/80 dark:border-slate-800">
               <div className="inline-flex items-center gap-2 mb-3">
                 <Quote className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                <span className="font-mono text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider font-medium">
+                <span className="font-geist text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider font-semibold">
                   {isId ? DEFAULT_ETHOS.tagId : DEFAULT_ETHOS.tagEn}
                 </span>
               </div>
-              <blockquote className="font-serif italic text-lg sm:text-xl md:text-2xl text-slate-900 dark:text-slate-100 leading-relaxed mb-3">
-                &ldquo;{activeQuote}&rdquo;
-              </blockquote>
-              <cite className="not-italic text-xs font-mono text-stone-500 dark:text-stone-400 block">
+              <RichTextContent
+                as="blockquote"
+                content={activeQuote}
+                parseMarkdownAccents={true}
+                hyphenatePlain={true}
+                lang={isId ? "id" : "en"}
+                className="font-serif italic text-lg sm:text-xl md:text-2xl text-slate-900 dark:text-slate-100 leading-relaxed mb-3"
+              />
+              <cite className="not-italic text-xs font-geist font-medium text-stone-500 dark:text-stone-400 block">
                 {authorName}
               </cite>
             </div>

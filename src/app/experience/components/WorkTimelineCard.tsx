@@ -12,8 +12,6 @@ export interface WorkTimelineCardProps {
   toggleCard: (id: number) => void;
 }
 
-export { getEmploymentLabel } from "./ExperienceTimelineCard";
-
 export function WorkTimelineCard(props: WorkTimelineCardProps) {
   return <ExperienceTimelineCard {...props} />;
 }

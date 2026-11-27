@@ -3,13 +3,15 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 // --- Capability Pillars Actions ---
 export async function savePillarAction(formData: FormData) {
   const idStr = formData.get("id") as string;
   const id = idStr ? parseInt(idStr, 10) : null;
   const title = (formData.get("title") as string)?.trim();
-  const description = (formData.get("description") as string)?.trim();
+  const rawDescription = (formData.get("description") as string)?.trim();
+  const description = rawDescription ? sanitizeHtml(rawDescription) : "";
   const specs = (formData.get("specs") as string)?.trim() || "";
   const iconName = (formData.get("iconName") as string)?.trim() || "Cpu";
   const orderStr = formData.get("order") as string;
@@ -90,8 +92,10 @@ export async function saveProcessStepAction(formData: FormData) {
   const titleId = (formData.get("titleId") as string)?.trim() || null;
   const phase = (formData.get("phase") as string)?.trim() || "PHASE";
   const phaseId = (formData.get("phaseId") as string)?.trim() || null;
-  const description = (formData.get("description") as string)?.trim();
-  const descriptionId = (formData.get("descriptionId") as string)?.trim() || null;
+  const rawDescription = (formData.get("description") as string)?.trim();
+  const description = rawDescription ? sanitizeHtml(rawDescription) : "";
+  const rawDescriptionId = (formData.get("descriptionId") as string)?.trim() || null;
+  const descriptionId = rawDescriptionId ? sanitizeHtml(rawDescriptionId) : null;
   const deliverable = (formData.get("deliverable") as string)?.trim() || "";
   const deliverableId = (formData.get("deliverableId") as string)?.trim() || null;
   const tags = (formData.get("tags") as string)?.trim() || null;

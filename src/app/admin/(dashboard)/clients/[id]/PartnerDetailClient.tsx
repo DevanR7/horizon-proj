@@ -30,10 +30,12 @@ import {
   Button,
   Badge,
   ConfirmDialog,
+  RichTextContent,
   toast,
 } from "@/components/ui";
 import { AdminBackButton } from "@/components/admin/AdminBackButton";
 import { formatSmartDateHuman } from "@/lib/date-utils";
+import { stripHtml } from "@/lib/utils";
 import {
   PartnerItem,
   RelatedProject,
@@ -256,7 +258,7 @@ export function PartnerDetailClient({
                       href={partner.websiteUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-400 hover:underline font-medium"
+                      className="inline-flex items-center gap-1.5 text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-xs"
                     >
                       <Globe className="w-3.5 h-3.5" />
                       <span>{partner.websiteUrl.replace(/^https?:\/\/(www\.)?/, "")}</span>
@@ -288,8 +290,8 @@ export function PartnerDetailClient({
             </div>
 
             {partner.projectScope && (
-              <div className="p-4 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-800/40">
-                <span className="block text-[10px] font-mono uppercase tracking-wider text-purple-700 dark:text-purple-300 font-semibold mb-1">
+              <div className="p-4 rounded-xl bg-rose-50/50 dark:bg-[#6b081e]/20 border border-rose-200/60 dark:border-[#800020]/40">
+                <span className="block text-[10px] font-mono uppercase tracking-wider text-[#800020] dark:text-[#ffb2b6] font-semibold mb-1">
                   Scope of Work (Cakupan Rekayasa)
                 </span>
                 <p className="text-sm font-semibold text-zinc-900 dark:text-white">
@@ -302,10 +304,13 @@ export function PartnerDetailClient({
               <span className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                 Uraian Lengkap Kolaborasi
               </span>
-              {partner.description ? (
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#202024] border border-zinc-200/70 dark:border-[#27272a] text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap">
-                  {partner.description}
-                </div>
+              {stripHtml(partner.description).trim() ? (
+                <RichTextContent
+                  content={partner.description}
+                  defaultAlign="left"
+                  hyphenatePlain={false}
+                  className="p-4 rounded-xl bg-zinc-50 dark:bg-[#202024] border border-zinc-200/70 dark:border-[#27272a] text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed"
+                />
               ) : (
                 <p className="text-xs text-zinc-400 italic">
                   Belum ada uraian kolaborasi yang dicantumkan.
@@ -332,7 +337,7 @@ export function PartnerDetailClient({
               </div>
 
               <Link href="/admin/projects/create">
-                <Button variant="ghost" size="xs" leftIcon={<Plus className="w-3 h-3 text-purple-500" />}>
+                <Button variant="ghost" size="xs" leftIcon={<Plus className="w-3 h-3 text-[#800020] dark:text-[#ffb2b6]" />}>
                   Tambah Proyek Baru
                 </Button>
               </Link>
@@ -343,11 +348,11 @@ export function PartnerDetailClient({
                 {relatedProjects.map((proj) => (
                   <div
                     key={proj.id}
-                    className="p-4 rounded-xl bg-zinc-50 dark:bg-[#202024] border border-zinc-200/80 dark:border-[#27272a] flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-purple-500/40 transition-colors"
+                    className="p-4 rounded-xl bg-zinc-50 dark:bg-[#202024] border border-zinc-200/80 dark:border-[#27272a] flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#800020]/40 transition-colors"
                   >
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-100 dark:bg-[#6b081e]/40 text-[#800020] dark:text-[#ffb2b6]">
                           {proj.category || "Proyek Portofolio"}
                         </span>
                         {proj.metricHighlight && (
@@ -428,7 +433,7 @@ export function PartnerDetailClient({
               </div>
               <div className="flex items-center justify-between py-1">
                 <span className="text-zinc-500 font-mono text-[11px]">Halaman Tampil:</span>
-                <span className="font-medium text-purple-600 dark:text-purple-400">/about & Homepage</span>
+                <span className="font-medium text-[#800020] dark:text-[#ffb2b6]">/about & Homepage</span>
               </div>
             </div>
           </div>

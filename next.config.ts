@@ -9,12 +9,15 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "**",
-      },
-      {
-        protocol: "http",
-        hostname: "**",
+        port: "",
       },
     ],
+    maximumRedirects: 0,
+    maximumResponseBody: 10_000_000,
+    dangerouslyAllowLocalIP: false,
+    dangerouslyAllowSVG: false,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "@hugeicons/react", "simple-icons", "recharts"],
@@ -104,12 +107,26 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Proteksi Berkas SVG: Cegah eksekusi script berbahaya (Stored XSS)
+        // Proteksi seluruh berkas unggahan dari MIME-sniffing
+        source: "/uploads/:path*",
+        headers: [
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+        ],
+      },
+      {
+        // Proteksi Berkas SVG: Cegah eksekusi script berbahaya (Stored XSS) dengan sandbox ketat
         source: "/uploads/:path*.svg",
         headers: [
           {
             key: "Content-Security-Policy",
-            value: "default-src 'none'; style-src 'unsafe-inline'",
+            value: "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
           },
         ],
       },
@@ -143,13 +160,18 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/activities",
+        destination: "/experience?tab=organization",
+        permanent: true,
+      },
+      {
         source: "/organizations",
-        destination: "/activities",
+        destination: "/experience?tab=organization",
         permanent: true,
       },
       {
         source: "/activity-and-leadership",
-        destination: "/activities",
+        destination: "/experience?tab=organization",
         permanent: true,
       },
       {

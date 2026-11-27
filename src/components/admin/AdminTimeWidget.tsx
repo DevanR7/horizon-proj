@@ -107,10 +107,9 @@ export function AdminTimeWidget({
           className
         )}
       >
-        {/* Icon with quiet status dot */}
+        {/* Icon */}
         <div className="relative flex items-center justify-center shrink-0">
           <Clock className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6] group-hover:scale-110 transition-transform" />
-          <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white dark:ring-[#16161a]" />
         </div>
 
         {/* Date (hidden on mobile, shown on sm+) */}

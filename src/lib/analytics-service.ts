@@ -1,22 +1,8 @@
 import prisma from "./prisma";
-import { PrismaClient } from "@prisma/client";
 import { getCountryInfo } from "./analytics";
 
 function getPrismaClient() {
-  const p = prisma as any;
-  if (p && p.pageView && typeof p.pageView.count === "function") {
-    return p;
-  }
-  // If global client was initialized before pageView model was loaded
-  try {
-    const freshClient = new PrismaClient();
-    if ((freshClient as any).pageView) {
-      return freshClient;
-    }
-  } catch (e) {
-    console.warn("[Analytics] Could not initialize fresh PrismaClient:", e);
-  }
-  return p;
+  return prisma as any;
 }
 
 import type { PageViewRecord, AnalyticsTimeframeData } from "./analytics-types";

@@ -1,24 +1,46 @@
 import { PrismaClient, ExperienceType, EmploymentType } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("🌱 Memulai seeding database...");
 
-  // 1. Buat Akun Admin Default
-  const hashedPassword = await bcrypt.hash("admin123", 10);
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@portfolio.com" },
-    update: {},
-    create: {
-      email: "admin@portfolio.com",
-      password: hashedPassword,
-      name: "Administrator",
-      role: "ADMIN",
-    },
+  // 1. Buat Akun Admin Awal dengan kata sandi aman (tanpa sandi lemah default di produksi)
+  const seedEmail = process.env.SEED_ADMIN_EMAIL?.trim() || "admin@portfolio.com";
+  const configuredSeedPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+
+  if (process.env.NODE_ENV === "production" && (!configuredSeedPassword || configuredSeedPassword.length < 12)) {
+    throw new Error(
+      "SECURITY BLOCK: Di mode produksi, SEED_ADMIN_PASSWORD minimal 12 karakter wajib dikonfigurasi sebelum menjalankan seed!"
+    );
+  }
+
+  const generatedRandomPassword = crypto.randomBytes(12).toString("base64url");
+  const initialPassword = configuredSeedPassword || generatedRandomPassword;
+  const hashedPassword = await bcrypt.hash(initialPassword, 10);
+
+  const existingAdmin = await prisma.user.findUnique({
+    where: { email: seedEmail },
   });
-  console.log("✅ Admin user ready:", admin.email);
+
+  if (!existingAdmin) {
+    const admin = await prisma.user.create({
+      data: {
+        email: seedEmail,
+        password: hashedPassword,
+        name: "Administrator",
+        role: "ADMIN",
+      },
+    });
+    console.log("✅ Admin user created:", admin.email);
+    if (!configuredSeedPassword) {
+      console.log(`🔑 Generated one-time initial password: ${initialPassword}`);
+    }
+  } else {
+    console.log("✅ Admin user already exists (password preserved):", existingAdmin.email);
+  }
 
   // 2. Buat Profil Default
   const profileCount = await prisma.profile.count();

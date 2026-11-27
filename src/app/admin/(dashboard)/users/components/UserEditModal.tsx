@@ -27,6 +27,7 @@ interface UserEditFormValues {
   name: string;
   email: string;
   password?: string;
+  currentPassword: string;
 }
 
 export function UserEditModal({
@@ -40,6 +41,7 @@ export function UserEditModal({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
 
   const isSelf = user?.id === currentUserId;
 
@@ -49,6 +51,7 @@ export function UserEditModal({
       setName(user.name || "");
       setEmail(user.email || "");
       setPassword("");
+      setCurrentPassword("");
     }
   }, [user, isOpen]);
 
@@ -71,6 +74,11 @@ export function UserEditModal({
         minLength: [8, "Kata sandi baru minimal harus 8 karakter."],
         elementId: "edit-user-password",
       },
+      currentPassword: {
+        label: "Kata Sandi Anda Saat Ini",
+        required: "Kata sandi Anda saat ini wajib diisi untuk verifikasi keamanan.",
+        elementId: "edit-user-current-password",
+      },
     }),
     [password]
   );
@@ -85,6 +93,7 @@ export function UserEditModal({
   const handleClose = () => {
     if (!isPending) {
       setPassword("");
+      setCurrentPassword("");
       clearAllErrors();
       onClose();
     }
@@ -98,6 +107,7 @@ export function UserEditModal({
       name,
       email,
       password,
+      currentPassword,
     });
     if (!isValid) return;
 
@@ -105,6 +115,7 @@ export function UserEditModal({
     formData.append("id", String(user.id));
     formData.append("name", name);
     formData.append("email", email);
+    formData.append("currentPassword", currentPassword);
     if (password.trim()) {
       formData.append("password", password.trim());
     }
@@ -115,6 +126,8 @@ export function UserEditModal({
         const errorMsg = res.error || "Gagal memperbarui akun pengelola.";
         if (errorMsg.toLowerCase().includes("email")) {
           setFieldError("email", errorMsg, "Alamat Email");
+        } else if (errorMsg.toLowerCase().includes("verifikasi")) {
+          setFieldError("currentPassword", errorMsg, "Kata Sandi Anda Saat Ini");
         } else if (
           errorMsg.toLowerCase().includes("sandi") ||
           errorMsg.toLowerCase().includes("password")
@@ -130,6 +143,7 @@ export function UserEditModal({
         );
         clearAllErrors();
         setPassword("");
+        setCurrentPassword("");
         if (res.user) {
           onSuccess(res.user as UserItem);
         }
@@ -227,6 +241,23 @@ export function UserEditModal({
           showStrengthMeter={true}
           showRequirements={true}
           helperText="Kosongkan kolom ini jika hanya ingin memperbarui nama atau alamat email."
+        />
+
+        <PasswordInput
+          id="edit-user-current-password"
+          name="currentPassword"
+          required
+          label="Konfirmasi Kata Sandi Anda Saat Ini"
+          placeholder="Masukkan kata sandi akun aktif Anda..."
+          value={currentPassword}
+          onChange={(e) => {
+            setCurrentPassword(e.target.value);
+            if (errors.currentPassword) clearError("currentPassword");
+          }}
+          error={errors.currentPassword}
+          leftIcon={<Lock className="w-4 h-4" />}
+          addonVariant="inline"
+          helperText="Diperlukan untuk memverifikasi identitas Anda sebelum mengubah data akun."
         />
 
         <div className="flex justify-end gap-2.5 mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800">

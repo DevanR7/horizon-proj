@@ -117,23 +117,23 @@ export function PracticesWorkflowEditor({
   };
 
   return (
-    <div className="p-4 rounded-2xl bg-purple-500/[0.04] border border-purple-500/20 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-purple-500/15">
+    <div className="p-4 rounded-2xl bg-rose-50/40 dark:bg-[#6b081e]/10 border border-rose-200/80 dark:border-[#800020]/30 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-rose-200/60 dark:border-[#800020]/20">
         <div className="flex items-center gap-2">
-          <Workflow className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+          <Workflow className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
           <span className="font-geist font-semibold text-xs text-zinc-900 dark:text-white">
             Alur Praktik Rekayasa (Engineering Workflow & Milestones)
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-purple-600 dark:text-purple-400 font-mono bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">
+          <span className="text-[10px] text-[#800020] dark:text-[#ffb2b6] font-mono bg-rose-50 dark:bg-[#6b081e]/20 px-2 py-0.5 rounded-md border border-rose-200/80 dark:border-[#800020]/40">
             1 Baris = 1 Poin (Otomatis Diformat)
           </span>
           <button
             type="button"
             onClick={handleToggleMode}
-            className="text-[10px] font-mono text-zinc-500 hover:text-purple-600 dark:hover:text-purple-400 underline cursor-pointer"
+            className="text-[10px] font-mono text-zinc-500 hover:text-[#800020] dark:hover:text-[#ffb2b6] underline cursor-pointer"
           >
             {isRawJsonMode ? "Beralih ke Mode Teks Praktis" : "Mode Raw JSON (Opsional)"}
           </button>
@@ -228,7 +228,7 @@ export function PracticesWorkflowEditor({
                   />
                 )}
               </div>
-              <span className="text-[10px] font-mono text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-mono text-[#800020] dark:text-[#ffb2b6] bg-rose-50 dark:bg-[#6b081e]/20 px-2 py-0.5 rounded-full border border-rose-200/60 dark:border-[#800020]/30">
                 {(langTab === "id" ? practicesTextId : practicesText)
                   .split("\n")
                   .filter((l) => l.trim()).length}{" "}
@@ -265,7 +265,7 @@ export function PracticesWorkflowEditor({
           <Textarea
             value={previewData}
             onChange={(e) => setPreviewData(e.target.value)}
-            leftIcon={<Terminal className="w-4 h-4 text-purple-500" />}
+            leftIcon={<Terminal className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             rows={6}
             className="font-mono text-[11px]"
             placeholder="JSON data..."

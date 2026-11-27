@@ -2,12 +2,14 @@
 
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createSession } from "@/lib/auth";
 import { checkRateLimit, recordFailedAttempt, resetRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { recordAuditLog } from "@/lib/audit-log";
+import { maskEmail } from "@/lib/utils";
 import {
+  TWO_FACTOR_CHALLENGE_COOKIE,
   create2FAChallengeToken,
   verify2FAChallengeToken,
   verifyTwoFactorCode,
@@ -46,18 +48,25 @@ export async function loginAdminAction(formData: FormData) {
     };
   }
 
-  // 2. Rate Limiting (5 percobaan per 15 menit per IP + email)
+  // 2. Rate Limiting Ganda: per IP+email (5/15m) & per akun murni (10/15m, tahan spoofing IP)
   const rateLimitKey = `login:${clientIp}:${email}`;
+  const accountRateKey = `login_account:${email}`;
 
   const rateCheck = checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000);
-  if (!rateCheck.allowed) {
-    const minutesLeft = Math.ceil(rateCheck.retryAfterSeconds / 60);
+  const accountRateCheck = checkRateLimit(accountRateKey, 10, 15 * 60 * 1000);
+
+  if (!rateCheck.allowed || !accountRateCheck.allowed) {
+    const retrySeconds = Math.max(
+      rateCheck.retryAfterSeconds,
+      accountRateCheck.retryAfterSeconds
+    );
+    const minutesLeft = Math.ceil(retrySeconds / 60);
     await recordAuditLog({
       action: "LOGIN_FAILED",
       email,
       ipAddress: clientIp,
       userAgent,
-      details: `Rate limit threshold exceeded (${rateCheck.retryAfterSeconds}s remaining)`,
+      details: `Rate limit threshold exceeded (${retrySeconds}s remaining)`,
     });
     return {
       success: false,
@@ -77,7 +86,11 @@ export async function loginAdminAction(formData: FormData) {
 
     if (!user || !isMatch || user.role !== "ADMIN") {
       recordFailedAttempt(rateLimitKey);
-      const remaining = rateCheck.remainingAttempts - 1;
+      recordFailedAttempt(accountRateKey);
+      const remaining = Math.min(
+        rateCheck.remainingAttempts - 1,
+        accountRateCheck.remainingAttempts - 1
+      );
       const warningText =
         remaining <= 2 && remaining > 0 ? ` (Sisa ${remaining} kesempatan)` : "";
 
@@ -96,24 +109,34 @@ export async function loginAdminAction(formData: FormData) {
       };
     }
 
-    // 3. Jika pengguna mengaktifkan Two-Factor Authentication (2FA)
+    // 3. Jika pengguna mengaktifkan Two-Factor Authentication (2FA), simpan challenge di httpOnly cookie
     if (user.twoFactorEnabled && user.twoFactorSecret) {
       const challengeToken = await create2FAChallengeToken(
         user.id,
         user.email,
-        remember
+        remember,
+        user.tokenVersion ?? 1
       );
+
+      const cookieStore = await cookies();
+      cookieStore.set(TWO_FACTOR_CHALLENGE_COOKIE, challengeToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 5,
+      });
 
       return {
         success: true,
         require2FA: true,
-        challengeToken,
-        email: user.email,
+        email: maskEmail(user.email),
       };
     }
 
     // Reset rate limit counter on success
     resetRateLimit(rateLimitKey);
+    resetRateLimit(accountRateKey);
 
     await createSession(
       {
@@ -145,29 +168,49 @@ export async function loginAdminAction(formData: FormData) {
 }
 
 /**
- * Memvalidasi kode 2FA (TOTP 6-digit) dan menerbitkan tiket sesi login akhir.
+ * Menghapus tiket tantangan 2FA sementara jika pengguna membatalkan langkah 2FA.
  */
-export async function verify2FALoginAction(challengeToken: string, code: string) {
+export async function cancel2FAChallengeAction() {
+  const cookieStore = await cookies();
+  cookieStore.delete(TWO_FACTOR_CHALLENGE_COOKIE);
+  return { success: true };
+}
+
+/**
+ * Memvalidasi kode 2FA (TOTP 6-digit) menggunakan httpOnly challenge cookie dan menerbitkan tiket sesi login akhir.
+ */
+export async function verify2FALoginAction(code: string) {
   const headerStore = await headers();
   const clientIp = getClientIp(headerStore);
   const userAgent = headerStore.get("user-agent") || "Unknown";
 
+  const cookieStore = await cookies();
+  const challengeToken = cookieStore.get(TWO_FACTOR_CHALLENGE_COOKIE)?.value;
   const challenge = await verify2FAChallengeToken(challengeToken);
   if (!challenge) {
+    cookieStore.delete(TWO_FACTOR_CHALLENGE_COOKIE);
     return {
       success: false,
       error: "Sesi verifikasi 2FA telah kedaluwarsa. Silakan ulangi proses login dari awal.",
     };
   }
 
-  // Rate Limiting 2FA: Maksimal 5 percobaan kode per 5 menit per akun/IP
+  // Rate Limiting 2FA Ganda: per IP+akun DAN per akun murni (maksimal 5 percobaan per 5 menit)
   const twoFactorRateKey = `2fa:${clientIp}:${challenge.userId}`;
+  const twoFactorAccountKey = `2fa_account:${challenge.userId}`;
   const rateCheck = checkRateLimit(twoFactorRateKey, 5, 5 * 60 * 1000);
-  if (!rateCheck.allowed) {
-    const minutesLeft = Math.ceil(rateCheck.retryAfterSeconds / 60);
+  const accountRateCheck = checkRateLimit(twoFactorAccountKey, 5, 5 * 60 * 1000);
+
+  if (!rateCheck.allowed || !accountRateCheck.allowed) {
+    cookieStore.delete(TWO_FACTOR_CHALLENGE_COOKIE);
+    const retrySeconds = Math.max(
+      rateCheck.retryAfterSeconds,
+      accountRateCheck.retryAfterSeconds
+    );
+    const minutesLeft = Math.ceil(retrySeconds / 60);
     return {
       success: false,
-      error: `Terlalu banyak percobaan kode 2FA yang salah. Silakan coba lagi dalam ${minutesLeft} menit.`,
+      error: `Terlalu banyak percobaan kode 2FA yang salah. Silakan ulangi login dalam ${minutesLeft} menit.`,
     };
   }
 
@@ -176,17 +219,25 @@ export async function verify2FALoginAction(challengeToken: string, code: string)
       where: { id: challenge.userId },
     });
 
-    if (!user || !user.twoFactorSecret || !user.twoFactorEnabled) {
+    if (
+      !user ||
+      user.role !== "ADMIN" ||
+      !user.twoFactorSecret ||
+      !user.twoFactorEnabled ||
+      (user.tokenVersion ?? 1) !== challenge.tokenVersion
+    ) {
+      cookieStore.delete(TWO_FACTOR_CHALLENGE_COOKIE);
       return {
         success: false,
-        error: "Konfigurasi 2FA akun tidak valid.",
+        error: "Konfigurasi atau sesi tantangan 2FA tidak lagi valid. Silakan login ulang.",
       };
     }
 
     const isValid = verifyTwoFactorCode(user.twoFactorSecret, code);
 
     if (!isValid) {
-      recordFailedAttempt(twoFactorRateKey);
+      recordFailedAttempt(twoFactorRateKey, 5 * 60 * 1000);
+      recordFailedAttempt(twoFactorAccountKey, 5 * 60 * 1000);
       await recordAuditLog({
         action: "LOGIN_FAILED",
         email: user.email,
@@ -196,7 +247,13 @@ export async function verify2FALoginAction(challengeToken: string, code: string)
         details: "Invalid 2FA TOTP code submitted",
       });
 
-      const remaining = rateCheck.remainingAttempts - 1;
+      const remaining = Math.min(
+        rateCheck.remainingAttempts - 1,
+        accountRateCheck.remainingAttempts - 1
+      );
+      if (remaining <= 0) {
+        cookieStore.delete(TWO_FACTOR_CHALLENGE_COOKIE);
+      }
       const warningText = remaining > 0 ? ` (Sisa ${remaining} kesempatan)` : "";
       return {
         success: false,
@@ -204,10 +261,12 @@ export async function verify2FALoginAction(challengeToken: string, code: string)
       };
     }
 
-    // Reset rate limit key
+    // Hapus tiket tantangan sekali pakai & reset rate limit
+    cookieStore.delete(TWO_FACTOR_CHALLENGE_COOKIE);
     resetRateLimit(twoFactorRateKey);
-    const rateLimitKey = `login:${clientIp}:${user.email}`;
-    resetRateLimit(rateLimitKey);
+    resetRateLimit(twoFactorAccountKey);
+    resetRateLimit(`login:${clientIp}:${user.email}`);
+    resetRateLimit(`login_account:${user.email}`);
 
     await createSession(
       {

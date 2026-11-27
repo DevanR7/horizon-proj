@@ -76,7 +76,7 @@ export function CertVerificationCard({
                 href={credentialUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] text-purple-600 dark:text-purple-400 hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] text-[#800020] dark:text-[#ffb2b6] hover:underline"
               >
                 <span>{cT.testLink}</span>
                 <ExternalLink className="w-2.5 h-2.5" />
@@ -92,7 +92,7 @@ export function CertVerificationCard({
               clearError("credentialUrl");
             }}
             error={errors.credentialUrl}
-            leftIcon={<ExternalLink className="w-4 h-4 text-purple-500" />}
+            leftIcon={<ExternalLink className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             helperText={cT.fieldCredentialUrlHelper}
           />
         </div>

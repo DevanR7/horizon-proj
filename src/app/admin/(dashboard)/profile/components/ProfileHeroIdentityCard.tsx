@@ -11,7 +11,7 @@ import {
   CheckCircle2,
   FileText,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, RichTextContent } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
 export interface ProfileHeroIdentityData {
@@ -26,7 +26,7 @@ export interface ProfileHeroIdentityData {
 
 interface ProfileHeroIdentityCardProps {
   profile: ProfileHeroIdentityData | null;
-  titles: string[];
+  titles: (string | { title: string; isHeadline?: boolean })[];
 }
 
 export function ProfileHeroIdentityCard({
@@ -35,6 +35,15 @@ export function ProfileHeroIdentityCard({
 }: ProfileHeroIdentityCardProps) {
   const { t } = useLanguage();
   const pDict = t.admin.profile;
+
+  const displayTitles = (titles || [])
+    .map((t) => (typeof t === "string" ? t : t?.title || ""))
+    .filter(
+      (t) =>
+        t &&
+        t.trim().length > 0 &&
+        !t.toLowerCase().includes("[object object]")
+    );
 
   return (
     <div className="rounded-2xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-[#18181b] overflow-hidden shadow-xs font-sans">
@@ -96,7 +105,7 @@ export function ProfileHeroIdentityCard({
 
             {/* Titles / Rotating headlines */}
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-0.5">
-              {titles.map((t, idx) => (
+              {displayTitles.map((t, idx) => (
                 <span
                   key={idx}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium font-sans bg-zinc-100 dark:bg-[#27272a] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-[#383432]"
@@ -116,9 +125,10 @@ export function ProfileHeroIdentityCard({
               <FileText className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />
               {pDict.elevatorPitchTitle}
             </span>
-            <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans">
-              {profile.heroDesc}
-            </p>
+            <RichTextContent
+              content={profile.heroDesc}
+              className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans"
+            />
           </div>
         )}
 
@@ -140,18 +150,24 @@ export function ProfileHeroIdentityCard({
             {profile?.ethosQuote && (
               <div className="space-y-0.5">
                 <span className="text-[10px] font-mono text-zinc-400">{pDict.ethosEnDefault}</span>
-                <p className="text-xs italic text-zinc-800 dark:text-zinc-200 leading-relaxed">
-                  &ldquo;{profile.ethosQuote}&rdquo;
-                </p>
+                <RichTextContent
+                  content={profile.ethosQuote}
+                  parseMarkdownAccents={true}
+                  lang="en"
+                  className="text-xs italic text-zinc-800 dark:text-zinc-200 leading-relaxed"
+                />
               </div>
             )}
 
             {profile?.ethosQuoteId && (
               <div className="space-y-0.5 pt-2 border-t border-zinc-200/60 dark:border-[#27272a]/60">
                 <span className="text-[10px] font-mono text-zinc-400">{pDict.ethosIdOptional}</span>
-                <p className="text-xs italic text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                  &ldquo;{profile.ethosQuoteId}&rdquo;
-                </p>
+                <RichTextContent
+                  content={profile.ethosQuoteId}
+                  parseMarkdownAccents={true}
+                  lang="id"
+                  className="text-xs italic text-zinc-700 dark:text-zinc-300 leading-relaxed"
+                />
               </div>
             )}
           </div>
@@ -162,8 +178,12 @@ export function ProfileHeroIdentityCard({
           <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white uppercase tracking-wider block">
             {pDict.bioNarrativeTitle}
           </span>
-          <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-[#0e0e11] border border-zinc-200/90 dark:border-[#27272a] text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap font-sans">
-            {profile?.bio || pDict.bioEmptyFallback}
+          <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-[#0e0e11] border border-zinc-200/90 dark:border-[#27272a] text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed font-sans">
+            <RichTextContent
+              content={profile?.bio}
+              fallback={pDict.bioEmptyFallback}
+              hyphenatePlain={true}
+            />
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
+import { useTheme } from "@/components/theme/ThemeProvider";
 
 const ColorBends = dynamic(() => import("@/components/ui/ColorBends"), {
   ssr: false,
@@ -279,27 +280,23 @@ const SHADER_MAP: Partial<Record<BackgroundModel, string>> = {
 
 const MODEL_STYLE_CONFIG: Record<
   BackgroundModel,
-  { hoverDotColor: string; glow1: string; glow2: string }
+  { hoverDotColorDark: string; hoverDotColorLight: string }
 > = {
   "color-bends": {
-    hoverDotColor: "rgba(168, 85, 247, 0.95)", // Radiant Electric Purple / Fuchsia
-    glow1: "bg-fuchsia-600/10",
-    glow2: "bg-indigo-600/15",
+    hoverDotColorDark: "rgba(56, 189, 248, 0.78)",
+    hoverDotColorLight: "rgba(2, 132, 199, 0.55)",
   },
   topographic: {
-    hoverDotColor: "rgba(45, 212, 191, 0.95)", // Cybernetic Neon Teal / Cyan
-    glow1: "bg-teal-500/10",
-    glow2: "bg-indigo-600/15",
+    hoverDotColorDark: "rgba(45, 212, 191, 0.85)",
+    hoverDotColorLight: "rgba(13, 148, 136, 0.55)",
   },
   quantum: {
-    hoverDotColor: "rgba(56, 189, 248, 0.95)", // Quantum Electric Cyan
-    glow1: "bg-indigo-600/15",
-    glow2: "bg-cyan-500/10",
+    hoverDotColorDark: "rgba(56, 189, 248, 0.85)",
+    hoverDotColorLight: "rgba(2, 132, 199, 0.55)",
   },
   vct: {
-    hoverDotColor: "rgba(236, 72, 153, 0.90)", // VCT Radiant Magenta
-    glow1: "bg-purple-600/15",
-    glow2: "bg-pink-600/10",
+    hoverDotColorDark: "rgba(56, 189, 248, 0.78)",
+    hoverDotColorLight: "rgba(2, 132, 199, 0.55)",
   },
 };
 
@@ -311,8 +308,13 @@ export function ColorBendsBackground({
   className = "",
   variant,
 }: ColorBendsBackgroundProps) {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const activeModel: BackgroundModel = variant || ACTIVE_BACKGROUND_MODEL;
-  const currentStyle = MODEL_STYLE_CONFIG[activeModel] || MODEL_STYLE_CONFIG.topographic;
+  const currentStyle = MODEL_STYLE_CONFIG[activeModel] || MODEL_STYLE_CONFIG["color-bends"];
+  const activeHoverDotColor = isLight
+    ? currentStyle.hoverDotColorLight
+    : currentStyle.hoverDotColorDark;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const motionCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -321,19 +323,22 @@ export function ColorBendsBackground({
   useEffect(() => {
     let animId: number = 0;
     let isVisible = true;
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Mouse tracking with smooth kinetic decay
     const mouse = {
       x: -2000,
       y: -2000,
       targetX: -2000,
       targetY: -2000,
-      radius: 180,
+      radius: 170,
       lastMoveTime: 0,
-      activity: 0, // 0 = idle/resting, 1 = fully active
+      activity: 0,
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (prefersReducedMotion) return;
       if (containerRef.current) {
         const rect = containerRef.current.getBoundingClientRect();
         mouse.targetX = e.clientX - rect.left;
@@ -354,9 +359,7 @@ export function ColorBendsBackground({
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave);
 
-    // ─────────────────────────────────────────────────────────────
-    // 1. WebGL Kinetic Motion Canvas Setup (Active Model Shader)
-    // ─────────────────────────────────────────────────────────────
+    // 1. WebGL Kinetic Motion Canvas Setup (Non Color-Bends models)
     const motionCanvas = motionCanvasRef.current;
     let gl: WebGLRenderingContext | null = null;
     let program: WebGLProgram | null = null;
@@ -405,45 +408,16 @@ export function ColorBendsBackground({
       }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // 2. High-Density Visible Dot Grid Offscreen Buffer
-    // ─────────────────────────────────────────────────────────────
+    // 2. Subtle Resting Dot Grid Canvas
     const dotsCanvas = dotsCanvasRef.current;
     const ctx = dotsCanvas?.getContext("2d", { alpha: true });
 
-    let offscreenCanvas: HTMLCanvasElement | null = null;
-    let offscreenCtx: CanvasRenderingContext2D | null = null;
-
-    const spacing = 36;
+    const spacing = 40;
     const baseSize = 0.85;
-
-    const buildOffscreenGrid = (w: number, h: number, dpr: number) => {
-      offscreenCanvas = document.createElement("canvas");
-      offscreenCanvas.width = w * dpr;
-      offscreenCanvas.height = h * dpr;
-      offscreenCtx = offscreenCanvas.getContext("2d", { alpha: true });
-      if (!offscreenCtx) return;
-
-      offscreenCtx.scale(dpr, dpr);
-      offscreenCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
-
-      const cols = Math.ceil(w / spacing) + 1;
-      const rows = Math.ceil(h / spacing) + 1;
-
-      for (let i = 0; i < cols; i++) {
-        for (let j = 0; j < rows; j++) {
-          const x = i * spacing;
-          const y = j * spacing;
-          offscreenCtx.beginPath();
-          offscreenCtx.arc(x, y, baseSize, 0, Math.PI * 2);
-          offscreenCtx.fill();
-        }
-      }
-    };
 
     const handleResize = () => {
       const w = containerRef.current?.clientWidth || window.innerWidth;
-      const h = containerRef.current?.clientHeight || 960;
+      const h = containerRef.current?.clientHeight || 880;
 
       const motionDpr = Math.min(window.devicePixelRatio || 1, 1.0);
       if (motionCanvas && gl && activeModel !== "color-bends") {
@@ -459,20 +433,14 @@ export function ColorBendsBackground({
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.scale(dotsDpr, dotsDpr);
       }
-
-      buildOffscreenGrid(w, h, dotsDpr);
     };
 
     handleResize();
     window.addEventListener("resize", handleResize, { passive: true });
 
-    // Intersection Observer: Pause loop when scrolled offscreen
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        const prefersReducedMotion =
-          typeof window !== "undefined" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (isVisible && !animId && !prefersReducedMotion) {
           animId = requestAnimationFrame(render);
         }
@@ -485,9 +453,6 @@ export function ColorBendsBackground({
     }
 
     const handleVisibilityChange = () => {
-      const prefersReducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (document.hidden || prefersReducedMotion) {
         if (animId) {
           cancelAnimationFrame(animId);
@@ -501,15 +466,11 @@ export function ColorBendsBackground({
 
     const startTime = performance.now();
 
-    // ─────────────────────────────────────────────────────────────
-    // 3. Ultra-Smooth Render Loop
-    // ─────────────────────────────────────────────────────────────
     const render = (now: number) => {
-      const elapsed = (now - startTime) * 0.001;
+      const elapsed = prefersReducedMotion ? 0 : (now - startTime) * 0.001;
 
-      // Mouse kinetic smoothing
       const idleTime = now - mouse.lastMoveTime;
-      if (idleTime < 2500) {
+      if (!prefersReducedMotion && idleTime < 2500) {
         mouse.x += (mouse.targetX - mouse.x) * 0.14;
         mouse.y += (mouse.targetY - mouse.y) * 0.14;
         mouse.activity += (1.0 - mouse.activity) * 0.12;
@@ -519,9 +480,8 @@ export function ColorBendsBackground({
       }
 
       const w = containerRef.current?.clientWidth || window.innerWidth;
-      const h = containerRef.current?.clientHeight || 960;
+      const h = containerRef.current?.clientHeight || 880;
 
-      // ─── 1. WebGL Shader Render (Non Color-Bends models) ───
       if (gl && program && activeModel !== "color-bends") {
         gl.useProgram(program);
         gl.uniform2f(gl.getUniformLocation(program, "u_resolution"), gl.canvas.width, gl.canvas.height);
@@ -543,23 +503,18 @@ export function ColorBendsBackground({
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
 
-      // ─── 2. Fluid Wave-Distorted Dot Matrix Grid & Interactive Glow ───
       if (ctx && dotsCanvas) {
         ctx.clearRect(0, 0, w, h);
 
         const cols = Math.ceil(w / spacing) + 1;
         const rows = Math.ceil(h / spacing) + 1;
         const radiusSq = mouse.radius * mouse.radius;
-        const tWave = elapsed * 0.72;
+        const tWave = elapsed * 0.55;
 
-        // Pass 1: Base resting & wave-distorted dots (subtle & minimal)
         ctx.beginPath();
-        ctx.fillStyle = "rgba(224, 215, 238, 0.08)";
+        ctx.fillStyle = isLight ? "rgba(15, 23, 42, 0.09)" : "rgba(226, 232, 240, 0.08)";
 
-        // Pass 2: Wave crest shimmer highlights
         const crestDots: { x: number; y: number; size: number }[] = [];
-
-        // Pass 3: Cursor hover excitation
         const hoverDots: { x: number; y: number; size: number }[] = [];
 
         for (let i = 0; i < cols; i++) {
@@ -570,28 +525,22 @@ export function ColorBendsBackground({
             const baseY = j * spacing;
             const ny = (baseY / h) * 2 - 1;
 
-            // Dual harmonic wave field matching top-left and bottom-right Color Bends
-            const diagTL = (-nx + ny) * 1.9 + tWave * 0.95;
-            const waveTL = Math.sin(diagTL) * Math.cos((nx + ny) * 1.4 - tWave * 0.58);
+            const waveField = prefersReducedMotion
+              ? 0
+              : (Math.sin((-nx + ny) * 1.8 + tWave * 0.9) *
+                  Math.cos((nx + ny) * 1.4 - tWave * 0.5) +
+                  Math.sin((nx - ny) * 1.8 + tWave * 0.85) *
+                    Math.cos((nx + ny) * 1.5 + tWave * 0.45)) *
+                0.5;
 
-            const diagBR = (nx - ny) * 1.9 + tWave * 0.90;
-            const waveBR = Math.sin(diagBR) * Math.cos((nx + ny) * 1.5 + tWave * 0.52);
-
-            const waveField = (waveTL + waveBR) * 0.5;
-
-            // Noticeable organic fluid displacement (up to 7.5px elastic wave warp)
             const distAngle = waveField * 3.14;
-            const distAmp = Math.sin(waveField * 2.4) * 7.5;
-            const waveDx = Math.cos(distAngle) * distAmp;
-            const waveDy = Math.sin(distAngle) * distAmp;
+            const distAmp = prefersReducedMotion ? 0 : Math.sin(waveField * 2.2) * 5.5;
+            let x = baseX + Math.cos(distAngle) * distAmp;
+            let y = baseY + Math.sin(distAngle) * distAmp;
+            let size = baseSize + Math.abs(waveField) * 0.35;
 
-            let x = baseX + waveDx;
-            let y = baseY + waveDy;
-            let size = baseSize + Math.abs(waveField) * 0.45;
-
-            // Mouse proximity interaction
             let isHovered = false;
-            if (mouse.activity > 0.01 && mouse.x > -500) {
+            if (!prefersReducedMotion && mouse.activity > 0.01 && mouse.x > -500) {
               const dxM = mouse.x - baseX;
               const dyM = mouse.y - baseY;
               const distSqM = dxM * dxM + dyM * dyM;
@@ -602,10 +551,10 @@ export function ColorBendsBackground({
 
                 if (hoverFactor > 0.02) {
                   const angleM = Math.atan2(dyM, dxM);
-                  const pushM = hoverFactor * 10;
+                  const pushM = hoverFactor * 8;
                   x -= Math.cos(angleM) * pushM;
                   y -= Math.sin(angleM) * pushM;
-                  size = baseSize + hoverFactor * 1.3;
+                  size = baseSize + hoverFactor * 1.1;
                   hoverDots.push({ x, y, size });
                   isHovered = true;
                 }
@@ -616,19 +565,17 @@ export function ColorBendsBackground({
               ctx.moveTo(x + size, y);
               ctx.arc(x, y, size, 0, Math.PI * 2);
 
-              // If along active wave crest, mark for chromatic violet/cyan shimmer
-              if (Math.abs(waveField) > 0.42) {
-                crestDots.push({ x, y, size: size + Math.abs(waveField) * 0.55 });
+              if (!prefersReducedMotion && Math.abs(waveField) > 0.48) {
+                crestDots.push({ x, y, size: size + Math.abs(waveField) * 0.4 });
               }
             }
           }
         }
         ctx.fill();
 
-        // Render crest shimmer dots along the wave flow
         if (crestDots.length > 0) {
           ctx.beginPath();
-          ctx.fillStyle = "rgba(192, 132, 252, 0.55)"; // Vibrant electric violet crest shimmer
+          ctx.fillStyle = isLight ? "rgba(2, 132, 199, 0.25)" : "rgba(56, 189, 248, 0.35)";
           for (let k = 0; k < crestDots.length; k++) {
             const dot = crestDots[k];
             ctx.moveTo(dot.x + dot.size, dot.y);
@@ -637,10 +584,9 @@ export function ColorBendsBackground({
           ctx.fill();
         }
 
-        // Render hover dots with radiant neon glow
         if (hoverDots.length > 0) {
           ctx.beginPath();
-          ctx.fillStyle = currentStyle.hoverDotColor;
+          ctx.fillStyle = activeHoverDotColor;
           for (let k = 0; k < hoverDots.length; k++) {
             const dot = hoverDots[k];
             ctx.moveTo(dot.x + dot.size, dot.y);
@@ -650,10 +596,7 @@ export function ColorBendsBackground({
         }
       }
 
-      const prefersReducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && isVisible) {
         animId = requestAnimationFrame(render);
       }
     };
@@ -668,7 +611,11 @@ export function ColorBendsBackground({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       observer.disconnect();
     };
-  }, [activeModel, currentStyle.hoverDotColor]);
+  }, [activeModel, activeHoverDotColor, isLight]);
+
+  const paletteColors = isLight
+    ? ["#e0f2fe", "#cbd5e1", "#bae6fd", "#f1f5f9"]
+    : ["#0f172a", "#0284c7", "#1e293b", "#38bdf8"];
 
   return (
     <div
@@ -679,49 +626,45 @@ export function ColorBendsBackground({
         WebkitMaskImage:
           "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 52%, rgba(0,0,0,0.85) 72%, rgba(0,0,0,0) 98%)",
       }}
-      className={`absolute top-0 inset-x-0 h-[880px] sm:h-[960px] lg:h-[1020px] pointer-events-none z-0 overflow-hidden ${className}`}
+      className={`absolute top-0 inset-x-0 h-[760px] sm:h-[840px] lg:h-[900px] pointer-events-none z-0 overflow-hidden ${className}`}
     >
-      {/* 1. Kinetic Motion Background Layer (Color Bends Three.js Mesh) */}
+      {/* 1. Monochrome-Calibrated Kinetic Background Layer */}
       {activeModel === "color-bends" ? (
         <ColorBends
-          className="absolute inset-0 w-full h-full pointer-events-none opacity-85"
+          className={`absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-500 ${
+            isLight ? "opacity-45" : "opacity-65"
+          }`}
           rotation={90}
-          speed={0.25}
-          colors={["#6366f1", "#9333ea", "#ec4899", "#06b6d4"]}
+          speed={0.18}
+          colors={paletteColors}
           transparent={true}
-          scale={1.05}
-          frequency={1.1}
-          warpStrength={1.25}
-          mouseInfluence={1.2}
-          parallax={0.6}
-          noise={0.12}
+          scale={1.1}
+          frequency={0.95}
+          warpStrength={1.05}
+          mouseInfluence={0.85}
+          parallax={0.45}
+          noise={0.08}
           iterations={2}
-          intensity={1.5}
-          bandWidth={6}
+          intensity={isLight ? 0.9 : 1.15}
+          bandWidth={5.5}
         />
       ) : (
         <canvas
           ref={motionCanvasRef}
-          className="absolute inset-0 w-full h-full pointer-events-none opacity-85"
+          className={`absolute inset-0 w-full h-full pointer-events-none ${
+            isLight ? "opacity-35" : "opacity-65"
+          }`}
         />
       )}
 
-      {/* 2. Model-Adaptive Soft Ambient Glows */}
-      <div
-        className={`absolute top-[22%] left-1/4 w-[650px] h-[480px] ${currentStyle.glow2} blur-[160px] rounded-full pointer-events-none transition-colors duration-700`}
-      />
-      <div
-        className={`absolute top-[35%] right-1/4 w-[500px] h-[400px] ${currentStyle.glow1} blur-[150px] rounded-full pointer-events-none transition-colors duration-700`}
-      />
-
-      {/* 3. High-Density Visible Resting Dot Matrix Canvas */}
+      {/* 2. Subtle Resting Dot Matrix Canvas */}
       <canvas
         ref={dotsCanvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-40"
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-45"
       />
 
-      {/* 4. Subtle Vignette Depth Mask */}
-      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#0b0f17]/15 to-[#0b0f17]/80 pointer-events-none dark:block hidden" />
+      {/* 3. Theme-Aware Scrim Vignette for Guaranteed Hero Text Contrast */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#f8f9ff]/40 via-[#f8f9ff]/25 to-[#f8f9ff] dark:from-[#0b0f17]/20 dark:via-[#0b0f17]/30 dark:to-[#0b0f17] pointer-events-none" />
     </div>
   );
 }

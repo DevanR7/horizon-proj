@@ -51,7 +51,7 @@ export function ProjectTechLinksSection({
       icon={<span className="w-2 h-2 rounded-full bg-emerald-500" />}
       badge={
         parsedTechs.length > 0 ? (
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-300">
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6]">
             {parsedTechs.length} tools
           </span>
         ) : undefined
@@ -83,7 +83,7 @@ export function ProjectTechLinksSection({
                 key={idx}
                 label={tech}
                 size="sm"
-                variant="purple"
+                variant="primary"
                 selected={true}
                 onRemove={() => onAddTech(tech)}
               />
@@ -112,7 +112,7 @@ export function ProjectTechLinksSection({
                         key={item}
                         label={item}
                         size="xs"
-                        variant="purple"
+                        variant="primary"
                         selected={isSelected}
                         prefix={isSelected ? "✓" : "+"}
                         onClick={() => onAddTech(item)}
@@ -137,7 +137,7 @@ export function ProjectTechLinksSection({
                 href={demoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[10px] text-purple-500 hover:underline flex items-center gap-0.5"
+                className="text-[10px] text-zinc-500 hover:text-[#800020] dark:hover:text-[#ffb2b6] hover:underline flex items-center gap-0.5"
               >
                 <span>{t.admin.projects.testLink}</span>
                 <ExternalLink className="w-2.5 h-2.5" />
@@ -166,7 +166,7 @@ export function ProjectTechLinksSection({
                 href={repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[10px] text-purple-500 hover:underline flex items-center gap-0.5"
+                className="text-[10px] text-zinc-500 hover:text-[#800020] dark:hover:text-[#ffb2b6] hover:underline flex items-center gap-0.5"
               >
                 <span>{t.admin.projects.testLink}</span>
                 <ExternalLink className="w-2.5 h-2.5" />
@@ -182,7 +182,7 @@ export function ProjectTechLinksSection({
               clearError("repoUrl");
             }}
             error={errors.repoUrl}
-            leftIcon={<GitBranch className="w-4 h-4 text-purple-500" />}
+            leftIcon={<GitBranch className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />}
           />
         </div>
       </div>

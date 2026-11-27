@@ -43,8 +43,8 @@ export const ACTIVITY_TYPE_LABELS: Record<string, { label: string; color: string
   },
   ACADEMIC: {
     label: "Akademik & Lab",
-    color: "text-purple-600 dark:text-purple-400",
-    badgeBg: "bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800/40",
+    color: "text-[#800020] dark:text-[#ffb2b6]",
+    badgeBg: "bg-rose-50/70 dark:bg-[#6b081e]/20 border-rose-200/80 dark:border-[#800020]/40",
   },
   VOLUNTEER: {
     label: "Relawan & Sosial",
@@ -77,8 +77,8 @@ export function getActivityTypeLabels(t: Translations): Record<string, { label: 
     },
     ACADEMIC: {
       label: t.admin.activities.catAcademicLabel,
-      color: "text-purple-600 dark:text-purple-400",
-      badgeBg: "bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800/40",
+      color: "text-[#800020] dark:text-[#ffb2b6]",
+      badgeBg: "bg-rose-50/70 dark:bg-[#6b081e]/20 border-rose-200/80 dark:border-[#800020]/40",
     },
     VOLUNTEER: {
       label: t.admin.activities.catVolunteerLabel,

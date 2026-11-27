@@ -262,29 +262,23 @@ export default function ColorBends({
     }
 
     let isIntersecting = true;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isIntersecting = entry.isIntersecting;
-        if (isIntersecting && rafRef.current === null) {
-          rafRef.current = requestAnimationFrame(loop);
-        }
-      },
-      { threshold: 0.01 }
-    );
-    observer.observe(container);
+    let isTabVisible = typeof document !== "undefined" ? !document.hidden : true;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const loop = () => {
-      if (!isIntersecting) {
+      if (!isIntersecting || !isTabVisible) {
         rafRef.current = null;
         return;
       }
       const now = performance.now();
       const dt = Math.max(0, (now - lastTime) / 1000);
       lastTime = now;
-      const elapsed = (now - startTime) / 1000;
+      const elapsed = prefersReduced ? 0 : (now - startTime) / 1000;
       material.uniforms.uTime.value = elapsed;
 
-      const deg = (rotationRef.current % 360) + autoRotateRef.current * elapsed;
+      const deg = (rotationRef.current % 360) + (prefersReduced ? 0 : autoRotateRef.current * elapsed);
       const rad = (deg * Math.PI) / 180;
       const c = Math.cos(rad);
       const s = Math.sin(rad);
@@ -292,16 +286,53 @@ export default function ColorBends({
 
       const cur = pointerCurrentRef.current;
       const tgt = pointerTargetRef.current;
-      const amt = Math.min(1, dt * pointerSmoothRef.current);
-      cur.lerp(tgt, amt);
+      const amt = prefersReduced ? 0 : Math.min(1, dt * pointerSmoothRef.current);
+      if (!prefersReduced) {
+        cur.lerp(tgt, amt);
+      }
       (material.uniforms.uPointer.value as THREE.Vector2).copy(cur);
       renderer.render(scene, camera);
+
+      if (prefersReduced) {
+        rafRef.current = null;
+        return;
+      }
       rafRef.current = requestAnimationFrame(loop);
     };
-    rafRef.current = requestAnimationFrame(loop);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isIntersecting = entry.isIntersecting;
+        if (isIntersecting && isTabVisible && rafRef.current === null && !prefersReduced) {
+          lastTime = performance.now();
+          rafRef.current = requestAnimationFrame(loop);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(container);
+
+    const handleVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (!isTabVisible && rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      } else if (isTabVisible && isIntersecting && rafRef.current === null && !prefersReduced) {
+        lastTime = performance.now();
+        rafRef.current = requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    if (prefersReduced) {
+      loop();
+    } else {
+      rafRef.current = requestAnimationFrame(loop);
+    }
 
     return () => {
       observer.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       if (resizeObserverRef.current) resizeObserverRef.current.disconnect();
       window.removeEventListener("resize", handleResize);

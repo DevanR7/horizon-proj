@@ -28,19 +28,45 @@ if (typeof setInterval !== "undefined") {
   }
 }
 
+function sanitizeIpCandidate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 45) return null;
+  // Izinkan format IPv4, IPv6, dan IPv4-mapped IPv6 standar
+  if (!/^[0-9a-fA-F:.]+$/.test(trimmed)) return null;
+  return trimmed;
+}
+
 /**
- * Ekstraksi Client IP address secara aman dan akurat dengan prioritas header proxy tepercaya.
+ * Ekstraksi Client IP address secara aman.
+ * Header cf-connecting-ip hanya dipercaya bila request melewati Cloudflare (cf-ray hadir atau TRUST_CLOUDFLARE_HEADERS=true).
  */
 export function getClientIp(headerStore: Headers | { get(name: string): string | null }): string {
-  const cfConnectingIp = headerStore.get("cf-connecting-ip");
-  if (cfConnectingIp) return cfConnectingIp.trim();
+  const trustCloudflare =
+    process.env.TRUST_CLOUDFLARE_HEADERS === "true" ||
+    Boolean(headerStore.get("cf-ray"));
 
-  const realIp = headerStore.get("x-real-ip");
-  if (realIp) return realIp.trim();
+  if (trustCloudflare) {
+    const cfIp = sanitizeIpCandidate(headerStore.get("cf-connecting-ip"));
+    if (cfIp) return cfIp;
+  }
+
+  const vercelIp = sanitizeIpCandidate(headerStore.get("x-vercel-forwarded-for")?.split(",")[0]);
+  if (vercelIp) return vercelIp;
+
+  const realIp = sanitizeIpCandidate(headerStore.get("x-real-ip"));
+  if (realIp) return realIp;
 
   const forwardedFor = headerStore.get("x-forwarded-for");
   if (forwardedFor) {
-    return forwardedFor.split(",")[0].trim();
+    const hops = forwardedFor
+      .split(",")
+      .map((item) => sanitizeIpCandidate(item))
+      .filter((item): item is string => Boolean(item));
+    // Ambil hop terakhir yang ditambahkan oleh reverse proxy terdekat agar tidak mudah dipalsukan dari awal daftar
+    if (hops.length > 0) {
+      return hops[hops.length - 1];
+    }
   }
 
   return "127.0.0.1";

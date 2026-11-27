@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { Users2, Plus } from "lucide-react";
+import { Users2, Plus, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { Timeline } from "@/components/ui";
 import {
@@ -285,7 +285,7 @@ export function ActivitiesPublicClient({
             </p>
             <Link
               href="/admin/activities"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mono-text-primary text-mono-canvas hover:opacity-90 font-mono text-xs uppercase tracking-wider transition-opacity shadow-xs"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mono-text-primary text-mono-canvas hover:opacity-90 font-geist font-semibold text-xs uppercase tracking-wider transition-opacity shadow-xs"
             >
               <Plus className="w-4 h-4" />
               <span>{isId ? "Buka Modul Admin Kegiatan" : "Open Admin Activities"}</span>
@@ -339,7 +339,7 @@ export function ActivitiesPublicClient({
                   setSearchQuery("");
                   setSortCriteria("latest");
                 }}
-                className="px-4 py-2 rounded-lg bg-mono-surface-muted hover:bg-mono-border-subtle text-mono-text-primary text-xs font-mono border border-mono-border-subtle cursor-pointer transition-colors"
+                className="px-4 py-2 rounded-lg bg-mono-surface-muted hover:bg-mono-border-subtle text-mono-text-primary text-xs font-geist font-medium border border-mono-border-subtle cursor-pointer transition-colors"
               >
                 {isId ? "Reset Filter & Pencarian" : "Reset Filter & Search"}
               </button>
@@ -358,7 +358,7 @@ export function ActivitiesPublicClient({
                           {sec.title}
                         </h2>
                       </div>
-                      <span className="font-mono text-xs text-mono-text-muted">
+                      <span className="font-geist font-semibold text-xs uppercase tracking-wider text-mono-text-muted">
                         BAGIAN {sec.sectionNumber}
                       </span>
                     </div>
@@ -408,6 +408,27 @@ export function ActivitiesPublicClient({
           )}
         </>
       )}
+
+      {/* Reciprocal Cross-Link Callout to /experience */}
+      <div className="mt-8 p-5 sm:p-6 rounded-2xl bg-mono-surface border border-mono-border-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-col gap-1 max-w-xl">
+          <span className="text-sm font-semibold text-mono-text-primary">
+            {isId ? "Rekam Jejak Rekayasa Perangkat Lunak & CV" : "Engineering Trajectory & CV Experience"}
+          </span>
+          <span className="text-xs text-mono-text-muted leading-relaxed">
+            {isId
+              ? "Lihat riwayat pengalaman kerja produksi, spesialisasi teknis backend/full-stack, dan jenjang pendidikan formal di halaman lintasan karier."
+              : "Review production work history, engineering specializations, and formal academic foundation in our verified career trajectory."}
+          </span>
+        </div>
+        <Link
+          href="/experience"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 transition-all shrink-0 cursor-pointer"
+        >
+          <span>{isId ? "Buka Lintasan Karier" : "View Experience"}</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
 
       {/* 6. INTERACTIVE ACTIVITY DETAIL MODAL (Lazy-Loaded) */}
       {previewActivity && (

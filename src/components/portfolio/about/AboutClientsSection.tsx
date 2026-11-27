@@ -86,7 +86,7 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
                     )}
                   </div>
 
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800">
+                  <span className="text-[10px] font-geist font-medium px-2 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800">
                     {partner.type === "CLIENT"
                       ? isId ? "Klien" : "Client"
                       : partner.type === "PARTNER"
@@ -104,7 +104,7 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
 
                 {/* Industry */}
                 {partner.industry && (
-                  <p className="text-xs font-mono text-sky-600 dark:text-sky-400 mb-3">
+                  <p className="text-xs font-geist font-medium text-sky-600 dark:text-sky-400 mb-3">
                     {partner.industry}
                   </p>
                 )}
@@ -112,7 +112,7 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
                 {/* Project Scope */}
                 {partner.projectScope && (
                   <div className="pt-3 border-t border-stone-100 dark:border-[#252220] mb-3">
-                    <span className="block text-[10px] font-mono uppercase text-stone-400 mb-1">
+                    <span className="block text-[10px] font-geist font-semibold uppercase tracking-wider text-stone-400 mb-1">
                       {isId ? "Lingkup Rekayasa" : "Engagement Scope"}
                     </span>
                     <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed font-light line-clamp-2">
@@ -137,7 +137,7 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
                   <ExternalLink className="w-3 h-3 ml-auto opacity-70" />
                 </a>
               ) : (
-                <div className="pt-2 text-[10px] font-mono text-stone-400">
+                <div className="pt-2 text-[10px] font-geist font-medium text-stone-400">
                   {isId ? "Proyek Terverifikasi" : "Verified Engagement"}
                 </div>
               )}

@@ -3,7 +3,11 @@
 import React, { useState, useRef, useTransition, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { loginAdminAction, verify2FALoginAction } from "../actions";
+import {
+  loginAdminAction,
+  verify2FALoginAction,
+  cancel2FAChallengeAction,
+} from "../actions";
 import {
   Mail,
   Lock,
@@ -48,9 +52,13 @@ function GoogleIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 export interface AdminLoginFormProps {
   isRecoveryEnabled?: boolean;
+  hasPending2FAChallenge?: boolean;
 }
 
-export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) {
+export function AdminLoginForm({
+  isRecoveryEnabled,
+  hasPending2FAChallenge = false,
+}: AdminLoginFormProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { language } = useLanguage();
@@ -59,12 +67,8 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
   const [isPending, startTransition] = useTransition();
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
-  // 2FA Flow State
+  // 2FA Flow State (token disimpan aman di httpOnly cookie sisi server)
   const [is2FAStep, setIs2FAStep] = useState(false);
-  const [twoFactorChallenge, setTwoFactorChallenge] = useState<{
-    challengeToken: string;
-    email: string;
-  } | null>(null);
   const [otpCode, setOtpCode] = useState("");
 
   const emailRef = useRef<HTMLInputElement>(null);
@@ -92,15 +96,10 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
   // Periksa parameter error atau tantangan 2FA dari Google OAuth callback
   useEffect(() => {
     const stepParam = searchParams.get("step");
-    const challengeParam = searchParams.get("challengeToken");
     const emailParam = searchParams.get("email");
 
-    if (stepParam === "2fa" && challengeParam) {
+    if (stepParam === "2fa" && hasPending2FAChallenge) {
       setIs2FAStep(true);
-      setTwoFactorChallenge({
-        challengeToken: challengeParam,
-        email: emailParam || "",
-      });
       setTimeout(() => {
         otpRef.current?.focus();
       }, 150);
@@ -143,7 +142,7 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
         );
       }
     }
-  }, [searchParams, isId]);
+  }, [searchParams, isId, hasPending2FAChallenge]);
 
   const handleGoogleLogin = () => {
     setIsGoogleLoading(true);
@@ -176,13 +175,9 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
         });
 
         turnstileRef.current?.reset();
-      } else if (res.require2FA && res.challengeToken) {
-        // Alihkan ke langkah 2FA
+      } else if (res.require2FA) {
+        // Alihkan ke langkah 2FA (tiket tantangan telah disimpan di httpOnly cookie)
         setIs2FAStep(true);
-        setTwoFactorChallenge({
-          challengeToken: res.challengeToken,
-          email: res.email || "",
-        });
         setTimeout(() => {
           otpRef.current?.focus();
         }, 150);
@@ -203,11 +198,11 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
 
   const handle2FASubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!twoFactorChallenge || !otpCode) return;
+    if (!otpCode) return;
     setServerError(null);
 
     startTransition(async () => {
-      const res = await verify2FALoginAction(twoFactorChallenge.challengeToken, otpCode);
+      const res = await verify2FALoginAction(otpCode);
       if (!res.success) {
         const errorMsg = res.error || (isId ? "Kode 2FA tidak valid." : "Invalid 2FA code.");
         setServerError(errorMsg);
@@ -305,8 +300,11 @@ export function AdminLoginForm({ isRecoveryEnabled }: AdminLoginFormProps = {}) 
               type="button"
               onClick={() => {
                 setIs2FAStep(false);
-                setTwoFactorChallenge(null);
                 setOtpCode("");
+                cancel2FAChallengeAction().catch(() => {});
+                if (searchParams.get("step") === "2fa") {
+                  router.replace("/admin/login");
+                }
               }}
               className="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white flex items-center justify-center gap-1.5 py-1.5 transition-colors cursor-pointer"
             >

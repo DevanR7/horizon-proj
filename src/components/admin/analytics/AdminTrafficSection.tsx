@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { AnalyticsTimeframeData } from "@/lib/analytics-types";
 import { AdminKpiCards } from "./AdminKpiCards";
 import dynamic from "next/dynamic";
@@ -23,20 +23,55 @@ import { AdminLiveActivityStream } from "./AdminLiveActivityStream";
 
 interface AdminTrafficSectionProps {
   initialData: AnalyticsTimeframeData;
+  initialRange?: "24h" | "7d" | "30d" | "all";
 }
 
-export function AdminTrafficSection({ initialData }: AdminTrafficSectionProps) {
+export function AdminTrafficSection({
+  initialData,
+  initialRange = "7d",
+}: AdminTrafficSectionProps) {
   const [data, setData] = useState<AnalyticsTimeframeData>(initialData);
+  const [timeframe, setTimeframe] = useState<"24h" | "7d" | "30d" | "all">(
+    initialRange || initialData.timeframe || "7d"
+  );
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  // Synchronize internal state when server props update
+  useEffect(() => {
+    setData(initialData);
+    if (initialData.timeframe) {
+      setTimeframe(initialData.timeframe);
+    }
+  }, [initialData]);
+
+  useEffect(() => {
+    if (initialRange && initialRange !== timeframe) {
+      setTimeframe(initialRange);
+    }
+  }, [initialRange, timeframe]);
+
+  const handleDataChange = (newData: AnalyticsTimeframeData) => {
+    setData(newData);
+    if (newData.timeframe) {
+      setTimeframe(newData.timeframe);
+    }
+  };
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      {/* 1. Primary Traffic KPIs */}
-      <AdminKpiCards kpis={data.kpis} />
+    <div
+      className={`flex flex-col gap-6 w-full transition-opacity duration-200 ${
+        isUpdating ? "opacity-75" : "opacity-100"
+      }`}
+    >
+      {/* 1. Primary Traffic KPIs with active timeframe display */}
+      <AdminKpiCards kpis={data.kpis} timeframe={timeframe} />
 
-      {/* 2. Dedicated Shadcn Statistics Graph Component */}
+      {/* 2. Dedicated Statistics Graph Component with Timeframe Selector */}
       <AdminTrafficChart
-        initialData={initialData}
-        onDataChange={(newData) => setData(newData)}
+        initialData={data}
+        currentTimeframe={timeframe}
+        onDataChange={handleDataChange}
+        onLoadingChange={setIsUpdating}
       />
 
       {/* 3. Global Country Distribution & Hardware Matrix */}

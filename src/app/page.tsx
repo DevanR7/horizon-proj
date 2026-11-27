@@ -1,38 +1,43 @@
 import type { Metadata } from "next";
-import prisma, { withPrismaRetry } from "@/lib/prisma";
+import prisma, { isBuildPhase } from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
+import { getPrimaryTitle } from "@/lib/profile-titles";
+import { stripHtml } from "@/lib/utils";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import {
   HeroSection,
   TechTickerRibbon,
   EthosSection,
+  FeaturedProjectsSection,
   TelemetrySection,
   ModularExploreGrid,
 } from "@/components/portfolio/home";
+import { GsapLuminousDivider } from "@/components/ui/GsapLuminousDivider";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getProfile();
-  const name = profile?.name || "Devan Ramiro Putra, Tjen";
-  const title = profile?.title || "Full-Stack Engineer & Systems Architect";
+  const profile = await getProfile().catch(() => null);
   const bio =
-    profile?.bio ||
-    profile?.heroDesc ||
+    stripHtml(profile?.bio) ||
+    stripHtml(profile?.heroDesc) ||
     "Personal portfolio and engineering exhibition crafted with modern web systems.";
 
   return {
-    title: `${name} | ${title}`,
+    title: {
+      absolute: "Horizon",
+    },
     description: bio,
     openGraph: {
-      title: `${name} | ${title}`,
+      title: "Horizon",
       description: bio,
       type: "website",
       images: profile?.avatarUrl ? [{ url: profile.avatarUrl }] : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} | ${title}`,
+      title: "Horizon",
       description: bio,
       images: profile?.avatarUrl ? [profile.avatarUrl] : [],
     },
@@ -52,27 +57,54 @@ const DEFAULT_TECH_STACK_ITEMS = [
   { label: "AWS CLOUD", iconName: "AWS", imageUrl: null },
 ];
 
+async function queryOrBuildFallback<T>(fn: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await fn();
+  } catch (error) {
+    if (isBuildPhase()) {
+      console.warn("[Home] Database unavailable during build:", error);
+      return [];
+    }
+    throw error;
+  }
+}
+
 export default async function Home() {
-  const [profile, dbSkills, dbMetrics, dbExploreCards] = await Promise.all([
+  const [profile, dbSkills, dbMetrics, dbExploreCards, dbFeaturedProjects] = await Promise.all([
     getProfile(),
-    (prisma.skill
-      ? withPrismaRetry(() => prisma.skill.findMany({ orderBy: { order: "asc" } }))
-      : Promise.resolve([])
-    ).catch(() => []),
-    (prisma.metric
-      ? withPrismaRetry(() => prisma.metric.findMany({ orderBy: { order: "asc" } }))
-      : Promise.resolve([])
-    ).catch(() => []),
-    (prisma.exploreCard
-      ? withPrismaRetry(() =>
-          prisma.exploreCard.findMany({
-            where: { isActive: true },
-            orderBy: { order: "asc" },
-          })
-        )
-      : Promise.resolve([])
-    ).catch(() => []),
+    queryOrBuildFallback(() => prisma.skill.findMany({ orderBy: { order: "asc" } })),
+    queryOrBuildFallback(() => prisma.metric.findMany({ orderBy: { order: "asc" } })),
+    queryOrBuildFallback(() =>
+      prisma.exploreCard.findMany({
+        where: { isActive: true },
+        orderBy: { order: "asc" },
+      })
+    ),
+    queryOrBuildFallback(() =>
+      prisma.project.findMany({
+        include: {
+          images: {
+            orderBy: [{ isPrimary: "desc" }, { id: "asc" }],
+            take: 1,
+          },
+        },
+        orderBy: [{ isFeatured: "desc" }, { order: "asc" }, { createdAt: "desc" }],
+        take: 3,
+      })
+    ),
   ]);
+
+  const featuredHomeProjects = dbFeaturedProjects.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    category: p.category,
+    metricHighlight: p.metricHighlight,
+    shortDesc: p.shortDesc,
+    demoUrl: p.demoUrl,
+    techStack: p.techStack,
+    imageUrl: p.images?.[0]?.imageUrl || null,
+  }));
 
   const featuredSkills = dbSkills.filter((s) => s.isFeatured);
   const displaySkills = featuredSkills.length > 0 ? featuredSkills : dbSkills;
@@ -87,7 +119,22 @@ export default async function Home() {
       : DEFAULT_TECH_STACK_ITEMS;
 
   return (
-    <PortfolioShell showColorBends={true}>
+    <PortfolioShell showColorBends={true} themeScheme="monochrome">
+      <JsonLd
+        name={profile?.name || "Devan Ramiro Putra, Tjen"}
+        jobTitle={getPrimaryTitle(profile?.title)}
+        description={stripHtml(profile?.bio) || stripHtml(profile?.heroDesc)}
+        avatarUrl={profile?.avatarUrl}
+        githubUrl={profile?.githubUrl}
+        linkedinUrl={profile?.linkedinUrl}
+        email={profile?.email}
+        location={profile?.location}
+        siteUrl={
+          process.env.NEXT_PUBLIC_SITE_URL ||
+          process.env.NEXT_PUBLIC_APP_URL ||
+          "https://horizon.dev"
+        }
+      />
       <HeroSection profile={profile} />
       <TechTickerRibbon items={techStackItems} />
       <EthosSection
@@ -95,11 +142,19 @@ export default async function Home() {
         ethosQuoteId={(profile as any)?.ethosQuoteId}
         metrics={dbMetrics}
       />
+      {featuredHomeProjects.length > 0 && (
+        <>
+          <GsapLuminousDivider />
+          <FeaturedProjectsSection projects={featuredHomeProjects} />
+        </>
+      )}
+      <GsapLuminousDivider />
       <TelemetrySection
         githubUsername={(profile as any)?.githubUsername}
         discordUserId={(profile as any)?.discordUserId}
         wakatimeUser={(profile as any)?.wakatimeUser}
       />
+      <GsapLuminousDivider />
       <ModularExploreGrid cards={dbExploreCards} />
     </PortfolioShell>
   );

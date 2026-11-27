@@ -12,6 +12,14 @@ export interface ExperienceItemDTO {
   isCurrent: boolean;
   description: string | null;
   order: number;
+  // Optional fields for merged Activity records
+  activityType?: string | null;
+  activityRole?: string | null;
+  skillsRaw?: string | null;
+  attachmentUrl?: string | null;
+  attachmentName?: string | null;
+  linkUrl?: string | null;
+  isFeatured?: boolean;
 }
 
 export interface ProfileDTO {
@@ -32,6 +40,8 @@ export interface ExperiencePublicClientProps {
 }
 
 export type TabKey = "all" | "work" | "internship" | "education" | "organization";
+
+export type EngagementFilter = "ALL" | "FULL_TIME" | "CONTRACT" | "FREELANCE";
 
 // Helper for formatting period
 export function formatExperiencePeriod(
@@ -136,16 +146,29 @@ export function extractExperienceMetadata(item: ExperienceItemDTO, isId = true):
   const rawText = `${item.position} ${item.institution} ${item.description || ""}`;
   const foundTags: string[] = [];
 
+  if (item.skillsRaw) {
+    const customSkills = item.skillsRaw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const skill of customSkills) {
+      if (!foundTags.some((t) => t.toLowerCase() === skill.toLowerCase())) {
+        foundTags.push(skill);
+      }
+      if (foundTags.length >= 5) break;
+    }
+  }
+
   for (const kw of TECH_KEYWORDS) {
+    if (foundTags.length >= 5) break;
     const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(`\\b${escaped}\\b`, "i");
     if (regex.test(rawText)) {
       const display = kw === "Golang" ? "Go (Golang)" : kw;
-      if (!foundTags.includes(display)) {
+      if (!foundTags.some((t) => t.toLowerCase() === display.toLowerCase())) {
         foundTags.push(display);
       }
     }
-    if (foundTags.length >= 5) break;
   }
 
   // Derive contextual badge
@@ -156,6 +179,20 @@ export function extractExperienceMetadata(item: ExperienceItemDTO, isId = true):
     else if (/magister|m\.s\.|master/i.test(rawText)) badge = isId ? "Strata-2" : "Master Degree";
     else if (/sma|smk|high school/i.test(rawText)) badge = isId ? "Pendidikan Menengah" : "Secondary School";
     else badge = isId ? "Pendidikan Formal" : "Formal Degree";
+  } else if (item.type === "ORGANIZATION") {
+    if (item.activityRole) {
+      badge = item.activityRole;
+    } else if (item.activityType === "CAMPUS_EVENT") {
+      badge = isId ? "Kepanitiaan & Event" : "Committees & Events";
+    } else if (item.activityType === "ACADEMIC") {
+      badge = isId ? "Akademik & Riset" : "Academic & Research";
+    } else if (item.activityType === "VOLUNTEER") {
+      badge = isId ? "Komunitas & Relawan" : "Community & Volunteer";
+    } else if (item.activityType === "COMPETITION") {
+      badge = isId ? "Kompetisi & Delegasi" : "Competitions";
+    } else {
+      badge = isId ? "Organisasi" : "Organization";
+    }
   } else {
     if (/lead|principal|head/i.test(item.position)) badge = "Leadership";
     else if (/senior/i.test(item.position)) badge = "Senior";

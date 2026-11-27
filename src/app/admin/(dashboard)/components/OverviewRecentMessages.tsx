@@ -40,7 +40,7 @@ export function OverviewRecentMessages({
         </div>
         <Link
           href="/admin/messages"
-          className="text-xs font-semibold text-[#800020] dark:text-[#ffb2b6] hover:underline flex items-center gap-1"
+          className="text-xs font-semibold text-[#800020] dark:text-[#ffb2b6] hover:underline flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-hidden"
         >
           <Trans>{t.admin.overview.openInbox}</Trans> ({totalCount})
           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -63,7 +63,7 @@ export function OverviewRecentMessages({
             <Link
               key={msg.id}
               href="/admin/messages"
-              className="py-3 px-3 -mx-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-[#1f1f22]/70 transition-colors flex items-center justify-between gap-4 block group"
+              className="py-3 px-3 -mx-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-[#1f1f22]/70 transition-colors flex items-center justify-between gap-4 block group focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-hidden"
             >
               <div className="min-w-0 flex items-center gap-3">
                 {!msg.isRead ? (

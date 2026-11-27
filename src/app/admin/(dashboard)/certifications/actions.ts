@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { parseDatePrecision } from "@/lib/date-utils";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
 
 function safeRevalidate(paths: string[]) {
   for (const path of paths) {
@@ -28,16 +29,35 @@ export async function saveCertificationAction(formData: FormData) {
   const expiryDateStr = formData.get("expiryDate") as string;
   const doesNotExpire = formData.get("doesNotExpire") === "true" || formData.get("doesNotExpire") === "on";
   const credentialId = (formData.get("credentialId") as string)?.trim() || null;
-  const credentialUrl = (formData.get("credentialUrl") as string)?.trim() || null;
-  const fileUrl = (formData.get("fileUrl") as string)?.trim() || null;
+  const rawCredentialUrl = (formData.get("credentialUrl") as string)?.trim() || null;
+  const rawFileUrl = (formData.get("fileUrl") as string)?.trim() || null;
   const skills = (formData.get("skills") as string)?.trim() || null;
-  const description = (formData.get("description") as string)?.trim() || null;
+  const rawDescription = (formData.get("description") as string)?.trim() || null;
+  const description = rawDescription ? sanitizeHtml(rawDescription) : null;
   const isFeatured = formData.get("isFeatured") === "true" || formData.get("isFeatured") === "on";
 
   if (!name || !issuer || !issueDateStr) {
     return {
       success: false,
       error: "Nama sertifikasi/kursus, lembaga penyelenggara, dan tanggal selesai wajib diisi.",
+    };
+  }
+
+  const credentialUrl = rawCredentialUrl
+    ? sanitizeUrl(rawCredentialUrl, { allowRelative: false })
+    : null;
+  if (rawCredentialUrl && !credentialUrl) {
+    return {
+      success: false,
+      error: "URL verifikasi kredensial tidak valid. Gunakan protokol https:// atau http://.",
+    };
+  }
+
+  const fileUrl = rawFileUrl ? sanitizeUrl(rawFileUrl, { allowRelative: true }) : null;
+  if (rawFileUrl && !fileUrl) {
+    return {
+      success: false,
+      error: "URL berkas sertifikat tidak valid.",
     };
   }
 

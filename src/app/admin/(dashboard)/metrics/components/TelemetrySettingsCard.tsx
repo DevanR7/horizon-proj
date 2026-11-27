@@ -133,7 +133,7 @@ export function TelemetrySettingsCard({
         {/* Card Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-[#27272a]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#800020]/10 dark:bg-[#ffb2b6]/10 border border-[#800020]/20 dark:border-[#ffb2b6]/20 flex items-center justify-center text-[#800020] dark:text-[#ffb2b6] shrink-0">
               <Radio className="w-5 h-5" />
             </div>
             <div>
@@ -215,7 +215,7 @@ export function TelemetrySettingsCard({
                 clearError("githubUsername");
               }}
               error={errors.githubUsername}
-              leftIcon={<GithubIcon className="w-4 h-4 text-purple-500" />}
+              leftIcon={<GithubIcon className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
               placeholder="DevanR7"
               required
             />
@@ -281,7 +281,7 @@ export function TelemetrySettingsCard({
         {/* Informational Guidance Box */}
         <div className="p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] space-y-2">
           <div className="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 font-semibold font-geist text-[11px]">
-            <Info className="w-4 h-4 text-purple-500" />
+            <Info className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
             <span>{sDict.howTelemetryWorks}</span>
           </div>
           <ul className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-1 list-disc list-inside leading-relaxed font-sans">

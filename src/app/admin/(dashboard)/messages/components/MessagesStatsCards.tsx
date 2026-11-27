@@ -67,7 +67,7 @@ export function MessagesStatsCards({
         type="button"
         onClick={() => onFilterChange("ALL")}
         className={cn(
-          "relative text-left rounded-2xl p-5 transition-all duration-200 cursor-pointer select-none border group flex flex-col justify-between min-h-[148px]",
+          "relative text-left rounded-2xl p-5 transition-all duration-200 cursor-pointer select-none border group flex flex-col justify-between min-h-[148px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]",
           "bg-white dark:bg-[#18181b]",
           activeFilter === "ALL"
             ? "border-[#800020] dark:border-[#ffb2b6]/40 shadow-sm ring-1 ring-[#800020]/20 dark:ring-[#ffb2b6]/20"
@@ -113,7 +113,7 @@ export function MessagesStatsCards({
         type="button"
         onClick={() => onFilterChange("UNREAD")}
         className={cn(
-          "relative text-left rounded-2xl p-5 transition-all duration-200 cursor-pointer select-none border group flex flex-col justify-between min-h-[148px]",
+          "relative text-left rounded-2xl p-5 transition-all duration-200 cursor-pointer select-none border group flex flex-col justify-between min-h-[148px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]",
           "bg-white dark:bg-[#18181b]",
           unreadCount > 0
             ? "border-rose-200 dark:border-rose-900/40"
@@ -186,7 +186,7 @@ export function MessagesStatsCards({
         type="button"
         onClick={() => onFilterChange("READ")}
         className={cn(
-          "relative text-left rounded-2xl p-5 transition-all duration-200 cursor-pointer select-none border group flex flex-col justify-between min-h-[148px]",
+          "relative text-left rounded-2xl p-5 transition-all duration-200 cursor-pointer select-none border group flex flex-col justify-between min-h-[148px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]",
           "bg-white dark:bg-[#18181b]",
           activeFilter === "READ"
             ? "border-emerald-500 dark:border-emerald-400 shadow-sm ring-1 ring-emerald-500/20"
@@ -236,16 +236,20 @@ export function MessagesStatsCards({
       </button>
 
       {/* 4. Latest Message */}
-      <div
+      <button
+        type="button"
+        disabled={!latestMessage}
         onClick={() => {
           if (latestMessage && onSelectMessage) {
             onSelectMessage(latestMessage);
           }
         }}
         className={cn(
-          "relative text-left rounded-2xl p-5 transition-all duration-200 border flex flex-col justify-between min-h-[148px]",
+          "relative text-left rounded-2xl p-5 transition-all duration-200 border flex flex-col justify-between min-h-[148px] select-none",
           "bg-white dark:bg-[#18181b] border-zinc-200/90 dark:border-[#27272a]",
-          latestMessage ? "cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-xs group" : "cursor-default"
+          latestMessage
+            ? "cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-xs group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
+            : "cursor-default opacity-85"
         )}
       >
         <div className="flex items-start justify-between w-full gap-3">
@@ -274,7 +278,7 @@ export function MessagesStatsCards({
             {latestMessage ? mDict.statReadNow : "Standby"}
           </span>
         </div>
-      </div>
+      </button>
     </div>
   );
 }

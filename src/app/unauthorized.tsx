@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function Unauthorized() {
   return (
-    <PortfolioShell showGradientWaves={false} showNoise={true}>
+    <PortfolioShell showGradientWaves={false} showNoise={true} themeScheme="monochrome">
       <PortfolioErrorState type="401" />
     </PortfolioShell>
   );

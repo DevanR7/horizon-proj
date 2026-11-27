@@ -1,3 +1,5 @@
+export type ProjectViewMode = "bento" | "grid" | "matrix";
+
 export interface ProjectCardData {
   id: string;
   slug?: string;

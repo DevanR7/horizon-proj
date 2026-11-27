@@ -20,7 +20,6 @@ export function PageTransition({ children }: PageTransitionProps) {
   useEffect(() => {
     // Flash the sleek top progress indicator on route change
     setNavigating(true);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
 
     const timer = setTimeout(() => {
       setNavigating(false);

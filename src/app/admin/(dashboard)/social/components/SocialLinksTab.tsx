@@ -370,12 +370,17 @@ export function SocialLinksTab({
             <span className="text-zinc-600 dark:text-zinc-400 font-medium">
               Pilih Semua ({filteredLinks.length})
             </span>
+            {selectedIds.size > 0 && (
+              <Badge variant="burgundy" size="sm">
+                {selectedIds.size} dipilih
+              </Badge>
+            )}
           </div>
           {selectedIds.size > 0 && (
             <button
               type="button"
               onClick={handleClearSelection}
-              className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline font-medium cursor-pointer"
+              className="text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-xs"
             >
               Batalkan Pilihan ({selectedIds.size})
             </button>

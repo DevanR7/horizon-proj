@@ -91,7 +91,7 @@ export function ProcessStepNarrativeCard({
               onClick={() => setLangTab("en")}
               className={`text-xs px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
                 langTab === "en"
-                  ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 font-semibold"
+                  ? "bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border-rose-200/80 dark:border-[#800020]/40 font-semibold"
                   : "text-zinc-500 border-transparent hover:border-zinc-200 dark:hover:border-zinc-800"
               }`}
             >
@@ -102,7 +102,7 @@ export function ProcessStepNarrativeCard({
               onClick={() => setLangTab("id")}
               className={`text-xs px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
                 langTab === "id"
-                  ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 font-semibold"
+                  ? "bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border-rose-200/80 dark:border-[#800020]/40 font-semibold"
                   : "text-zinc-500 border-transparent hover:border-zinc-200 dark:hover:border-zinc-800"
               }`}
             >

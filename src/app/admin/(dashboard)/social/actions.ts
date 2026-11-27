@@ -4,6 +4,27 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { SocialLinkItem } from "@/types/social";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeUrl } from "@/lib/sanitize";
+
+function sanitizeSocialLinkItems(items: SocialLinkItem[]): {
+  cleaned: SocialLinkItem[];
+  invalidUrl?: string;
+} {
+  const cleaned: SocialLinkItem[] = [];
+  for (const item of items) {
+    const rawUrl = item.url?.trim() || "";
+    if (!rawUrl) {
+      cleaned.push({ ...item, url: "" });
+      continue;
+    }
+    const safeUrl = sanitizeUrl(rawUrl, { allowRelative: false, allowMailto: true });
+    if (!safeUrl) {
+      return { cleaned: [], invalidUrl: rawUrl };
+    }
+    cleaned.push({ ...item, url: safeUrl });
+  }
+  return { cleaned };
+}
 
 function safeRevalidate(paths: string[]) {
   for (const path of paths) {
@@ -27,16 +48,24 @@ export async function saveSocialLinksAction(socialLinks: SocialLinkItem[]) {
       return { success: false, error: "Data profil belum dibuat di sistem." };
     }
 
-    const socialLinksJson = JSON.stringify(socialLinks);
+    const { cleaned: safeLinks, invalidUrl } = sanitizeSocialLinkItems(socialLinks);
+    if (invalidUrl) {
+      return {
+        success: false,
+        error: "Terdapat URL media sosial yang tidak aman atau tidak valid. Gunakan protokol https://.",
+      };
+    }
+
+    const socialLinksJson = JSON.stringify(safeLinks);
 
     // Auto-detect githubUrl and linkedinUrl from enabled items
     let githubUrl = profile.githubUrl;
     let linkedinUrl = profile.linkedinUrl;
 
-    const gh = socialLinks.find((i) => i.platform === "github" && i.isEnabled && i.url);
+    const gh = safeLinks.find((i) => i.platform === "github" && i.isEnabled && i.url);
     if (gh) githubUrl = gh.url;
 
-    const li = socialLinks.find((i) => i.platform === "linkedin" && i.isEnabled && i.url);
+    const li = safeLinks.find((i) => i.platform === "linkedin" && i.isEnabled && i.url);
     if (li) linkedinUrl = li.url;
 
     await prisma.profile.update({
@@ -136,15 +165,23 @@ export async function saveAllSocialConfigAction(
     const availability = (formData.get("availability") as string)?.trim() || null;
     const socialProof = (formData.get("socialProof") as string)?.trim() || null;
 
-    const socialLinksJson = JSON.stringify(socialLinks);
+    const { cleaned: safeLinks, invalidUrl } = sanitizeSocialLinkItems(socialLinks);
+    if (invalidUrl) {
+      return {
+        success: false,
+        error: "Terdapat URL media sosial yang tidak aman atau tidak valid. Gunakan protokol https://.",
+      };
+    }
+
+    const socialLinksJson = JSON.stringify(safeLinks);
 
     let githubUrl = profile.githubUrl;
     let linkedinUrl = profile.linkedinUrl;
 
-    const gh = socialLinks.find((i) => i.platform === "github" && i.isEnabled && i.url);
+    const gh = safeLinks.find((i) => i.platform === "github" && i.isEnabled && i.url);
     if (gh) githubUrl = gh.url;
 
-    const li = socialLinks.find((i) => i.platform === "linkedin" && i.isEnabled && i.url);
+    const li = safeLinks.find((i) => i.platform === "linkedin" && i.isEnabled && i.url);
     if (li) linkedinUrl = li.url;
 
     await prisma.profile.update({

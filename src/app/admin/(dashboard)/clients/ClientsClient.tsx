@@ -4,7 +4,7 @@ import React, { useState, useMemo, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, ExternalLink, Eye, EyeOff, Trash2 } from "lucide-react";
-import { Button, Pagination, ConfirmDialog, toast } from "@/components/ui";
+import { Button, Pagination, ConfirmDialog, toast, Badge } from "@/components/ui";
 import { AdminPageHeader, AdminFloatingBar, AdminTableCheckbox } from "@/components/admin";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
@@ -20,7 +20,9 @@ import {
   reorderPartnersAction,
   bulkTogglePartnerFeaturedAction,
   bulkDeletePartnersAction,
+  toggleClientsSectionVisibilityAction,
 } from "./actions";
+import { cn } from "@/lib/utils";
 import { PartnerStatsCards } from "./components/PartnerStatsCards";
 import { PartnerFilterToolbar } from "./components/PartnerFilterToolbar";
 import { PartnerCardView } from "./components/PartnerCardView";
@@ -28,11 +30,16 @@ import { PartnerTableView } from "./components/PartnerTableView";
 
 interface ClientsClientProps {
   initialPartners: PartnerItem[];
+  initialSectionVisible?: boolean;
 }
 
-export function ClientsClient({ initialPartners = [] }: ClientsClientProps) {
+export function ClientsClient({
+  initialPartners = [],
+  initialSectionVisible = true,
+}: ClientsClientProps) {
   const router = useRouter();
   const [partners, setPartners] = useState<PartnerItem[]>(initialPartners);
+  const [isSectionVisible, setIsSectionVisible] = useState<boolean>(initialSectionVisible);
   const [isPending, startTransition] = useTransition();
 
   // Search & Filter state
@@ -178,6 +185,26 @@ export function ClientsClient({ initialPartners = [] }: ClientsClientProps) {
     });
   };
 
+  // Toggle master section visibility on About page
+  const handleToggleSectionVisibility = () => {
+    const nextState = !isSectionVisible;
+    setIsSectionVisible(nextState);
+
+    startTransition(async () => {
+      const res = await toggleClientsSectionVisibilityAction(nextState);
+      if (res.success) {
+        toast.success(
+          nextState
+            ? "Section Klien di halaman About sekarang AKTIF (ditampilkan)!"
+            : "Section Klien di halaman About berhasil DINONAKTIFKAN (disembunyikan)."
+        );
+      } else {
+        setIsSectionVisible(!nextState);
+        toast.error(res.error || "Gagal memperbarui status visibilitas section.");
+      }
+    });
+  };
+
   // Toggle showcase
   const handleToggleFeatured = (partner: PartnerItem) => {
     const nextStatus = !partner.isFeatured;
@@ -296,16 +323,41 @@ export function ClientsClient({ initialPartners = [] }: ClientsClientProps) {
         title="Klien & Mitra Kolaborasi"
         subtitle="Kelola data klien nyata, logo brand, sektor industri, dan ruang lingkup proyek yang tampil di showcase publik."
         actions={
-          <>
-            <Link href="/about" target="_blank">
-              <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={<ExternalLink className="w-3.5 h-3.5" />}
-              >
-                Lihat Web Publik
-              </Button>
-            </Link>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={handleToggleSectionVisibility}
+              disabled={isPending}
+              title={
+                isSectionVisible
+                  ? "Klik untuk menyembunyikan seluruh section klien dari halaman About publik"
+                  : "Klik untuk menampilkan kembali section klien di halaman About publik"
+              }
+              className={cn(
+                "inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer select-none",
+                isSectionVisible
+                  ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60"
+                  : "bg-zinc-100 hover:bg-zinc-200 text-zinc-600 border-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-800"
+              )}
+            >
+              <span
+                className={cn(
+                  "w-2 h-2 rounded-full shrink-0 transition-colors",
+                  isSectionVisible ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"
+                )}
+              />
+              <span>Section di About: {isSectionVisible ? "Aktif" : "Nonaktif"}</span>
+            </button>
+
+            <a
+              href="/about"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1f1f23] dark:hover:bg-[#27272a] border border-zinc-200 dark:border-white/10 transition-colors"
+            >
+              <span>Lihat Web Publik</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+            </a>
 
             <Link href="/admin/clients/create">
               <Button
@@ -316,7 +368,7 @@ export function ClientsClient({ initialPartners = [] }: ClientsClientProps) {
                 Tambah Klien / Partner
               </Button>
             </Link>
-          </>
+          </div>
         }
       />
 
@@ -362,13 +414,18 @@ export function ClientsClient({ initialPartners = [] }: ClientsClientProps) {
             </span>
           </div>
           {selectedIds.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setSelectedIds([])}
-              className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline font-medium cursor-pointer"
-            >
-              Batalkan Pilihan ({selectedIds.length})
-            </button>
+            <div className="flex items-center gap-2">
+              <Badge variant="burgundy" size="sm">
+                {selectedIds.length} dipilih
+              </Badge>
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline font-medium cursor-pointer"
+              >
+                Batalkan Pilihan
+              </button>
+            </div>
           )}
         </div>
       )}

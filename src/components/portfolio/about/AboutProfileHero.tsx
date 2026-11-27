@@ -7,14 +7,11 @@ import { useLanguage, T } from "@/context/LanguageContext";
 import { PageHeaderItem } from "@/lib/page-headers-types";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { ProfileCard } from "@/components/ui/ProfileCard";
-
-const PhotonKnot = dynamic(
-  () => import("@/components/ui/PhotonKnot").then((m) => m.PhotonKnot),
-  { ssr: false }
-);
+import { RichTextContent } from "@/components/ui/RichTextContent";
 import { Download } from "lucide-react";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { hyphenateText } from "@/lib/syllabify";
+import { getAllTitles } from "@/lib/profile-titles";
 
 export interface SocialLinkItem {
   id?: string;
@@ -58,19 +55,7 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
 
   // Parse multi-role titles dynamically
   const roleList = useMemo(() => {
-    if (!profile?.title) {
-      return [
-        "Systems Analyst & Solution Architect",
-        "Digital Marketing & Growth Strategist",
-        "Creative Technologist & UI Engineer",
-        "Full-Stack Web Developer",
-      ];
-    }
-    const delimiter = profile.title.includes("//") ? "//" : " / ";
-    return profile.title
-      .split(delimiter)
-      .map((r) => r.trim())
-      .filter(Boolean);
+    return getAllTitles(profile?.title);
   }, [profile?.title]);
 
   const primaryRole = roleList[0] || "Systems Analyst & Solution Architect";
@@ -144,12 +129,6 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
       .replace(/[^a-z0-9]/g, "")
       .slice(0, 12);
 
-  const bioContent =
-    profile?.bio ||
-    (isId
-      ? "Profesional multidisiplin yang berspesialisasi dalam analisis sistem informasi, arsitektur web modern, dan strategi pertumbuhan digital."
-      : "Multidisciplinary professional specializing in systems analysis, modern web engineering, and digital growth strategy.");
-
   // Eyebrow tag: Clean, concise personal profile label (no wrapper badge, no beacon, customisable via CMS)
   const profileLabel = isId
     ? header?.tagId || "Profil Pribadi"
@@ -207,28 +186,9 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
             delay={0}
             className="w-full flex flex-col items-center relative overflow-visible"
           >
-            {/* Photon Knot Background Canvas */}
+            {/* Subtle Ambient Depth Aura */}
             <div className="relative w-full max-w-[340px] sm:max-w-[360px] flex items-center justify-center">
-              <div
-                className="absolute -inset-16 sm:-inset-24 lg:-inset-28 pointer-events-auto z-0 flex items-center justify-center overflow-visible select-none"
-              >
-                <PhotonKnot
-                  colors={["#38bdf8", "#0284c7"]}
-                  shape="trefoil"
-                  size={0.88}
-                  glow={1.15}
-                  edges={1.1}
-                  bloom={0.7}
-                  sheen={1.3}
-                  threads={0.15}
-                  flowSpeed={0.5}
-                  rotationSpeed={0.4}
-                  grain={0.2}
-                  interactive={true}
-                  draggable={true}
-                  className="w-full h-full min-h-[460px] sm:min-h-[520px] opacity-90"
-                />
-              </div>
+              <div className="absolute -inset-10 sm:-inset-16 rounded-full bg-gradient-to-br from-sky-500/20 via-sky-400/10 to-transparent blur-3xl pointer-events-none -z-10" />
 
               {/* Profile Card Foreground (Holographic Foil, 3D Tilt, Clean Info) */}
               <ProfileCard
@@ -310,19 +270,20 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
               })}
             </div>
 
-            {/* Narrative Bio (Text Justify with hyphenation for balanced word spacing) */}
-            <div className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed font-light space-y-3 mb-6">
-              <p
-                className="whitespace-pre-line text-justify leading-relaxed"
-                style={{
-                  hyphens: "manual",
-                  wordBreak: "normal",
-                  overflowWrap: "break-word",
-                }}
+            {/* Narrative Bio (Respects RichTextEditor alignment; falls back to hyphenated justify) */}
+            <div className="mb-6">
+              <RichTextContent
+                content={profile?.bio}
+                fallback={
+                  isId
+                    ? "Profesional multidisiplin yang berspesialisasi dalam analisis sistem informasi, arsitektur web modern, dan strategi pertumbuhan digital."
+                    : "Multidisciplinary professional specializing in systems analysis, modern web engineering, and digital growth strategy."
+                }
+                defaultAlign="justify"
+                hyphenatePlain={true}
                 lang={isId ? "id" : "en"}
-              >
-                {hyphenateText(bioContent)}
-              </p>
+                className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed font-light"
+              />
             </div>
 
             {/* Actions & Verified Social Channels (Centered on mobile, left-aligned on desktop) */}

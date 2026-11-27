@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function Forbidden() {
   return (
-    <PortfolioShell showGradientWaves={false} showNoise={true}>
+    <PortfolioShell showGradientWaves={false} showNoise={true} themeScheme="monochrome">
       <PortfolioErrorState type="403" />
     </PortfolioShell>
   );

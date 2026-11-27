@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { Plus } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { RichTextContent } from "@/components/ui";
+import { GsapReveal } from "@/components/ui/GsapReveal";
 import type { ContactAccordionFaqItem } from "../constants";
 
 interface ContactFaqAccordionProps {
@@ -11,6 +13,7 @@ interface ContactFaqAccordionProps {
 }
 
 export function ContactFaqAccordion({ items, isId }: ContactFaqAccordionProps) {
+  const prefersReduced = useReducedMotion();
   const [openIds, setOpenIds] = useState<Set<string>>(
     new Set([items[0]?.id || "roles"])
   );
@@ -28,10 +31,20 @@ export function ContactFaqAccordion({ items, isId }: ContactFaqAccordionProps) {
   };
 
   const renderFormattedAnswer = (text: string) => {
+    if (/<[a-z][\s\S]*>/i.test(text)) {
+      return (
+        <RichTextContent
+          content={text}
+          defaultAlign="left"
+          className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans"
+        />
+      );
+    }
+
     const paragraphs = text.split("\n\n").filter(Boolean);
     if (paragraphs.length > 1) {
       return (
-        <div className="flex flex-col gap-2.5 text-xs sm:text-sm text-mono-text-secondary leading-relaxed font-sans">
+        <div className="flex flex-col gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
           {paragraphs.map((p, idx) => (
             <p key={idx}>{p}</p>
           ))}
@@ -39,99 +52,96 @@ export function ContactFaqAccordion({ items, isId }: ContactFaqAccordionProps) {
       );
     }
     return (
-      <p className="text-xs sm:text-sm text-mono-text-secondary leading-relaxed font-sans">
+      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
         {text}
       </p>
     );
   };
 
   return (
-    <div
-      id="faq"
-      className="mt-12 sm:mt-16 pt-8 sm:pt-12 border-t border-mono-border-subtle flex flex-col gap-6 sm:gap-8 w-full scroll-mt-24"
-    >
-      <div className="flex flex-col gap-1.5">
-        <span className="font-sans text-xs text-mono-text-muted font-medium">
-          {isId ? "Pertanyaan Umum" : "Frequently Asked Questions"}
-        </span>
-        <h2 className="text-xl sm:text-2xl font-bold font-sans tracking-tight text-mono-text-primary">
-          {isId
-            ? "Tanya Jawab Seputar Kerja Sama & Kapabilitas"
-            : "Frequently Asked Questions on Capabilities & Collaboration"}
-        </h2>
-      </div>
+    <GsapReveal delay={0.1} yOffset={14} duration={0.55}>
+      <section id="faq" className="flex flex-col gap-4 w-full scroll-mt-24">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-lg sm:text-xl font-bold font-geist tracking-tight text-slate-900 dark:text-white">
+            {isId ? "Pertanyaan yang Sering Diajukan" : "Frequently Asked Questions"}
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
+            {isId
+              ? "Detail seputar sistem kerja, ruang lingkup teknis, dan proses onboarding."
+              : "Details on working mode, technical scope, and initial onboarding."}
+          </p>
+        </div>
 
-      <div className="flex flex-col gap-3 sm:gap-3.5">
-        {items.map((item) => {
-          const isOpen = openIds.has(item.id);
-          return (
-            <div
-              key={item.id}
-              className={`rounded-xl border transition-all duration-200 overflow-hidden ${
-                isOpen
-                  ? "bg-mono-surface-muted border-mono-border-hover shadow-xs"
-                  : "bg-mono-surface-muted/60 border-mono-border-subtle hover:border-mono-border-hover hover:bg-mono-surface-muted"
-              }`}
-            >
-              <button
-                type="button"
-                id={`faq-trigger-${item.id}`}
-                onClick={() => toggleItem(item.id)}
-                aria-expanded={isOpen}
-                aria-controls={`faq-panel-${item.id}`}
-                className="w-full px-5 sm:px-6 py-4 sm:py-4.5 flex items-center justify-between gap-4 text-left cursor-pointer group"
-              >
-                <span className="text-xs sm:text-sm font-semibold font-sans text-mono-text-primary group-hover:text-mono-accent transition-colors">
-                  {item.question}
-                </span>
-                <span
-                  className={`w-7 h-7 rounded-lg bg-mono-surface border border-mono-border-subtle flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                    isOpen ? "rotate-180 bg-mono-surface-muted" : ""
-                  }`}
+        {/* Hairline Editorial Accordion (Zero Card-per-Row Clutter) */}
+        <div className="border-y border-slate-900/12 dark:border-white/12 divide-y divide-slate-900/10 dark:divide-white/10">
+          {items.map((item) => {
+            const isOpen = openIds.has(item.id);
+            return (
+              <div key={item.id} className="overflow-hidden">
+                <button
+                  type="button"
+                  id={`faq-trigger-${item.id}`}
+                  onClick={() => toggleItem(item.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${item.id}`}
+                  className="w-full py-4 sm:py-4.5 flex items-center justify-between gap-4 text-left cursor-pointer group min-h-[52px] focus-visible:outline-none focus-visible:text-sky-700 dark:focus-visible:text-sky-300"
                 >
-                  <ChevronDown className="w-4 h-4 text-mono-text-secondary" />
-                </span>
-              </button>
-
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    key="content"
-                    id={`faq-panel-${item.id}`}
-                    role="region"
-                    aria-labelledby={`faq-trigger-${item.id}`}
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{
-                      height: "auto",
-                      opacity: 1,
-                      transition: {
-                        height: { duration: 0.28, ease: [0.16, 1, 0.3, 1] },
-                        opacity: { duration: 0.2, delay: 0.05 },
-                      },
-                    }}
-                    exit={{
-                      height: 0,
-                      opacity: 0,
-                      transition: {
-                        height: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
-                        opacity: { duration: 0.15 },
-                      },
-                    }}
-                    className="overflow-hidden"
+                  <span className="text-sm sm:text-base font-semibold font-geist text-slate-900 dark:text-white group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-colors">
+                    {item.question}
+                  </span>
+                  <span
+                    className={`w-7 h-7 flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-400 group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-transform duration-300 ${
+                      isOpen ? "rotate-45 text-sky-700 dark:text-sky-400" : ""
+                    }`}
+                    aria-hidden="true"
                   >
-                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-1 border-t border-mono-border-subtle/60">
-                      {renderFormattedAnswer(item.answer)}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+                    <Plus className="w-4 h-4" />
+                  </span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      key="content"
+                      id={`faq-panel-${item.id}`}
+                      role="region"
+                      aria-labelledby={`faq-trigger-${item.id}`}
+                      initial={prefersReduced ? false : { height: 0, opacity: 0 }}
+                      animate={{
+                        height: "auto",
+                        opacity: 1,
+                        transition: prefersReduced
+                          ? { duration: 0 }
+                          : {
+                              height: { duration: 0.25, ease: [0.16, 1, 0.3, 1] },
+                              opacity: { duration: 0.18, delay: 0.04 },
+                            },
+                      }}
+                      exit={
+                        prefersReduced
+                          ? undefined
+                          : {
+                              height: 0,
+                              opacity: 0,
+                              transition: {
+                                height: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
+                                opacity: { duration: 0.12 },
+                              },
+                            }
+                      }
+                      className="overflow-hidden"
+                    >
+                      <div className="pb-5 pr-8">{renderFormattedAnswer(item.answer)}</div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </GsapReveal>
   );
 }
 
 export default ContactFaqAccordion;
-

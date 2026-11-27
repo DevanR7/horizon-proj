@@ -21,8 +21,8 @@ export function Card3D({
   href,
   className = "",
   children,
-  maxTilt = 13,
-  glowColor = "rgba(168, 85, 247, 0.22)",
+  maxTilt = 6,
+  glowColor = "rgba(14, 165, 233, 0.15)",
 }: Card3DProps) {
   const cardRef = useRef<HTMLAnchorElement | null>(null);
   const glareRef = useRef<HTMLDivElement | null>(null);

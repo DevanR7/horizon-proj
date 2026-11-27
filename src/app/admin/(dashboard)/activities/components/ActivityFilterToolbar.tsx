@@ -167,7 +167,7 @@ export function ActivityFilterToolbar({
               <button
                 type="button"
                 onClick={() => onViewModeChange("timeline")}
-                className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                className={`p-1.5 rounded-lg border transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-none ${
                   viewMode === "timeline"
                     ? "bg-white dark:bg-[#222226] text-[#800020] dark:text-[#ffb2b6] shadow-xs border-zinc-200/80 dark:border-white/10"
                     : "border-transparent text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -181,7 +181,7 @@ export function ActivityFilterToolbar({
               <button
                 type="button"
                 onClick={() => onViewModeChange("table")}
-                className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                className={`p-1.5 rounded-lg border transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-none ${
                   viewMode === "table"
                     ? "bg-white dark:bg-[#222226] text-[#800020] dark:text-[#ffb2b6] shadow-xs border-zinc-200/80 dark:border-white/10"
                     : "border-transparent text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -222,7 +222,7 @@ export function ActivityFilterToolbar({
             {
               id: "ACADEMIC",
               label: t.admin.activities.tabAcademic,
-              icon: <BookOpen className="w-3.5 h-3.5 text-purple-500" />,
+              icon: <BookOpen className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />,
               badge: activities.filter((i) => i.type === "ACADEMIC").length,
             },
             {
@@ -286,7 +286,7 @@ export function ActivityFilterToolbar({
               <span>{isAllSelected ? t.admin.activities.deselectAll : t.admin.activities.selectAllOnPage}</span>
             </label>
             {selectedCount > 0 && (
-              <Badge variant="purple" size="sm">
+              <Badge variant="burgundy" size="sm">
                 {selectedCount} {language === "en" ? "selected" : "dipilih"}
               </Badge>
             )}

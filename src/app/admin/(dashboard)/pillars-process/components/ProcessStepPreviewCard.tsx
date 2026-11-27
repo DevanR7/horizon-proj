@@ -53,7 +53,7 @@ export function ProcessStepPreviewCard({
     <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-zinc-400 font-geist text-[10px] uppercase tracking-wider">
-          <Eye className="w-3.5 h-3.5 text-purple-500" />
+          <Eye className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />
           <span>Pratinjau Kartu Publik (/process):</span>
         </div>
 
@@ -64,7 +64,7 @@ export function ProcessStepPreviewCard({
             onClick={() => setPreviewTabLang("en")}
             className={`px-2 py-0.5 rounded cursor-pointer ${
               previewTabLang === "en"
-                ? "bg-purple-600 text-white font-bold"
+                ? "bg-[#800020] text-white font-bold"
                 : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
             }`}
           >
@@ -75,7 +75,7 @@ export function ProcessStepPreviewCard({
             onClick={() => setPreviewTabLang("id")}
             className={`px-2 py-0.5 rounded cursor-pointer ${
               previewTabLang === "id"
-                ? "bg-purple-600 text-white font-bold"
+                ? "bg-[#800020] text-white font-bold"
                 : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
             }`}
           >
@@ -86,16 +86,16 @@ export function ProcessStepPreviewCard({
 
       <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 shadow-xs">
         <div className="flex items-center justify-between gap-3 mb-3">
-          <span className="font-geist text-3xl font-bold text-purple-600 dark:text-purple-400">
+          <span className="font-geist text-3xl font-bold text-[#800020] dark:text-[#ffb2b6]">
             {stepNumber || "01"}
           </span>
-          <span className="font-geist font-semibold text-[11px] tracking-wider uppercase text-purple-700 dark:text-purple-300 bg-purple-500/15 border border-purple-500/30 px-3 py-1 rounded-md">
+          <span className="font-geist font-semibold text-[11px] tracking-wider uppercase text-[#800020] dark:text-[#ffb2b6] bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40 px-3 py-1 rounded-md">
             {currentPreviewPhase}
           </span>
         </div>
 
         <h4 className="font-geist text-lg font-semibold text-zinc-900 dark:text-white mb-2 flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
+          <div className="p-1.5 rounded-lg bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40 shrink-0">
             {renderPillarOrStepIcon(iconName, "w-4 h-4")}
           </div>
           <span>{currentPreviewTitle}</span>
@@ -123,7 +123,7 @@ export function ProcessStepPreviewCard({
         {currentList.length > 0 && (
           <div className="p-3.5 rounded-xl bg-white/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.06] space-y-2 mb-3.5">
             <div className="flex items-center justify-between text-xs pb-1.5 border-b border-zinc-200/60 dark:border-white/[0.06]">
-              <span className="font-geist font-semibold text-purple-600 dark:text-purple-400 text-[11px] flex items-center gap-1.5 uppercase tracking-wider">
+              <span className="font-geist font-semibold text-[#800020] dark:text-[#ffb2b6] text-[11px] flex items-center gap-1.5 uppercase tracking-wider">
                 <Workflow className="w-3.5 h-3.5" />
                 <span>{currentCategory}</span>
               </span>
@@ -140,7 +140,7 @@ export function ProcessStepPreviewCard({
                   key={idx}
                   className="flex items-start gap-2 p-1.5 rounded-lg bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200/50 dark:border-white/[0.04] text-[11px] text-zinc-700 dark:text-zinc-300 leading-snug"
                 >
-                  <div className="w-3.5 h-3.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 mt-0.5 text-[9px] font-mono font-bold">
+                  <div className="w-3.5 h-3.5 rounded-full bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0 mt-0.5 text-[9px] font-mono font-bold">
                     {idx + 1}
                   </div>
                   <span className="flex-1 truncate">{item}</span>
@@ -167,7 +167,7 @@ export function ProcessStepPreviewCard({
             </span>
           </div>
 
-          <span className="text-[10px] text-purple-600 dark:text-purple-400 font-mono px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/20">
+          <span className="text-[10px] text-[#800020] dark:text-[#ffb2b6] font-mono px-2 py-0.5 rounded bg-rose-50/70 dark:bg-[#6b081e]/20 border border-rose-200/80 dark:border-[#800020]/40">
             PRACTICES VERIFIED
           </span>
         </div>

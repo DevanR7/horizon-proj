@@ -75,7 +75,7 @@ export function PillarIdentityCard({
           {/* Preset Selector Chips */}
           <div>
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-purple-500" />
+              <Zap className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]" />
               {sDict.presetFastStandard}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -84,13 +84,13 @@ export function PillarIdentityCard({
                   key={idx}
                   type="button"
                   onClick={() => handleApplyPreset(p)}
-                  className="text-left p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 hover:bg-purple-500/5 hover:border-purple-500/30 transition-all group"
+                  className="text-left p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 hover:bg-[#800020]/5 hover:border-[#800020]/30 transition-all group"
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <span className="p-1 rounded-lg bg-white dark:bg-zinc-800 shadow-xs border border-zinc-200 dark:border-zinc-700">
-                      {renderPillarOrStepIcon(p.iconName, "w-3.5 h-3.5 text-purple-600 dark:text-purple-400")}
+                      {renderPillarOrStepIcon(p.iconName, "w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6]")}
                     </span>
-                    <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-purple-600 dark:group-hover:text-purple-400">
+                    <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6]">
                       {p.title}
                     </span>
                   </div>

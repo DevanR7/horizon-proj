@@ -5,6 +5,7 @@ import { ExperienceType, EmploymentType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { parseDatePrecision } from "@/lib/date-utils";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 export async function saveExperienceAction(formData: FormData) {
   const idStr = formData.get("id") as string;
@@ -24,7 +25,8 @@ export async function saveExperienceAction(formData: FormData) {
   const startDateStr = formData.get("startDate") as string;
   const endDateStr = formData.get("endDate") as string;
   const isCurrent = formData.get("isCurrent") === "on";
-  const description = (formData.get("description") as string)?.trim() || null;
+  const rawDescription = (formData.get("description") as string)?.trim() || null;
+  const description = rawDescription ? sanitizeHtml(rawDescription) : null;
 
   if (!position || !institution || !startDateStr) {
     return { success: false, error: "Posisi/Gelar, Institusi, dan Tanggal Mulai wajib diisi." };
@@ -197,6 +199,13 @@ export interface ExperienceHeaderData {
 export async function updateExperienceHeaderAction(data: ExperienceHeaderData) {
   try {
     await requireAdmin();
+    const safeExpDesc = data.experienceDesc?.trim()
+      ? sanitizeHtml(data.experienceDesc.trim())
+      : null;
+    const safeExpDescId = data.experienceDescId?.trim()
+      ? sanitizeHtml(data.experienceDescId.trim())
+      : null;
+
     const profile = await prisma.profile.findFirst();
     if (profile) {
       await prisma.profile.update({
@@ -204,8 +213,8 @@ export async function updateExperienceHeaderAction(data: ExperienceHeaderData) {
         data: {
           experienceHeading: data.experienceHeading?.trim() || null,
           experienceHeadingId: data.experienceHeadingId?.trim() || null,
-          experienceDesc: data.experienceDesc?.trim() || null,
-          experienceDescId: data.experienceDescId?.trim() || null,
+          experienceDesc: safeExpDesc,
+          experienceDescId: safeExpDescId,
         },
       });
     } else {
@@ -216,8 +225,8 @@ export async function updateExperienceHeaderAction(data: ExperienceHeaderData) {
           bio: "",
           experienceHeading: data.experienceHeading?.trim() || null,
           experienceHeadingId: data.experienceHeadingId?.trim() || null,
-          experienceDesc: data.experienceDesc?.trim() || null,
-          experienceDescId: data.experienceDescId?.trim() || null,
+          experienceDesc: safeExpDesc,
+          experienceDescId: safeExpDescId,
         },
       });
     }

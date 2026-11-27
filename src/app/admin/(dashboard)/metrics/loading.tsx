@@ -1,0 +1,53 @@
+import React from "react";
+import { LoadingSkeleton } from "@/components/ui/Loading";
+
+export default function MetricsLoading() {
+  return (
+    <div className="flex flex-col gap-6 font-sans pb-16 select-none animate-fadeIn">
+      {/* 1. Header Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-[#27272a]">
+        <div className="space-y-1.5">
+          <LoadingSkeleton className="h-4 w-32 rounded-md" />
+          <LoadingSkeleton className="h-8 w-60 rounded-xl" />
+          <LoadingSkeleton className="h-3.5 w-96 max-w-full rounded-md" />
+        </div>
+        <div className="flex items-center gap-2.5">
+          <LoadingSkeleton className="h-9 w-28 rounded-xl" />
+          <LoadingSkeleton className="h-9 w-36 rounded-xl" />
+        </div>
+      </div>
+
+      {/* 2. Primary Tabs */}
+      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-[#27272a] pb-3">
+        <LoadingSkeleton className="h-9 w-48 rounded-xl" />
+        <LoadingSkeleton className="h-9 w-48 rounded-xl" />
+      </div>
+
+      {/* 3. Metrics Grid / Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <div
+            key={i}
+            className="p-5 rounded-2xl bg-white dark:bg-[#151518] border border-zinc-200/80 dark:border-[#27272a] shadow-xs space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <LoadingSkeleton className="h-4 w-28 rounded-md" />
+              <LoadingSkeleton className="h-6 w-16 rounded-full" />
+            </div>
+            <div className="space-y-1">
+              <LoadingSkeleton className="h-9 w-24 rounded-lg" />
+              <LoadingSkeleton className="h-3.5 w-36 rounded-md" />
+            </div>
+            <div className="pt-3 border-t border-zinc-100 dark:border-[#27272a] flex items-center justify-between">
+              <LoadingSkeleton className="h-4 w-20 rounded-md" />
+              <div className="flex items-center gap-1.5">
+                <LoadingSkeleton className="h-7 w-7 rounded-lg" />
+                <LoadingSkeleton className="h-7 w-7 rounded-lg" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

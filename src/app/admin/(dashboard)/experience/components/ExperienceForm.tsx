@@ -126,7 +126,7 @@ export function ExperienceForm({ initialExperience, mode }: ExperienceFormProps)
       {
         value: "CONTRACT",
         label: t.admin.experience.empContract,
-        icon: <Clock className="w-4 h-4 text-purple-500" />,
+        icon: <Clock className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />,
       },
       {
         value: "FREELANCE",

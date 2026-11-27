@@ -11,14 +11,8 @@ export const metadata = {
 
 export default async function PillarsProcessPage() {
   const [pillars, steps, aboutHeader, processHeader] = await Promise.all([
-    (prisma.capabilityPillar
-      ? prisma.capabilityPillar.findMany({ orderBy: { order: "asc" } })
-      : Promise.resolve([])
-    ).catch(() => []),
-    (prisma.processStep
-      ? prisma.processStep.findMany({ orderBy: { order: "asc" } })
-      : Promise.resolve([])
-    ).catch(() => []),
+    prisma.capabilityPillar.findMany({ orderBy: { order: "asc" } }),
+    prisma.processStep.findMany({ orderBy: { order: "asc" } }),
     getPageHeader("about"),
     getPageHeader("process"),
   ]);

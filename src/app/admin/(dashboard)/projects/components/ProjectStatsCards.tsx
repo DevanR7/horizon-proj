@@ -60,11 +60,8 @@ export function ProjectStatsCards({
       label: t.admin.projects.totalProjects,
       value: total,
       subtext: `${allTechs.size} ${t.admin.projects.uniqueTechSub}`,
-      badge: t.admin.projects.catalogBadge,
-      badgeColor: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
       icon: FolderKanban,
-      iconColor: "text-purple-600 dark:text-purple-400",
-      glowColor: "from-purple-500/10 to-transparent",
+      iconColor: "text-zinc-700 dark:text-zinc-300",
       onClick: onFilterAll,
       active: activeFilter === "ALL" || !activeFilter,
     },
@@ -73,11 +70,8 @@ export function ProjectStatsCards({
       label: t.admin.projects.featuredProjects,
       value: featured,
       subtext: `${total > 0 ? Math.round((featured / total) * 100) : 0}% ${t.admin.projects.featuredHeroSub}`,
-      badge: t.admin.projects.showcaseBadge,
-      badgeColor: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
       icon: Star,
-      iconColor: "text-amber-500 dark:text-amber-400 fill-amber-500/30",
-      glowColor: "from-amber-500/10 to-transparent",
+      iconColor: "text-amber-500 dark:text-amber-400 fill-amber-500/20",
       onClick: onFilterFeatured,
       active: activeFilter === "FEATURED",
     },
@@ -86,11 +80,8 @@ export function ProjectStatsCards({
       label: t.admin.projects.liveProduction,
       value: withDemo,
       subtext: t.admin.projects.withDemoSub,
-      badge: t.admin.projects.publicLiveBadge,
-      badgeColor: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
       icon: Globe,
-      iconColor: "text-emerald-500 dark:text-emerald-400",
-      glowColor: "from-emerald-500/10 to-transparent",
+      iconColor: "text-zinc-700 dark:text-zinc-300",
       onClick: onFilterDemo,
       active: activeFilter === "DEMO",
     },
@@ -99,11 +90,8 @@ export function ProjectStatsCards({
       label: t.admin.projects.codeRepositories,
       value: withRepo,
       subtext: t.admin.projects.withRepoSub,
-      badge: t.admin.projects.sourceCodeBadge,
-      badgeColor: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
       icon: GitBranch,
-      iconColor: "text-sky-500 dark:text-sky-400",
-      glowColor: "from-sky-500/10 to-transparent",
+      iconColor: "text-zinc-700 dark:text-zinc-300",
       onClick: onFilterRepo,
       active: activeFilter === "REPO",
     },
@@ -118,9 +106,9 @@ export function ProjectStatsCards({
             key={item.id}
             type="button"
             onClick={item.onClick}
-            className={`group text-left p-4 rounded-2xl bg-white dark:bg-[#18181b] border transition-all duration-200 cursor-pointer ${
+            className={`group text-left p-4 rounded-2xl bg-white dark:bg-[#18181b] border transition-all duration-200 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-hidden ${
               item.active
-                ? "border-purple-500/50 shadow-xs ring-1 ring-purple-500/20"
+                ? "border-[#800020] dark:border-[#ffb2b6] shadow-xs ring-1 ring-[#800020]/30 dark:ring-[#ffb2b6]/30 bg-rose-50/30 dark:bg-[#6b081e]/15"
                 : "border-zinc-200/90 dark:border-[#27272a] hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-xs"
             }`}
           >
@@ -129,7 +117,7 @@ export function ProjectStatsCards({
                 {item.label}
               </span>
               <div
-                className={`w-8 h-8 rounded-xl flex items-center justify-center bg-zinc-100 dark:bg-[#202024] shrink-0 ${item.iconColor}`}
+                className={`w-8 h-8 rounded-xl flex items-center justify-center bg-zinc-100 dark:bg-[#202024] border border-zinc-200/60 dark:border-white/5 shrink-0 group-hover:scale-105 transition-transform ${item.iconColor}`}
               >
                 <Icon className="w-4 h-4" />
               </div>

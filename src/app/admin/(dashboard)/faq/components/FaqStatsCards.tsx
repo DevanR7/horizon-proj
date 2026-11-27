@@ -44,8 +44,8 @@ export function FaqStatsCards({ faqs, categoriesCount }: FaqStatsCardsProps) {
       value: categoriesCount,
       subtext: "Pengelompokan kapabilitas",
       icon: Layers,
-      color: "text-purple-600 dark:text-purple-400",
-      bg: "bg-purple-50 dark:bg-[#201032] border-purple-200 dark:border-[#421d69]",
+      color: "text-[#800020] dark:text-[#ffb2b6]",
+      bg: "bg-rose-50/70 dark:bg-[#6b081e]/20 border-rose-200/80 dark:border-[#800020]/40",
     },
   ];
 

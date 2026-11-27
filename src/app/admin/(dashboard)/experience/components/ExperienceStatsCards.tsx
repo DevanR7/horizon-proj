@@ -46,10 +46,10 @@ export function ExperienceStatsCards({
       value: total,
       subtext: t.admin.experience.activePositionsSub.replace("{count}", String(activeCount)),
       badge: t.admin.experience.totalHistoryBadge,
-      badgeColor: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+      badgeColor: "bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border-[#800020]/20",
       icon: Layers,
-      iconColor: "text-purple-600 dark:text-purple-400",
-      glowColor: "from-purple-500/10 to-transparent",
+      iconColor: "text-[#800020] dark:text-[#ffb2b6]",
+      glowColor: "from-[#800020]/10 to-transparent",
       active: activeFilter === "ALL",
     },
     {
@@ -99,9 +99,9 @@ export function ExperienceStatsCards({
             key={item.id}
             type="button"
             onClick={() => onFilterChange(item.id as any)}
-            className={`group text-left p-4 rounded-2xl bg-white dark:bg-[#18181b] border transition-all duration-200 cursor-pointer ${
+            className={`group text-left p-4 rounded-2xl bg-white dark:bg-[#18181b] border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#121214] ${
               item.active
-                ? "border-purple-500/50 shadow-xs ring-1 ring-purple-500/20"
+                ? "border-[#800020]/50 shadow-xs ring-1 ring-[#800020]/30 dark:ring-[#ffb2b6]/20"
                 : "border-zinc-200/90 dark:border-[#27272a] hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-xs"
             }`}
           >

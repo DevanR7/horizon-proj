@@ -1,6 +1,6 @@
 "use client";
 
-import { type Easing, motion, type Transition } from "motion/react";
+import { type Easing, motion, type Transition, useReducedMotion } from "motion/react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 export interface BlurTextProps {
@@ -50,8 +50,13 @@ export const BlurText: React.FC<BlurTextProps> = ({
   const elements = animateBy === "words" ? text.split(" ") : text.split("");
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReduced) {
+      setInView(true);
+      return;
+    }
     if (!ref.current) {
       return;
     }
@@ -66,7 +71,7 @@ export const BlurText: React.FC<BlurTextProps> = ({
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [threshold, rootMargin]);
+  }, [threshold, rootMargin, prefersReduced]);
 
   const defaultFrom = useMemo(
     () =>
@@ -99,8 +104,20 @@ export const BlurText: React.FC<BlurTextProps> = ({
 
   const Comp = Component as any;
 
+  if (prefersReduced) {
+    return (
+      <Comp className={`blur-text ${className}`} ref={ref}>
+        {text}
+      </Comp>
+    );
+  }
+
   return (
-    <Comp className={`blur-text ${className} flex flex-wrap`} ref={ref}>
+    <Comp
+      className={`blur-text ${className} flex flex-wrap`}
+      ref={ref}
+      aria-label={text}
+    >
       {elements.map((segment, index) => {
         const animateKeyframes = buildKeyframes(fromSnapshot, toSnapshots);
 
@@ -116,6 +133,7 @@ export const BlurText: React.FC<BlurTextProps> = ({
             animate={inView ? animateKeyframes : fromSnapshot}
             initial={fromSnapshot}
             key={index}
+            aria-hidden="true"
             onAnimationComplete={index === elements.length - 1 ? onAnimationComplete : undefined}
             style={{
               display: "inline-block",

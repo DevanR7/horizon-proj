@@ -279,9 +279,21 @@ export function StaggeredText({
 
   const Component = as as any;
 
+  if (shouldReduce) {
+    return (
+      <Component
+        ref={containerRef as any}
+        className={cn("staggered-text relative inline-block text-balance", className)}
+      >
+        {text}
+      </Component>
+    );
+  }
+
   return (
     <Component
       ref={containerRef as any}
+      aria-label={text}
       className={cn(
         "staggered-text relative inline-block text-balance",
         className
@@ -295,6 +307,7 @@ export function StaggeredText({
           return (
             <span
               key={`line-${lineIdx}`}
+              aria-hidden="true"
               className={cn(isMultipleLines ? "block" : "inline-block")}
             >
               {renderAnimatedUnit(
@@ -311,6 +324,7 @@ export function StaggeredText({
           return (
             <span
               key={`line-w-${lineIdx}`}
+              aria-hidden="true"
               className={cn(isMultipleLines ? "block" : "inline-block")}
             >
               {line.items.map((item, wordIdx) => (
@@ -333,6 +347,7 @@ export function StaggeredText({
         return (
           <span
             key={`line-c-${lineIdx}`}
+            aria-hidden="true"
             className={cn(isMultipleLines ? "block" : "inline-block")}
           >
             {line.wordGroups.map((group, groupIdx) => (
@@ -340,7 +355,7 @@ export function StaggeredText({
                 key={`word-group-${lineIdx}-${groupIdx}`}
                 className="inline-block whitespace-nowrap"
               >
-                {group.map((charItem, charIdx) =>
+                {group.map((charItem) =>
                   renderAnimatedUnit(
                     charItem.char === " " ? "\u00A0" : charItem.char,
                     charItem.flatIndex,
@@ -367,6 +382,8 @@ export interface RotatingStaggeredTextProps
   duration?: number;
   /** Stagger animation duration for each segment (seconds, default: 0.5) */
   animationDuration?: number;
+  /** Pause automatic rotation (supports accessible pause controls) */
+  paused?: boolean;
   /** Callback when current word changes */
   onWordChange?: (currentWord: string, index: number) => void;
 }
@@ -383,6 +400,8 @@ export function RotatingStaggeredText({
   direction = "top",
   blur = true,
   delay = 25,
+  paused = false,
+  respectReducedMotion = true,
   className,
   onWordChange,
   ...props
@@ -391,10 +410,12 @@ export function RotatingStaggeredText({
     return Array.isArray(words) && words.length > 0 ? words : [""];
   }, [words]);
 
+  const prefersReduced = useReducedMotion();
+  const shouldPause = paused || (respectReducedMotion && Boolean(prefersReduced));
   const [currentIndex, setCurrentIndex] = React.useState(0);
 
   React.useEffect(() => {
-    if (safeWords.length <= 1) return;
+    if (safeWords.length <= 1 || shouldPause) return;
 
     const timer = setInterval(() => {
       setCurrentIndex((prev) => {
@@ -405,9 +426,17 @@ export function RotatingStaggeredText({
     }, duration);
 
     return () => clearInterval(timer);
-  }, [safeWords, duration, onWordChange]);
+  }, [safeWords, duration, onWordChange, shouldPause]);
 
   const currentWord = safeWords[currentIndex] || safeWords[0] || "";
+
+  if (shouldPause && respectReducedMotion && prefersReduced) {
+    return (
+      <span className={cn("relative inline-block", className)}>
+        {currentWord}
+      </span>
+    );
+  }
 
   return (
     <span className="relative inline-flex items-center justify-center">
@@ -432,6 +461,7 @@ export function RotatingStaggeredText({
             blur={blur}
             delay={delay}
             duration={animationDuration}
+            respectReducedMotion={respectReducedMotion}
             className={className}
             {...props}
           />

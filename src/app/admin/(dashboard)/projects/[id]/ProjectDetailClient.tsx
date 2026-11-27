@@ -222,7 +222,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
           <ExpandableCard
             title={t.admin.projects.detailExecSummary}
             description={t.admin.projects.detailExecSummaryDesc}
-            icon={<FileText className="w-4 h-4 text-purple-500" />}
+            icon={<FileText className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             badge={
               <div className="flex items-center gap-1.5">
                 {isFeatured && (
@@ -361,7 +361,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
               {/* Repo URL */}
               <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-white/10 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 overflow-hidden">
-                  <div className="p-2 rounded-lg bg-purple-500/10 text-purple-500 shrink-0">
+                  <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
                     <GitBranch className="w-4 h-4" />
                   </div>
                   <div className="truncate">
@@ -373,7 +373,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
                         href={project.repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs font-medium text-purple-600 dark:text-purple-400 hover:underline truncate block"
+                        className="text-xs font-medium text-[#800020] dark:text-[#ffb2b6] hover:underline truncate block"
                       >
                         {project.repoUrl}
                       </a>
@@ -388,7 +388,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
                     href={project.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-1.5 rounded-lg text-purple-500 hover:bg-purple-500/10 transition-colors"
+                    className="p-1.5 rounded-lg text-zinc-500 hover:text-[#800020] dark:hover:text-[#ffb2b6] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                   >
                     <ExternalLink className="w-4 h-4" />
                   </a>
@@ -404,7 +404,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
           <ExpandableCard
             title={t.admin.projects.detailCover}
             description={t.admin.projects.detailCoverDesc}
-            icon={<ImageIcon className="w-4 h-4 text-purple-500" />}
+            icon={<ImageIcon className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             defaultExpanded={true}
           >
             <div className="relative aspect-video w-full rounded-xl bg-zinc-900 border border-zinc-200 dark:border-white/10 overflow-hidden shadow-xs">
@@ -412,7 +412,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
                 <img src={cover} alt={project.title} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-500">
-                  <FolderKanban className="w-8 h-8 opacity-40 text-purple-400" />
+                  <FolderKanban className="w-8 h-8 opacity-40 text-zinc-400" />
                   <span className="text-xs font-mono">{t.admin.projects.noCoverText}</span>
                 </div>
               )}
@@ -424,7 +424,7 @@ export function ProjectDetailClient({ project }: { project: ProjectDetailData })
             <ExpandableCard
               title={language === "id" ? "Video Demo Proyek" : "Project Demo Video"}
               description={language === "id" ? "Pemutar video demo interaktif proyek." : "Interactive project demo video player."}
-              icon={<Film className="w-4 h-4 text-purple-400" />}
+              icon={<Film className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />}
               defaultExpanded={true}
             >
               <div className="relative aspect-video w-full rounded-xl bg-black border border-zinc-200 dark:border-white/10 overflow-hidden shadow-xs">

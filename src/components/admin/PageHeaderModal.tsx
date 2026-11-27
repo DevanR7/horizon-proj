@@ -10,7 +10,17 @@ import {
   Loader2,
   Check,
 } from "lucide-react";
-import { Modal, Button, Input, Textarea, toast, Switch, Tooltip } from "@/components/ui";
+import {
+  Modal,
+  Button,
+  Input,
+  RichTextEditor,
+  RichTextContent,
+  toast,
+  Switch,
+  Tooltip,
+} from "@/components/ui";
+import { stripHtml } from "@/lib/utils";
 import { PageHeaderItem, DEFAULT_PAGE_HEADERS } from "@/lib/page-headers-types";
 import { updatePageHeaderAction } from "@/app/admin/(dashboard)/actions/pageHeadersActions";
 import { useSmartTranslate } from "@/app/admin/(dashboard)/pillars-process/hooks/useSmartTranslate";
@@ -111,8 +121,8 @@ export function PageHeaderModal({
         tagId: hasTag ? (tagId.trim() || null) : null,
         heading: headingEn.trim() || null,
         headingId: headingId.trim() || null,
-        subheading: descEn.trim() || null,
-        subheadingId: descId.trim() || null,
+        subheading: stripHtml(descEn).trim() ? descEn.trim() : null,
+        subheadingId: stripHtml(descId).trim() ? descId.trim() : null,
         badge: null,
         badgeId: null,
       };
@@ -130,11 +140,14 @@ export function PageHeaderModal({
 
   // Preview computations
   const previewHeading = previewTab === "id" ? (headingId || headingEn) : (headingEn || headingId);
-  const previewDesc = previewTab === "id" ? (descId || descEn) : (descEn || descId);
+  const previewDesc =
+    previewTab === "id"
+      ? (stripHtml(descId).trim() ? descId : descEn)
+      : (stripHtml(descEn).trim() ? descEn : descId);
   const previewTag = previewTab === "id" ? (tagId || tagEn) : (tagEn || tagId);
 
-  const isIdComplete = Boolean(headingId.trim() && descId.trim());
-  const isEnComplete = Boolean(headingEn.trim() && descEn.trim());
+  const isIdComplete = Boolean(headingId.trim() && stripHtml(descId).trim());
+  const isEnComplete = Boolean(headingEn.trim() && stripHtml(descEn).trim());
 
   const displayTitle =
     pageTitle ||
@@ -397,7 +410,7 @@ export function PageHeaderModal({
                         <span className="truncate">Sub Header / Deskripsi (ID)</span>
                         <span className="text-rose-500 shrink-0">*</span>
                         <span className="text-[10px] text-zinc-400 font-mono font-normal shrink-0">
-                          ({descId.length} kar)
+                          ({stripHtml(descId).length} kar)
                         </span>
                       </label>
                       <FieldTranslateButton
@@ -408,18 +421,17 @@ export function PageHeaderModal({
                         }
                       />
                     </div>
-                    <Textarea
+                    <RichTextEditor
                       placeholder={fallback.subheadingId || "Masukkan paragraf pengantar halaman..."}
                       value={descId}
-                      onChange={(e) => {
-                        const val = e.target.value;
+                      onChange={(val) => {
                         setDescId(val);
                         debouncedTranslateField("desc", val, "id", setDescEn, "subheading");
                       }}
-                      rows={4}
+                      minHeight={108}
+                      maxHeight={260}
                       helperText="Deskripsi narasi di bawah judul utama yang menjelaskan fokus halaman."
                       required
-                      allowDragResize={true}
                     />
                   </div>
                 </>
@@ -491,7 +503,7 @@ export function PageHeaderModal({
                         <span className="truncate">Sub Header / Narrative Description (EN)</span>
                         <span className="text-rose-500 shrink-0">*</span>
                         <span className="text-[10px] text-zinc-400 font-mono font-normal shrink-0">
-                          ({descEn.length} chars)
+                          ({stripHtml(descEn).length} chars)
                         </span>
                       </label>
                       <FieldTranslateButton
@@ -502,18 +514,17 @@ export function PageHeaderModal({
                         }
                       />
                     </div>
-                    <Textarea
+                    <RichTextEditor
                       placeholder={fallback.subheading || "Enter intro paragraph..."}
                       value={descEn}
-                      onChange={(e) => {
-                        const val = e.target.value;
+                      onChange={(val) => {
                         setDescEn(val);
                         debouncedTranslateField("desc", val, "en", setDescId, "subheading");
                       }}
-                      rows={4}
+                      minHeight={108}
+                      maxHeight={260}
                       helperText="Supporting narrative beneath the main headline."
                       required
-                      allowDragResize={true}
                     />
                   </div>
                 </>
@@ -578,9 +589,12 @@ export function PageHeaderModal({
                   {previewHeading || "Judul Utama Halaman..."}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-zinc-300 font-light leading-relaxed">
-                  {previewDesc || "Deskripsi sub-header pengantar halaman..."}
-                </p>
+                <RichTextContent
+                  content={previewDesc || "Deskripsi sub-header pengantar halaman..."}
+                  defaultAlign="left"
+                  hyphenatePlain={false}
+                  className="text-xs sm:text-sm text-zinc-300 font-light leading-relaxed"
+                />
 
                 <div className="mt-auto pt-3 border-t border-zinc-800/80 flex items-center justify-between text-[10px] text-zinc-500">
                   <span className="flex items-center gap-1 text-zinc-400">

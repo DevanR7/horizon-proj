@@ -1,46 +1,86 @@
 import type { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
 
+export const revalidate = 3600; // Cache dan revalidasi sitemap setiap 1 jam
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl =
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.NEXTAUTH_URL ||
     "https://horizon.dev";
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    "",
-    "/about",
-    "/process",
-    "/projects",
-    "/experience",
-    "/certificates",
-    "/activities",
-    "/contact",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: (route === "" || route === "/projects" ? "weekly" : "monthly") as
-      | "weekly"
-      | "monthly",
-    priority: route === "" ? 1.0 : route === "/projects" ? 0.9 : 0.8,
-  }));
+  const baseUrl = siteUrl.replace(/\/+$/, "");
+  const now = new Date();
 
+  // 1. Rute Statis Publik Inti
+  const staticRoutes: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/projects`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/experience`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/about`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/process`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.75,
+    },
+    {
+      url: `${baseUrl}/certificates`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.75,
+    },
+    {
+      url: `${baseUrl}/contact`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+  ];
+
+  // 2. Rute Dinamis Studi Kasus Portofolio (/projects/[slug])
+  let projectRoutes: MetadataRoute.Sitemap = [];
   try {
     const projects = await prisma.project.findMany({
-      select: { slug: true, updatedAt: true },
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
+      orderBy: { updatedAt: "desc" },
     });
 
-    const projectRoutes: MetadataRoute.Sitemap = projects
+    projectRoutes = projects
       .filter((p) => Boolean(p.slug))
       .map((p) => ({
-        url: `${baseUrl}/projects/${p.slug}`,
-        lastModified: p.updatedAt || new Date(),
-        changeFrequency: "weekly" as const,
+        url: `${baseUrl}/projects/${encodeURIComponent(p.slug)}`,
+        lastModified: p.updatedAt || now,
+        changeFrequency: "weekly",
         priority: 0.85,
       }));
-
-    return [...staticRoutes, ...projectRoutes];
-  } catch {
-    return staticRoutes;
+  } catch (error) {
+    console.warn("[sitemap] Tidak dapat memuat daftar proyek dari database saat kompilasi sitemap:", error);
   }
+
+  return [...staticRoutes, ...projectRoutes];
 }

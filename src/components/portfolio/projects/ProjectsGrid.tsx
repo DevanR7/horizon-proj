@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Search } from "lucide-react";
 import { useLanguage, Trans } from "@/context/LanguageContext";
-import type { ProjectCardData, ProjectsGridProps } from "./types";
+import type { ProjectCardData, ProjectsGridProps, ProjectViewMode } from "./types";
 import { ProjectsFilterToolbar } from "./ProjectsFilterToolbar";
 import { ProjectGridCard } from "./ProjectGridCard";
-import { ProjectShowcaseCard } from "./ProjectShowcaseCard";
+import { ProjectBentoHeroCard } from "./ProjectBentoHeroCard";
+import { ProjectsMatrixView } from "./ProjectsMatrixView";
 import dynamic from "next/dynamic";
 
 const ProjectDetailModal = dynamic(
@@ -17,12 +18,13 @@ const ProjectDetailModal = dynamic(
 
 export function ProjectsGrid({ projects }: ProjectsGridProps) {
   const { t } = useLanguage();
+  const prefersReduced = useReducedMotion();
 
-  // Filter States
+  // Filter States: Default to "bento" layout
   const [activeCategoryTab, setActiveCategoryTab] = useState<string>("ALL");
   const [selectedTech, setSelectedTech] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "showcase">("grid");
+  const [viewMode, setViewMode] = useState<ProjectViewMode>("bento");
 
   // Modal State
   const [activeProject, setActiveProject] = useState<ProjectCardData | null>(null);
@@ -102,7 +104,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
     category?: string;
     tech?: string | null;
     q?: string;
-    view?: "grid" | "showcase";
+    view?: ProjectViewMode;
   }) => {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
@@ -129,7 +131,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
       url.searchParams.delete("q");
     }
 
-    if (vm && vm !== "grid") {
+    if (vm && vm !== "bento") {
       url.searchParams.set("view", vm);
     } else {
       url.searchParams.delete("view");
@@ -153,7 +155,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
     updateUrlParams({ q });
   };
 
-  const handleViewModeChange = (mode: "grid" | "showcase") => {
+  const handleViewModeChange = (mode: ProjectViewMode) => {
     setViewMode(mode);
     updateUrlParams({ view: mode });
   };
@@ -165,7 +167,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
     const urlCategory = params.get("category");
     const urlTech = params.get("tech");
     const urlQ = params.get("q");
-    const urlView = params.get("view");
+    const urlView = params.get("view") as ProjectViewMode | null;
 
     if (
       urlCategory &&
@@ -176,7 +178,9 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
     }
     if (urlTech) setSelectedTech(urlTech);
     if (urlQ) setSearchQuery(urlQ);
-    if (urlView === "showcase" || urlView === "grid") setViewMode(urlView);
+    if (urlView === "bento" || urlView === "grid" || urlView === "matrix") {
+      setViewMode(urlView);
+    }
   }, [allCategories]);
 
   // Deep-link from URL hash on mount
@@ -203,7 +207,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
       const urlCategory = params.get("category");
       const urlTech = params.get("tech");
       const urlQ = params.get("q");
-      const urlView = params.get("view");
+      const urlView = params.get("view") as ProjectViewMode | null;
 
       if (
         urlCategory &&
@@ -217,7 +221,9 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
 
       setSelectedTech(urlTech || null);
       setSearchQuery(urlQ || "");
-      if (urlView === "showcase" || urlView === "grid") setViewMode(urlView);
+      if (urlView === "bento" || urlView === "grid" || urlView === "matrix") {
+        setViewMode(urlView);
+      }
 
       const hash = window.location.hash.replace("#", "").trim();
       if (hash) {
@@ -236,39 +242,6 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, [allCategories, projects]);
-
-  // Keyboard navigation for image carousel (Left/Right arrow)
-  useEffect(() => {
-    if (!activeProject) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept arrow keys if user is typing in an input field
-      const target = e.target as HTMLElement | null;
-      const isInput =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable);
-      if (isInput) return;
-
-      if (e.key === "ArrowLeft") {
-        if (activeProject.images && activeProject.images.length > 1) {
-          setActiveImageIdx((prev) =>
-            prev === 0 ? (activeProject.images?.length || 1) - 1 : prev - 1
-          );
-        }
-      } else if (e.key === "ArrowRight") {
-        if (activeProject.images && activeProject.images.length > 1) {
-          setActiveImageIdx((prev) =>
-            prev === (activeProject.images?.length || 1) - 1 ? 0 : prev + 1
-          );
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeProject]);
 
   const handleOpenModal = (project: ProjectCardData) => {
     setActiveProject(project);
@@ -336,53 +309,122 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
           /* Empty State */
           <motion.div
             key="empty-state"
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -12 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="py-20 text-center rounded-3xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 backdrop-blur-md"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: "easeOut" }}
+            className="py-20 text-center rounded-2xl bg-mono-surface border border-mono-border-subtle"
           >
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-4">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-sky-500/10 text-sky-700 dark:text-sky-400 flex items-center justify-center mb-4">
               <Search className="w-6 h-6" />
             </div>
-            <h3 className="font-geist text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">
+            <h3 className="font-geist text-lg font-semibold text-slate-900 dark:text-white mb-2">
               <Trans>{t.casesPage.noResultsTitle}</Trans>
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 font-light max-w-md mx-auto mb-6">
+            <p className="text-sm text-slate-600 dark:text-slate-300 font-sans max-w-md mx-auto mb-6">
               <Trans>{t.casesPage.noResultsDesc}</Trans>
             </p>
             <button
               type="button"
               onClick={resetAllFilters}
-              className="px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100 text-xs font-geist font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <Trans>{t.casesPage.resetFilter}</Trans>
             </button>
           </motion.div>
+        ) : viewMode === "bento" ? (
+          /* Bento Showcase View (Flagship Hero Card + Secondary Cards) */
+          <motion.div
+            key="bento-container"
+            layout="position"
+            className="relative flex flex-col gap-6 sm:gap-8"
+          >
+            {/* 1. Flagship Hero Bento Card */}
+            {filteredProjects.length > 0 && (
+              <motion.div
+                layout="position"
+                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: prefersReduced ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <ProjectBentoHeroCard
+                  project={filteredProjects[0]}
+                  selectedTech={selectedTech}
+                  onOpenModal={handleOpenModal}
+                  onSelectTech={handleTechChange}
+                />
+              </motion.div>
+            )}
+
+            {/* 2. Secondary Bento Grid Cards with Row-by-Row Stagger */}
+            {filteredProjects.length > 1 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <AnimatePresence mode="popLayout">
+                  {filteredProjects.slice(1).map((project, idx) => (
+                    <motion.div
+                      key={project.id}
+                      layout="position"
+                      initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.12 }}
+                      exit={
+                        prefersReduced
+                          ? { opacity: 0 }
+                          : {
+                              opacity: 0,
+                              y: 10,
+                              transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] },
+                            }
+                      }
+                      transition={{
+                        duration: prefersReduced ? 0 : 0.4,
+                        delay: prefersReduced ? 0 : (idx % 3) * 0.06,
+                        ease: [0.22, 1, 0.36, 1],
+                        layout: { duration: prefersReduced ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] },
+                      }}
+                      className="h-full"
+                    >
+                      <ProjectGridCard
+                        project={project}
+                        selectedTech={selectedTech}
+                        onOpenModal={handleOpenModal}
+                        onSelectTech={handleTechChange}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+          </motion.div>
         ) : viewMode === "grid" ? (
-          /* Grid View (Show Off Cards) */
+          /* Grid View (3-Column Showcase Cards with Row-by-Row Stagger) */
           <motion.div
             key="grid-container"
             layout="position"
-            className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+            className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project) => (
+              {filteredProjects.map((project, idx) => (
                 <motion.div
                   key={project.id}
                   layout="position"
-                  initial={{ opacity: 0, scale: 0.94, y: 16 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.92,
-                    y: 12,
-                    transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
-                  }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  exit={
+                    prefersReduced
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          y: 10,
+                          transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] },
+                        }
+                  }
                   transition={{
-                    duration: 0.32,
+                    duration: prefersReduced ? 0 : 0.4,
+                    delay: prefersReduced ? 0 : (idx % 3) * 0.06,
                     ease: [0.22, 1, 0.36, 1],
-                    layout: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+                    layout: { duration: prefersReduced ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] },
                   }}
                   className="h-full"
                 >
@@ -390,46 +432,29 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
                     project={project}
                     selectedTech={selectedTech}
                     onOpenModal={handleOpenModal}
+                    onSelectTech={handleTechChange}
                   />
                 </motion.div>
               ))}
             </AnimatePresence>
           </motion.div>
         ) : (
-          /* Panoramic Showcase View (Full-Width Showcase Cards) */
+          /* Engineering Index View */
           <motion.div
-            key="showcase-container"
+            key="matrix-container"
             layout="position"
-            className="relative space-y-8"
+            initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: prefersReduced ? 0 : 0.24, ease: "easeOut" }}
+            className="w-full"
           >
-            <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project) => (
-                <motion.div
-                  key={project.id}
-                  layout="position"
-                  initial={{ opacity: 0, scale: 0.96, y: 16 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.94,
-                    y: 12,
-                    transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
-                  }}
-                  transition={{
-                    duration: 0.32,
-                    ease: [0.22, 1, 0.36, 1],
-                    layout: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
-                  }}
-                  className="w-full"
-                >
-                  <ProjectShowcaseCard
-                    project={project}
-                    selectedTech={selectedTech}
-                    onOpenModal={handleOpenModal}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
+            <ProjectsMatrixView
+              projects={filteredProjects}
+              selectedTech={selectedTech}
+              onOpenModal={handleOpenModal}
+              onSelectTech={handleTechChange}
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -449,3 +474,5 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
     </div>
   );
 }
+
+export default ProjectsGrid;

@@ -26,6 +26,7 @@ const PageHeaderModal = dynamic(
 );
 import { PageHeaderItem } from "@/lib/page-headers-types";
 import { useLanguage } from "@/context/LanguageContext";
+import { getAllTitles } from "@/lib/profile-titles";
 import { ProfileHeroIdentityCard } from "./components/ProfileHeroIdentityCard";
 import { ProfileSecurityEnclaveCard } from "./components/ProfileSecurityEnclaveCard";
 import { ProfileContactCard } from "./components/ProfileContactCard";
@@ -110,12 +111,7 @@ export function ProfileOverviewClient({
   }
 
   // Parse titles
-  const titles = profile.title
-    ? profile.title
-        .split("//")
-        .map((t) => t.trim())
-        .filter(Boolean)
-    : ["Full-Stack Web Developer"];
+  const titles = getAllTitles(profile.title);
 
   const handleCopy = (text: string, label: string, keyId: string) => {
     if (!text) return;

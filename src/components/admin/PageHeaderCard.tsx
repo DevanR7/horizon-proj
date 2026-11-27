@@ -4,6 +4,7 @@ import React from "react";
 import { Sliders, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui";
 import { PageHeaderItem, DEFAULT_PAGE_HEADERS } from "@/lib/page-headers-types";
+import { stripHtml } from "@/lib/utils";
 import Link from "next/link";
 
 interface PageHeaderCardProps {
@@ -47,7 +48,7 @@ export function PageHeaderCard({
         </h3>
 
         <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 max-w-3xl leading-relaxed">
-          {subheading}
+          {stripHtml(subheading)}
         </p>
       </div>
 

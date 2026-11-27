@@ -115,10 +115,10 @@ export function SkillsTableView({
                 onDragOver={(e) => handleDragOver(e, s.id)}
                 onDrop={(e) => handleDrop(e, s.id)}
                 className={`transition-all group ${
-                  isDragging ? "opacity-35 bg-purple-500/10 scale-[0.99]" : ""
+                  isDragging ? "opacity-35 bg-[#800020]/10 scale-[0.99]" : ""
                 } ${
                   isOver && !isDragging
-                    ? "border-t-2 border-purple-500 bg-purple-500/5 dark:bg-purple-500/10"
+                    ? "border-t-2 border-[#800020] bg-[#800020]/5 dark:bg-[#800020]/10"
                     : "hover:bg-zinc-50/80 dark:hover:bg-[#1f1f24]/50"
                 }`}
               >
@@ -233,7 +233,7 @@ export function SkillsTableView({
                       {sDict.featuredBadge}
                     </span>
                   ) : s.imageUrl ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-geist font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-geist font-semibold bg-rose-50/70 dark:bg-[#6b081e]/20 text-[#800020] dark:text-[#ffb2b6] border border-rose-200/80 dark:border-[#800020]/40">
                       <ImageIcon className="w-2.5 h-2.5" />
                       {sDict.customLogoBadge}
                     </span>

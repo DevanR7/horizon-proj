@@ -8,7 +8,7 @@ import {
   detectSocialPlatform,
   extractUsernameFromUrl,
 } from "@/types/social";
-import { Button, Input, Modal, SocialIcon, toast } from "@/components/ui";
+import { Button, Input, Modal, SocialIcon, Switch, toast } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 import { AdminFormAlert, useAdminFormValidation, FormValidationSchema } from "@/components/admin";
 
@@ -164,7 +164,7 @@ export function SocialLinkModal({
       maxWidth="lg"
       title={
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border border-[#800020]/20 flex items-center justify-center">
             <SocialIcon platform={selectedIcon} className="w-4 h-4" />
           </div>
           <div>
@@ -201,9 +201,9 @@ export function SocialLinkModal({
                   key={preset.key}
                   type="button"
                   onClick={() => handleSelectPlatform(preset.key)}
-                  className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all text-xs cursor-pointer ${
+                  className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] ${
                     isSelected
-                      ? "bg-purple-600/15 border-purple-500 text-purple-700 dark:text-purple-300 font-semibold shadow-xs"
+                      ? "bg-rose-50 dark:bg-[#6b081e]/30 border-[#800020]/50 text-[#800020] dark:text-[#ffb2b6] font-semibold shadow-xs"
                       : "bg-white dark:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700"
                   }`}
                 >
@@ -261,25 +261,14 @@ export function SocialLinkModal({
         </div>
 
         {/* Visibility Switch */}
-        <div className="p-3 rounded-xl bg-zinc-100/70 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-          <div className="flex flex-col">
-            <span className="font-semibold text-zinc-900 dark:text-white text-xs">
-              {pDict.labelStatusDisplay}
-            </span>
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-              {pDict.toggleActiveDisplay}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsEnabled(!isEnabled)}
-            className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
-              isEnabled ? "bg-purple-600 justify-end" : "bg-zinc-300 dark:bg-zinc-700 justify-start"
-            }`}
-            aria-label="Toggle visibilitas tautan"
-          >
-            <div className="w-4 h-4 rounded-full bg-white shadow-xs" />
-          </button>
+        <div className="p-3 rounded-xl bg-zinc-100/70 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800">
+          <Switch
+            checked={isEnabled}
+            onChange={setIsEnabled}
+            label={pDict.labelStatusDisplay}
+            description={pDict.toggleActiveDisplay}
+            color="primary"
+          />
         </div>
 
         {/* Modal Actions */}

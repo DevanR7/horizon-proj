@@ -47,7 +47,7 @@ export function MetricsStatsCards({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Total Metrics */}
-      <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] p-4.5 shadow-sm hover:border-purple-500/40 transition-all flex flex-col justify-between">
+      <div className="rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] p-4.5 shadow-sm hover:border-[#800020]/40 transition-all flex flex-col justify-between">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
             <span className="text-[11px] font-geist uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
@@ -62,13 +62,13 @@ export function MetricsStatsCards({
               </span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#800020]/10 dark:bg-[#ffb2b6]/10 border border-[#800020]/20 dark:border-[#ffb2b6]/20 flex items-center justify-center text-[#800020] dark:text-[#ffb2b6] shrink-0">
             <BarChart2 className="w-5 h-5" />
           </div>
         </div>
         <div className="mt-3 pt-2.5 border-t border-zinc-100 dark:border-[#27272a]/70 flex items-center justify-between text-[11px]">
           <span className="text-zinc-500 dark:text-zinc-400">{sDict.statSlotTarget}</span>
-          <span className="font-geist text-xs font-semibold text-purple-600 dark:text-purple-400">
+          <span className="font-geist text-xs font-semibold text-[#800020] dark:text-[#ffb2b6]">
             {total >= 4
               ? sDict.statSlotTargetFull
               : sDict.statSlotTargetCount.replace("{count}", String(total))}
@@ -160,7 +160,7 @@ export function MetricsStatsCards({
           <Link
             href="/"
             target="_blank"
-            className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400 font-semibold hover:underline font-sans text-xs"
+            className="inline-flex items-center gap-1 text-[#800020] dark:text-[#ffb2b6] font-semibold hover:underline font-sans text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-xs"
           >
             {sDict.viewHome} <ArrowUpRight className="w-3 h-3" />
           </Link>

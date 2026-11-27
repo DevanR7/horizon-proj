@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatSmartDateHuman } from "@/lib/date-utils";
+import { stripHtml } from "@/lib/utils";
 import {
   PartnerItem,
   PARTNER_TYPE_LABELS,
@@ -88,9 +89,9 @@ export function PartnerCardView({
         return (
           <div
             key={partner.id}
-            className={`group rounded-2xl bg-white dark:bg-[#18181b] border shadow-xs hover:border-purple-500/50 hover:shadow-md transition-all duration-200 flex flex-col justify-between p-5 ${
+            className={`group rounded-2xl bg-white dark:bg-[#18181b] border shadow-xs hover:border-[#800020]/50 hover:shadow-md transition-all duration-200 flex flex-col justify-between p-5 ${
               isSelected
-                ? "border-purple-500 ring-2 ring-purple-500/20 bg-purple-50/20 dark:bg-purple-950/10"
+                ? "border-[#800020] ring-2 ring-[#800020]/20 bg-rose-50/20 dark:bg-[#6b081e]/10"
                 : "border-zinc-200/90 dark:border-[#27272a]"
             }`}
           >
@@ -130,7 +131,7 @@ export function PartnerCardView({
                     <button
                       type="button"
                       onClick={() => onToggleFeatured(partner)}
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] cursor-pointer ${
                         partner.isFeatured
                           ? "text-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20"
                           : "text-zinc-400 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800"
@@ -154,7 +155,7 @@ export function PartnerCardView({
                     items={[
                       {
                         label: "Lihat Detail Klien",
-                        icon: <Eye className="w-4 h-4 text-purple-600 dark:text-purple-400" />,
+                        icon: <Eye className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />,
                         href: `/admin/clients/${partner.id}`,
                       },
                       {
@@ -195,7 +196,7 @@ export function PartnerCardView({
 
               {/* Title & Industry */}
               <Link href={`/admin/clients/${partner.id}`}>
-                <h3 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100 hover:text-purple-600 dark:hover:text-purple-400 transition-colors line-clamp-1 mb-1">
+                <h3 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100 hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors line-clamp-1 mb-1">
                   {partner.name}
                 </h3>
               </Link>
@@ -209,7 +210,7 @@ export function PartnerCardView({
               {/* Scope of Work */}
               {partner.projectScope && (
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-[#202024] border border-zinc-200/60 dark:border-[#27272a] text-xs text-zinc-700 dark:text-zinc-300 mb-3 flex items-start gap-2">
-                  <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                  <Layers className="w-3.5 h-3.5 text-[#800020] dark:text-[#ffb2b6] shrink-0 mt-0.5" />
                   <span className="line-clamp-2 leading-relaxed text-[11px] font-medium">
                     {partner.projectScope}
                   </span>
@@ -217,9 +218,9 @@ export function PartnerCardView({
               )}
 
               {/* Description snippet */}
-              {partner.description && (
+              {stripHtml(partner.description).trim() && (
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-4">
-                  {partner.description}
+                  {stripHtml(partner.description)}
                 </p>
               )}
             </div>
@@ -232,7 +233,7 @@ export function PartnerCardView({
                     href={partner.websiteUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 font-medium text-zinc-500 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                    className="inline-flex items-center gap-1.5 font-medium text-zinc-500 hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors"
                   >
                     <Globe className="w-3.5 h-3.5" />
                     <span className="truncate max-w-[150px]">
@@ -253,7 +254,7 @@ export function PartnerCardView({
               <div className="flex items-center gap-2">
                 <Link
                   href={`/admin/clients/${partner.id}`}
-                  className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center"
+                  className="text-xs font-semibold text-[#800020] dark:text-[#ffb2b6] hover:underline inline-flex items-center"
                 >
                   <span>Detail</span>
                 </Link>

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Loader2, ShieldCheck, AlertCircle } from "lucide-react";
-import { CustomSelect, type SelectOption } from "@/components/ui/Select";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { Loader2, AlertCircle, Check, ArrowRight } from "lucide-react";
+import { GsapReveal } from "@/components/ui/GsapReveal";
 import type { ContactTopicItem, ContactFormErrors } from "../types";
 import { ContactFormSuccess } from "./ContactFormSuccess";
 
@@ -59,320 +60,420 @@ export function ContactForm({
   errors,
   onClearError,
 }: ContactFormProps) {
-  const topicOptions: SelectOption[] = useMemo(
-    () =>
-      topics.map((t) => ({
-        value: t.label,
-        label: t.label,
-        description: t.description,
-      })),
-    [topics]
+  const prefersReduced = useReducedMotion();
+
+  const activeTopicItem = useMemo(
+    () => topics.find((t) => t.label === selectedTopic) || topics[0],
+    [topics, selectedTopic]
   );
 
+  const inputBaseClass =
+    "w-full min-h-[44px] px-3.5 py-2.5 bg-white/85 dark:bg-[#0b111e]/90 border rounded-xl text-xs sm:text-sm font-sans text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/25 transition-colors";
+
   return (
-    <div
-      id="contact-form-container"
-      className="lg:col-span-7 bg-mono-surface-muted border border-mono-border-subtle p-5 sm:p-8 rounded-xl flex flex-col gap-6 w-full"
-    >
-      <div className="flex flex-col gap-1.5">
-        <h2 className="text-xl sm:text-2xl font-bold font-sans tracking-tight text-mono-text-primary">
-          {isId ? "Kirim Pesan Langsung" : "Send Direct Message"}
-        </h2>
-        <p className="text-xs sm:text-sm text-mono-text-secondary font-sans leading-relaxed">
-          {isId
-            ? "Gunakan formulir ini untuk penawaran posisi kerja, inisiasi proyek sistem baru, atau penjajakan kolaborasi teknis."
-            : "Use this form for career opportunities, new systems project initiation, or technical collaboration inquiries."}
-        </p>
-      </div>
+    <GsapReveal delay={0.12} yOffset={16} duration={0.58} className="lg:col-span-7 w-full">
+      <div
+        id="contact-form-container"
+        className="bg-white/88 dark:bg-[#0e1525]/88 backdrop-blur-md border border-slate-900/12 dark:border-white/12 p-6 sm:p-8 rounded-2xl flex flex-col gap-6 w-full shadow-[0_18px_50px_-24px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_50px_-24px_rgba(0,0,0,0.65)]"
+      >
+        <div className="flex flex-col gap-1.5 border-b border-slate-900/10 dark:border-white/10 pb-5">
+          <span className="font-geist text-[11px] uppercase tracking-wider text-sky-700 dark:text-sky-400 font-semibold">
+            {isId ? "Formulir Inisiasi" : "Direct Dispatch"}
+          </span>
+          <h2 className="text-xl sm:text-2xl font-bold font-geist tracking-tight text-slate-900 dark:text-white">
+            {isId ? "Kirim Pesan Langsung" : "Start a Conversation"}
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
+            {isId
+              ? "Pilih fokus topik dan sertakan konteks kebutuhan Anda agar diskusi awal langsung terarah."
+              : "Pick a discussion focus and share your project or role context for a direct response."}
+          </p>
+        </div>
 
-      {isSubmitted ? (
-        <ContactFormSuccess
-          lastSubmittedName={lastSubmittedName}
-          onReset={() => setIsSubmitted(false)}
-          isId={isId}
-        />
-      ) : (
-        <form onSubmit={onSubmit} className="flex flex-col gap-5 sm:gap-6" noValidate>
-          <div className="sr-only" aria-hidden="true">
-            <label htmlFor="website_hp_contact">Leave this blank</label>
-            <input
-              id="website_hp_contact"
-              type="text"
-              name="website_hp"
-              tabIndex={-1}
-              autoComplete="off"
-              value={honeypot}
-              onChange={(e) => setHoneypot(e.target.value)}
-            />
-          </div>
-
-          {errors.general && (
-            <div className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/20 flex items-start gap-2.5 text-xs text-red-600 dark:text-red-400">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{errors.general}</span>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-1.5">
-            <label className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary flex items-center justify-between">
-              <span>
-                {isId ? "Topik Diskusi Utama" : "Main Discussion Topic"}{" "}
-                <span className="text-red-500 font-bold">*</span>
-              </span>
-            </label>
-            <CustomSelect
-              name="topic"
-              value={selectedTopic}
-              onChange={(val) => {
-                setSelectedTopic(val);
-                onClearError("subject");
-              }}
-              options={topicOptions}
-              placeholder={isId ? "Pilih topik diskusi..." : "Select discussion topic..."}
-              variant="monochrome"
-              className="w-full"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="full-name"
-                className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary flex items-center justify-between"
-              >
-                <span>
-                  {isId ? "Nama Lengkap" : "Full Name"}{" "}
-                  <span className="text-red-500 font-bold">*</span>
-                </span>
-              </label>
-              <input
-                id="full-name"
-                type="text"
-                name="name"
-                value={name}
-                aria-invalid={errors.name ? "true" : undefined}
-                aria-describedby={errors.name ? "full-name-error" : undefined}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  onClearError("name");
-                }}
-                placeholder={isId ? "Contoh: Raden Adityawarman" : "e.g. Raden Adityawarman"}
-                className={`w-full px-3.5 py-2.5 bg-mono-surface border rounded-lg text-xs sm:text-sm font-sans text-mono-text-primary placeholder:text-mono-text-muted/60 focus:outline-none focus:ring-1 transition-all ${
-                  errors.name
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-mono-border-subtle focus:border-slate-900 dark:focus:border-white focus:ring-slate-900 dark:focus:ring-white"
-                }`}
-                required
-              />
-              {errors.name && (
-                <span
-                  id="full-name-error"
-                  role="alert"
-                  className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1"
-                >
-                  <AlertCircle className="w-3 h-3 shrink-0" />
-                  {errors.name}
-                </span>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="work-email"
-                className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary flex items-center justify-between"
-              >
-                <span>
-                  {isId ? "Email Kerja / Profesional" : "Work / Professional Email"}{" "}
-                  <span className="text-red-500 font-bold">*</span>
-                </span>
-              </label>
-              <input
-                id="work-email"
-                type="email"
-                name="email"
-                value={senderEmail}
-                aria-invalid={errors.email ? "true" : undefined}
-                aria-describedby={errors.email ? "work-email-error" : undefined}
-                onChange={(e) => {
-                  setSenderEmail(e.target.value);
-                  onClearError("email");
-                }}
-                placeholder={isId ? "nama@perusahaan.com" : "name@company.com"}
-                className={`w-full px-3.5 py-2.5 bg-mono-surface border rounded-lg text-xs sm:text-sm font-sans text-mono-text-primary placeholder:text-mono-text-muted/60 focus:outline-none focus:ring-1 transition-all ${
-                  errors.email
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-mono-border-subtle focus:border-slate-900 dark:focus:border-white focus:ring-slate-900 dark:focus:ring-white"
-                }`}
-                required
-              />
-              {errors.email && (
-                <span
-                  id="work-email-error"
-                  role="alert"
-                  className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1"
-                >
-                  <AlertCircle className="w-3 h-3 shrink-0" />
-                  {errors.email}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="company-org"
-                className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary"
-              >
-                {isId ? "Organisasi / Perusahaan" : "Company / Organization"}{" "}
-                <span className="text-mono-text-muted font-normal text-xs">
-                  ({isId ? "Opsional" : "Optional"})
-                </span>
-              </label>
-              <input
-                id="company-org"
-                type="text"
-                name="company"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                placeholder={isId ? "misal: PT Solusi Digital atau Startup / Agensi" : "e.g. PT Solusi Digital, Startup, or Agency"}
-                className="w-full px-3.5 py-2.5 bg-mono-surface border border-mono-border-subtle rounded-lg text-xs sm:text-sm font-sans text-mono-text-primary placeholder:text-mono-text-muted/60 focus:outline-none focus:ring-1 focus:border-slate-900 dark:focus:border-white focus:ring-slate-900 dark:focus:ring-white transition-all"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="custom-subject"
-                className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary flex items-center justify-between"
-              >
-                <span>
-                  {isId ? "Subjek Spesifik" : "Subject Brief"}{" "}
-                  <span className="text-red-500 font-bold">*</span>
-                </span>
-              </label>
-              <input
-                id="custom-subject"
-                type="text"
-                name="customSubject"
-                value={customSubject}
-                aria-invalid={errors.subject ? "true" : undefined}
-                aria-describedby={errors.subject ? "custom-subject-error" : undefined}
-                onChange={(e) => {
-                  setCustomSubject(e.target.value);
-                  onClearError("subject");
-                }}
-                placeholder={
-                  isId
-                    ? "misal: Penawaran Full-time Backend / Pengembangan Web ERP Toko"
-                    : "e.g. Full-time Backend Offer / Store ERP Development"
-                }
-                className={`w-full px-3.5 py-2.5 bg-mono-surface border rounded-lg text-xs sm:text-sm font-sans text-mono-text-primary placeholder:text-mono-text-muted/60 focus:outline-none focus:ring-1 transition-all ${
-                  errors.subject
-                    ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                    : "border-mono-border-subtle focus:border-slate-900 dark:focus:border-white focus:ring-slate-900 dark:focus:ring-white"
-                }`}
-                required
-              />
-              {errors.subject && (
-                <span
-                  id="custom-subject-error"
-                  role="alert"
-                  className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1"
-                >
-                  <AlertCircle className="w-3 h-3 shrink-0" />
-                  {errors.subject}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="message-content"
-                className="font-sans text-xs sm:text-sm font-medium text-mono-text-primary"
-              >
-                {isId ? "Pesan & Rincian Kebutuhan" : "Message & Project Scope"}{" "}
-                <span className="text-red-500 font-bold">*</span>
-              </label>
-              <span
-                className={`font-sans text-[11px] ${
-                  message.length > 1400
-                    ? "text-red-500 font-semibold"
-                    : message.length > 1000
-                    ? "text-amber-500 font-medium"
-                    : "text-mono-text-muted"
-                }`}
-                aria-live="polite"
-              >
-                {message.length} / 1500
-              </span>
-            </div>
-            <textarea
-              id="message-content"
-              name="message"
-              rows={5}
-              maxLength={1500}
-              value={message}
-              aria-invalid={errors.message ? "true" : undefined}
-              aria-describedby={errors.message ? "message-content-error" : undefined}
-              onChange={(e) => {
-                setMessage(e.target.value);
-                onClearError("message");
-              }}
-              placeholder={
-                isId
-                  ? "Jelaskan konteks kebutuhan Anda: ringkasan proyek/peran, target timeline pengerjaan, ekspektasi fungsional, atau tantangan teknis yang ingin diselesaikan."
-                  : "Detail the context of your inquiry: project/role overview, target timeline, functional expectations, or technical challenges to solve."
-              }
-              className={`w-full px-3.5 py-2.5 bg-mono-surface border rounded-lg text-xs sm:text-sm font-sans text-mono-text-primary placeholder:text-mono-text-muted/60 focus:outline-none focus:ring-1 transition-all resize-y ${
-                errors.message
-                  ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                  : "border-mono-border-subtle focus:border-slate-900 dark:focus:border-white focus:ring-slate-900 dark:focus:ring-white"
-              }`}
-              required
-            />
-            {errors.message && (
-              <span
-                id="message-content-error"
-                role="alert"
-                className="text-red-500 text-xs font-sans mt-0.5 flex items-center gap-1"
-              >
-                <AlertCircle className="w-3 h-3 shrink-0" />
-                {errors.message}
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-mono-border-subtle/80">
-            <div className="flex items-center gap-2 text-mono-text-muted">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-mono-text-muted" />
-              <span className="font-sans text-xs leading-tight">
-                {isId
-                  ? "Pesan tersimpan aman di database dan langsung diteruskan ke email pengembang."
-                  : "Messages are stored securely in database and routed directly to developer email."}
-              </span>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isPending}
-              aria-busy={isPending}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-sans text-xs sm:text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition-all shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] motion-reduce:transition-none motion-reduce:active:scale-100"
+        <AnimatePresence mode="wait">
+          {isSubmitted ? (
+            <motion.div
+              key="contact-form-success"
+              initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: prefersReduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
-              {isPending ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{isId ? "Mengirimkan..." : "Sending..."}</span>
-                </>
-              ) : (
-                <span>{isId ? "Kirim Pesan" : "Send Message"}</span>
+              <ContactFormSuccess
+                lastSubmittedName={lastSubmittedName}
+                selectedTopic={selectedTopic}
+                onReset={() => setIsSubmitted(false)}
+                isId={isId}
+              />
+            </motion.div>
+          ) : (
+            <motion.form
+              key="contact-form-fields"
+              initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: prefersReduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+              onSubmit={onSubmit}
+              className="flex flex-col gap-5 sm:gap-6"
+              noValidate
+            >
+              {/* Honeypot Anti-Spam Field */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="website_hp_contact">Leave this blank</label>
+                <input
+                  id="website_hp_contact"
+                  type="text"
+                  name="website_hp"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
+              {errors.general && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-700 dark:text-red-300"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{errors.general}</span>
+                </div>
               )}
-            </button>
-          </div>
-        </form>
-      )}
-    </div>
+
+              {/* 1. Animated Topic Focus Pills */}
+              <div className="flex flex-col gap-2.5">
+                <span className="font-sans text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
+                  {isId ? "Fokus Topik" : "Discussion Focus"}{" "}
+                  <span className="text-red-600 dark:text-red-400 font-bold" aria-hidden="true">
+                    *
+                  </span>
+                </span>
+
+                <LayoutGroup id="contact-topic-chips">
+                  <div
+                    role="radiogroup"
+                    aria-label={isId ? "Pilihan Topik Diskusi" : "Discussion Topic Options"}
+                    className="flex flex-wrap gap-2"
+                  >
+                    {topics.map((t) => {
+                      const isSelected = selectedTopic === t.label;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => {
+                            setSelectedTopic(t.label);
+                            onClearError("subject");
+                          }}
+                          className={`relative min-h-[44px] px-3.5 py-2 rounded-full text-xs font-geist font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                            isSelected
+                              ? "text-white dark:text-slate-900 font-semibold"
+                              : "bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-500 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-white"
+                          }`}
+                        >
+                          {isSelected && (
+                            <motion.span
+                              layoutId="contact-topic-active-pill"
+                              transition={
+                                prefersReduced
+                                  ? { duration: 0 }
+                                  : { type: "spring", stiffness: 420, damping: 34 }
+                              }
+                              className="absolute inset-0 rounded-full bg-slate-900 dark:bg-white shadow-xs"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="relative z-10 inline-flex items-center gap-1.5">
+                            {isSelected && (
+                              <Check
+                                className="w-3.5 h-3.5 text-sky-400 dark:text-sky-600 shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>{t.label}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </LayoutGroup>
+
+                <AnimatePresence mode="wait">
+                  {activeTopicItem?.description && (
+                    <motion.p
+                      key={activeTopicItem.id}
+                      initial={prefersReduced ? false : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+                      transition={{ duration: prefersReduced ? 0 : 0.16 }}
+                      className="text-xs text-slate-600 dark:text-slate-400 font-sans leading-relaxed"
+                    >
+                      {activeTopicItem.description}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* 2. Sender Identification Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="full-name"
+                    className="font-sans text-xs sm:text-sm font-medium text-slate-900 dark:text-white"
+                  >
+                    {isId ? "Nama Lengkap" : "Full Name"}{" "}
+                    <span className="text-red-600 dark:text-red-400 font-bold" aria-hidden="true">
+                      *
+                    </span>
+                  </label>
+                  <input
+                    id="full-name"
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    value={name}
+                    aria-invalid={errors.name ? "true" : undefined}
+                    aria-describedby={errors.name ? "full-name-error" : undefined}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      onClearError("name");
+                    }}
+                    placeholder={isId ? "Nama Anda" : "Your full name"}
+                    className={`${inputBaseClass} ${
+                      errors.name
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400"
+                    }`}
+                    required
+                  />
+                  {errors.name && (
+                    <span
+                      id="full-name-error"
+                      role="alert"
+                      className="text-red-600 dark:text-red-400 text-xs font-sans mt-0.5 flex items-center gap-1"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      {errors.name}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="work-email"
+                    className="font-sans text-xs sm:text-sm font-medium text-slate-900 dark:text-white"
+                  >
+                    {isId ? "Email Kontak" : "Work Email"}{" "}
+                    <span className="text-red-600 dark:text-red-400 font-bold" aria-hidden="true">
+                      *
+                    </span>
+                  </label>
+                  <input
+                    id="work-email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    value={senderEmail}
+                    aria-invalid={errors.email ? "true" : undefined}
+                    aria-describedby={errors.email ? "work-email-error" : undefined}
+                    onChange={(e) => {
+                      setSenderEmail(e.target.value);
+                      onClearError("email");
+                    }}
+                    placeholder={isId ? "nama@perusahaan.com" : "name@company.com"}
+                    className={`${inputBaseClass} ${
+                      errors.email
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400"
+                    }`}
+                    required
+                  />
+                  {errors.email && (
+                    <span
+                      id="work-email-error"
+                      role="alert"
+                      className="text-red-600 dark:text-red-400 text-xs font-sans mt-0.5 flex items-center gap-1"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      {errors.email}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* 3. Organization & Subject Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="company-org"
+                    className="font-sans text-xs sm:text-sm font-medium text-slate-900 dark:text-white"
+                  >
+                    {isId ? "Organisasi / Tim" : "Organization / Team"}{" "}
+                    <span className="text-slate-500 dark:text-slate-400 font-normal text-xs">
+                      ({isId ? "Opsional" : "Optional"})
+                    </span>
+                  </label>
+                  <input
+                    id="company-org"
+                    type="text"
+                    name="company"
+                    autoComplete="organization"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    placeholder={
+                      isId
+                        ? "Perusahaan, startup, atau agensi"
+                        : "Company, startup, or agency"
+                    }
+                    className={`${inputBaseClass} border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400`}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="custom-subject"
+                    className="font-sans text-xs sm:text-sm font-medium text-slate-900 dark:text-white"
+                  >
+                    {isId ? "Ringkasan Subjek" : "Subject Brief"}{" "}
+                    <span className="text-red-600 dark:text-red-400 font-bold" aria-hidden="true">
+                      *
+                    </span>
+                  </label>
+                  <input
+                    id="custom-subject"
+                    type="text"
+                    name="customSubject"
+                    value={customSubject}
+                    aria-invalid={errors.subject ? "true" : undefined}
+                    aria-describedby={errors.subject ? "custom-subject-error" : undefined}
+                    onChange={(e) => {
+                      setCustomSubject(e.target.value);
+                      onClearError("subject");
+                    }}
+                    placeholder={
+                      isId
+                        ? "Contoh: Posisi Backend / Sistem ERP"
+                        : "e.g. Backend Role / Store ERP System"
+                    }
+                    className={`${inputBaseClass} ${
+                      errors.subject
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400"
+                    }`}
+                    required
+                  />
+                  {errors.subject && (
+                    <span
+                      id="custom-subject-error"
+                      role="alert"
+                      className="text-red-600 dark:text-red-400 text-xs font-sans mt-0.5 flex items-center gap-1"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      {errors.subject}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* 4. Message Content Field */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="message-content"
+                    className="font-sans text-xs sm:text-sm font-medium text-slate-900 dark:text-white"
+                  >
+                    {isId ? "Konteks & Kebutuhan" : "Scope & Context"}{" "}
+                    <span className="text-red-600 dark:text-red-400 font-bold" aria-hidden="true">
+                      *
+                    </span>
+                  </label>
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      message.length > 1400
+                        ? "text-red-600 dark:text-red-400 font-semibold"
+                        : message.length > 1000
+                        ? "text-amber-600 dark:text-amber-400 font-medium"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                    aria-live="polite"
+                  >
+                    {message.length} / 1500
+                  </span>
+                </div>
+                <textarea
+                  id="message-content"
+                  name="message"
+                  rows={5}
+                  maxLength={1500}
+                  value={message}
+                  aria-invalid={errors.message ? "true" : undefined}
+                  aria-describedby={errors.message ? "message-content-error" : undefined}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    onClearError("message");
+                  }}
+                  placeholder={
+                    isId
+                      ? "Tuliskan ringkasan peran atau proyek, target timeline, serta masalah teknis yang ingin dibahas."
+                      : "Share the project or role summary, expected timeline, and key technical goals."
+                  }
+                  className={`${inputBaseClass} resize-y min-h-[132px] ${
+                    errors.message
+                      ? "border-red-500 focus:border-red-500"
+                      : "border-slate-300 dark:border-slate-700 focus:border-sky-600 dark:focus:border-sky-400"
+                  }`}
+                  required
+                />
+                {errors.message && (
+                  <span
+                    id="message-content-error"
+                    role="alert"
+                    className="text-red-600 dark:text-red-400 text-xs font-sans mt-0.5 flex items-center gap-1"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    {errors.message}
+                  </span>
+                )}
+              </div>
+
+              {/* 5. Submit Action Row */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-900/10 dark:border-white/10">
+                <span className="font-sans text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {isId
+                    ? "Pesan diteruskan langsung ke kotak masuk pengembang."
+                    : "Delivered straight to the developer inbox."}
+                </span>
+
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  aria-busy={isPending}
+                  className="group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-geist text-xs sm:text-sm font-semibold hover:opacity-92 active:scale-[0.99] transition-all shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] motion-reduce:transition-none motion-reduce:active:scale-100 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                >
+                  {isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      <span>{isId ? "Mengirim..." : "Sending..."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{isId ? "Kirim Pesan" : "Send Message"}</span>
+                      <ArrowRight
+                        className="w-4 h-4 group-hover:translate-x-0.5 transition-transform"
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
+                </button>
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+      </div>
+    </GsapReveal>
   );
 }
 

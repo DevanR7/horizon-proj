@@ -3,11 +3,12 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
-import { Textarea } from "@/components/ui/Textarea";
+import { RichTextEditor } from "@/components/ui/RichTextEditor";
 import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
 import { CustomSelect, SelectOption } from "@/components/ui/Select";
 import { AdminFormAlert, InlineAITranslateAssist } from "@/components/admin";
+import { stripHtml } from "@/lib/utils";
 import { ExploreCardItem } from "../types";
 
 export interface ExploreCardFormModalProps {
@@ -37,7 +38,7 @@ const GLOW_PRESETS = [
   { label: "Emerald Green", value: "rgba(16, 185, 129, 0.25)" },
   { label: "Amber Orange", value: "rgba(245, 158, 11, 0.25)" },
   { label: "Cyan", value: "rgba(56, 189, 248, 0.25)" },
-  { label: "Purple", value: "rgba(168, 85, 247, 0.25)" },
+  { label: "Redoxblood / Burgundy", value: "rgba(128, 0, 32, 0.25)" },
   { label: "Rose Red", value: "rgba(244, 63, 94, 0.25)" },
 ];
 
@@ -105,7 +106,7 @@ export function ExploreCardFormModal({
     const trimmedDesc = description.trim();
     const trimmedHref = href.trim();
 
-    if (!trimmedTitle || !trimmedDesc || !trimmedHref) {
+    if (!trimmedTitle || !stripHtml(trimmedDesc).trim() || !trimmedHref) {
       setErrorMessage("Judul utama (EN), deskripsi utama (EN), dan target rute wajib diisi.");
       return;
     }
@@ -115,7 +116,7 @@ export function ExploreCardFormModal({
     formData.set("title", trimmedTitle);
     formData.set("titleId", titleId.trim());
     formData.set("description", trimmedDesc);
-    formData.set("descriptionId", descriptionId.trim());
+    formData.set("descriptionId", stripHtml(descriptionId).trim() ? descriptionId.trim() : "");
     formData.set("href", trimmedHref);
     formData.set("iconName", iconName);
     formData.set("badgeText", badgeText.trim());
@@ -267,12 +268,12 @@ export function ExploreCardFormModal({
                 showPolishEyd={false}
               />
             </div>
-            <Textarea
-              id="explore-desc-en"
+            <RichTextEditor
               placeholder="Describe what this module offers..."
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
+              onChange={setDescription}
+              minHeight={96}
+              maxHeight={260}
               required
             />
           </div>
@@ -292,12 +293,12 @@ export function ExploreCardFormModal({
                 showPolishEyd={true}
               />
             </div>
-            <Textarea
-              id="explore-desc-id"
+            <RichTextEditor
               placeholder="Jelaskan tujuan dan isi modul dalam bahasa Indonesia..."
               value={descriptionId}
-              onChange={(e) => setDescriptionId(e.target.value)}
-              rows={3}
+              onChange={setDescriptionId}
+              minHeight={96}
+              maxHeight={260}
             />
           </div>
         </div>
@@ -392,6 +393,7 @@ export function ExploreCardFormModal({
                 id="explore-active-switch"
                 checked={isActive}
                 onChange={setIsActive}
+                color="primary"
               />
               <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
                 {isActive ? "Aktif (Tampil di Beranda)" : "Draft (Disembunyikan)"}

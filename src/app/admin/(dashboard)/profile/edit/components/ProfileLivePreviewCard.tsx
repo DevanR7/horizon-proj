@@ -17,11 +17,13 @@ import { RotatingStaggeredText, StaggeredText } from "@/components/ui/StaggeredT
 import { GithubIcon, LinkedinIcon, SocialIcon } from "@/components/ui";
 import { SocialLinkItem } from "@/types/social";
 import { useLanguage } from "@/context/LanguageContext";
+import { ProfileTitleItem } from "@/lib/profile-titles";
+import { stripHtml } from "@/lib/utils";
 
 interface ProfileLivePreviewCardProps {
   previewAvatar: string;
   previewName: string;
-  titles: string[];
+  titles: (string | ProfileTitleItem)[];
   previewBio: string;
   email?: string | null;
   phone?: string | null;
@@ -49,6 +51,18 @@ export function ProfileLivePreviewCard({
 }: ProfileLivePreviewCardProps) {
   const { t } = useLanguage();
   const pDict = t.admin.profile;
+
+  const headlineTitles = React.useMemo(() => {
+    const list = titles
+      .map((t) => (typeof t === "string" ? t : t.isHeadline ? t.title : null))
+      .filter(Boolean) as string[];
+    if (list.length > 0) return list;
+    const fallback =
+      typeof titles[0] === "string"
+        ? titles[0]
+        : titles[0]?.title || "Full-Stack Developer";
+    return [fallback];
+  }, [titles]);
 
   return (
     <AdminCard className="relative overflow-hidden font-sans border-zinc-200/90 dark:border-[#27272a] shadow-xs">
@@ -95,27 +109,27 @@ export function ProfileLivePreviewCard({
 
         {/* Rotating Staggered Text Title */}
         <div className="min-h-[22px] flex items-center justify-center mt-1">
-          {titles.length > 1 ? (
+          {headlineTitles.length > 1 ? (
             <RotatingStaggeredText
-              words={titles}
+              words={headlineTitles}
               duration={2800}
               animationDuration={0.35}
               segmentBy="chars"
               direction="top"
               blur={true}
               delay={20}
-              className="text-xs text-[#800020] dark:text-[#ffb2b6] font-sans font-semibold"
+              className="text-xs text-sky-600 dark:text-sky-400 font-sans font-semibold"
             />
           ) : (
             <StaggeredText
-              text={titles[0] || "Software Architect"}
+              text={headlineTitles[0] || "Software Architect"}
               as="span"
               segmentBy="chars"
               direction="top"
               blur={true}
               delay={20}
               duration={0.35}
-              className="text-xs text-[#800020] dark:text-[#ffb2b6] font-sans font-semibold"
+              className="text-xs text-sky-600 dark:text-sky-400 font-sans font-semibold"
             />
           )}
         </div>
@@ -144,7 +158,7 @@ export function ProfileLivePreviewCard({
 
         {/* Bio Preview Snippet */}
         <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-3.5 leading-relaxed text-center line-clamp-3 italic">
-          &ldquo;{previewBio || pDict.bioEmptyFallback}&rdquo;
+          &ldquo;{stripHtml(previewBio) || pDict.bioEmptyFallback}&rdquo;
         </p>
 
         {/* Download CV Action Button (if uploaded) */}

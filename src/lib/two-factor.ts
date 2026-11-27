@@ -3,6 +3,9 @@ import QRCode from "qrcode";
 import { SignJWT, jwtVerify } from "jose";
 import { getSecretKey } from "./session-token";
 
+export const TWO_FACTOR_CHALLENGE_COOKIE = "admin_2fa_challenge";
+export const TWO_FACTOR_SETUP_COOKIE = "admin_2fa_setup";
+
 export interface TwoFactorSetupData {
   secret: string;
   qrCodeUrl: string;
@@ -13,7 +16,14 @@ export interface TwoFactorChallengePayload {
   userId: number;
   email: string;
   remember: boolean;
+  tokenVersion: number;
   type: "2fa_challenge";
+}
+
+interface PendingTwoFactorSetupPayload {
+  userId: number;
+  secret: string;
+  type: "2fa_setup";
 }
 
 /**
@@ -72,12 +82,14 @@ export function verifyTwoFactorCode(secret: string, token: string): boolean {
 export async function create2FAChallengeToken(
   userId: number,
   email: string,
-  remember: boolean
+  remember: boolean,
+  tokenVersion = 1
 ): Promise<string> {
   return await new SignJWT({
     userId,
     email,
     remember,
+    tokenVersion,
     type: "2fa_challenge",
   })
     .setProtectedHeader({ alg: "HS256" })
@@ -90,12 +102,56 @@ export async function create2FAChallengeToken(
  * Memvalidasi tiket tantangan 2FA saat user mengirimkan kode 6 digit.
  */
 export async function verify2FAChallengeToken(
-  token: string
+  token: string | undefined | null
 ): Promise<TwoFactorChallengePayload | null> {
+  if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
     if (payload.type !== "2fa_challenge") return null;
     return payload as unknown as TwoFactorChallengePayload;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Menerbitkan token server-bound sementara (10 menit) untuk mengikat secret TOTP selama proses setup 2FA.
+ */
+export async function createPending2FASetupToken(
+  userId: number,
+  secret: string
+): Promise<string> {
+  return await new SignJWT({
+    userId,
+    secret,
+    type: "2fa_setup",
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("10m")
+    .sign(getSecretKey());
+}
+
+/**
+ * Memverifikasi token setup 2FA sementara agar klien tidak dapat menyuntikkan secret TOTP sembarang.
+ */
+export async function verifyPending2FASetupToken(
+  token: string | undefined | null,
+  expectedUserId: number
+): Promise<string | null> {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, getSecretKey());
+    const data = payload as unknown as PendingTwoFactorSetupPayload;
+    if (
+      data.type !== "2fa_setup" ||
+      data.userId !== expectedUserId ||
+      typeof data.secret !== "string" ||
+      !data.secret
+    ) {
+      return null;
+    }
+    return data.secret;
   } catch {
     return null;
   }

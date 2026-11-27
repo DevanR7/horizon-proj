@@ -56,7 +56,7 @@ export function SkillProficiencyCard({
               step="5"
               value={proficiency}
               onChange={(e) => setProficiency(parseInt(e.target.value, 10))}
-              className="w-full accent-indigo-600 cursor-pointer h-2 bg-zinc-200 dark:bg-zinc-800 rounded-lg"
+              className="w-full accent-[#800020] cursor-pointer h-2 bg-zinc-200 dark:bg-zinc-800 rounded-lg"
             />
             <Input
               type="number"
@@ -72,7 +72,7 @@ export function SkillProficiencyCard({
           {/* Progress bar visual indicator */}
           <div className="w-full h-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-emerald-500 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-[#800020] via-rose-600 to-emerald-500 transition-all duration-300"
               style={{ width: `${proficiency}%` }}
             />
           </div>

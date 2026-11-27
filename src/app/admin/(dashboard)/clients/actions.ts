@@ -6,7 +6,7 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { PartnerItem, PartnerType } from "./types";
 import { requireAdmin } from "@/lib/auth";
-import { validateAndSanitizeSvg } from "@/lib/sanitize";
+import { sanitizeHtml, sanitizeUrl, validateAndSanitizeSvg } from "@/lib/sanitize";
 
 function safeRevalidate(paths: string[]) {
   for (const p of paths) {
@@ -39,10 +39,31 @@ export async function savePartnerAction(formData: FormData): Promise<{
     const name = (formData.get("name") as string)?.trim();
     const type = ((formData.get("type") as string)?.trim() || "CLIENT") as PartnerType;
     const industry = (formData.get("industry") as string)?.trim() || null;
-    const websiteUrl = (formData.get("websiteUrl") as string)?.trim() || null;
+    const rawWebsiteUrl = (formData.get("websiteUrl") as string)?.trim() || null;
+    const websiteUrl = rawWebsiteUrl
+      ? sanitizeUrl(rawWebsiteUrl, { allowRelative: false })
+      : null;
+    if (rawWebsiteUrl && !websiteUrl) {
+      return {
+        success: false,
+        error: "URL website klien tidak valid. Gunakan protokol https:// atau http://.",
+      };
+    }
+
     const projectScope = (formData.get("projectScope") as string)?.trim() || null;
-    const description = (formData.get("description") as string)?.trim() || null;
-    let logoUrl = (formData.get("logoUrl") as string)?.trim() || null;
+    const rawDescription = (formData.get("description") as string)?.trim() || null;
+    const description = rawDescription ? sanitizeHtml(rawDescription) : null;
+    const rawLogoUrl = (formData.get("logoUrl") as string)?.trim() || null;
+    let logoUrl =
+      rawLogoUrl && !rawLogoUrl.startsWith("blob:")
+        ? sanitizeUrl(rawLogoUrl, { allowRelative: true })
+        : rawLogoUrl;
+    if (rawLogoUrl && !rawLogoUrl.startsWith("blob:") && !logoUrl) {
+      return {
+        success: false,
+        error: "URL logo klien tidak valid.",
+      };
+    }
     const orderStr = formData.get("order") as string;
     const order = orderStr ? parseInt(orderStr, 10) : 0;
     const isFeatured =
@@ -284,6 +305,29 @@ export async function bulkDeletePartnersAction(
   } catch (err: any) {
     console.error("Bulk delete partners error:", err);
     return { success: false, error: "Gagal menghapus beberapa klien." };
+  }
+}
+
+export async function toggleClientsSectionVisibilityAction(
+  visible: boolean
+): Promise<{ success: boolean; isVisible?: boolean; error?: string }> {
+  try {
+    await requireAdmin();
+    await withPrismaRetry(() =>
+      prisma.pageHeader.upsert({
+        where: { pageKey: "about" },
+        update: { badge: visible ? "visible" : "hidden" },
+        create: { pageKey: "about", badge: visible ? "visible" : "hidden" },
+      })
+    );
+    safeRevalidate(["/admin/clients", "/about", "/"]);
+    return { success: true, isVisible: visible };
+  } catch (err: any) {
+    console.error("Toggle clients section visibility error:", err);
+    return {
+      success: false,
+      error: err.message || "Gagal mengubah status visibilitas section klien.",
+    };
   }
 }
 

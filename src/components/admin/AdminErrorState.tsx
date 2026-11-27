@@ -87,10 +87,19 @@ export function AdminErrorState({
     (error &&
       (error.message?.includes("Can't reach database server") ||
         error.message?.includes("Connection pool timeout") ||
+        error.message?.includes("Timed out fetching a new connection") ||
         error.message?.includes("Server has closed the connection") ||
+        error.message?.includes("prepared statement") ||
         error.message?.includes("pooled.db.prisma.io") ||
+        error.message?.includes("ECONNRESET") ||
+        error.message?.includes("ETIMEDOUT") ||
+        error.message?.includes("socket hang up") ||
         error.message?.includes("P1001") ||
-        error.message?.includes("P1002")));
+        error.message?.includes("P1002") ||
+        error.message?.includes("P1008") ||
+        error.message?.includes("P1017") ||
+        error.message?.includes("P2024") ||
+        error.message?.includes("42P05")));
 
   // Determine effective status code & texts
   let effectiveStatusCode = statusCode;

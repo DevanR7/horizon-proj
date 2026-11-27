@@ -3,27 +3,85 @@
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { requireAdmin, revokeUserSessions, createSession } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp, checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
 import {
+  TWO_FACTOR_SETUP_COOKIE,
+  createPending2FASetupToken,
   generateTwoFactorSetup,
+  verifyPending2FASetupToken,
   verifyTwoFactorCode,
 } from "@/lib/two-factor";
 
 /**
- * Tambah Akun Administrator Baru.
+ * Verifikasi ulang kata sandi admin yang sedang aktif (Step-Up Authentication)
+ * sebelum mengizinkan operasi sensitif pada akun atau 2FA.
+ */
+async function verifyActorStepUpPassword(
+  actorUserId: number,
+  currentPassword: string | undefined | null
+): Promise<{ ok: boolean; error?: string }> {
+  if (!currentPassword || !currentPassword.trim()) {
+    return {
+      ok: false,
+      error: "Kata sandi Anda saat ini wajib diisi untuk verifikasi keamanan.",
+    };
+  }
+
+  const stepUpRateKey = `admin_stepup:${actorUserId}`;
+  const rateCheck = checkRateLimit(stepUpRateKey, 5, 15 * 60 * 1000);
+  if (!rateCheck.allowed) {
+    const minutesLeft = Math.ceil(rateCheck.retryAfterSeconds / 60);
+    return {
+      ok: false,
+      error: `Terlalu banyak percobaan verifikasi kata sandi salah. Tindakan ditangguhkan selama ${minutesLeft} menit.`,
+    };
+  }
+
+  const actor = await prisma.user.findUnique({
+    where: { id: actorUserId },
+    select: { password: true },
+  });
+
+  if (!actor) {
+    return { ok: false, error: "Sesi pengelola tidak valid." };
+  }
+
+  const isMatch = await bcrypt.compare(currentPassword.trim(), actor.password);
+  if (!isMatch) {
+    recordFailedAttempt(stepUpRateKey);
+    const remaining = rateCheck.remainingAttempts - 1;
+    const warningText = remaining > 0 ? ` (Sisa ${remaining} kesempatan)` : "";
+    return {
+      ok: false,
+      error: `Kata sandi verifikasi Anda salah.${warningText}`,
+    };
+  }
+
+  resetRateLimit(stepUpRateKey);
+  return { ok: true };
+}
+
+/**
+ * Tambah Akun Administrator Baru (Wajib Step-Up Password).
  */
 export async function createAdminUserAction(formData: FormData) {
   const currentSession = await requireAdmin();
   const name = (formData.get("name") as string)?.trim();
   const email = (formData.get("email") as string)?.trim().toLowerCase();
   const password = (formData.get("password") as string)?.trim();
-  const role = (formData.get("role") as string) || "ADMIN";
+  const currentPassword = (formData.get("currentPassword") as string)?.trim();
+  const role = "ADMIN";
 
   if (!email || !password) {
     return { success: false, error: "Email dan kata sandi wajib diisi." };
+  }
+
+  const stepUp = await verifyActorStepUpPassword(currentSession.userId, currentPassword);
+  if (!stepUp.ok) {
+    return { success: false, error: stepUp.error };
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -79,7 +137,7 @@ export async function createAdminUserAction(formData: FormData) {
 }
 
 /**
- * Perbarui Data Akun Administrator (Nama, Email, dan/atau Password).
+ * Perbarui Data Akun Administrator (Nama, Email, dan/atau Password) dengan Wajib Step-Up Password.
  */
 export async function updateAdminUserAction(formData: FormData) {
   const currentSession = await requireAdmin();
@@ -88,6 +146,7 @@ export async function updateAdminUserAction(formData: FormData) {
   const name = (formData.get("name") as string)?.trim();
   const email = (formData.get("email") as string)?.trim().toLowerCase();
   const password = (formData.get("password") as string)?.trim();
+  const currentPassword = (formData.get("currentPassword") as string)?.trim();
 
   if (isNaN(targetUserId)) {
     return { success: false, error: "ID pengguna tidak valid." };
@@ -95,6 +154,11 @@ export async function updateAdminUserAction(formData: FormData) {
 
   if (!email) {
     return { success: false, error: "Alamat email wajib diisi." };
+  }
+
+  const stepUp = await verifyActorStepUpPassword(currentSession.userId, currentPassword);
+  if (!stepUp.ok) {
+    return { success: false, error: stepUp.error };
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -189,13 +253,21 @@ export async function updateAdminUserAction(formData: FormData) {
 }
 
 /**
- * Hapus Akun Administrator.
+ * Hapus Akun Administrator (Wajib Step-Up Password).
  */
-export async function deleteAdminUserAction(targetUserId: number) {
+export async function deleteAdminUserAction(
+  targetUserId: number,
+  currentPassword?: string
+) {
   const currentSession = await requireAdmin();
 
   if (currentSession.userId === targetUserId) {
     return { success: false, error: "Anda tidak dapat menghapus akun Anda sendiri." };
+  }
+
+  const stepUp = await verifyActorStepUpPassword(currentSession.userId, currentPassword);
+  if (!stepUp.ok) {
+    return { success: false, error: stepUp.error };
   }
 
   try {
@@ -269,6 +341,7 @@ export async function revokeUserSessionsAction(targetUserId: number) {
 
 /**
  * Mulai Inisialisasi Setup 2FA untuk Admin Saat Ini.
+ * Menolak inisialisasi baru apabila 2FA sudah aktif untuk mencegah penimpaan secret tanpa izin.
  */
 export async function setupMy2FAAction() {
   const currentSession = await requireAdmin();
@@ -283,6 +356,14 @@ export async function setupMy2FAAction() {
       return { success: false, error: "Pengguna tidak ditemukan." };
     }
 
+    if (user.twoFactorEnabled) {
+      return {
+        success: false,
+        error:
+          "Autentikasi 2FA sudah aktif pada akun ini. Nonaktifkan terlebih dahulu dengan kata sandi Anda jika ingin mengatur ulang.",
+      };
+    }
+
     const displayName =
       user.name && user.name !== "Administrator" ? user.name : "Devan";
 
@@ -290,10 +371,25 @@ export async function setupMy2FAAction() {
       user.email,
       displayName
     );
+
+    // Ikat secret ke sesi pengguna melalui httpOnly cookie bertanda tangan (10 menit)
+    const pendingSetupToken = await createPending2FASetupToken(
+      currentSession.userId,
+      setupData.secret
+    );
+    const cookieStore = await cookies();
+    cookieStore.set(TWO_FACTOR_SETUP_COOKIE, pendingSetupToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 10,
+    });
+
     return {
       success: true,
       setupData,
-      alreadyEnabled: user.twoFactorEnabled,
+      alreadyEnabled: false,
     };
   } catch (error: any) {
     console.error("Setup 2FA error:", error);
@@ -302,16 +398,37 @@ export async function setupMy2FAAction() {
 }
 
 /**
- * Konfirmasi dan Aktifkan 2FA dengan Kode Verifikasi 6 Digit.
+ * Konfirmasi dan Aktifkan 2FA dengan Verifikasi Kata Sandi Saat Ini + Kode OTP 6 Digit.
+ * Secret diambil dari httpOnly cookie bertanda tangan, bukan dari input klien.
  */
-export async function confirmMy2FAAction(secret: string, token: string) {
+export async function confirmMy2FAAction(currentPassword: string, token: string) {
   const currentSession = await requireAdmin();
 
-  if (!secret || !token || token.length !== 6) {
-    return { success: false, error: "Secret atau token verifikasi 6-digit tidak valid." };
+  if (!token || token.trim().length !== 6) {
+    return { success: false, error: "Kode verifikasi 6-digit tidak valid." };
   }
 
-  const isValid = verifyTwoFactorCode(secret, token);
+  const stepUp = await verifyActorStepUpPassword(currentSession.userId, currentPassword);
+  if (!stepUp.ok) {
+    return { success: false, error: stepUp.error };
+  }
+
+  const cookieStore = await cookies();
+  const pendingSetupCookie = cookieStore.get(TWO_FACTOR_SETUP_COOKIE)?.value;
+  const boundSecret = await verifyPending2FASetupToken(
+    pendingSetupCookie,
+    currentSession.userId
+  );
+
+  if (!boundSecret) {
+    cookieStore.delete(TWO_FACTOR_SETUP_COOKIE);
+    return {
+      success: false,
+      error: "Sesi inisialisasi 2FA telah kedaluwarsa. Silakan mulai ulang pemindaian QR code.",
+    };
+  }
+
+  const isValid = verifyTwoFactorCode(boundSecret, token);
   if (!isValid) {
     return {
       success: false,
@@ -320,13 +437,28 @@ export async function confirmMy2FAAction(secret: string, token: string) {
   }
 
   try {
+    const existing = await prisma.user.findUnique({
+      where: { id: currentSession.userId },
+      select: { twoFactorEnabled: true },
+    });
+
+    if (existing?.twoFactorEnabled) {
+      cookieStore.delete(TWO_FACTOR_SETUP_COOKIE);
+      return {
+        success: false,
+        error: "2FA sudah aktif pada akun ini.",
+      };
+    }
+
     await prisma.user.update({
       where: { id: currentSession.userId },
       data: {
         twoFactorEnabled: true,
-        twoFactorSecret: secret,
+        twoFactorSecret: boundSecret,
       },
     });
+
+    cookieStore.delete(TWO_FACTOR_SETUP_COOKIE);
 
     const headerStore = await headers();
     const clientIp = getClientIp(headerStore);
@@ -413,4 +545,70 @@ export async function disableMy2FAAction(password: string) {
     return { success: false, error: "Gagal menonaktifkan 2FA: " + error.message };
   }
 }
+
+/**
+ * Ambil Riwayat Audit Keamanan Administrator dengan filter dan paginasi.
+ */
+export async function getAuditLogsAction(params?: {
+  page?: number;
+  limit?: number;
+  actionFilter?: string;
+  search?: string;
+}) {
+  await requireAdmin();
+  const page = Math.max(1, params?.page || 1);
+  const limit = Math.min(100, Math.max(10, params?.limit || 25));
+  const skip = (page - 1) * limit;
+
+  const where: any = {};
+  if (params?.actionFilter && params.actionFilter !== "ALL") {
+    if (params.actionFilter === "LOGIN") {
+      where.action = { in: ["LOGIN_SUCCESS", "LOGIN_FAILED", "OAUTH_SUCCESS", "OAUTH_FAILED", "LOGOUT"] };
+    } else if (params.actionFilter === "2FA") {
+      where.action = { in: ["TWO_FACTOR_ENABLED", "TWO_FACTOR_DISABLED"] };
+    } else if (params.actionFilter === "USER_MGMT") {
+      where.action = { in: ["USER_CREATED", "USER_UPDATED", "USER_DELETED", "PASSWORD_CHANGE", "SESSION_REVOKED"] };
+    } else if (params.actionFilter === "ALERTS") {
+      where.action = { in: ["LOGIN_FAILED", "OAUTH_FAILED", "SESSION_REVOKED"] };
+    } else {
+      where.action = params.actionFilter;
+    }
+  }
+
+  if (params?.search && params.search.trim()) {
+    const q = params.search.trim();
+    where.OR = [
+      { email: { contains: q, mode: "insensitive" } },
+      { ipAddress: { contains: q, mode: "insensitive" } },
+      { details: { contains: q, mode: "insensitive" } },
+    ];
+  }
+
+  try {
+    const [logs, total] = await Promise.all([
+      prisma.adminAuditLog.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.adminAuditLog.count({ where }),
+    ]);
+
+    return {
+      success: true,
+      logs: logs.map((l) => ({
+        ...l,
+        createdAt: l.createdAt.toISOString(),
+      })),
+      total,
+      page,
+      totalPages: Math.ceil(total / limit) || 1,
+    };
+  } catch (err: any) {
+    console.error("[getAuditLogsAction] Error:", err);
+    return { success: false, error: "Gagal memuat log audit keamanan." };
+  }
+}
+
 

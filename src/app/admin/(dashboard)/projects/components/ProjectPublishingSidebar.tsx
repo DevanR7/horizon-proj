@@ -22,6 +22,7 @@ import {
   Switch,
 } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
+import { stripHtml } from "@/lib/utils";
 
 interface ProjectPublishingSidebarProps {
   mode: "create" | "edit";
@@ -74,7 +75,7 @@ export function ProjectPublishingSidebar({
       <ExpandableCard
         title={t.admin.projects.sidebarStatusTitle}
         description={t.admin.projects.sidebarStatusDesc}
-        icon={<CheckCircle2 className="w-4 h-4 text-purple-500" />}
+        icon={<CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
         defaultExpanded={true}
       >
         {/* Featured Switch */}
@@ -136,7 +137,7 @@ export function ProjectPublishingSidebar({
       <ExpandableCard
         title={t.admin.projects.sidebarMediaTitle}
         description={t.admin.projects.sidebarMediaDesc}
-        icon={<ImageIcon className="w-4 h-4 text-purple-500" />}
+        icon={<ImageIcon className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={true}
         headerActions={
           <TabSwitcher<"upload" | "url">
@@ -165,7 +166,7 @@ export function ProjectPublishingSidebar({
               placeholder={t.admin.projects.urlPlaceholder}
               value={projectImageUrl}
               onChange={(e) => setProjectImageUrl(e.target.value)}
-              leftIcon={<ImageIcon className="w-4 h-4 text-indigo-500" />}
+              leftIcon={<ImageIcon className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
               helperText={t.admin.projects.urlHelper}
             />
           ) : (
@@ -192,7 +193,7 @@ export function ProjectPublishingSidebar({
         {/* Interactive Live Card Preview */}
         <div className="flex flex-col gap-2 pt-2 border-t border-zinc-100 dark:border-white/5">
           <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
-            <Eye className="w-3 h-3 text-purple-500" />
+            <Eye className="w-3 h-3 text-[#800020] dark:text-[#ffb2b6]" />
             {t.admin.projects.cardPreviewTitle}
           </span>
 
@@ -207,7 +208,7 @@ export function ProjectPublishingSidebar({
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-zinc-600">
-                  <FolderKanban className="w-8 h-8 opacity-40 text-purple-400" />
+                  <FolderKanban className="w-8 h-8 opacity-40 text-[#800020] dark:text-[#ffb2b6]" />
                   <span className="text-[10px] font-mono">
                     {t.admin.projects.noCoverAssigned}
                   </span>
@@ -220,7 +221,7 @@ export function ProjectPublishingSidebar({
                   {category || (language === "id" ? "KATEGORI" : "CATEGORY")}
                 </span>
                 {videoUrl && (
-                  <span className="px-2 py-0.5 rounded text-[9px] font-geist font-semibold bg-purple-500/80 backdrop-blur-md text-white border border-purple-400/30 flex items-center gap-1">
+                  <span className="px-2 py-0.5 rounded text-[9px] font-geist font-semibold bg-[#800020]/90 backdrop-blur-md text-white border border-[#800020]/40 flex items-center gap-1">
                     <Play className="w-2.5 h-2.5 fill-white" />
                     Video
                   </span>
@@ -248,7 +249,7 @@ export function ProjectPublishingSidebar({
                 {title || t.admin.projects.previewTitleDefault}
               </h4>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
-                {shortDesc || t.admin.projects.previewDescDefault}
+                {stripHtml(shortDesc) || t.admin.projects.previewDescDefault}
               </p>
             </div>
           </div>
@@ -267,7 +268,7 @@ export function ProjectPublishingSidebar({
             ? "Unggah rekaman MP4/WebM atau cantumkan tautan YouTube/Loom."
             : "Upload MP4/WebM recording or provide YouTube/Loom link."
         }
-        icon={<Film className="w-4 h-4 text-purple-400" />}
+        icon={<Film className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
         defaultExpanded={Boolean(videoUrl)}
         headerActions={
           <TabSwitcher<"upload" | "url">
@@ -295,7 +296,7 @@ export function ProjectPublishingSidebar({
               placeholder="https://www.youtube.com/watch?v=... atau https://www.loom.com/share/..."
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
-              leftIcon={<Video className="w-4 h-4 text-purple-400" />}
+              leftIcon={<Video className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
               helperText={
                 language === "id"
                   ? "Mendukung tautan YouTube, Loom, Vimeo, atau MP4 direct streaming."
@@ -323,7 +324,7 @@ export function ProjectPublishingSidebar({
             <div className="p-2.5 rounded-xl bg-black/40 border border-zinc-200 dark:border-zinc-800 flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-semibold text-zinc-300 flex items-center gap-1">
-                  <Play className="w-3 h-3 text-purple-400" />
+                  <Play className="w-3 h-3 text-[#800020] dark:text-[#ffb2b6]" />
                   Pratinjau Video
                 </span>
                 <button

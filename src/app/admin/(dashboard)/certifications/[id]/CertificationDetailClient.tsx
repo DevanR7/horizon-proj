@@ -374,7 +374,7 @@ export function CertificationDetailClient({
           <ExpandableCard
             title={cT.cardSyllabusTitle}
             description={cT.cardSyllabusDesc}
-            icon={<FileText className="w-4 h-4 text-purple-500" />}
+            icon={<FileText className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             defaultExpanded={true}
           >
             {certification.description ? (
@@ -403,7 +403,7 @@ export function CertificationDetailClient({
                   {parsedSkills.map((sk, idx) => (
                     <span
                       key={idx}
-                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
+                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-rose-50 dark:bg-[#6b081e]/30 text-[#800020] dark:text-[#ffb2b6] border border-rose-200 dark:border-[#800020]/40"
                     >
                       {sk}
                     </span>

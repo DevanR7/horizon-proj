@@ -1,12 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
-import { translateText, batchTranslate, TranslateOptions } from "@/lib/translation/engine";
+import { assertSameOrigin, requireAdmin } from "@/lib/auth";
+import { translateText, batchTranslate } from "@/lib/translation/engine";
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Authenticate admin session
-    const session = await getSession();
-    if (!session || session.role !== "ADMIN") {
+    try {
+      assertSameOrigin(req.headers);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Permintaan lintas domain (CSRF) ditolak." },
+        { status: 403 }
+      );
+    }
+
+    // 1. Authenticate admin session against DB tokenVersion
+    try {
+      await requireAdmin(true);
+    } catch {
       return NextResponse.json(
         { success: false, error: "Akses ditolak: Hanya admin yang diizinkan." },
         { status: 401 }

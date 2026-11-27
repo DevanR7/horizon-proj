@@ -42,6 +42,8 @@ export function RouteProgressBar() {
       if (
         href &&
         href.startsWith("/") &&
+        !href.startsWith("/admin") &&
+        !window.location.pathname.startsWith("/admin") &&
         !isTargetBlank &&
         !isDownload &&
         !href.startsWith("/#") &&
@@ -97,7 +99,7 @@ export function RouteProgressBar() {
     return () => clearInterval(interval);
   }, [visible, progress]);
 
-  if (!visible && progress === 0) return null;
+  if (pathname?.startsWith("/admin") || (!visible && progress === 0)) return null;
 
   return (
     <div

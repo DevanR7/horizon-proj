@@ -52,7 +52,7 @@ export function ProcessRoadmapGrid({
                 <span className="font-mono text-2xl sm:text-3xl font-bold text-sky-600 dark:text-sky-400 tracking-tight">
                   {step.stepNumber}
                 </span>
-                <span className="font-mono text-[11px] tracking-wider uppercase text-stone-400 dark:text-stone-500 font-medium">
+                <span className="font-geist text-[11px] tracking-wider uppercase text-stone-400 dark:text-stone-500 font-semibold">
                   {phase}
                 </span>
               </div>
@@ -78,7 +78,7 @@ export function ProcessRoadmapGrid({
                   {tagsList.map((tag, tIdx) => (
                     <span
                       key={tIdx}
-                      className="px-2.5 py-0.5 rounded-md text-[10px] font-mono tracking-wide bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-stone-600 dark:text-stone-300"
+                      className="px-2.5 py-0.5 rounded-md text-[10px] font-geist font-medium tracking-wide bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-stone-600 dark:text-stone-300"
                     >
                       {tag}
                     </span>

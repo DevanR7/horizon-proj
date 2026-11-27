@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import prisma, { withPrismaRetry } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 import { getProfile } from "@/lib/profile";
 import { getAnalyticsData } from "@/lib/analytics-service";
 import { AdminTrafficSection } from "@/components/admin/analytics";
@@ -19,9 +20,17 @@ export const metadata: Metadata = {
   title: "Overview",
 };
 
-async function AsyncTrafficSection() {
-  const analyticsData = await getAnalyticsData("7d");
-  return <AdminTrafficSection initialData={analyticsData} />;
+interface AdminOverviewPageProps {
+  searchParams?: Promise<{ range?: string }>;
+}
+
+async function AsyncTrafficSection({
+  range = "7d",
+}: {
+  range?: "24h" | "7d" | "30d" | "all";
+}) {
+  const analyticsData = await getAnalyticsData(range);
+  return <AdminTrafficSection initialData={analyticsData} initialRange={range} />;
 }
 
 function AdminTrafficSkeleton() {
@@ -40,7 +49,16 @@ function AdminTrafficSkeleton() {
   );
 }
 
-export default async function AdminOverviewPage() {
+export default async function AdminOverviewPage({
+  searchParams,
+}: AdminOverviewPageProps) {
+  await requireAdmin();
+  const resolvedParams = searchParams ? await searchParams : undefined;
+  const rawRange = resolvedParams?.range;
+  const validRange: "24h" | "7d" | "30d" | "all" =
+    rawRange && ["24h", "7d", "30d", "all"].includes(rawRange)
+      ? (rawRange as "24h" | "7d" | "30d" | "all")
+      : "7d";
   const [
     projectCount,
     featuredCount,
@@ -81,10 +99,10 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="flex flex-col w-full gap-8">
-      {/* 1. Executive Control Matrix Header */}
+      {/* 1. Admin Overview Header */}
       <OverviewHeader />
 
-      {/* 2. Portfolio Entity Overview KPIs */}
+      {/* 2. Portfolio Entity Overview KPIs (Symmetrical 6-Entity Grid) */}
       <OverviewEntityKpis
         projectCount={projectCount}
         featuredCount={featuredCount}
@@ -97,27 +115,22 @@ export default async function AdminOverviewPage() {
         totalMessagesCount={totalMessagesCount}
       />
 
-      {/* 3. Visitor Telemetry & Real-Time Analytics (Streamed via React Suspense) */}
+      {/* 3. Operations Workspace (Recent Projects, Client Inquiries & Profile) */}
       <div className="flex flex-col gap-4 font-sans">
-        <OverviewTrafficHeader />
-        <Suspense fallback={<AdminTrafficSkeleton />}>
-          <AsyncTrafficSection />
-        </Suspense>
-      </div>
-
-      {/* 4. Operations Workspace */}
-      <div className="flex flex-col gap-4 font-sans">
-        <OverviewOperationsHeader />
+        <OverviewOperationsHeader
+          unreadMessagesCount={unreadMessagesCount}
+          totalMessagesCount={totalMessagesCount}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 flex flex-col gap-6">
-            <OverviewRecentProjects
-              projects={recentProjects}
-              totalCount={projectCount}
-            />
             <OverviewRecentMessages
               messages={recentMessages}
               totalCount={totalMessagesCount}
+            />
+            <OverviewRecentProjects
+              projects={recentProjects}
+              totalCount={projectCount}
             />
           </div>
 
@@ -125,6 +138,14 @@ export default async function AdminOverviewPage() {
             <OverviewSidebarWidgets profile={profile} />
           </div>
         </div>
+      </div>
+
+      {/* 4. Visitor Traffic & Analytics (Streamed via React Suspense) */}
+      <div className="flex flex-col gap-4 font-sans">
+        <OverviewTrafficHeader activeRange={validRange} />
+        <Suspense key={validRange} fallback={<AdminTrafficSkeleton />}>
+          <AsyncTrafficSection range={validRange} />
+        </Suspense>
       </div>
     </div>
   );

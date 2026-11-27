@@ -25,9 +25,9 @@ export function OverviewHeader() {
             <span>
               <Trans>{t.admin.overview.coreAdmin}</Trans>
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#800020] dark:bg-[#6b081e]" />
-            <span className="text-[#800020] dark:text-[#ffb2b6] font-semibold">
-              <Trans>{t.admin.overview.overviewMatrix}</Trans>
+            <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+            <span className="text-zinc-600 dark:text-zinc-400 font-medium font-sans">
+              Horizon CMS
             </span>
           </div>
 
@@ -44,7 +44,7 @@ export function OverviewHeader() {
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1b1b1e] dark:hover:bg-[#25252a] border border-zinc-200 dark:border-[#27272a] text-zinc-800 dark:text-[#e4e1e5] transition-all text-xs font-medium shadow-xs"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-[#1b1b1e] dark:hover:bg-[#25252a] border border-zinc-200 dark:border-[#27272a] text-zinc-800 dark:text-[#e4e1e5] transition-all text-xs font-medium shadow-xs focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:outline-hidden"
           >
             <ExternalLink className="w-3.5 h-3.5 text-zinc-400 dark:text-[#71717a]" />
             <span>
@@ -68,22 +68,22 @@ export function OverviewHeader() {
               {
                 label: t.admin.overview.projectEntity,
                 icon: <FolderKanban className="w-4 h-4 text-rose-500" />,
-                href: "/admin/projects",
+                href: "/admin/projects/create",
+              },
+              {
+                label: t.admin.overview.experienceEntity,
+                icon: <BriefcaseBusiness className="w-4 h-4 text-amber-500" />,
+                href: "/admin/experience/create",
               },
               {
                 label: t.admin.overview.certEntity,
                 icon: <Award className="w-4 h-4 text-emerald-500" />,
-                href: "/admin/certifications",
+                href: "/admin/certifications/create",
               },
               {
                 label: t.admin.overview.activityEntity,
                 icon: <GraduationCap className="w-4 h-4 text-sky-500" />,
-                href: "/admin/activities",
-              },
-              {
-                label: t.admin.overview.experienceEntity,
-                icon: <BriefcaseBusiness className="w-4 h-4 text-purple-500" />,
-                href: "/admin/experience",
+                href: "/admin/activities/create",
               },
             ]}
           />

@@ -6,6 +6,7 @@ export * from "./Footer";
 export * from "./PortfolioShell";
 export * from "./FloatingContactButton";
 export * from "./PortfolioErrorState";
+export * from "./NotFoundView";
 
 // ============================================================================
 // PORTFOLIO SECTIONS & PRESENTATION

@@ -1,7 +1,9 @@
-import prisma from "@/lib/prisma";
+import type { Metadata } from "next";
+import prisma, { isBuildPhase } from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { getPageHeader } from "@/lib/page-headers";
+import { stripHtml } from "@/lib/utils";
 import {
   AboutProfileHero,
   AboutMetricsStrip,
@@ -14,58 +16,62 @@ import { DEFAULT_STEPS } from "@/app/process/constants";
 
 export const revalidate = 60;
 
-export async function generateMetadata() {
+export async function generateMetadata(): Promise<Metadata> {
   const [profile, pageHeader] = await Promise.all([
-    getProfile(),
+    getProfile().catch(() => null),
     getPageHeader("about"),
   ]);
 
-  const name = profile?.name || "Devan Ramiro Putra, Tjen";
-  const title = pageHeader?.heading || `About & Engineering Ethos | ${name}`;
   const description =
-    pageHeader?.subheading ||
-    profile?.bio ||
+    stripHtml(pageHeader?.subheading) ||
+    stripHtml(profile?.bio) ||
     "Professional background, systems analysis, production tech stack, engineering methodology, and architectural ethos.";
 
   return {
-    title: `${title} | Project Horizon`,
+    title: "About",
     description,
     openGraph: {
-      title: `${title} | Project Horizon`,
+      title: "Horizon | About",
       description,
       images: profile?.avatarUrl ? [{ url: profile.avatarUrl }] : undefined,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: "Horizon | About",
+      description,
+    },
   };
+}
+
+async function queryOrBuildFallback<T>(fn: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await fn();
+  } catch (error) {
+    if (isBuildPhase()) {
+      console.warn("[AboutPage] Database unavailable during build:", error);
+      return [];
+    }
+    throw error;
+  }
 }
 
 export default async function AboutPage() {
   const [profile, dbPillars, dbMetrics, dbSkills, dbProcess, dbPartners, pageHeader] = await Promise.all([
     getProfile(),
-    (prisma.capabilityPillar
-      ? prisma.capabilityPillar.findMany({ orderBy: { order: "asc" } })
-      : Promise.resolve([])
-    ).catch(() => []),
-    (prisma.metric
-      ? prisma.metric.findMany({ orderBy: { order: "asc" } })
-      : Promise.resolve([])
-    ).catch(() => []),
-    (prisma.skill
-      ? prisma.skill.findMany({ orderBy: [{ order: "asc" }, { proficiency: "desc" }] })
-      : Promise.resolve([])
-    ).catch(() => []),
-    (prisma.processStep
-      ? prisma.processStep.findMany({ orderBy: { order: "asc" } })
-      : Promise.resolve([])
-    ).catch(() => []),
-    (prisma.partner
-      ? prisma.partner.findMany({ where: { isFeatured: true }, orderBy: { order: "asc" } })
-      : Promise.resolve([])
-    ).catch(() => []),
+    queryOrBuildFallback(() => prisma.capabilityPillar.findMany({ orderBy: { order: "asc" } })),
+    queryOrBuildFallback(() => prisma.metric.findMany({ orderBy: { order: "asc" } })),
+    queryOrBuildFallback(() =>
+      prisma.skill.findMany({ orderBy: [{ order: "asc" }, { proficiency: "desc" }] })
+    ),
+    queryOrBuildFallback(() => prisma.processStep.findMany({ orderBy: { order: "asc" } })),
+    queryOrBuildFallback(() =>
+      prisma.partner.findMany({ where: { isFeatured: true }, orderBy: { order: "asc" } })
+    ),
     getPageHeader("about"),
   ]);
 
   return (
-    <PortfolioShell showGradientWaves={true}>
+    <PortfolioShell themeScheme="monochrome">
       <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-12">
         {/* 1. Signature Profile Hero with Portrait, Dynamic Multi-roles, Narrative Bio & Actions */}
         <AboutProfileHero profile={profile} header={pageHeader} />
@@ -83,7 +89,7 @@ export default async function AboutPage() {
         <AboutProcessSection steps={dbProcess.length > 0 ? dbProcess : DEFAULT_STEPS} />
 
         {/* 6. Real Client & Industry Collaborations Showcase */}
-        <AboutClientsSection partners={dbPartners} />
+        {pageHeader?.badge !== "hidden" && <AboutClientsSection partners={dbPartners} />}
       </div>
     </PortfolioShell>
   );

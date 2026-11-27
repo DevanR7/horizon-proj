@@ -46,8 +46,8 @@ export function PartnerStatsCards({ partners }: PartnerStatsCardsProps) {
       value: featuredCount,
       subtext: "Tampil di web publik",
       icon: CheckCircle2,
-      color: "text-purple-600 dark:text-purple-400",
-      bg: "bg-purple-50 dark:bg-[#201032] border-purple-200 dark:border-[#421d69]",
+      color: "text-amber-600 dark:text-amber-400",
+      bg: "bg-amber-50 dark:bg-[#2e1f08] border-amber-200 dark:border-[#523812]",
     },
   ];
 

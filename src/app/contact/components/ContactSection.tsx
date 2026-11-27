@@ -27,11 +27,7 @@ export function ContactSection({
   phone,
   discordUserId,
   matrixHandle,
-  appEnvironment,
-  appNode,
-  availability,
-  appSla,
-  location,
+  pgpKey,
   header,
   dbFaqs = [],
 }: ContactSectionProps) {
@@ -103,13 +99,16 @@ export function ContactSection({
   }, [dbFaqs, isId]);
 
   return (
-    <div className="w-full flex flex-col">
+    <div className="w-full flex flex-col font-sans">
+      {/* 1. Editorial Hero Header */}
       <ContactHeroHeader
         activeHeading={activeHeading}
         activeDesc={activeDesc}
+        isId={isId}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start w-full">
+      {/* 2. Direct Communication Desk (Left: Hairline Channel Ledger, Right: Focused Inquiry Form) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start w-full">
         <ContactProfileCard
           email={email}
           githubUrl={githubUrl}
@@ -120,11 +119,7 @@ export function ContactSection({
           phone={phone}
           discordUserId={discordUserId}
           matrixHandle={matrixHandle}
-          appEnvironment={appEnvironment}
-          appNode={appNode}
-          availability={availability}
-          appSla={appSla}
-          location={location}
+          pgpKey={pgpKey}
         />
 
         <ContactForm
@@ -154,11 +149,19 @@ export function ContactSection({
         />
       </div>
 
-      <ContactCollaborationSteps faqItems={policyItems} isId={isId} />
+      {/* 3. Editorial Bottom Ledger: Engagement Principles & Hairline FAQ */}
+      <div className="mt-16 sm:mt-24 pt-12 sm:pt-16 border-t border-mono-border-subtle/80 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start w-full">
+          <div className="lg:col-span-5 flex flex-col">
+            <ContactCollaborationSteps faqItems={policyItems} isId={isId} />
+          </div>
 
-      <ContactFaqAccordion items={accordionFaqItems} isId={isId} />
+          <div className="lg:col-span-7 flex flex-col">
+            <ContactFaqAccordion items={accordionFaqItems} isId={isId} />
+          </div>
+        </div>
+      </div>
 
-      {/* Prominent Modal Dialog for System / Rate-Limit / Connection Errors */}
       <PublicAlertModal
         isOpen={formState.systemAlert.isOpen}
         onClose={formState.closeSystemAlert}

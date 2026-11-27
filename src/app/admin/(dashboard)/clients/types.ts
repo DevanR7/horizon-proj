@@ -82,16 +82,15 @@ export const PARTNER_TYPE_LABELS: Record<PartnerType, string> = {
 
 export const PARTNER_TYPE_BADGE_VARIANTS: Record<
   PartnerType,
-  "emerald" | "purple" | "amber" | "burgundy"
+  "emerald" | "burgundy" | "amber" | "rose"
 > = {
   CLIENT: "emerald",
-  PARTNER: "purple",
+  PARTNER: "burgundy",
   ORG: "amber",
-  COLLABORATION: "burgundy",
+  COLLABORATION: "rose",
 };
 
 export const PARTNER_TYPE_BADGES: Record<
-
   PartnerType,
   { label: string; bg: string; text: string; border: string }
 > = {
@@ -103,20 +102,20 @@ export const PARTNER_TYPE_BADGES: Record<
   },
   PARTNER: {
     label: "Mitra Strategis",
-    bg: "bg-sky-500/10 dark:bg-sky-500/15",
-    text: "text-sky-700 dark:text-sky-300",
-    border: "border-sky-500/20",
+    bg: "bg-rose-50/70 dark:bg-[#6b081e]/20",
+    text: "text-[#800020] dark:text-[#ffb2b6]",
+    border: "border-rose-200/80 dark:border-[#800020]/40",
   },
   ORG: {
     label: "Institusi / Kampus",
-    bg: "bg-sky-500/10 dark:bg-sky-400/10",
-    text: "text-sky-600 dark:text-sky-400",
-    border: "border-sky-500/30",
+    bg: "bg-amber-500/10 dark:bg-amber-500/15",
+    text: "text-amber-700 dark:text-amber-300",
+    border: "border-amber-500/20",
   },
   COLLABORATION: {
     label: "Kolaborasi Kreatif",
-    bg: "bg-purple-500/10 dark:bg-purple-500/15",
-    text: "text-purple-700 dark:text-purple-300",
-    border: "border-purple-500/20",
+    bg: "bg-rose-50/70 dark:bg-[#6b081e]/20",
+    text: "text-[#800020] dark:text-[#ffb2b6]",
+    border: "border-rose-200/80 dark:border-[#800020]/40",
   },
 };

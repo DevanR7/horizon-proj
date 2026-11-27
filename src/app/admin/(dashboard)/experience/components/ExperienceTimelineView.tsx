@@ -280,7 +280,7 @@ function ExperienceTimelineCard({
             variant="gradient"
             className={
               item.isCurrent
-                ? "bg-gradient-to-b from-emerald-500/60 via-purple-500/40 to-zinc-200 dark:to-[#27272a]/60"
+                ? "bg-gradient-to-b from-emerald-500/60 via-[#800020]/40 to-zinc-200 dark:to-[#27272a]/60"
                 : groupConnectorClass || undefined
             }
           />
@@ -293,7 +293,7 @@ function ExperienceTimelineCard({
           className={`rounded-2xl bg-white dark:bg-[#18181b] p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 ${
             isSelected
               ? "ring-2 ring-[#800020] dark:ring-[#c29b72] border-transparent shadow-md"
-              : "border border-zinc-200/90 dark:border-[#27272a] hover:border-purple-500/40 dark:hover:border-purple-500/40"
+              : "border border-zinc-200/90 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#800020]/40"
           }`}
         >
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -304,7 +304,7 @@ function ExperienceTimelineCard({
                   <Link
                     href={`/admin/experience/${item.id}`}
                     prefetch={true}
-                    className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer"
+                    className="hover:text-[#800020] dark:hover:text-[#ffb2b6] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-sm transition-colors cursor-pointer"
                   >
                     {item.position}
                   </Link>
@@ -321,7 +321,7 @@ function ExperienceTimelineCard({
                       item.employmentType === "INTERNSHIP"
                         ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                         : item.employmentType === "CONTRACT"
-                        ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
+                        ? "bg-[#800020]/10 text-[#800020] dark:text-[#ffb2b6] border-[#800020]/20"
                         : item.employmentType === "FREELANCE"
                         ? "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20"
                         : item.employmentType === "PART_TIME"

@@ -2,6 +2,8 @@
 
 import React, { ReactNode } from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { RichTextContent } from "@/components/ui/RichTextContent";
+import { stripHtml } from "@/lib/utils";
 
 export interface PublicPageHeaderProps {
   tag?: string;
@@ -49,14 +51,14 @@ export function PublicPageHeader({
             )}
 
             {badge && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-sky-500/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-geist font-medium bg-sky-500/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
                 {badge}
               </span>
             )}
           </div>
 
           {metadata && (
-            <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 font-mono">
+            <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 font-geist">
               {metadata}
             </div>
           )}
@@ -68,11 +70,27 @@ export function PublicPageHeader({
             {title}
           </h1>
 
-          {description && (
-            <p className="text-sm sm:text-base lg:text-lg text-[#57534E] dark:text-[#D6D3D1] font-light leading-relaxed max-w-3xl">
-              {description}
-            </p>
-          )}
+          {description &&
+            (typeof description === "string" ? (
+              stripHtml(description).trim() ? (
+                <RichTextContent
+                  content={description}
+                  defaultAlign={isCenter ? "center" : "left"}
+                  hyphenatePlain={false}
+                  className={`text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 font-light leading-relaxed max-w-3xl ${
+                    isCenter ? "mx-auto" : ""
+                  }`}
+                />
+              ) : null
+            ) : (
+              <div
+                className={`text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 font-light leading-relaxed max-w-3xl ${
+                  isCenter ? "mx-auto" : ""
+                }`}
+              >
+                {description}
+              </div>
+            ))}
 
           {actions && (
             <div className={`mt-6 flex flex-wrap items-center gap-3 ${isCenter ? "justify-center" : ""}`}>

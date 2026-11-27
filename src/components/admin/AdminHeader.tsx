@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Bell, Search, Menu, Clock, Inbox, ArrowUpRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Bell, Menu, Clock, Inbox, ArrowUpRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { AdminTimeWidget } from "./AdminTimeWidget";
@@ -11,7 +11,7 @@ import { useSidebar } from "./SidebarContext";
 import { cn } from "@/lib/utils";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { motion } from "motion/react";
-import { AdminCommandPalette } from "./AdminCommandPalette";
+import { AdminGlobalSearch } from "./AdminGlobalSearch";
 
 export interface NotificationItem {
   id: number;
@@ -35,22 +35,9 @@ export function AdminHeader({
   onOpenSidebar,
 }: AdminHeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { isCollapsed, toggleCollapse, toggleMobile } = useSidebar();
   const { t, isSwitching } = useLanguage();
-
-  // Global keyboard shortcut: Ctrl+K / Cmd+K to toggle Command Palette
-  useEffect(() => {
-    function handleGlobalKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setIsCommandPaletteOpen((prev) => !prev);
-      }
-    }
-    window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, []);
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -120,23 +107,8 @@ export function AdminHeader({
           </button>
         </Tooltip>
 
-        {/* Interactive Global Command Search Trigger */}
-        <button
-          type="button"
-          onClick={() => setIsCommandPaletteOpen(true)}
-          className="flex items-center w-full h-9 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-100/90 dark:bg-[#1b1b1e] hover:bg-white dark:hover:bg-[#202024] hover:border-[#800020]/40 dark:hover:border-white/20 transition-all cursor-pointer text-left group overflow-hidden pr-2.5 shadow-2xs"
-          aria-label={t.admin.header.searchPlaceholder || "Cari modul atau menu (Ctrl+K)"}
-        >
-          <div className="flex items-center justify-center px-2.5 h-full bg-zinc-200/50 dark:bg-[#16161a] border-r border-zinc-200 dark:border-[#27272a] text-zinc-400 dark:text-[#71717a] shrink-0 group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors">
-            <Search className="w-3.5 h-3.5" />
-          </div>
-          <span className="flex-1 px-2.5 text-xs text-zinc-400 dark:text-[#71717a] truncate select-none">
-            {t.admin.header.searchPlaceholder || "Cari modul atau menu..."}
-          </span>
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium rounded-md bg-white dark:bg-[#25252a] text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-white/10 shrink-0 shadow-2xs">
-            <span className="text-[11px]">⌘</span>K
-          </kbd>
-        </button>
+        {/* Global Interactive Ecommerce-Style Inline Search */}
+        <AdminGlobalSearch />
       </div>
 
       {/* Right Tools: Time Widget, Language Switcher, Theme Toggle, & Notification Bell */}
@@ -288,12 +260,6 @@ export function AdminHeader({
         animate={{ opacity: isSwitching ? 1 : 0 }}
         transition={{ duration: 0.25 }}
         className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#800020] dark:via-[#ffb2b6] to-transparent pointer-events-none"
-      />
-
-      {/* Global Interactive Command Palette Dialog */}
-      <AdminCommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
       />
     </header>
   );

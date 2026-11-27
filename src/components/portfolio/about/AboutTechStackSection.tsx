@@ -22,39 +22,13 @@ export interface AboutTechStackSectionProps {
   skills?: SkillItem[];
 }
 
-function getSkillBorderTheme(category: string | null, index: number) {
-  const cat = category?.toLowerCase() || "";
-  if (cat.includes("front") || cat.includes("framework")) {
-    return {
-      colors: ["#38bdf8", "#818cf8", "#67e8f9"],
-      glowColor: "205 85 75",
-    };
-  }
-  if (cat.includes("back") || cat.includes("server")) {
-    return {
-      colors: ["#a855f7", "#6366f1", "#c084fc"],
-      glowColor: "265 80 75",
-    };
-  }
-  if (cat.includes("data") || cat.includes("db") || cat.includes("sql")) {
-    return {
-      colors: ["#10b981", "#14b8a6", "#34d399"],
-      glowColor: "165 75 70",
-    };
-  }
-  if (cat.includes("api") || cat.includes("devops") || cat.includes("cloud") || cat.includes("tool")) {
-    return {
-      colors: ["#f59e0b", "#fb923c", "#fcd34d"],
-      glowColor: "35 90 70",
-    };
-  }
-  const FALLBACK_THEMES = [
-    { colors: ["#38bdf8", "#0284c7", "#64748b"], glowColor: "199 89 48" },
-    { colors: ["#38bdf8", "#818cf8", "#0284c7"], glowColor: "205 85 75" },
-    { colors: ["#f59e0b", "#fb923c", "#d97706"], glowColor: "35 90 70" },
-    { colors: ["#10b981", "#2dd4bf", "#059669"], glowColor: "160 75 65" },
+function getSkillBorderTheme(_category: string | null, index: number) {
+  const UNIFIED_THEMES = [
+    { colors: ["#38bdf8", "#0284c7", "#64748b"], glowColor: "205 85 75" },
+    { colors: ["#0284c7", "#38bdf8", "#0f172a"], glowColor: "205 85 75" },
+    { colors: ["#38bdf8", "#64748b", "#0284c7"], glowColor: "205 85 75" },
   ];
-  return FALLBACK_THEMES[index % FALLBACK_THEMES.length];
+  return UNIFIED_THEMES[index % UNIFIED_THEMES.length];
 }
 
 export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProps) {
@@ -119,7 +93,7 @@ export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProp
                     aria-selected={isActive}
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => setActiveCategory(cat)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-mono font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-geist font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none ${
                       isActive
                         ? "bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-sm border border-sky-500/30"
                         : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200"
@@ -180,12 +154,12 @@ export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProp
                       </div>
                       <div className="flex items-center gap-1.5">
                         {skill.isFeatured && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-mono uppercase font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-geist uppercase font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
                             Core
                           </span>
                         )}
                         {skill.category && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-slate-100 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-geist font-medium uppercase bg-slate-100 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800">
                             {skill.category}
                           </span>
                         )}
@@ -208,9 +182,9 @@ export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProp
                   {/* Proficiency Indicator */}
                   {proficiency !== null && (
                     <div className="pt-3 border-t border-stone-100 dark:border-[#252220] mt-3">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-stone-500 dark:text-stone-400 mb-1.5">
-                        <span className="font-light">{isId ? "Tingkat Kemahiran" : "Proficiency"}</span>
-                        <span className="font-medium text-sky-600 dark:text-sky-400 tabular-nums">
+                      <div className="flex items-center justify-between text-[11px] font-sans text-stone-500 dark:text-stone-400 mb-1.5">
+                        <span className="font-normal">{isId ? "Tingkat Kemahiran" : "Proficiency"}</span>
+                        <span className="font-mono font-medium text-sky-600 dark:text-sky-400 tabular-nums">
                           {proficiency}%
                         </span>
                       </div>

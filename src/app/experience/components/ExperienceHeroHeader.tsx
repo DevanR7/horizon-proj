@@ -1,8 +1,12 @@
 "use client";
 
-import React from "react";
-import { motion } from "motion/react";
+import React, { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "@/context/LanguageContext";
+import { RichTextContent } from "@/components/ui/RichTextContent";
+import { GsapReveal, GsapMaskReveal } from "@/components/ui/GsapReveal";
+import { stripHtml } from "@/lib/utils";
 import type { ProfileDTO } from "../types";
 
 export interface ExperienceHeroHeaderProps {
@@ -10,16 +14,75 @@ export interface ExperienceHeroHeaderProps {
   activeDesc: string;
   profile?: ProfileDTO | null;
   spanText: string;
+  spanSubtitle?: string;
   workCount: number;
   eduCount: number;
   totalCount: number;
 }
 
+function parseLeadingMetric(raw: string): { value: number; suffix: string } | null {
+  const match = raw.trim().match(/^(\d+)(.*)$/);
+  if (!match) return null;
+  return {
+    value: Number.parseInt(match[1], 10),
+    suffix: match[2] || "",
+  };
+}
+
+function MetricValueCounter({
+  value,
+  suffix = "",
+  className = "",
+}: {
+  value: number;
+  suffix?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window === "undefined") return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const obj = { current: 0 };
+      el.textContent = `0${suffix}`;
+      gsap.to(obj, {
+        current: value,
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 95%",
+          once: true,
+        },
+        onUpdate: () => {
+          el.textContent = `${Math.round(obj.current)}${suffix}`;
+        },
+      });
+    });
+
+    return () => {
+      mm.revert();
+      if (el) el.textContent = `${value}${suffix}`;
+    };
+  }, [value, suffix]);
+
+  return (
+    <span ref={ref} className={className}>
+      {`${value}${suffix}`}
+    </span>
+  );
+}
+
 export function ExperienceHeroHeader({
   activeHeading,
   activeDesc,
-  profile,
   spanText,
+  spanSubtitle,
   workCount,
   eduCount,
   totalCount,
@@ -27,75 +90,91 @@ export function ExperienceHeroHeader({
   const { language } = useLanguage();
   const isId = language === "id";
 
-  return (
-    <section className="flex flex-col gap-5 sm:gap-6 mb-7 sm:mb-9">
-      {/* Editorial Title & Subheader Container (Clean left-aligned typography) */}
-      <div className="flex flex-col gap-3 max-w-3xl">
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans tracking-tight text-mono-text-primary text-left leading-snug"
-        >
-          {activeHeading}
-        </motion.h1>
+  const tag = isId ? "Karier & Rekam Jejak" : "Experience & Trajectory";
+  const parsedSpan = parseLeadingMetric(spanText);
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col gap-3"
-        >
-          <p className="text-sm sm:text-base text-mono-text-secondary leading-relaxed text-left font-sans">
-            {activeDesc}
-          </p>
-        </motion.div>
+  return (
+    <header className="flex flex-col gap-6 sm:gap-8 mb-7 sm:mb-9">
+      <div>
+        <GsapReveal delay={0} yOffset={12} duration={0.55}>
+          <span className="font-geist font-semibold text-xs text-sky-700 dark:text-sky-400 uppercase tracking-wider block mb-3">
+            {tag}
+          </span>
+        </GsapReveal>
+
+        <div className="max-w-4xl">
+          <GsapMaskReveal delay={0.04} duration={0.7}>
+            <h1 className="font-geist text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] mb-4">
+              {activeHeading}
+            </h1>
+          </GsapMaskReveal>
+
+          {activeDesc && stripHtml(activeDesc).trim() && (
+            <GsapReveal delay={0.1} yOffset={14} duration={0.62}>
+              <RichTextContent
+                content={activeDesc}
+                defaultAlign="left"
+                hyphenatePlain={false}
+                lang={isId ? "id" : "en"}
+                className="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed max-w-3xl"
+              />
+            </GsapReveal>
+          )}
+        </div>
       </div>
 
-      {/* Editorial Key Metrics Strip (Refined Monochrome Glassmorphic 4-Stat Row) */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-mono-surface/85 backdrop-blur-md rounded-2xl shadow-xs border border-mono-border-subtle"
-      >
-        <div className="flex flex-col gap-0.5 p-3 sm:p-3.5 rounded-xl bg-mono-surface-muted/80 border border-mono-border-subtle/80">
-          <span className="text-xl sm:text-2xl text-mono-text-primary tracking-tight font-bold font-sans">
-            {spanText}
-          </span>
-          <span className="text-[11px] sm:text-xs text-mono-text-muted font-sans font-medium">
-            {isId ? "Tahun Pengalaman Teknis" : "Years Technical Experience"}
-          </span>
-        </div>
+      {/* Editorial Clean Metrics Strip with GSAP Count-Up */}
+      <GsapReveal delay={0.14} yOffset={14} duration={0.6}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 sm:gap-x-10 gap-y-5 py-2 sm:py-3">
+          <div className="flex flex-col gap-0.5">
+            {parsedSpan ? (
+              <MetricValueCounter
+                value={parsedSpan.value}
+                suffix={parsedSpan.suffix}
+                className="font-geist tabular-nums text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white"
+              />
+            ) : (
+              <span className="font-geist tabular-nums text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                {spanText}
+              </span>
+            )}
+            <span className="text-xs font-sans font-medium text-slate-600 dark:text-slate-400">
+              {spanSubtitle || (isId ? "Rentang Pengalaman Kerja" : "Career Experience Span")}
+            </span>
+          </div>
 
-        <div className="flex flex-col gap-0.5 p-3 sm:p-3.5 rounded-xl bg-mono-surface-muted/80 border border-mono-border-subtle/80">
-          <span className="text-xl sm:text-2xl text-mono-text-primary tracking-tight font-bold font-sans">
-            {workCount.toString().padStart(2, "0")}
-          </span>
-          <span className="text-[11px] sm:text-xs text-mono-text-muted font-sans font-medium">
-            {isId ? "Peran Pengalaman Kerja" : "Work History Roles"}
-          </span>
-        </div>
+          <div className="flex flex-col gap-0.5">
+            <MetricValueCounter
+              value={workCount}
+              className="font-geist tabular-nums text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white"
+            />
+            <span className="text-xs font-sans font-medium text-slate-600 dark:text-slate-400">
+              {isId ? "Peran & Kolaborasi" : "Professional Roles"}
+            </span>
+          </div>
 
-        <div className="flex flex-col gap-0.5 p-3 sm:p-3.5 rounded-xl bg-mono-surface-muted/80 border border-mono-border-subtle/80">
-          <span className="text-xl sm:text-2xl text-mono-text-primary tracking-tight font-bold font-sans">
-            {eduCount.toString().padStart(2, "0")}
-          </span>
-          <span className="text-[11px] sm:text-xs text-mono-text-muted font-sans font-medium">
-            {isId ? "Jenjang Pendidikan Formal" : "Formal Education Degrees"}
-          </span>
-        </div>
+          <div className="flex flex-col gap-0.5">
+            <MetricValueCounter
+              value={eduCount}
+              className="font-geist tabular-nums text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white"
+            />
+            <span className="text-xs font-sans font-medium text-slate-600 dark:text-slate-400">
+              {isId ? "Pendidikan Formal" : "Academic Milestones"}
+            </span>
+          </div>
 
-        <div className="flex flex-col gap-0.5 p-3 sm:p-3.5 rounded-xl bg-mono-surface-muted/80 border border-mono-border-subtle/80">
-          <span className="text-xl sm:text-2xl text-mono-text-primary tracking-tight font-bold font-sans">
-            {totalCount.toString().padStart(2, "0")}
-          </span>
-          <span className="text-[11px] sm:text-xs text-mono-text-muted font-sans font-medium">
-            {isId ? "Total Rekam Jejak Sistem" : "Total Verified Milestones"}
-          </span>
+          <div className="flex flex-col gap-0.5">
+            <MetricValueCounter
+              value={totalCount}
+              className="font-geist tabular-nums text-2xl sm:text-3xl font-bold tracking-tight text-sky-700 dark:text-sky-400"
+            />
+            <span className="text-xs font-sans font-medium text-slate-600 dark:text-slate-400">
+              {isId ? "Total Rekam Jejak" : "Total Verified Entries"}
+            </span>
+          </div>
         </div>
-      </motion.div>
-    </section>
+      </GsapReveal>
+    </header>
   );
 }
 

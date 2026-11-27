@@ -2,6 +2,7 @@
 
 import React, { useRef, useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { sanitizeHtml } from "@/lib/sanitize";
 import {
   Bold,
   Italic,
@@ -240,25 +241,31 @@ export function RichTextEditor({
     setCurrentHeight(minHeight);
   };
 
-  // Set initial content
+  // Set initial content safely through allowlist sanitizer
   useEffect(() => {
     if (editorRef.current && isInitialMount.current) {
-      editorRef.current.innerHTML = value;
+      editorRef.current.innerHTML = sanitizeHtml(value);
       isInitialMount.current = false;
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Sync external value changes (e.g., reset form)
+  // Sync external value changes (e.g., reset form, AI reader, translation) safely
   useEffect(() => {
     if (!isInitialMount.current && editorRef.current) {
+      const safeExternalValue = sanitizeHtml(value);
       const currentHTML = editorRef.current.innerHTML;
       if (
-        value !== currentHTML &&
-        (value === "" || normalizeHTML(value) !== normalizeHTML(currentHTML))
+        safeExternalValue !== currentHTML &&
+        (safeExternalValue === "" ||
+          normalizeHTML(safeExternalValue) !== normalizeHTML(currentHTML))
       ) {
-        editorRef.current.innerHTML = value;
-        if (modalEditorRef.current && normalizeHTML(modalEditorRef.current.innerHTML) !== normalizeHTML(value)) {
-          modalEditorRef.current.innerHTML = value;
+        editorRef.current.innerHTML = safeExternalValue;
+        if (
+          modalEditorRef.current &&
+          normalizeHTML(modalEditorRef.current.innerHTML) !==
+            normalizeHTML(safeExternalValue)
+        ) {
+          modalEditorRef.current.innerHTML = safeExternalValue;
         }
       }
     }
@@ -269,7 +276,9 @@ export function RichTextEditor({
     if (isExpanded) {
       const timer = setTimeout(() => {
         if (modalEditorRef.current) {
-          const content = editorRef.current ? editorRef.current.innerHTML : value;
+          const content = editorRef.current
+            ? sanitizeHtml(editorRef.current.innerHTML)
+            : sanitizeHtml(value);
           modalEditorRef.current.innerHTML = content;
           modalEditorRef.current.focus();
         }
@@ -301,18 +310,22 @@ export function RichTextEditor({
     (e?: React.FormEvent<HTMLDivElement>) => {
       const activeEl = (e?.currentTarget as HTMLDivElement) || getActiveEditor();
       if (activeEl) {
-        const html = activeEl.innerHTML;
-        onChange?.(html);
+        const rawHtml = activeEl.innerHTML;
+        const plainCheck = rawHtml.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, "").trim();
+        const normalizedOutput =
+          plainCheck === "" && !/(<hr|<ul|<ol|<li)/i.test(rawHtml) ? "" : rawHtml;
+
+        onChange?.(normalizedOutput);
         updateActiveFormats();
 
         // Always keep both editors in sync in real-time
         if (isExpanded) {
           if (editorRef.current && editorRef.current !== activeEl) {
-            editorRef.current.innerHTML = html;
+            editorRef.current.innerHTML = rawHtml;
           }
         } else {
           if (modalEditorRef.current && modalEditorRef.current !== activeEl) {
-            modalEditorRef.current.innerHTML = html;
+            modalEditorRef.current.innerHTML = rawHtml;
           }
         }
       }
@@ -324,6 +337,11 @@ export function RichTextEditor({
     (cmd: string, val?: string) => {
       const activeEl = getActiveEditor();
       activeEl?.focus();
+      try {
+        document.execCommand("styleWithCSS", false, "true");
+      } catch {
+        // Browser may disallow styleWithCSS; fallback handled cleanly by CSS rules
+      }
       document.execCommand(cmd, false, val);
       if (activeEl) {
         const html = activeEl.innerHTML;
@@ -476,7 +494,11 @@ export function RichTextEditor({
     !value ||
     value === "<br>" ||
     value === "<div><br></div>" ||
-    normalizeHTML(value) === "";
+    normalizeHTML(value) === "" ||
+    normalizeHTML(value)
+      .replace(/<(?!img\b|hr\b)[^>]*>/gi, "")
+      .replace(/&nbsp;/gi, " ")
+      .trim() === "";
 
   const stats = getTextStats(value);
 

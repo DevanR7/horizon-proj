@@ -3,6 +3,7 @@
 import prisma, { withPrismaRetry } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { FaqItemDTO } from "./types";
 import {
   CONTACT_ACCORDION_FAQ_EN,
@@ -35,8 +36,10 @@ export async function saveFaqAction(formData: FormData): Promise<{
     const id = idStr ? parseInt(idStr, 10) : null;
     const question = (formData.get("question") as string)?.trim();
     const questionId = (formData.get("questionId") as string)?.trim() || null;
-    const answer = (formData.get("answer") as string)?.trim();
-    const answerId = (formData.get("answerId") as string)?.trim() || null;
+    const rawAnswer = (formData.get("answer") as string)?.trim();
+    const answer = rawAnswer ? sanitizeHtml(rawAnswer) : "";
+    const rawAnswerId = (formData.get("answerId") as string)?.trim() || null;
+    const answerId = rawAnswerId ? sanitizeHtml(rawAnswerId) : null;
     const category = (formData.get("category") as string)?.trim() || "General";
     const orderStr = formData.get("order") as string;
     const order = orderStr ? parseInt(orderStr, 10) : 0;

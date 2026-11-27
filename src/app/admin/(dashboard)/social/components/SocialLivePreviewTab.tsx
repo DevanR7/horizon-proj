@@ -204,7 +204,7 @@ export function SocialLivePreviewTab({
                   Discord Rich Presence
                 </span>
               </div>
-              <Badge variant="purple" size="sm">
+              <Badge variant="zinc" size="sm">
                 ID: {discordUserId ? `${discordUserId.slice(0, 6)}...` : "Not Set"}
               </Badge>
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { sanitizeHtml } from "@/lib/sanitize";
+import { stripHtml } from "@/lib/utils";
 import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,6 +23,7 @@ import {
   Badge,
   ConfirmDialog,
   ExpandableCard,
+  RichTextContent,
   toast,
 } from "@/components/ui";
 import {
@@ -173,7 +174,7 @@ export function MetricDetailClient({ metric }: { metric: MetricItem }) {
           <ExpandableCard
             title={sDict.cardIdentityTitle}
             description={sDict.cardIdentityDesc}
-            icon={<Calculator className="w-4 h-4 text-purple-500" />}
+            icon={<Calculator className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />}
             defaultExpanded={true}
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -224,7 +225,7 @@ export function MetricDetailClient({ metric }: { metric: MetricItem }) {
                   {sDict.statusHiddenBadge}
                 </Badge>
               )}
-              <Badge variant="purple" size="sm">
+              <Badge variant="burgundy" size="sm">
                 {metric.decimals > 0
                   ? `${metric.decimals} ${sDict.decimalsUnit}`
                   : sDict.integerLabel}
@@ -239,10 +240,12 @@ export function MetricDetailClient({ metric }: { metric: MetricItem }) {
             icon={<FileText className="w-4 h-4 text-indigo-500" />}
             defaultExpanded={true}
           >
-            {metric.description ? (
-              <div
-                className="prose dark:prose-invert max-w-none text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a]"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(metric.description) }}
+            {stripHtml(metric.description).trim() ? (
+              <RichTextContent
+                content={metric.description}
+                defaultAlign="left"
+                hyphenatePlain={false}
+                className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans p-4 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a]"
               />
             ) : (
               <div className="p-6 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] text-center">
