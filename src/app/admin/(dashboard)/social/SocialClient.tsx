@@ -59,7 +59,6 @@ export interface SocialClientProps {
     wakatimeUser?: string | null;
     matrixHandle?: string | null;
     pgpKey?: string | null;
-    availability?: string | null;
     socialProof?: string | null;
     githubUrl?: string | null;
     linkedinUrl?: string | null;
@@ -94,9 +93,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
   const [wakatimeUser, setWakatimeUser] = useState(
     initialProfile?.wakatimeUser || ""
   );
-  const [availability, setAvailability] = useState(
-    initialProfile?.availability || "Available for high-impact advisory & development"
-  );
   const [socialProof, setSocialProof] = useState(
     initialProfile?.socialProof || "Trusted by Tier-1 Orgs | $420M+ scale handled"
   );
@@ -118,9 +114,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
       githubUsername: initialProfile?.githubUsername || "DevanR7",
       discordUserId: initialProfile?.discordUserId || "",
       wakatimeUser: initialProfile?.wakatimeUser || "",
-      availability:
-        initialProfile?.availability ||
-        "Available for high-impact advisory & development",
       socialProof:
         initialProfile?.socialProof ||
         "Trusted by Tier-1 Orgs | $420M+ scale handled",
@@ -133,7 +126,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     if (githubUsername !== initialData.githubUsername) return true;
     if (discordUserId !== initialData.discordUserId) return true;
     if (wakatimeUser !== initialData.wakatimeUser) return true;
-    if (availability !== initialData.availability) return true;
     if (socialProof !== initialData.socialProof) return true;
     return false;
   }, [
@@ -141,7 +133,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     githubUsername,
     discordUserId,
     wakatimeUser,
-    availability,
     socialProof,
     initialData,
   ]);
@@ -152,7 +143,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     setGithubUsername(initialData.githubUsername);
     setDiscordUserId(initialData.discordUserId);
     setWakatimeUser(initialData.wakatimeUser);
-    setAvailability(initialData.availability);
     setSocialProof(initialData.socialProof);
     toast.info("Perubahan pengaturan berhasil dibatalkan.");
   };
@@ -191,7 +181,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
     formData.set("githubUsername", githubUsername);
     formData.set("discordUserId", discordUserId);
     formData.set("wakatimeUser", wakatimeUser);
-    formData.set("availability", availability);
     formData.set("socialProof", socialProof);
 
     startTransition(async () => {
@@ -284,8 +273,6 @@ export function SocialClient({ initialProfile }: SocialClientProps) {
         {activeTab === "HERO" && (
           <div className="animate-in fade-in-50 duration-200">
             <SocialHeroTab
-              availability={availability}
-              setAvailability={setAvailability}
               socialProof={socialProof}
               setSocialProof={setSocialProof}
             />

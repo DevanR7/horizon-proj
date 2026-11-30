@@ -5,6 +5,7 @@ import { useLanguage, T } from "@/context/LanguageContext";
 import { PageHeaderItem } from "@/lib/page-headers-types";
 import { FileText } from "lucide-react";
 import { PublicPageHeader } from "@/components/portfolio/ui";
+import { PublicCvActionButton, usePublicCv } from "@/components/portfolio/PublicCvSelectorModal";
 
 interface AboutHeaderClientProps {
   header?: PageHeaderItem;
@@ -15,10 +16,10 @@ interface AboutHeaderClientProps {
 
 export function AboutHeaderClient({
   header,
-  cvUrl,
   profileBio,
 }: AboutHeaderClientProps) {
   const { language } = useLanguage();
+  const { hasCv } = usePublicCv();
   const isId = language === "id";
 
   const defaultTag = isId ? "Pilar & Kapabilitas" : "Ethos & Capabilities";
@@ -39,18 +40,13 @@ export function AboutHeaderClient({
       title={activeHeading}
       description={activeDesc}
       actions={
-        cvUrl ? (
-          <a
-            href={cvUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-xs font-sans font-medium transition-all"
-          >
-            <FileText className="w-3.5 h-3.5" />
+        hasCv ? (
+          <PublicCvActionButton className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-800 dark:text-sky-300 border border-sky-500/30 hover:border-sky-500/50 active:scale-[0.985] motion-reduce:transform-none text-xs font-sans font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
               <T k="aboutPage.downloadCv" fallback="Download Verified CV (PDF)" />
             </span>
-          </a>
+          </PublicCvActionButton>
         ) : undefined
       }
     />

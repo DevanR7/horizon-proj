@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { ProfileSocialSecurity } from "./ProfileSocialSecurity";
@@ -13,8 +14,6 @@ interface ProfileSocialSecurityTabProps {
   setGithubUrl: (val: string) => void;
   linkedinUrl: string;
   setLinkedinUrl: (val: string) => void;
-  availability: string;
-  setAvailability: (val: string) => void;
   profile: ProfileData | null;
   onPrevTab: () => void;
 }
@@ -26,8 +25,6 @@ export function ProfileSocialSecurityTab({
   setGithubUrl,
   linkedinUrl,
   setLinkedinUrl,
-  availability,
-  setAvailability,
   profile,
   onPrevTab,
 }: ProfileSocialSecurityTabProps) {
@@ -51,12 +48,12 @@ export function ProfileSocialSecurityTab({
             </p>
           </div>
         </div>
-        <a
+        <Link
           href="/admin/social"
           className="shrink-0 px-3 py-1.5 rounded-xl bg-[#800020] dark:bg-[#6b081e] text-white text-xs font-semibold hover:opacity-95 transition-opacity text-center"
         >
           {t.admin.social.bannerFromProfileBtn}
-        </a>
+        </Link>
       </div>
 
       <ProfileSocialSecurity
@@ -66,11 +63,8 @@ export function ProfileSocialSecurityTab({
         onGithubChange={setGithubUrl}
         linkedinUrl={linkedinUrl}
         onLinkedinChange={setLinkedinUrl}
-        availability={availability}
-        onAvailabilityChange={setAvailability}
         defaultGithubUrl={profile?.githubUrl}
         defaultLinkedinUrl={profile?.linkedinUrl}
-        defaultAvailability={profile?.availability}
         defaultSocialProof={profile?.socialProof}
         defaultPgpKey={profile?.pgpKey}
         defaultMatrixHandle={profile?.matrixHandle}

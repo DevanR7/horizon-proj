@@ -110,7 +110,6 @@ export async function saveSocialPresenceAction(formData: FormData) {
     const wakatimeUser = (formData.get("wakatimeUser") as string)?.trim() || null;
     const matrixHandle = (formData.get("matrixHandle") as string)?.trim() || null;
     const pgpKey = (formData.get("pgpKey") as string)?.trim() || null;
-    const availability = (formData.get("availability") as string)?.trim() || null;
     const socialProof = (formData.get("socialProof") as string)?.trim() || null;
 
     await prisma.profile.update({
@@ -121,7 +120,7 @@ export async function saveSocialPresenceAction(formData: FormData) {
         wakatimeUser,
         matrixHandle,
         pgpKey,
-        availability,
+        availability: null,
         socialProof,
       } as any,
     });
@@ -162,7 +161,6 @@ export async function saveAllSocialConfigAction(
     const wakatimeUser = (formData.get("wakatimeUser") as string)?.trim() || null;
     const matrixHandle = (formData.get("matrixHandle") as string)?.trim() || null;
     const pgpKey = (formData.get("pgpKey") as string)?.trim() || null;
-    const availability = (formData.get("availability") as string)?.trim() || null;
     const socialProof = (formData.get("socialProof") as string)?.trim() || null;
 
     const { cleaned: safeLinks, invalidUrl } = sanitizeSocialLinkItems(socialLinks);
@@ -195,7 +193,7 @@ export async function saveAllSocialConfigAction(
         wakatimeUser,
         matrixHandle,
         pgpKey,
-        availability,
+        availability: null,
         socialProof,
       } as any,
     });

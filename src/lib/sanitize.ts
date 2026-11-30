@@ -715,3 +715,123 @@ export function validateAndSanitizeSvg(svgContent: string): SvgSanitizeResult {
 
   return { isValid: true, sanitized };
 }
+
+/**
+ * Menetralkan karakter pemicu rumus spreadsheet (=, +, -, @, tab, CR) pada ekspor CSV/XLS
+ * sekaligus mensterilkan karakter HTML untuk mencegah Formula Injection di perangkat admin.
+ */
+export function sanitizeSpreadsheetCell(value: string | null | undefined): string {
+  if (!value) return "";
+  const raw = String(value);
+  const needsFormulaPrefix = /^[\s\u0000-\u001f]*[=+\-@]/.test(raw) || /^[\t\r]/.test(raw);
+  const safeRaw = needsFormulaPrefix ? `'${raw.trimStart()}` : raw;
+
+  return safeRaw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, (ch, offset) => (needsFormulaPrefix && offset === 0 ? "'" : "&#39;"))
+    .replace(/\r?\n/g, "<br/>");
+}
+
+/**
+ * Serialisasi JSON-LD yang aman dari serangan penutupan dini tag </script> (Script Breakout XSS).
+ */
+export function serializeSafeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+/**
+ * Memvalidasi kesesuaian magic-bytes binary berkas unggahan terhadap tipe MIME yang dideklarasikan.
+ */
+export function verifyUploadedFileMagicBytes(
+  buffer: Buffer,
+  mimeType: string
+): boolean {
+  if (!buffer || buffer.length < 4) return false;
+
+  switch (mimeType) {
+    case "image/jpeg":
+      return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+
+    case "image/png":
+      return (
+        buffer.length >= 8 &&
+        buffer[0] === 0x89 &&
+        buffer[1] === 0x50 &&
+        buffer[2] === 0x4e &&
+        buffer[3] === 0x47 &&
+        buffer[4] === 0x0d &&
+        buffer[5] === 0x0a &&
+        buffer[6] === 0x1a &&
+        buffer[7] === 0x0a
+      );
+
+    case "image/gif": {
+      if (buffer.length < 6) return false;
+      const sig = buffer.subarray(0, 6).toString("ascii");
+      return sig === "GIF87a" || sig === "GIF89a";
+    }
+
+    case "image/webp":
+      return (
+        buffer.length >= 12 &&
+        buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+        buffer.subarray(8, 12).toString("ascii") === "WEBP"
+      );
+
+    case "image/avif": {
+      if (buffer.length < 12) return false;
+      const box = buffer.subarray(4, 8).toString("ascii");
+      const brand = buffer.subarray(8, 12).toString("ascii");
+      return (
+        box === "ftyp" &&
+        (brand === "avif" || brand === "avis" || brand === "mif1" || brand === "msf1")
+      );
+    }
+
+    case "application/pdf":
+      return (
+        buffer.length >= 5 &&
+        buffer.subarray(0, 5).toString("ascii") === "%PDF-"
+      );
+
+    case "video/mp4":
+    case "video/quicktime": {
+      if (buffer.length < 8) return false;
+      const atom = buffer.subarray(4, 8).toString("ascii");
+      return (
+        atom === "ftyp" ||
+        atom === "moov" ||
+        atom === "mdat" ||
+        atom === "wide" ||
+        atom === "free"
+      );
+    }
+
+    case "video/webm":
+      return (
+        buffer[0] === 0x1a &&
+        buffer[1] === 0x45 &&
+        buffer[2] === 0xdf &&
+        buffer[3] === 0xa3
+      );
+
+    case "video/ogg":
+      return buffer.subarray(0, 4).toString("ascii") === "OggS";
+
+    case "image/svg+xml": {
+      const head = buffer.subarray(0, 1024).toString("utf8").trimStart();
+      return head.startsWith("<svg") || head.startsWith("<?xml") || head.includes("<svg");
+    }
+
+    default:
+      return false;
+  }
+}

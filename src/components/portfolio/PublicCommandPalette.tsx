@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { usePublicCv } from "@/components/portfolio/PublicCvSelectorModal";
 
 export interface PaletteProjectItem {
   id: number;
@@ -62,13 +63,13 @@ export function openPublicCommandPalette() {
 }
 
 export function PublicCommandPalette({
-  cvUrl,
   email = "hello@horizon.dev",
   projects = [],
 }: PublicCommandPaletteProps) {
   const router = useRouter();
   const { language, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+  const { resumes, hasCv, openSelector } = usePublicCv();
 
   const isId = language === "id";
 
@@ -189,16 +190,26 @@ export function PublicCommandPalette({
       {
         id: "action-download-cv",
         title: isId ? "Unduh Resume / Curriculum Vitae" : "Download Resume / Curriculum Vitae",
-        subtitle: cvUrl ? (isId ? "Dokumen PDF terverifikasi" : "Verified PDF document") : isId ? "Buka kanal kontak" : "Reach out for verified copy",
+        subtitle: hasCv
+          ? resumes.length > 1
+            ? isId
+              ? `Pilih dari ${resumes.length} versi CV aktif`
+              : `Choose from ${resumes.length} active CV versions`
+            : isId
+            ? "Dokumen PDF terverifikasi"
+            : "Verified PDF document"
+          : isId
+          ? "Buka kanal kontak"
+          : "Reach out for verified copy",
         category: "actions",
         icon: FileDown,
-        badge: "PDF",
-        external: Boolean(cvUrl),
+        badge: resumes.length > 1 ? `${resumes.length} PDF` : "PDF",
+        external: hasCv && resumes.length <= 1,
         keywords: ["cv", "resume", "unduh", "download", "biodata", "dokumen", "pdf"],
         action: () => {
           setIsOpen(false);
-          if (cvUrl) {
-            window.open(cvUrl, "_blank", "noopener,noreferrer");
+          if (hasCv) {
+            openSelector();
           } else {
             router.push("/contact");
           }
@@ -342,7 +353,9 @@ export function PublicCommandPalette({
     isId,
     email,
     copiedEmail,
-    cvUrl,
+    hasCv,
+    resumes.length,
+    openSelector,
     theme,
     router,
     toggleTheme,

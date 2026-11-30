@@ -10,29 +10,34 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function generateMetadata() {
+  const defaultDesc =
+    "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.";
   try {
     const pageHeader = await getPageHeader("certificates");
+    const description = stripHtml(pageHeader.subheading) || defaultDesc;
     return {
       title: "Certificates",
-      description:
-        stripHtml(pageHeader.subheading) ||
-        "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.",
+      description,
+      alternates: {
+        canonical: "/certificates",
+      },
       openGraph: {
-        title: "Horizon | Certificates",
-        description:
-          stripHtml(pageHeader.subheading) ||
-          "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.",
+        title: "Certificates | Horizon",
+        description: defaultDesc,
+        url: "/certificates",
       },
     };
   } catch {
     return {
       title: "Certificates",
-      description:
-        "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.",
+      description: defaultDesc,
+      alternates: {
+        canonical: "/certificates",
+      },
       openGraph: {
-        title: "Horizon | Certificates",
-        description:
-          "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.",
+        title: "Certificates | Horizon",
+        description: defaultDesc,
+        url: "/certificates",
       },
     };
   }
@@ -62,7 +67,7 @@ export default async function CertificatesPage() {
   const profile: ProfileDTO | null = profileData
     ? {
         name: profileData.name,
-        cvUrl: profileData.cvUrl,
+        cvUrl: profileData.cvUrl ? "/api/resume/download" : null,
         email: profileData.email,
       }
     : null;

@@ -4,6 +4,10 @@ import React, { useMemo } from "react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Loader2, AlertCircle, Check, ArrowRight } from "lucide-react";
 import { GsapReveal } from "@/components/ui/GsapReveal";
+import {
+  TurnstileWidget,
+  type TurnstileWidgetRef,
+} from "@/app/admin/login/components/TurnstileWidget";
 import type { ContactTopicItem, ContactFormErrors } from "../types";
 import { ContactFormSuccess } from "./ContactFormSuccess";
 
@@ -25,6 +29,8 @@ interface ContactFormProps {
   setMessage: (v: string) => void;
   honeypot: string;
   setHoneypot: (v: string) => void;
+  turnstileRef?: React.RefObject<TurnstileWidgetRef | null>;
+  onTurnstileTokenChange?: (token: string | null) => void;
   isPending: boolean;
   isSubmitted: boolean;
   setIsSubmitted: (v: boolean) => void;
@@ -51,6 +57,8 @@ export function ContactForm({
   setMessage,
   honeypot,
   setHoneypot,
+  turnstileRef,
+  onTurnstileTokenChange,
   isPending,
   isSubmitted,
   setIsSubmitted,
@@ -439,7 +447,14 @@ export function ContactForm({
                 )}
               </div>
 
-              {/* 5. Submit Action Row */}
+              {/* 5. Cloudflare Turnstile Anti-Bot Verification */}
+              <TurnstileWidget
+                ref={turnstileRef}
+                onTokenChange={onTurnstileTokenChange}
+                className="items-start sm:items-end"
+              />
+
+              {/* 6. Submit Action Row */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-900/10 dark:border-white/10">
                 <span className="font-sans text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   {isId

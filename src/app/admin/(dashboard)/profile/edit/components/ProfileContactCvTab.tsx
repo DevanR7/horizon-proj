@@ -14,8 +14,6 @@ interface ProfileContactCvTabProps {
   setPhone: (val: string) => void;
   location: string;
   setLocation: (val: string) => void;
-  availability: string;
-  setAvailability: (val: string) => void;
   profile: ProfileData | null;
   onPrevTab: () => void;
   onNextTab: () => void;
@@ -28,8 +26,6 @@ export function ProfileContactCvTab({
   setPhone,
   location,
   setLocation,
-  availability,
-  setAvailability,
   profile,
   onPrevTab,
   onNextTab,
@@ -46,12 +42,9 @@ export function ProfileContactCvTab({
         onPhoneChange={setPhone}
         location={location}
         onLocationChange={setLocation}
-        availability={availability}
-        onAvailabilityChange={setAvailability}
         defaultEmail={profile?.email}
         defaultPhone={profile?.phone}
         defaultLocation={profile?.location}
-        defaultAvailability={profile?.availability}
       />
 
       {/* Tab Actions */}

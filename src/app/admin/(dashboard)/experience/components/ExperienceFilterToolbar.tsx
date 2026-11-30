@@ -154,8 +154,10 @@ export function ExperienceFilterToolbar({
   isAllSelected = false,
 }: ExperienceFilterToolbarProps) {
   const { t, language } = useLanguage();
-  const effectiveStatusOptions = statusFilterOptions || React.useMemo(() => getExperienceStatusOptions(t), [t]);
-  const effectiveSortOptions = sortOptions || React.useMemo(() => getExperienceSortOptions(t), [t]);
+  const defaultStatusOptions = React.useMemo(() => getExperienceStatusOptions(t), [t]);
+  const defaultSortOptions = React.useMemo(() => getExperienceSortOptions(t), [t]);
+  const effectiveStatusOptions = statusFilterOptions || defaultStatusOptions;
+  const effectiveSortOptions = sortOptions || defaultSortOptions;
   return (
     <div
       className={

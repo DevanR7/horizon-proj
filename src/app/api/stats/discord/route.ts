@@ -1,17 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    let userId = searchParams.get("userId");
+    const requestedUserId = searchParams.get("userId")?.trim();
 
-    // Ambil default dari profile jika tidak ada di query parameter
-    if (!userId) {
-      const profile = await prisma.profile.findFirst().catch(() => null);
-      userId = (profile as any)?.discordUserId || null;
+    const profile = await prisma.profile.findFirst().catch(() => null);
+    const configuredUserId =
+      (profile as { discordUserId?: string | null } | null)?.discordUserId?.trim() ||
+      null;
+
+    // Hanya izinkan override ?userId=... yang berbeda dari profil publik apabila pemanggil adalah ADMIN
+    let userId = configuredUserId;
+    if (requestedUserId && requestedUserId !== configuredUserId) {
+      const adminSession = await getSession().catch(() => null);
+      if (adminSession?.role === "ADMIN") {
+        userId = requestedUserId;
+      }
+    } else if (requestedUserId) {
+      userId = requestedUserId;
     }
 
     if (!userId) {
@@ -22,7 +33,6 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    userId = userId.trim();
     // Validasi format Discord Snowflake ID untuk mencegah SSRF & query injection
     if (!/^\d{17,21}$/.test(userId)) {
       return NextResponse.json(
@@ -37,7 +47,8 @@ export async function GET(req: NextRequest) {
 
     // Panggil Lanyard API
     const res = await fetch(`https://api.lanyard.rest/v1/users/${encodeURIComponent(userId)}`, {
-      next: { revalidate: 30 }, // Cache pendek (30 detik) agar status live real-time
+      next: { revalidate: 30 },
+      signal: AbortSignal.timeout(5000),
     }).catch(() => null);
 
     if (!res || !res.ok) {
@@ -83,7 +94,7 @@ export async function GET(req: NextRequest) {
           ? `https://cdn.discordapp.com/avatars/${data.discord_user.id}/${data.discord_user.avatar}.png`
           : null,
       },
-      status: data.discord_status, // "online" | "idle" | "dnd" | "offline"
+      status: data.discord_status,
       activeOnDiscordWeb: data.active_on_discord_web,
       activeOnDiscordDesktop: data.active_on_discord_desktop,
       activeOnDiscordMobile: data.active_on_discord_mobile,
@@ -91,8 +102,8 @@ export async function GET(req: NextRequest) {
       codingActivity: codingActivity
         ? {
             name: codingActivity.name,
-            details: codingActivity.details || null, // e.g. "Editing page.tsx"
-            state: codingActivity.state || null, // e.g. "Workspace: horizon"
+            details: codingActivity.details || null,
+            state: codingActivity.state || null,
             startedAt: codingActivity.timestamps?.start || null,
           }
         : null,

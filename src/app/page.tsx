@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import prisma, { isBuildPhase } from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
 import { getPrimaryTitle } from "@/lib/profile-titles";
-import { stripHtml } from "@/lib/utils";
+import { getSiteUrl, stripHtml } from "@/lib/utils";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import {
   HeroSection,
@@ -19,6 +19,9 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile().catch(() => null);
+  const personName = profile?.name?.split(",")[0]?.trim() || "Devan Ramiro Putra";
+  const primaryRole = getPrimaryTitle(profile?.title) || "Full-Stack Software Engineer";
+  const fullTitle = `${personName} | ${primaryRole}`;
   const bio =
     stripHtml(profile?.bio) ||
     stripHtml(profile?.heroDesc) ||
@@ -26,20 +29,22 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: {
-      absolute: "Horizon",
+      absolute: fullTitle,
     },
     description: bio,
+    alternates: {
+      canonical: "/",
+    },
     openGraph: {
-      title: "Horizon",
+      title: fullTitle,
       description: bio,
+      url: "/",
       type: "website",
-      images: profile?.avatarUrl ? [{ url: profile.avatarUrl }] : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Horizon",
+      title: fullTitle,
       description: bio,
-      images: profile?.avatarUrl ? [profile.avatarUrl] : [],
     },
   };
 }
@@ -129,17 +134,13 @@ export default async function Home() {
         linkedinUrl={profile?.linkedinUrl}
         email={profile?.email}
         location={profile?.location}
-        siteUrl={
-          process.env.NEXT_PUBLIC_SITE_URL ||
-          process.env.NEXT_PUBLIC_APP_URL ||
-          "https://horizon.dev"
-        }
+        siteUrl={getSiteUrl()}
       />
       <HeroSection profile={profile} />
       <TechTickerRibbon items={techStackItems} />
       <EthosSection
-        ethosQuote={(profile as any)?.ethosQuote}
-        ethosQuoteId={(profile as any)?.ethosQuoteId}
+        ethosQuote={profile?.ethosQuote}
+        ethosQuoteId={profile?.ethosQuoteId}
         metrics={dbMetrics}
       />
       {featuredHomeProjects.length > 0 && (
@@ -150,9 +151,9 @@ export default async function Home() {
       )}
       <GsapLuminousDivider />
       <TelemetrySection
-        githubUsername={(profile as any)?.githubUsername}
-        discordUserId={(profile as any)?.discordUserId}
-        wakatimeUser={(profile as any)?.wakatimeUser}
+        githubUsername={profile?.githubUsername}
+        discordUserId={profile?.discordUserId}
+        wakatimeUser={profile?.wakatimeUser}
       />
       <GsapLuminousDivider />
       <ModularExploreGrid cards={dbExploreCards} />

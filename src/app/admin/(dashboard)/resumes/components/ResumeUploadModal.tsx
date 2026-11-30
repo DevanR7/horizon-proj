@@ -61,6 +61,7 @@ export function ResumeUploadModal({
   const [title, setTitle] = useState("");
   const [versionTag, setVersionTag] = useState("ATS-Friendly");
   const [description, setDescription] = useState("");
+  const [isActive, setIsActive] = useState(true);
   const [isPrimary, setIsPrimary] = useState(true);
 
   const [isUploading, setIsUploading] = useState(false);
@@ -77,6 +78,7 @@ export function ResumeUploadModal({
     setTitle("");
     setVersionTag("ATS-Friendly");
     setDescription("");
+    setIsActive(true);
     setIsPrimary(true);
     setUploadError(null);
     setIsUploading(false);
@@ -153,7 +155,8 @@ export function ResumeUploadModal({
       actionFormData.set("fileSize", String(uploadData.fileSize || file.size));
       actionFormData.set("versionTag", versionTag.trim());
       actionFormData.set("description", description.trim());
-      actionFormData.set("isPrimary", String(isPrimary));
+      actionFormData.set("isActive", String(isActive));
+      actionFormData.set("isPrimary", String(isActive && isPrimary));
 
       const actionRes = await createResumeAction(actionFormData);
       if (!actionRes.success) {
@@ -297,31 +300,47 @@ export function ResumeUploadModal({
         />
 
         {/* Version Tag */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input
-            id="resume-upload-tag"
-            label="Tag / Kategori Versi"
-            value={versionTag}
-            onChange={(e) => {
-              setVersionTag(e.target.value);
-              clearError("versionTag");
-            }}
-            error={errors.versionTag}
-            placeholder="e.g. ATS-Friendly, Kreatif, ID, EN"
-            helperText="Label singkat pembeda versi CV."
-          />
+        <Input
+          id="resume-upload-tag"
+          label="Tag / Kategori Versi"
+          value={versionTag}
+          onChange={(e) => {
+            setVersionTag(e.target.value);
+            clearError("versionTag");
+          }}
+          error={errors.versionTag}
+          placeholder="e.g. ATS-Friendly, Kreatif, ID, EN"
+          helperText="Label singkat pembeda versi CV saat pengunjung memilih dokumen."
+        />
 
-          <div className="flex flex-col justify-center">
-            <div className="p-3 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#121215]">
-              <Switch
-                checked={isPrimary}
-                onChange={setIsPrimary}
-                color="emerald"
-                icon={<Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
-                label="Jadikan CV Utama (Primary)"
-                description="Dipakai untuk tombol download di homepage & about"
-              />
-            </div>
+        {/* Visibility & Primary Switches */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="p-3 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#121215]">
+            <Switch
+              checked={isActive}
+              onChange={(checked) => {
+                setIsActive(checked);
+                if (!checked) setIsPrimary(false);
+              }}
+              color="emerald"
+              icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+              label="Status Aktif Publik"
+              description="Tampilkan di daftar pilihan unduhan CV publik"
+            />
+          </div>
+
+          <div className="p-3 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#121215]">
+            <Switch
+              checked={isPrimary}
+              onChange={(checked) => {
+                setIsPrimary(checked);
+                if (checked) setIsActive(true);
+              }}
+              color="emerald"
+              icon={<Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
+              label="Jadikan CV Utama (Primary)"
+              description="Urutan teratas saat memilih versi CV"
+            />
           </div>
         </div>
 

@@ -8,19 +8,35 @@ import {
 } from "@/lib/analytics";
 import { consumeRateLimit, isDuplicatePayload, getClientIp } from "@/lib/rate-limit";
 
+function safeDecodeCity(rawCity: string | null): string | null {
+  if (!rawCity) return null;
+  try {
+    const decoded = decodeURIComponent(rawCity)
+      .replace(/[\u0000-\u001f<>]/g, "")
+      .trim()
+      .slice(0, 100);
+    return decoded || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
     const rawPath = typeof body.path === "string" ? body.path.trim() : "/";
-    const path = rawPath.startsWith("/") ? rawPath.slice(0, 255) : `/${rawPath.slice(0, 254)}`;
-    const rawReferrer = typeof body.referrer === "string" ? body.referrer : "";
+    const cleanRawPath = rawPath.split(/[?#]/)[0].replace(/[\u0000-\u001f<>]/g, "");
+    const path = cleanRawPath.startsWith("/")
+      ? cleanRawPath.slice(0, 255)
+      : `/${cleanRawPath.slice(0, 254)}`;
+    const rawReferrer = typeof body.referrer === "string" ? body.referrer.slice(0, 512) : "";
 
-    // Ignore admin paths or automated bot crawls from polluting public visitor stats
+    // Ignore admin paths or automated API calls from polluting public visitor stats
     if (path.startsWith("/admin") || path.startsWith("/api")) {
       return NextResponse.json({ ok: true, ignored: true });
     }
 
-    // IP detection & hashing (prioritizing trusted proxy headers like cf-connecting-ip)
+    // IP detection & HMAC hashing
     const rawIp = getClientIp(req.headers);
     const ipHash = hashIp(rawIp);
 
@@ -43,28 +59,39 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, deduplicated: true });
     }
 
-    // Country detection
-    const countryCode = (
-      req.headers.get("x-vercel-ip-country") ||
-      req.headers.get("cf-ipcountry") ||
-      req.headers.get("x-country-code") ||
+    // 4. Country & City detection hanya dari reverse proxy tepercaya (validasi ketat ISO 2 huruf)
+    const isVercel = process.env.VERCEL === "1";
+    const trustCloudflare = process.env.TRUST_CLOUDFLARE_HEADERS === "true";
+
+    const candidateCountry = (
+      (isVercel ? req.headers.get("x-vercel-ip-country") : null) ||
+      (trustCloudflare ? req.headers.get("cf-ipcountry") : null) ||
       "ID"
-    ).toUpperCase();
-    const city = req.headers.get("x-vercel-ip-city") || null;
+    )
+      .trim()
+      .toUpperCase();
+
+    const countryCode =
+      /^[A-Z]{2}$/.test(candidateCountry) &&
+      candidateCountry !== "XX" &&
+      candidateCountry !== "T1"
+        ? candidateCountry
+        : "ID";
+
+    const city = isVercel ? safeDecodeCity(req.headers.get("x-vercel-ip-city")) : null;
     const countryInfo = getCountryInfo(countryCode);
 
     // User-Agent detection
     const { browser, os, device } = parseUserAgent(uaString);
     const referrer = parseReferrer(rawReferrer);
 
-    // Store in Prisma database
     await prisma.pageView.create({
       data: {
         path,
         ipHash,
         country: countryCode,
         countryName: countryInfo.name,
-        city: city ? decodeURIComponent(city).slice(0, 100) : null,
+        city,
         browser,
         os,
         device,
@@ -76,7 +103,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[Analytics Track Error]:", error);
-    // Always return 200 so visitor's client browser is never affected; omit raw error string to prevent info leak
     return NextResponse.json({ ok: false }, { status: 200 });
   }
 }

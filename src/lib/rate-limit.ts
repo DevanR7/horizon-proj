@@ -39,33 +39,41 @@ function sanitizeIpCandidate(raw: string | null | undefined): string | null {
 
 /**
  * Ekstraksi Client IP address secara aman.
- * Header cf-connecting-ip hanya dipercaya bila request melewati Cloudflare (cf-ray hadir atau TRUST_CLOUDFLARE_HEADERS=true).
+ * Header proxy hanya dipercaya apabila variabel lingkungan topologi proxy terkait diaktifkan secara eksplisit,
+ * sehingga klien tidak dapat memalsukan CF-Ray, X-Vercel-Forwarded-For, X-Real-IP, atau X-Forwarded-For.
  */
 export function getClientIp(headerStore: Headers | { get(name: string): string | null }): string {
-  const trustCloudflare =
-    process.env.TRUST_CLOUDFLARE_HEADERS === "true" ||
-    Boolean(headerStore.get("cf-ray"));
+  const trustCloudflare = process.env.TRUST_CLOUDFLARE_HEADERS === "true";
+  const isVercel = process.env.VERCEL === "1";
+  const trustProxy =
+    process.env.TRUST_PROXY_HEADERS === "true" || isVercel || trustCloudflare;
 
   if (trustCloudflare) {
     const cfIp = sanitizeIpCandidate(headerStore.get("cf-connecting-ip"));
     if (cfIp) return cfIp;
   }
 
-  const vercelIp = sanitizeIpCandidate(headerStore.get("x-vercel-forwarded-for")?.split(",")[0]);
-  if (vercelIp) return vercelIp;
+  if (isVercel) {
+    const vercelIp = sanitizeIpCandidate(
+      headerStore.get("x-vercel-forwarded-for")?.split(",")[0]
+    );
+    if (vercelIp) return vercelIp;
+  }
 
-  const realIp = sanitizeIpCandidate(headerStore.get("x-real-ip"));
-  if (realIp) return realIp;
+  if (trustProxy) {
+    const realIp = sanitizeIpCandidate(headerStore.get("x-real-ip"));
+    if (realIp) return realIp;
 
-  const forwardedFor = headerStore.get("x-forwarded-for");
-  if (forwardedFor) {
-    const hops = forwardedFor
-      .split(",")
-      .map((item) => sanitizeIpCandidate(item))
-      .filter((item): item is string => Boolean(item));
-    // Ambil hop terakhir yang ditambahkan oleh reverse proxy terdekat agar tidak mudah dipalsukan dari awal daftar
-    if (hops.length > 0) {
-      return hops[hops.length - 1];
+    const forwardedFor = headerStore.get("x-forwarded-for");
+    if (forwardedFor) {
+      const hops = forwardedFor
+        .split(",")
+        .map((item) => sanitizeIpCandidate(item))
+        .filter((item): item is string => Boolean(item));
+      // Ambil hop terakhir yang ditambahkan oleh reverse proxy terdekat agar tidak mudah dipalsukan dari awal daftar
+      if (hops.length > 0) {
+        return hops[hops.length - 1];
+      }
     }
   }
 

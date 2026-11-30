@@ -1,17 +1,80 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
+function extractHostname(rawUrl?: string): string | null {
+  if (!rawUrl) return null;
+  try {
+    const host = new URL(rawUrl.trim()).hostname.toLowerCase();
+    return host && host !== "localhost" && host !== "127.0.0.1" ? host : null;
+  } catch {
+    return null;
+  }
+}
+
+const DEFAULT_ALLOWED_IMAGE_HOSTS = [
+  "avatars.githubusercontent.com",
+  "github.com",
+  "raw.githubusercontent.com",
+  "user-images.githubusercontent.com",
+  "cdn.discordapp.com",
+  "media.discordapp.net",
+  "i.scdn.co",
+  "lh3.googleusercontent.com",
+  "images.unsplash.com",
+  "res.cloudinary.com",
+  "**.r2.dev",
+  "**.cloudflarestorage.com",
+  "**.supabase.co",
+  "**.amazonaws.com",
+  "**.vercel-storage.com",
+];
+
+const extraImageHosts = [
+  extractHostname(process.env.NEXT_PUBLIC_SITE_URL),
+  extractHostname(process.env.NEXT_PUBLIC_APP_URL),
+  extractHostname(process.env.S3_PUBLIC_URL),
+  ...(process.env.IMAGE_ALLOWED_DOMAINS || "")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter((h) => Boolean(h) && !h.includes("/") && h !== "**"),
+].filter((h): h is string => Boolean(h));
+
+const allowedImageHostnames = Array.from(
+  new Set([...DEFAULT_ALLOWED_IMAGE_HOSTS, ...extraImageHosts])
+);
+
+function buildCspHeader(frameAncestors: "'self'" | "'none'"): string {
+  const directives = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "form-action 'self'",
+    `frame-ancestors ${frameAncestors}`,
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${
+      isDev ? " 'unsafe-eval'" : ""
+    } https://challenges.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net`,
+    "worker-src 'self' blob: https://unpkg.com https://cdn.jsdelivr.net",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' https:",
+    "frame-src 'self' https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com",
+  ];
+  return directives.join("; ");
+}
+
 const nextConfig: NextConfig = {
   devIndicators: false,
-  transpilePackages: ["motion", "framer-motion", "ogl", "three"],
+  transpilePackages: ["motion", "ogl", "three"],
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-        port: "",
-      },
-    ],
+    remotePatterns: allowedImageHostnames.map((hostname) => ({
+      protocol: "https" as const,
+      hostname,
+      port: "",
+    })),
     maximumRedirects: 0,
     maximumResponseBody: 10_000_000,
     dangerouslyAllowLocalIP: false,
@@ -38,7 +101,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: "frame-ancestors 'self'",
+            value: buildCspHeader("'self'"),
           },
           {
             key: "X-Content-Type-Options",
@@ -72,7 +135,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: "frame-ancestors 'none'",
+            value: buildCspHeader("'none'"),
           },
           {
             key: "Cache-Control",
@@ -195,6 +258,18 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
     ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [
+        {
+          source: "/uploads/:path*",
+          destination: "/api/uploads/:path*",
+        },
+      ],
+    };
   },
 };
 

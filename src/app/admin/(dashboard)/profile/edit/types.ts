@@ -19,7 +19,6 @@ export interface ProfileData {
   githubUsername?: string | null;
   linkedinUrl: string | null;
   socialLinks?: string | null;
-  availability?: string | null;
   socialProof?: string | null;
   pgpKey?: string | null;
   matrixHandle?: string | null;

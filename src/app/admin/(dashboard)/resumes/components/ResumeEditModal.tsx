@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Star } from "lucide-react";
+import { CheckCircle2, Star } from "lucide-react";
 import { Modal, Button, Input, Textarea, Switch, toast } from "@/components/ui";
 import {
   AdminFormAlert,
@@ -9,19 +9,7 @@ import {
   FormValidationSchema,
 } from "@/components/admin";
 import { updateResumeAction } from "../actions";
-
-interface ResumeItem {
-  id: number;
-  title: string;
-  fileUrl: string;
-  fileName: string;
-  fileSize: number;
-  versionTag: string | null;
-  isPrimary: boolean;
-  downloadCount: number;
-  description: string | null;
-  createdAt: Date | string;
-}
+import { ResumeItem } from "./ResumeCard";
 
 interface ResumeEditModalProps {
   isOpen: boolean;
@@ -51,6 +39,7 @@ export function ResumeEditModal({
   const [title, setTitle] = useState("");
   const [versionTag, setVersionTag] = useState("");
   const [description, setDescription] = useState("");
+  const [isActive, setIsActive] = useState(true);
   const [isPrimary, setIsPrimary] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -65,6 +54,7 @@ export function ResumeEditModal({
       setTitle(resume.title);
       setVersionTag(resume.versionTag || "");
       setDescription(resume.description || "");
+      setIsActive(resume.isActive);
       setIsPrimary(resume.isPrimary);
     }
   }, [resume, clearAllErrors]);
@@ -82,7 +72,8 @@ export function ResumeEditModal({
       formData.set("title", title.trim());
       formData.set("versionTag", versionTag.trim());
       formData.set("description", description.trim());
-      formData.set("isPrimary", String(isPrimary));
+      formData.set("isActive", String(isActive));
+      formData.set("isPrimary", String(isActive && isPrimary));
 
       const res = await updateResumeAction(resume.id, formData);
       if (res.success) {
@@ -129,15 +120,32 @@ export function ResumeEditModal({
           placeholder="e.g. ATS-Friendly, Kreatif, ID, EN"
         />
 
-        <div className="pt-1">
+        <div className="pt-1 flex flex-col gap-3">
+          <div className="p-3 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#121215]">
+            <Switch
+              checked={isActive}
+              onChange={(checked) => {
+                setIsActive(checked);
+                if (!checked) setIsPrimary(false);
+              }}
+              color="emerald"
+              icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+              label="Status Aktif Publik"
+              description="Izinkan pengunjung memilih dan mengunduh versi CV ini"
+            />
+          </div>
+
           <div className="p-3 rounded-xl border border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#121215]">
             <Switch
               checked={isPrimary}
-              onChange={setIsPrimary}
+              onChange={(checked) => {
+                setIsPrimary(checked);
+                if (checked) setIsActive(true);
+              }}
               color="emerald"
               icon={<Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
               label="Jadikan CV Utama (Primary)"
-              description="Otomatis disinkronkan ke tombol unduhan website publik"
+              description="Ditampilkan paling atas pada daftar pilihan CV aktif"
             />
           </div>
         </div>

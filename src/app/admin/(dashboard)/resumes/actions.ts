@@ -4,8 +4,18 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
-import { unlink } from "fs/promises";
-import path from "path";
+import { deleteStoredFile } from "@/lib/storage";
+import {
+  bulkSetResumesActiveStatus,
+  countActiveResumes,
+  createResumeRecord,
+  findResumeById,
+  listAllResumesAdmin,
+  promoteResumeAsPrimary,
+  setResumeActiveStatus,
+  syncPrimaryResumeInvariants,
+  updateResumeRecord,
+} from "@/lib/resumes-db";
 
 function safeRevalidate() {
   const routes = [
@@ -16,6 +26,8 @@ function safeRevalidate() {
     "/about",
     "/experience",
     "/certificates",
+    "/projects",
+    "/contact",
   ];
   for (const route of routes) {
     try {
@@ -27,31 +39,16 @@ function safeRevalidate() {
 }
 
 /**
- * Sync primary resume with Profile.cvUrl so all public download buttons
- * seamlessly download the primary active CV.
- */
-async function syncPrimaryWithProfile(primaryUrl: string | null) {
-  const profile = await prisma.profile.findFirst();
-  if (profile) {
-    await prisma.profile.update({
-      where: { id: profile.id },
-      data: { cvUrl: primaryUrl },
-    });
-  }
-}
-
-/**
  * Fetch all resume documents
  */
 export async function getResumesAction() {
   try {
     await requireAdmin();
-    const resumes = await (prisma as any).resume.findMany({
-      orderBy: [{ isPrimary: "desc" }, { createdAt: "desc" }],
-    });
+    const resumes = await listAllResumesAdmin();
     return { success: true, data: resumes };
-  } catch (error: any) {
-    return { success: false, error: error?.message || "Gagal memuat daftar berkas CV." };
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Gagal memuat daftar berkas CV.";
+    return { success: false, error: msg };
   }
 }
 
@@ -70,7 +67,9 @@ export async function createResumeAction(formData: FormData) {
     const versionTag = (formData.get("versionTag") as string)?.trim() || null;
     const rawDescription = (formData.get("description") as string)?.trim() || null;
     const description = rawDescription ? sanitizeHtml(rawDescription) : null;
-    const isPrimary = formData.get("isPrimary") === "true";
+    const requestedPrimary = formData.get("isPrimary") === "true";
+    const rawIsActive = formData.get("isActive");
+    const requestedActive = rawIsActive === null ? true : rawIsActive === "true";
 
     if (!title) {
       return { success: false, error: "Judul / Nama Versi CV wajib diisi." };
@@ -79,44 +78,40 @@ export async function createResumeAction(formData: FormData) {
       return { success: false, error: "URL atau berkas PDF CV tidak valid." };
     }
 
-    // Check count of existing resumes
-    const count = await (prisma as any).resume.count();
-    const shouldBePrimary = isPrimary || count === 0;
+    const activeCount = await countActiveResumes();
+    const effectiveActive = requestedPrimary ? true : requestedActive;
+    const shouldBePrimary = effectiveActive && (requestedPrimary || activeCount === 0);
 
-    // If this should be primary, demote any other primary
     if (shouldBePrimary) {
-      await (prisma as any).resume.updateMany({
+      await prisma.resume.updateMany({
         where: { isPrimary: true },
         data: { isPrimary: false },
       });
     }
 
-    const created = await (prisma as any).resume.create({
-      data: {
-        title,
-        fileUrl,
-        fileName,
-        fileSize,
-        versionTag,
-        description,
-        isPrimary: shouldBePrimary,
-      },
+    const created = await createResumeRecord({
+      title,
+      fileUrl,
+      fileName,
+      fileSize,
+      versionTag,
+      description,
+      isActive: effectiveActive,
+      isPrimary: shouldBePrimary,
     });
 
-    if (shouldBePrimary) {
-      await syncPrimaryWithProfile(fileUrl);
-    }
-
+    await syncPrimaryResumeInvariants();
     safeRevalidate();
     return { success: true, data: created };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Create resume error:", error);
-    return { success: false, error: error?.message || "Gagal menyimpan berkas CV baru." };
+    const msg = error instanceof Error ? error.message : "Gagal menyimpan berkas CV baru.";
+    return { success: false, error: msg };
   }
 }
 
 /**
- * Update resume metadata or primary status
+ * Update resume metadata, active status, or primary status
  */
 export async function updateResumeAction(id: number, formData: FormData) {
   try {
@@ -126,78 +121,120 @@ export async function updateResumeAction(id: number, formData: FormData) {
     const versionTag = (formData.get("versionTag") as string)?.trim() || null;
     const rawDescription = (formData.get("description") as string)?.trim() || null;
     const description = rawDescription ? sanitizeHtml(rawDescription) : null;
-    const isPrimary = formData.get("isPrimary") === "true";
+    const requestedPrimary = formData.get("isPrimary") === "true";
+    const rawIsActive = formData.get("isActive");
 
     if (!title) {
       return { success: false, error: "Judul / Nama Versi CV wajib diisi." };
     }
 
-    const existing = await (prisma as any).resume.findUnique({
-      where: { id },
-    });
+    const existing = await findResumeById(id);
     if (!existing) {
       return { success: false, error: "Berkas CV tidak ditemukan." };
     }
 
-    if (isPrimary && !existing.isPrimary) {
-      await (prisma as any).resume.updateMany({
-        where: { isPrimary: true },
+    const requestedActive =
+      rawIsActive === null ? existing.isActive : rawIsActive === "true";
+    const effectiveActive = requestedPrimary && !existing.isPrimary ? true : requestedActive;
+    const effectivePrimary = effectiveActive ? requestedPrimary : false;
+
+    if (effectivePrimary && !existing.isPrimary) {
+      await prisma.resume.updateMany({
+        where: { id: { not: id }, isPrimary: true },
         data: { isPrimary: false },
       });
-      await syncPrimaryWithProfile(existing.fileUrl);
     }
 
-    const updated = await (prisma as any).resume.update({
-      where: { id },
-      data: {
-        title,
-        versionTag,
-        description,
-        isPrimary,
-      },
+    const updated = await updateResumeRecord(id, {
+      title,
+      versionTag,
+      description,
+      isActive: effectiveActive,
+      isPrimary: effectivePrimary,
     });
 
+    await syncPrimaryResumeInvariants();
     safeRevalidate();
     return { success: true, data: updated };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Update resume error:", error);
-    return { success: false, error: error?.message || "Gagal memperbarui berkas CV." };
+    const msg = error instanceof Error ? error.message : "Gagal memperbarui berkas CV.";
+    return { success: false, error: msg };
   }
 }
 
 /**
- * Set a specific resume as Primary
+ * Toggle active/inactive visibility for a single resume
+ */
+export async function toggleResumeActiveAction(id: number, isActive: boolean) {
+  try {
+    await requireAdmin();
+
+    const target = await findResumeById(id);
+    if (!target) {
+      return { success: false, error: "Berkas CV tidak ditemukan." };
+    }
+
+    await setResumeActiveStatus(id, isActive);
+    await syncPrimaryResumeInvariants();
+    safeRevalidate();
+    return { success: true };
+  } catch (error: unknown) {
+    console.error("Toggle resume active error:", error);
+    const msg = error instanceof Error ? error.message : "Gagal mengubah status aktif CV.";
+    return { success: false, error: msg };
+  }
+}
+
+/**
+ * Bulk activate or deactivate selected resumes
+ */
+export async function bulkSetResumesActiveAction(
+  ids: number[],
+  isActive: boolean
+): Promise<{
+  success: boolean;
+  count?: number;
+  error?: string;
+}> {
+  try {
+    await requireAdmin();
+
+    if (!ids || ids.length === 0) {
+      return { success: false, error: "Tidak ada berkas CV yang dipilih." };
+    }
+
+    const count = await bulkSetResumesActiveStatus(ids, isActive);
+    await syncPrimaryResumeInvariants();
+    safeRevalidate();
+    return { success: true, count };
+  } catch (error: unknown) {
+    console.error("Bulk toggle resume active error:", error);
+    const msg = error instanceof Error ? error.message : "Gagal mengubah status beberapa CV.";
+    return { success: false, error: msg };
+  }
+}
+
+/**
+ * Set a specific resume as Primary (automatically activates it if inactive)
  */
 export async function setPrimaryResumeAction(id: number) {
   try {
     await requireAdmin();
 
-    const target = await (prisma as any).resume.findUnique({
-      where: { id },
-    });
+    const target = await findResumeById(id);
     if (!target) {
       return { success: false, error: "Berkas CV tidak ditemukan." };
     }
 
-    // Unset all others
-    await (prisma as any).resume.updateMany({
-      where: { isPrimary: true },
-      data: { isPrimary: false },
-    });
-
-    // Set this one as primary
-    await (prisma as any).resume.update({
-      where: { id },
-      data: { isPrimary: true },
-    });
-
-    await syncPrimaryWithProfile(target.fileUrl);
-
+    await promoteResumeAsPrimary(id);
+    await syncPrimaryResumeInvariants();
     safeRevalidate();
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Set primary resume error:", error);
-    return { success: false, error: error?.message || "Gagal menetapkan CV utama." };
+    const msg = error instanceof Error ? error.message : "Gagal menetapkan CV utama.";
+    return { success: false, error: msg };
   }
 }
 
@@ -208,52 +245,23 @@ export async function deleteResumeAction(id: number) {
   try {
     await requireAdmin();
 
-    const target = await (prisma as any).resume.findUnique({
-      where: { id },
-    });
+    const target = await findResumeById(id);
     if (!target) {
       return { success: false, error: "Berkas CV tidak ditemukan." };
     }
 
-    // Delete record
-    await (prisma as any).resume.delete({
+    await prisma.resume.delete({
       where: { id },
     });
 
-    // Delete file from disk if local path (with path traversal & prefix boundary defense)
-    if (target.fileUrl && target.fileUrl.startsWith("/uploads/resumes/")) {
-      try {
-        const resumesRoot = path.resolve(process.cwd(), "public", "uploads", "resumes") + path.sep;
-        const resolvedPath = path.resolve(process.cwd(), "public", target.fileUrl.replace(/^\//, ""));
-        if (resolvedPath.startsWith(resumesRoot)) {
-          await unlink(resolvedPath);
-        }
-      } catch (err) {
-        console.warn("Could not delete file from disk:", err);
-      }
-    }
-
-    // If this was the primary, promote the most recent one if available
-    if (target.isPrimary) {
-      const nextPrimary = await (prisma as any).resume.findFirst({
-        orderBy: { createdAt: "desc" },
-      });
-      if (nextPrimary) {
-        await (prisma as any).resume.update({
-          where: { id: nextPrimary.id },
-          data: { isPrimary: true },
-        });
-        await syncPrimaryWithProfile(nextPrimary.fileUrl);
-      } else {
-        await syncPrimaryWithProfile(null);
-      }
-    }
-
+    await deleteStoredFile(target.fileUrl);
+    await syncPrimaryResumeInvariants();
     safeRevalidate();
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Delete resume error:", error);
-    return { success: false, error: error?.message || "Gagal menghapus berkas CV." };
+    const msg = error instanceof Error ? error.message : "Gagal menghapus berkas CV.";
+    return { success: false, error: msg };
   }
 }
 
@@ -272,50 +280,24 @@ export async function bulkDeleteResumesAction(ids: number[]): Promise<{
       return { success: false, error: "Tidak ada berkas CV yang dipilih." };
     }
 
-    const targets = await (prisma as any).resume.findMany({
+    const targets = await prisma.resume.findMany({
       where: { id: { in: ids } },
     });
 
-    const deleteRes = await (prisma as any).resume.deleteMany({
+    const deleteRes = await prisma.resume.deleteMany({
       where: { id: { in: ids } },
     });
 
-    // Clean up physical files from disk
-    const resumesRoot = path.resolve(process.cwd(), "public", "uploads", "resumes") + path.sep;
     for (const target of targets) {
-      if (target.fileUrl && target.fileUrl.startsWith("/uploads/resumes/")) {
-        try {
-          const resolvedPath = path.resolve(process.cwd(), "public", target.fileUrl.replace(/^\//, ""));
-          if (resolvedPath.startsWith(resumesRoot)) {
-            await unlink(resolvedPath);
-          }
-        } catch (err) {
-          console.warn("Could not delete file from disk:", err);
-        }
-      }
+      await deleteStoredFile(target.fileUrl);
     }
 
-    // If any deleted resume was primary, promote next available
-    const hadPrimary = targets.some((t: any) => t.isPrimary);
-    if (hadPrimary) {
-      const nextPrimary = await (prisma as any).resume.findFirst({
-        orderBy: { createdAt: "desc" },
-      });
-      if (nextPrimary) {
-        await (prisma as any).resume.update({
-          where: { id: nextPrimary.id },
-          data: { isPrimary: true },
-        });
-        await syncPrimaryWithProfile(nextPrimary.fileUrl);
-      } else {
-        await syncPrimaryWithProfile(null);
-      }
-    }
-
+    await syncPrimaryResumeInvariants();
     safeRevalidate();
     return { success: true, count: deleteRes.count };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Bulk delete resumes error:", error);
-    return { success: false, error: error?.message || "Gagal menghapus beberapa berkas CV." };
+    const msg = error instanceof Error ? error.message : "Gagal menghapus beberapa berkas CV.";
+    return { success: false, error: msg };
   }
 }

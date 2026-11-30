@@ -16,11 +16,11 @@ export const publicEn: PublicTranslations = {
   },
   hero: {
     greeting: "Hi, I'm",
-    availableDefault: "Available for systems advisory, creative projects & growth strategy",
     elevatorPitchDefault:
       "Bridging structured systems analysis, modern web engineering, and creative marketing strategy to deliver measurable, high-impact digital solutions.",
     getInTouch: "Contact",
     viewWorks: "View Selected Works",
+    downloadCv: "Download CV",
     trustedMain: "Multidisciplinary Portfolio",
     trustedSub: "Systems, Content & Growth",
     roleFallback: "Systems Analyst & Growth Strategist",
@@ -182,7 +182,6 @@ export const publicEn: PublicTranslations = {
     errorRequired: "Please fill in your Name, Email, Subject, and Message.",
     errorEmail: "Please provide a valid email address.",
     errorGeneric: "Failed to send message. Please try again.",
-    availabilityStatus: "Available for select freelance & contract work",
     localTime: "Local Time",
     openEmailApp: "Open email client",
     sendAnother: "Send another message",

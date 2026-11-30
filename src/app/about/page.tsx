@@ -30,14 +30,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "About",
     description,
+    alternates: {
+      canonical: "/about",
+    },
     openGraph: {
-      title: "Horizon | About",
+      title: "About | Horizon",
       description,
+      url: "/about",
       images: profile?.avatarUrl ? [{ url: profile.avatarUrl }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
-      title: "Horizon | About",
+      title: "About | Horizon",
       description,
     },
   };

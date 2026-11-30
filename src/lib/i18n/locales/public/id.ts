@@ -16,11 +16,11 @@ export const publicId: PublicTranslations = {
   },
   hero: {
     greeting: "Halo, Saya",
-    availableDefault: "Tersedia untuk proyek sistem, kreasi digital & strategi marketing",
     elevatorPitchDefault:
       "Menjembatani analisis sistem terstruktur, eksekusi teknologi modern, dan strategi pemasaran kreatif untuk menghadirkan solusi digital yang berdampak nyata dan terukur.",
-    getInTouch: "Contact",
+    getInTouch: "Hubungi Saya",
     viewWorks: "Lihat Karya Pilihan",
+    downloadCv: "Unduh CV",
     trustedMain: "Portofolio Multidisiplin",
     trustedSub: "Sistem, Konten & Pertumbuhan",
     roleFallback: "Systems Analyst & Growth Strategist",
@@ -182,7 +182,6 @@ export const publicId: PublicTranslations = {
     errorRequired: "Mohon isi Nama, Email, Subjek, dan Pesan Anda.",
     errorEmail: "Format alamat email tidak valid.",
     errorGeneric: "Gagal mengirim pesan. Silakan coba kembali.",
-    availabilityStatus: "Terbuka untuk proyek lepas (freelance) & kontrak",
     localTime: "Waktu Lokal",
     openEmailApp: "Buka email client",
     sendAnother: "Kirim pesan lainnya",

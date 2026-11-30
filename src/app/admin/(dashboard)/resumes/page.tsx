@@ -1,4 +1,5 @@
-import prisma, { withPrismaRetry } from "@/lib/prisma";
+import { withPrismaRetry } from "@/lib/prisma";
+import { listAllResumesAdmin } from "@/lib/resumes-db";
 import { ResumesClient } from "./ResumesClient";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +10,7 @@ export const metadata = {
 };
 
 export default async function ResumesPage() {
-  const resumes = await withPrismaRetry(() =>
-    prisma.resume.findMany({
-      orderBy: [{ isPrimary: "desc" }, { createdAt: "desc" }],
-    })
-  );
+  const resumes = await withPrismaRetry(() => listAllResumesAdmin());
 
   // Clean serialization for client component
   const serializedResumes = resumes.map((r) => ({
@@ -24,6 +21,7 @@ export default async function ResumesPage() {
     fileSize: r.fileSize,
     versionTag: r.versionTag,
     isPrimary: r.isPrimary,
+    isActive: r.isActive,
     downloadCount: r.downloadCount,
     description: r.description,
     createdAt: r.createdAt.toISOString(),

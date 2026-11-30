@@ -35,7 +35,8 @@ export const AdminCheckbox = forwardRef<HTMLInputElement, AdminCheckboxProps>(
     },
     ref
   ) => {
-    const inputId = id || name || `admin-cb-${React.useId()}`;
+    const generatedId = React.useId();
+    const inputId = id || name || `admin-cb-${generatedId}`;
 
     const isCard = variant === "card";
 

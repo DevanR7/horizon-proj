@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { FileText, Mail, Phone, MapPin, Globe, CheckCircle2 } from "lucide-react";
+import { FileText, Mail, Phone, MapPin, Globe } from "lucide-react";
 import { Input, Button } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -13,12 +13,9 @@ interface ProfileContactCVProps {
   onPhoneChange?: (val: string) => void;
   location?: string;
   onLocationChange?: (val: string) => void;
-  availability?: string;
-  onAvailabilityChange?: (val: string) => void;
   defaultEmail?: string | null;
   defaultPhone?: string | null;
   defaultLocation?: string | null;
-  defaultAvailability?: string | null;
 }
 
 export function ProfileContactCV({
@@ -28,12 +25,9 @@ export function ProfileContactCV({
   onPhoneChange,
   location,
   onLocationChange,
-  availability,
-  onAvailabilityChange,
   defaultEmail,
   defaultPhone,
   defaultLocation,
-  defaultAvailability,
 }: ProfileContactCVProps) {
   const { t } = useLanguage();
   const pDict = t.admin.profile;
@@ -63,28 +57,7 @@ export function ProfileContactCV({
         </Link>
       </div>
 
-      {/* 2. Availability Status */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-zinc-50 dark:bg-[#0e0e11] border border-zinc-200 dark:border-[#27272a] flex flex-col gap-4">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-200/80 dark:border-[#27272a]/60">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          <span className="font-bold text-zinc-900 dark:text-white uppercase tracking-wider text-xs font-geist">
-            Status Ketersediaan (Availability)
-          </span>
-        </div>
-
-        <Input
-          type="text"
-          label={pDict.labelAvailabilityPill}
-          name="availability"
-          leftIcon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
-          value={availability !== undefined ? availability : defaultAvailability || ""}
-          onChange={(e) => onAvailabilityChange?.(e.target.value)}
-          placeholder="Available for high-impact advisory & development"
-          helperText={pDict.helperAvailabilityPill}
-        />
-      </div>
-
-      {/* 3. Primary Contact Channels */}
+      {/* 2. Primary Contact Channels */}
       <div className="p-5 sm:p-6 rounded-2xl bg-zinc-50 dark:bg-[#0e0e11] border border-zinc-200 dark:border-[#27272a] flex flex-col gap-5">
         <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-200/80 dark:border-[#27272a]/60">
           <Globe className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />

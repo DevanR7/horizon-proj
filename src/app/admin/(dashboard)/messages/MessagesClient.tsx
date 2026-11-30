@@ -25,6 +25,7 @@ const PageHeaderModal = dynamic(
   { ssr: false }
 );
 import { PageHeaderItem } from "@/lib/page-headers-types";
+import { sanitizeSpreadsheetCell } from "@/lib/sanitize";
 import {
   markAsReadAction,
   deleteMessageAction,
@@ -312,16 +313,7 @@ export function MessagesClient({
       timeStyle: "medium",
     });
 
-    const escapeHtml = (str: string | null | undefined) => {
-      if (!str) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;")
-        .replace(/\n/g, "<br/>");
-    };
+    const textCellStyle = 'mso-number-format:"\\@";';
 
     const tableRows = dataToExport
       .map((m: MessageItem, idx: number) => {
@@ -343,12 +335,12 @@ export function MessagesClient({
         return `
           <tr style="${rowBg}">
             <td style="padding: 8px 10px; border: 1px solid #e4e4e7; text-align: center; font-family: monospace;">${m.id}</td>
-            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; white-space: nowrap;">${formattedDate}</td>
-            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; font-weight: 600;">${escapeHtml(m.name)}</td>
-            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; color: #1d4ed8;">${escapeHtml(m.email)}</td>
-            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; font-weight: 500;">${escapeHtml(m.subject || "(Tanpa Subjek)")}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; white-space: nowrap; ${textCellStyle}">${sanitizeSpreadsheetCell(formattedDate)}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; font-weight: 600; ${textCellStyle}">${sanitizeSpreadsheetCell(m.name)}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; color: #1d4ed8; ${textCellStyle}">${sanitizeSpreadsheetCell(m.email)}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; font-weight: 500; ${textCellStyle}">${sanitizeSpreadsheetCell(m.subject || "(Tanpa Subjek)")}</td>
             <td style="padding: 6px 10px; border: 1px solid #e4e4e7; ${statusStyle}">${statusText}</td>
-            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; line-height: 1.4;">${escapeHtml(m.message)}</td>
+            <td style="padding: 8px 10px; border: 1px solid #e4e4e7; line-height: 1.4; ${textCellStyle}">${sanitizeSpreadsheetCell(m.message)}</td>
           </tr>
         `;
       })

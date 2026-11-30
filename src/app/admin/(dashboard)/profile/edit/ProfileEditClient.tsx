@@ -165,7 +165,6 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
   const [location, setLocation] = useState(profile?.location || "");
 
   // Tab 3: Social & Security state
-  const [availability, setAvailability] = useState(profile?.availability || "");
   const [githubUrl, setGithubUrl] = useState(profile?.githubUrl || "");
   const [linkedinUrl, setLinkedinUrl] = useState(profile?.linkedinUrl || "");
   const [socialLinks, setSocialLinks] = useState<SocialLinkItem[]>(() =>
@@ -194,7 +193,6 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
     formData.set("email", email.trim());
     formData.set("phone", phone.trim());
     formData.set("location", location.trim());
-    formData.set("availability", availability.trim());
     formData.set("cvUrl", cvUrl.trim());
     formData.set("avatarUrl", avatarUpload.avatarUrl);
     formData.set("socialLinks", JSON.stringify(socialLinks));
@@ -334,8 +332,6 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
                     setPhone={setPhone}
                     location={location}
                     setLocation={setLocation}
-                    availability={availability}
-                    setAvailability={setAvailability}
                     profile={profile}
                     onPrevTab={() => setActiveTab("IDENTITY")}
                     onNextTab={() => setActiveTab("EXPERIENCE_HEADER")}
@@ -361,7 +357,6 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
             phone={phone}
             location={location}
             cvUrl={cvUrl}
-            availability={availability}
             githubUrl={githubUrl}
             linkedinUrl={linkedinUrl}
             socialLinks={socialLinks}

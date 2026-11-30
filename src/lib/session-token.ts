@@ -16,16 +16,18 @@ export interface SessionPayload {
  * Melemparkan error fatal jika belum dikonfigurasi di lingkungan produksi.
  */
 export function getSecretKey(): Uint8Array {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) {
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (!secret || secret.length < 32) {
     if (process.env.NODE_ENV === "production") {
       throw new Error(
-        "FATAL SECURITY CONFIGURATION: SESSION_SECRET wajib dikonfigurasi di lingkungan produksi!"
+        "FATAL SECURITY CONFIGURATION: SESSION_SECRET wajib dikonfigurasi minimal 32 karakter acak di lingkungan produksi!"
       );
     }
-    return new TextEncoder().encode(
-      "horizon-oxblood-enclave-dev-fallback-key-32chars!"
-    );
+    if (!secret) {
+      return new TextEncoder().encode(
+        "horizon-oxblood-enclave-dev-fallback-key-32chars!"
+      );
+    }
   }
   return new TextEncoder().encode(secret);
 }

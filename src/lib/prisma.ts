@@ -1,5 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { PrismaClient } from "@prisma/client";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { Prisma, PrismaClient } from "@prisma/client";
+
+const PRISMA_SCHEMA_SIGNATURE = "resume-isActive-v1";
 
 const MAX_CONCURRENT_DB_OPERATIONS = 6;
 const retryGuardStorage = new AsyncLocalStorage<boolean>();
@@ -168,6 +172,49 @@ export async function withPrismaRetry<T>(
   );
 }
 
+function hasCurrentResumeFields(prismaNamespace: unknown): boolean {
+  if (!prismaNamespace || typeof prismaNamespace !== "object") return false;
+  const scalarEnum = (
+    prismaNamespace as { ResumeScalarFieldEnum?: Record<string, string> }
+  ).ResumeScalarFieldEnum;
+  return Boolean(scalarEnum && "isActive" in scalarEnum);
+}
+
+function resolvePrismaClientClass(): typeof PrismaClient {
+  if (hasCurrentResumeFields(Prisma) || process.env.NODE_ENV === "production") {
+    return PrismaClient;
+  }
+
+  try {
+    const req = createRequire(path.join(process.cwd(), "package.json"));
+    const cache = req.cache;
+    if (cache) {
+      for (const key of Object.keys(cache)) {
+        if (
+          !key.endsWith(".node") &&
+          !key.includes("runtime") &&
+          (key.includes(".prisma") ||
+            key.includes("@prisma/client") ||
+            key.includes("@prisma\\client"))
+        ) {
+          delete cache[key];
+        }
+      }
+    }
+
+    const freshPkg = req("@prisma/client") as {
+      PrismaClient?: typeof PrismaClient;
+    };
+    if (freshPkg?.PrismaClient) {
+      return freshPkg.PrismaClient;
+    }
+  } catch (error) {
+    console.warn("[Prisma] Gagal memuat ulang modul @prisma/client saat dev:", error);
+  }
+
+  return PrismaClient;
+}
+
 function createPrismaClient() {
   if (typeof window !== "undefined") {
     return new Proxy({} as PrismaClient, {
@@ -176,21 +223,25 @@ function createPrismaClient() {
           "PrismaClient cannot be executed in the browser environment. Move database operations to Server Components, Route Handlers, or Server Actions."
         );
       },
-    }) as unknown as ReturnType<typeof buildExtendedClient>;
+    }) as unknown as ReturnType<typeof buildExtendedClient>["extended"];
   }
 
-  return buildExtendedClient();
+  const { baseClient, extended } = buildExtendedClient();
+  globalForPrisma.prismaBase = baseClient;
+  globalForPrisma.prismaSchemaSignature = PRISMA_SCHEMA_SIGNATURE;
+  return extended;
 }
 
 function buildExtendedClient() {
   const datasourceUrl = normalizeDatabaseUrl(process.env.DATABASE_URL);
+  const ClientClass = resolvePrismaClientClass();
 
-  const baseClient = new PrismaClient({
+  const baseClient = new ClientClass({
     ...(datasourceUrl ? { datasourceUrl } : {}),
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 
-  return baseClient.$extends({
+  const extended = baseClient.$extends({
     query: {
       $allModels: {
         async $allOperations({ args, query }) {
@@ -201,13 +252,27 @@ function buildExtendedClient() {
       },
     },
   });
+
+  return { baseClient, extended };
 }
 
-type ExtendedPrismaClient = ReturnType<typeof createPrismaClient>;
+type ExtendedPrismaClient = ReturnType<typeof buildExtendedClient>["extended"];
 
 const globalForPrisma = globalThis as unknown as {
   prisma: ExtendedPrismaClient | undefined;
+  prismaBase: PrismaClient | undefined;
+  prismaSchemaSignature: string | undefined;
 };
+
+if (
+  typeof window === "undefined" &&
+  globalForPrisma.prisma &&
+  globalForPrisma.prismaSchemaSignature !== PRISMA_SCHEMA_SIGNATURE
+) {
+  globalForPrisma.prismaBase?.$disconnect().catch(() => {});
+  globalForPrisma.prisma = undefined;
+  globalForPrisma.prismaBase = undefined;
+}
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 

@@ -1,19 +1,14 @@
 import type { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
+import { getSiteUrl } from "@/lib/utils";
 
 export const revalidate = 3600; // Cache dan revalidasi sitemap setiap 1 jam
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    process.env.NEXTAUTH_URL ||
-    "https://horizon.dev";
-
-  const baseUrl = siteUrl.replace(/\/+$/, "");
+  const baseUrl = getSiteUrl();
   const now = new Date();
 
-  // 1. Rute Statis Publik Inti
+  // 1. Rute Statis Publik Inti (tanpa rute redirect seperti /process)
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
@@ -38,12 +33,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/process`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.75,
     },
     {
       url: `${baseUrl}/certificates`,

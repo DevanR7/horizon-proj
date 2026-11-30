@@ -138,11 +138,18 @@ export async function getAnalyticsData(
     startDate = new Date(0); // All time
   }
 
-  // Fetch page views within range
+  // Fetch bounded page views within range to prevent OOM on high-traffic / flooded tables
+  const MAX_ANALYTICS_SCAN_ROWS = 5000;
   const db = getPrismaClient();
-  const pageViews: PageViewRecord[] =
-    db?.pageView && typeof db.pageView.findMany === "function"
-      ? ((await db.pageView.findMany({
+  const hasPageViewModel =
+    db?.pageView && typeof db.pageView.findMany === "function";
+
+  const [exactTotalViews, pageViews]: [number, PageViewRecord[]] = hasPageViewModel
+    ? await Promise.all([
+        db.pageView.count({
+          where: { createdAt: { gte: startDate } },
+        }),
+        db.pageView.findMany({
           where: {
             createdAt: {
               gte: startDate,
@@ -151,10 +158,13 @@ export async function getAnalyticsData(
           orderBy: {
             createdAt: "desc",
           },
-        })) as PageViewRecord[])
-      : [];
+          take: MAX_ANALYTICS_SCAN_ROWS,
+        }) as Promise<PageViewRecord[]>,
+      ])
+    : [0, []];
 
-  const totalViews = pageViews.length;
+  const sampleViewsCount = pageViews.length;
+  const totalViews = Math.max(exactTotalViews, sampleViewsCount);
 
   // Distinct unique IP hashes
   const uniqueIpSet = new Set<string>();
@@ -184,7 +194,7 @@ export async function getAnalyticsData(
       name: val.name,
       flag: getCountryInfo(code).flag,
       count: val.count,
-      percentage: totalViews > 0 ? Math.round((val.count / totalViews) * 100) : 0,
+      percentage: sampleViewsCount > 0 ? Math.round((val.count / sampleViewsCount) * 100) : 0,
     }));
 
   // Top Devices
@@ -198,17 +208,17 @@ export async function getAnalyticsData(
     {
       name: "Desktop" as const,
       count: deviceCounts.Desktop || 0,
-      percentage: totalViews > 0 ? Math.round((deviceCounts.Desktop / totalViews) * 100) : 0,
+      percentage: sampleViewsCount > 0 ? Math.round((deviceCounts.Desktop / sampleViewsCount) * 100) : 0,
     },
     {
       name: "Mobile" as const,
       count: deviceCounts.Mobile || 0,
-      percentage: totalViews > 0 ? Math.round((deviceCounts.Mobile / totalViews) * 100) : 0,
+      percentage: sampleViewsCount > 0 ? Math.round((deviceCounts.Mobile / sampleViewsCount) * 100) : 0,
     },
     {
       name: "Tablet" as const,
       count: deviceCounts.Tablet || 0,
-      percentage: totalViews > 0 ? Math.round((deviceCounts.Tablet / totalViews) * 100) : 0,
+      percentage: sampleViewsCount > 0 ? Math.round((deviceCounts.Tablet / sampleViewsCount) * 100) : 0,
     },
   ];
 
@@ -225,7 +235,7 @@ export async function getAnalyticsData(
     .map(([name, count]) => ({
       name,
       count,
-      percentage: totalViews > 0 ? Math.round((count / totalViews) * 100) : 0,
+      percentage: sampleViewsCount > 0 ? Math.round((count / sampleViewsCount) * 100) : 0,
     }));
 
   // Top Operating Systems
@@ -241,7 +251,7 @@ export async function getAnalyticsData(
     .map(([name, count]) => ({
       name,
       count,
-      percentage: totalViews > 0 ? Math.round((count / totalViews) * 100) : 0,
+      percentage: sampleViewsCount > 0 ? Math.round((count / sampleViewsCount) * 100) : 0,
     }));
 
   // Top Pages
@@ -266,7 +276,7 @@ export async function getAnalyticsData(
       path,
       label: pathLabelMap[path] || path,
       count,
-      percentage: totalViews > 0 ? Math.round((count / totalViews) * 100) : 0,
+      percentage: sampleViewsCount > 0 ? Math.round((count / sampleViewsCount) * 100) : 0,
     }));
 
   // Top Referrers
@@ -282,7 +292,7 @@ export async function getAnalyticsData(
     .map(([name, count]) => ({
       name,
       count,
-      percentage: totalViews > 0 ? Math.round((count / totalViews) * 100) : 0,
+      percentage: sampleViewsCount > 0 ? Math.round((count / sampleViewsCount) * 100) : 0,
     }));
 
   // Time Series Chart Generation

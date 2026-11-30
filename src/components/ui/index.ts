@@ -57,3 +57,5 @@ export * from "./Scanner";
 export { default as Scanner } from "./Scanner";
 export * from "./Lanyard";
 export { default as Lanyard } from "./Lanyard";
+export * from "./HoloCard";
+export { default as HoloCard } from "./HoloCard";

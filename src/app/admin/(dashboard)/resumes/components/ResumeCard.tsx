@@ -10,10 +10,16 @@ import {
   Clock,
   HardDrive,
   Eye,
+  Download,
 } from "lucide-react";
-import { Button, Badge, ConfirmDialog, Tooltip, toast } from "@/components/ui";
+import { Button, Badge, ConfirmDialog, Switch, Tooltip, toast } from "@/components/ui";
 import { AdminTableCheckbox } from "@/components/admin";
-import { setPrimaryResumeAction, deleteResumeAction } from "../actions";
+import {
+  setPrimaryResumeAction,
+  deleteResumeAction,
+  toggleResumeActiveAction,
+} from "../actions";
+import { stripHtml } from "@/lib/utils";
 
 export interface ResumeItem {
   id: number;
@@ -23,6 +29,7 @@ export interface ResumeItem {
   fileSize: number;
   versionTag: string | null;
   isPrimary: boolean;
+  isActive: boolean;
   downloadCount: number;
   description: string | null;
   createdAt: Date | string;
@@ -63,6 +70,7 @@ export function ResumeCard({
   onSelect,
 }: ResumeCardProps) {
   const [isSettingPrimary, setIsSettingPrimary] = useState(false);
+  const [isTogglingActive, setIsTogglingActive] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
 
@@ -71,7 +79,7 @@ export function ResumeCard({
     try {
       const res = await setPrimaryResumeAction(resume.id);
       if (res.success) {
-        toast.success(`"${resume.title}" kini menjadi CV Utama publik.`);
+        toast.success(`"${resume.title}" kini aktif dan menjadi CV Utama publik.`);
         onRefresh();
       } else {
         toast.error(res.error || "Gagal menetapkan CV utama.");
@@ -80,6 +88,27 @@ export function ResumeCard({
       toast.error("Terjadi kesalahan.");
     } finally {
       setIsSettingPrimary(false);
+    }
+  };
+
+  const handleToggleActive = async (nextActive: boolean) => {
+    setIsTogglingActive(true);
+    try {
+      const res = await toggleResumeActiveAction(resume.id, nextActive);
+      if (res.success) {
+        toast.success(
+          nextActive
+            ? `"${resume.title}" diaktifkan untuk pilihan unduhan publik.`
+            : `"${resume.title}" dinonaktifkan dari unduhan publik.`
+        );
+        onRefresh();
+      } else {
+        toast.error(res.error || "Gagal mengubah status CV.");
+      }
+    } catch {
+      toast.error("Terjadi kesalahan saat mengubah status CV.");
+    } finally {
+      setIsTogglingActive(false);
     }
   };
 
@@ -101,12 +130,16 @@ export function ResumeCard({
     }
   };
 
+  const plainDesc = stripHtml(resume.description);
+
   return (
     <>
       <div
         className={`rounded-2xl border transition-all duration-200 bg-white dark:bg-[#18181b] p-5 shadow-xs font-sans flex flex-col justify-between gap-4 ${
           isSelected
             ? "border-sky-500 ring-2 ring-sky-500/20 bg-sky-50/20 dark:bg-sky-950/10"
+            : !resume.isActive
+            ? "border-zinc-200/70 dark:border-[#27272a]/70 opacity-75"
             : resume.isPrimary
             ? "border-emerald-500/40 dark:border-emerald-500/30 ring-1 ring-emerald-500/20"
             : "border-zinc-200/90 dark:border-[#27272a] hover:border-zinc-300 dark:hover:border-zinc-700"
@@ -117,7 +150,9 @@ export function ResumeCard({
           <div className="flex items-start gap-3 min-w-0">
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-                resume.isPrimary
+                !resume.isActive
+                  ? "bg-zinc-100 dark:bg-zinc-800/80 text-zinc-500 border-zinc-200 dark:border-zinc-700"
+                  : resume.isPrimary
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                   : "bg-[#800020]/10 dark:bg-[#ffb2b6]/10 text-[#800020] dark:text-[#ffb2b6] border-[#800020]/20 dark:border-[#ffb2b6]/20"
               }`}
@@ -126,26 +161,36 @@ export function ResumeCard({
             </div>
 
             <div className="min-w-0 space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <h4
                   onClick={() => onPreview && onPreview(resume)}
-                  className={`text-sm font-bold font-geist text-zinc-900 dark:text-white truncate ${
-                    onPreview ? "cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors focus-visible:outline-none focus-visible:underline" : ""
+                  className={`text-sm font-bold font-geist text-zinc-900 dark:text-white truncate max-w-full ${
+                    onPreview
+                      ? "cursor-pointer hover:text-[#800020] dark:hover:text-[#ffb2b6] transition-colors focus-visible:outline-none focus-visible:underline"
+                      : ""
                   }`}
                   tabIndex={onPreview ? 0 : undefined}
                   role={onPreview ? "button" : undefined}
-                  onKeyDown={onPreview ? (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onPreview(resume);
-                    }
-                  } : undefined}
+                  onKeyDown={
+                    onPreview
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onPreview(resume);
+                          }
+                        }
+                      : undefined
+                  }
                 >
                   {resume.title}
                 </h4>
-                {resume.isPrimary && (
+                {resume.isActive ? (
                   <Badge variant="emerald" size="sm">
-                    CV UTAMA PUBLIK
+                    {resume.isPrimary ? "CV UTAMA PUBLIK" : "AKTIF"}
+                  </Badge>
+                ) : (
+                  <Badge variant="zinc" size="sm">
+                    NONAKTIF
                   </Badge>
                 )}
               </div>
@@ -165,15 +210,40 @@ export function ResumeCard({
                   <Clock className="w-3 h-3" />
                   {formatDate(resume.createdAt)}
                 </span>
+                <span>•</span>
+                <span className="flex items-center gap-1 font-mono">
+                  <Download className="w-3 h-3" />
+                  {resume.downloadCount}x
+                </span>
               </div>
             </div>
           </div>
+
+          {/* Direct Active / Inactive Toggle */}
+          <Tooltip
+            content={
+              resume.isActive
+                ? "Nonaktifkan CV dari halaman publik"
+                : "Aktifkan CV untuk pilihan unduhan publik"
+            }
+            side="top"
+          >
+            <div className="shrink-0 pt-0.5">
+              <Switch
+                checked={resume.isActive}
+                onChange={handleToggleActive}
+                disabled={isTogglingActive}
+                size="sm"
+                color="emerald"
+              />
+            </div>
+          </Tooltip>
         </div>
 
         {/* Description if present */}
-        {resume.description && (
+        {plainDesc && (
           <p className="text-xs text-zinc-600 dark:text-zinc-300 line-clamp-2 bg-zinc-50 dark:bg-[#121215] p-2.5 rounded-lg border border-zinc-200/60 dark:border-zinc-800/80">
-            {resume.description}
+            {plainDesc}
           </p>
         )}
 
@@ -231,7 +301,6 @@ export function ResumeCard({
 
           {/* Right Actions */}
           <div className="flex items-center gap-2">
-            {/* Set as Primary Button */}
             {!resume.isPrimary && (
               <Button
                 variant="outline"
@@ -245,7 +314,6 @@ export function ResumeCard({
               </Button>
             )}
 
-            {/* Bottom-Right Checkbox */}
             {onSelect && (
               <div className="pl-2 ml-1 border-l border-zinc-200 dark:border-zinc-800 flex items-center">
                 <AdminTableCheckbox

@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition, useRef, useEffect, useCallback } from "react";
 import { sendMessageAction } from "@/app/admin/(dashboard)/messages/actions";
+import type { TurnstileWidgetRef } from "@/app/admin/login/components/TurnstileWidget";
 import { CONTACT_TOPICS_EN, CONTACT_TOPICS_ID } from "../constants";
 import type { ContactFormErrors, ContactSystemAlert, ContactTopicItem } from "../types";
 
@@ -19,7 +20,9 @@ export function useContactForm({ isId }: UseContactFormOptions) {
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
   const [formLoadedAt, setFormLoadedAt] = useState<number>(() => Date.now());
+  const turnstileRef = useRef<TurnstileWidgetRef>(null);
 
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [lastSubmittedName, setLastSubmittedName] = useState("");
@@ -156,6 +159,7 @@ export function useContactForm({ isId }: UseContactFormOptions) {
             message: trimmedMessage,
             honeypot,
             formLoadedAt,
+            turnstileToken,
           });
 
           if (res.success) {
@@ -167,9 +171,13 @@ export function useContactForm({ isId }: UseContactFormOptions) {
             setCustomSubject("");
             setMessage("");
             setHoneypot("");
+            setTurnstileToken("");
+            turnstileRef.current?.reset();
             setFormLoadedAt(Date.now());
             setErrors({});
           } else {
+            setTurnstileToken("");
+            turnstileRef.current?.reset();
             const errorText =
               res.error ||
               (isId
@@ -212,8 +220,13 @@ export function useContactForm({ isId }: UseContactFormOptions) {
       company,
       honeypot,
       formLoadedAt,
+      turnstileToken,
     ]
   );
+
+  const handleTurnstileTokenChange = useCallback((token: string | null) => {
+    setTurnstileToken(token || "");
+  }, []);
 
   return {
     name,
@@ -231,6 +244,8 @@ export function useContactForm({ isId }: UseContactFormOptions) {
     setMessage,
     honeypot,
     setHoneypot,
+    turnstileRef,
+    handleTurnstileTokenChange,
     isPending,
     isSubmitted,
     setIsSubmitted,

@@ -7,6 +7,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { Toaster } from "@/components/ui/Toast";
 import { RouteProgressBar } from "@/components/ui/RouteProgressBar";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
+import { getSiteUrl } from "@/lib/utils";
 import "@/lib/pointer-patch";
 import "./globals.css";
 
@@ -15,7 +16,7 @@ const plusJakartaSans = localFont({
   variable: "--font-sans-local",
   display: "swap",
   weight: "200 800",
-  preload: false,
+  preload: true,
 });
 
 const geistSans = localFont({
@@ -23,7 +24,7 @@ const geistSans = localFont({
   variable: "--font-geist-local",
   display: "swap",
   weight: "100 900",
-  preload: false,
+  preload: true,
 });
 
 const geistMono = localFont({
@@ -41,15 +42,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      process.env.NEXTAUTH_URL ||
-      "http://localhost:3000"
-  ),
+  metadataBase: new URL(getSiteUrl("http://localhost:3000")),
   title: {
-    default: "Horizon",
-    template: "Horizon | %s",
+    default: "Devan Ramiro Putra | Full-Stack Software Engineer",
+    template: "%s | Horizon",
   },
   description: "Personal developer portfolio, systems architecture, and engineering case studies.",
   icons: {
@@ -69,13 +65,13 @@ export const metadata: Metadata = {
     alternateLocale: "en_US",
     url: "/",
     siteName: "Horizon",
-    title: "Horizon",
+    title: "Devan Ramiro Putra | Full-Stack Software Engineer",
     description:
       "Personal developer portfolio, systems architecture, and engineering case studies.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Horizon",
+    title: "Devan Ramiro Putra | Full-Stack Software Engineer",
     description:
       "Personal developer portfolio, systems architecture, and engineering case studies.",
   },
@@ -98,7 +94,7 @@ export default function RootLayout({
           id="theme-initializer"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var stored=localStorage.getItem('horizon-theme');var theme=stored==='light'?'light':'dark';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(theme);}catch(e){}})();`,
+            __html: `(function(){try{var stored=localStorage.getItem('horizon-theme');var theme=stored==='light'?'light':'dark';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(theme);var savedLang=localStorage.getItem('horizon-lang');var lang=(savedLang==='id'||savedLang==='en')?savedLang:(navigator.language&&navigator.language.toLowerCase().indexOf('id')===0?'id':'en');document.documentElement.lang=lang;}catch(e){}})();`,
           }}
         />
         <Script

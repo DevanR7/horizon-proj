@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { assertSameOrigin, requireAdmin } from "@/lib/auth";
-import { validateAndSanitizeSvg } from "@/lib/sanitize";
+import {
+  validateAndSanitizeSvg,
+  verifyUploadedFileMagicBytes,
+} from "@/lib/sanitize";
+import { resolveSafeUploadFolder, storeUploadedFile } from "@/lib/storage";
 
 // Allow up to 25MB for images/documents, and up to 100MB for video demo uploads
 const MAX_IMAGE_SIZE = 25 * 1024 * 1024;
@@ -23,17 +26,6 @@ const ALLOWED_MIME_EXTENSIONS: Record<string, string[]> = {
 };
 
 const ALLOWED_TYPES = Object.keys(ALLOWED_MIME_EXTENSIONS);
-const VALID_FOLDERS = [
-  "avatars",
-  "projects",
-  "skills",
-  "documents",
-  "media",
-  "certificates",
-  "activities",
-  "videos",
-  "clients",
-];
 
 export async function POST(req: NextRequest) {
   try {
@@ -93,9 +85,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Tentukan folder penyimpanan yang diizinkan (mencegah directory traversal)
-    const safeFolder = VALID_FOLDERS.includes(folder) ? folder : "avatars";
-    const uploadDir = path.join(process.cwd(), "public", "uploads", safeFolder);
-    await mkdir(uploadDir, { recursive: true });
+    const safeFolder = resolveSafeUploadFolder(folder, "avatars");
 
     // 3. Sanitasi ekstensi berkas sesuai MIME type & cegah double-extension attack
     const originalExt = path.extname(file.name).toLowerCase();
@@ -117,9 +107,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 4. Baca buffer dan lakukan sanitasi khusus jika SVG (Anti-Stored XSS)
+    // 4. Baca buffer, verifikasi signature binary (magic-bytes), dan sanitasi khusus jika SVG
     const bytes = await file.arrayBuffer();
     let buffer = Buffer.from(bytes);
+
+    if (!verifyUploadedFileMagicBytes(buffer, file.type)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Peringatan Keamanan: Isi biner berkas tidak sesuai dengan format tipe berkas yang dideklarasikan.",
+        },
+        { status: 400 }
+      );
+    }
 
     if (safeExt === ".svg" || file.type === "image/svg+xml") {
       const svgText = buffer.toString("utf-8");
@@ -139,16 +140,19 @@ export async function POST(req: NextRequest) {
     const timestamp = Date.now();
     const randomSuffix = Math.random().toString(36).substring(2, 8);
     const fileName = `${safeFolder}-${timestamp}-${randomSuffix}${safeExt}`;
-    const filePath = path.join(uploadDir, fileName);
 
-    await writeFile(filePath, buffer);
-
-    const publicUrl = `/uploads/${safeFolder}/${fileName}`;
+    const stored = await storeUploadedFile({
+      folder: safeFolder,
+      fileName,
+      buffer,
+      contentType: file.type,
+    });
 
     return NextResponse.json({
       success: true,
-      url: publicUrl,
-      fileName,
+      url: stored.url,
+      fileName: stored.fileName,
+      provider: stored.provider,
     });
   } catch (error: unknown) {
     const errorMsg = error instanceof Error ? error.message : String(error);

@@ -1,9 +1,11 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import prisma, { isBuildPhase } from "@/lib/prisma";
+import { getProfile } from "@/lib/profile";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
-import { stripHtml } from "@/lib/utils";
+import { ProjectJsonLd } from "@/components/seo/JsonLd";
+import { getSiteUrl, stripHtml } from "@/lib/utils";
 import {
   ProjectCaseStudyClient,
   ProjectDetailDTO,
@@ -129,31 +131,44 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     stripHtml(project.shortDesc) ||
     "In-depth systems architecture and engineering case study.";
   const primaryImage = project.images?.[0]?.imageUrl || "";
+  const canonicalPath = `/projects/${encodeURIComponent(project.slug)}`;
 
   return {
     title,
     description,
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
-      title: `Horizon | ${title}`,
+      title: `${title} | Horizon`,
       description,
+      url: canonicalPath,
       type: "article",
-      images: primaryImage ? [{ url: primaryImage }] : [],
+      ...(primaryImage ? { images: [{ url: primaryImage }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
-      title: `Horizon | ${title}`,
+      title: `${title} | Horizon`,
       description,
-      images: primaryImage ? [primaryImage] : [],
+      ...(primaryImage ? { images: [primaryImage] } : {}),
     },
   };
 }
 
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const p = await getProject(slug);
+  const [p, profile] = await Promise.all([
+    getProject(slug),
+    getProfile().catch(() => null),
+  ]);
 
   if (!p) {
     notFound();
+  }
+
+  // Redirect numeric ID or non-canonical slug requests permanently to canonical project slug
+  if (p.slug && slug !== p.slug) {
+    permanentRedirect(`/projects/${encodeURIComponent(p.slug)}`);
   }
 
   const adjacent = await getAdjacentProjects(p.id);
@@ -185,6 +200,19 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   return (
     <PortfolioShell themeScheme="monochrome">
+      <ProjectJsonLd
+        title={projectDTO.title}
+        slug={projectDTO.slug}
+        description={stripHtml(p.shortDesc) || projectDTO.title}
+        category={projectDTO.category}
+        techStack={projectDTO.techStack}
+        imageUrl={projectDTO.image || null}
+        demoUrl={projectDTO.demoUrl}
+        repoUrl={projectDTO.repoUrl}
+        authorName={profile?.name}
+        siteUrl={getSiteUrl()}
+        updatedAt={p.updatedAt}
+      />
       <ProjectCaseStudyClient
         project={projectDTO}
         prevProject={adjacent.prev}

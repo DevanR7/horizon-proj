@@ -98,6 +98,14 @@ export function parseReferrer(ref: string | null): string {
 
 export function hashIp(ip: string | null): string {
   const raw = ip || "127.0.0.1";
-  const salt = process.env.ANALYTICS_SALT || "horizon-enclave-secret-salt";
-  return crypto.createHash("sha256").update(`${raw}-${salt}`).digest("hex").slice(0, 16);
+  const salt = (
+    process.env.ANALYTICS_SALT ||
+    process.env.SESSION_SECRET ||
+    "horizon-enclave-dev-local-salt"
+  ).trim();
+  return crypto
+    .createHmac("sha256", salt)
+    .update(raw)
+    .digest("hex")
+    .slice(0, 16);
 }

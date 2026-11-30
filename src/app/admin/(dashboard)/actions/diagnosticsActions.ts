@@ -127,7 +127,7 @@ export async function getSystemDiagnosticsAction(): Promise<{
       database: {
         status: dbStatus,
         latencyMs,
-        adapter: "@prisma/adapter-pg (Connection Pool)",
+        adapter: "Prisma Client + PgBouncer Concurrency Pool",
         totalEntitiesCount,
       },
       integrations: {

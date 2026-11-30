@@ -43,7 +43,6 @@ export async function updateProfileAction(formData: FormData) {
     let githubUrl = rawGithubUrl ? sanitizeUrl(rawGithubUrl, { allowRelative: false }) : null;
     const rawLinkedinUrl = (formData.get("linkedinUrl") as string)?.trim() || null;
     let linkedinUrl = rawLinkedinUrl ? sanitizeUrl(rawLinkedinUrl, { allowRelative: false }) : null;
-    const availability = (formData.get("availability") as string)?.trim() || null;
     const socialProof = (formData.get("socialProof") as string)?.trim() || null;
     const pgpKey = (formData.get("pgpKey") as string)?.trim() || null;
     const matrixHandle = (formData.get("matrixHandle") as string)?.trim() || null;
@@ -138,7 +137,7 @@ export async function updateProfileAction(formData: FormData) {
           ...(githubUrl ? { githubUrl } : {}),
           ...(linkedinUrl ? { linkedinUrl } : {}),
           ...(socialLinksRaw ? { socialLinks: socialLinksRaw } : {}),
-          ...(availability ? { availability } : {}),
+          availability: null,
           ...(socialProof ? { socialProof } : {}),
         },
       });
@@ -163,7 +162,7 @@ export async function updateProfileAction(formData: FormData) {
           githubUrl,
           linkedinUrl,
           socialLinks: socialLinksRaw,
-          availability,
+          availability: null,
           socialProof,
         },
       });

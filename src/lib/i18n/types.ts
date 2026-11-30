@@ -19,10 +19,10 @@ export interface PublicTranslations {
   };
   hero: {
     greeting: string;
-    availableDefault: string;
     elevatorPitchDefault: string;
     getInTouch: string;
     viewWorks: string;
+    downloadCv: string;
     trustedMain: string;
     trustedSub: string;
     roleFallback: string;
@@ -183,7 +183,6 @@ export interface PublicTranslations {
     errorRequired: string;
     errorEmail: string;
     errorGeneric: string;
-    availabilityStatus: string;
     localTime: string;
     openEmailApp: string;
     sendAnother: string;
@@ -2084,9 +2083,6 @@ export interface AdminTranslations {
       popularOptions: string;
       emptySocialTitle: string;
       emptySocialDesc: string;
-      heroBadgeAvailabilityTitle: string;
-      labelAvailabilityPill: string;
-      helperAvailabilityPill: string;
       labelSocialProof: string;
       helperSocialProof: string;
       securityCredentialsTitle: string;
@@ -2316,9 +2312,6 @@ export interface AdminTranslations {
       placeholderPgpKey: string;
       heroTitle: string;
       heroDesc: string;
-      labelAvailability: string;
-      placeholderAvailability: string;
-      helperAvailability: string;
       labelSocialProof: string;
       placeholderSocialProof: string;
       helperSocialProof: string;

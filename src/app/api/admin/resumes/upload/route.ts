@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
 import { assertSameOrigin, requireAdmin } from "@/lib/auth";
+import { storeUploadedFile } from "@/lib/storage";
 
 // Strict 5MB limit as requested by user
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -105,23 +105,23 @@ export async function POST(req: NextRequest) {
     const randomHex = crypto.randomBytes(6).toString("hex");
     const safeStoredFileName = `cv-${timestamp}-${randomHex}.pdf`;
 
-    // 6. Target Directory & Write File
-    const targetDir = path.join(process.cwd(), "public", "uploads", "resumes");
-    await mkdir(targetDir, { recursive: true });
-
-    const targetFilePath = path.join(targetDir, safeStoredFileName);
-    await writeFile(targetFilePath, buffer);
-
-    const publicUrl = `/uploads/resumes/${safeStoredFileName}`;
+    // 6. Store in Object Storage (R2/S3) or fallback to local public/uploads/resumes
+    const stored = await storeUploadedFile({
+      folder: "resumes",
+      fileName: safeStoredFileName,
+      buffer,
+      contentType: "application/pdf",
+    });
 
     // Clean original filename for display
     const sanitizedOriginalName = file.name.replace(/[^a-zA-Z0-9._\-\s()]/g, "_").slice(0, 100);
 
     return NextResponse.json({
       success: true,
-      url: publicUrl,
+      url: stored.url,
       fileName: sanitizedOriginalName,
       fileSize: file.size,
+      provider: stored.provider,
     });
   } catch (error: any) {
     console.error("Resume Upload Security Handler error:", error);

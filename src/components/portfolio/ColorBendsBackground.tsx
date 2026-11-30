@@ -25,6 +25,7 @@ export const ACTIVE_BACKGROUND_MODEL: BackgroundModel = "color-bends";
 export interface ColorBendsBackgroundProps {
   className?: string;
   variant?: BackgroundModel;
+  showDotMatrix?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -307,6 +308,7 @@ const MODEL_STYLE_CONFIG: Record<
 export function ColorBendsBackground({
   className = "",
   variant,
+  showDotMatrix = false,
 }: ColorBendsBackgroundProps) {
   const { theme } = useTheme();
   const isLight = theme === "light";
@@ -321,6 +323,11 @@ export function ColorBendsBackground({
   const dotsCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
+    const needsMotionCanvas = activeModel !== "color-bends";
+    if (!needsMotionCanvas && !showDotMatrix) {
+      return;
+    }
+
     let animId: number = 0;
     let isVisible = true;
     const prefersReducedMotion =
@@ -408,8 +415,8 @@ export function ColorBendsBackground({
       }
     }
 
-    // 2. Subtle Resting Dot Grid Canvas
-    const dotsCanvas = dotsCanvasRef.current;
+    // 2. Subtle Resting Dot Grid Canvas (only when explicitly enabled)
+    const dotsCanvas = showDotMatrix ? dotsCanvasRef.current : null;
     const ctx = dotsCanvas?.getContext("2d", { alpha: true });
 
     const spacing = 40;
@@ -611,7 +618,7 @@ export function ColorBendsBackground({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       observer.disconnect();
     };
-  }, [activeModel, activeHoverDotColor, isLight]);
+  }, [activeModel, activeHoverDotColor, isLight, showDotMatrix]);
 
   const paletteColors = isLight
     ? ["#e0f2fe", "#cbd5e1", "#bae6fd", "#f1f5f9"]
@@ -657,11 +664,13 @@ export function ColorBendsBackground({
         />
       )}
 
-      {/* 2. Subtle Resting Dot Matrix Canvas */}
-      <canvas
-        ref={dotsCanvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-45"
-      />
+      {/* 2. Subtle Resting Dot Matrix Canvas (disabled by default) */}
+      {showDotMatrix && (
+        <canvas
+          ref={dotsCanvasRef}
+          className="absolute inset-0 w-full h-full pointer-events-none opacity-45"
+        />
+      )}
 
       {/* 3. Theme-Aware Scrim Vignette for Guaranteed Hero Text Contrast */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#f8f9ff]/40 via-[#f8f9ff]/25 to-[#f8f9ff] dark:from-[#0b0f17]/20 dark:via-[#0b0f17]/30 dark:to-[#0b0f17] pointer-events-none" />

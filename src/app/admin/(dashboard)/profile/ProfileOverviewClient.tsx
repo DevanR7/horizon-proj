@@ -54,7 +54,6 @@ export interface ProfileData {
   wakatimeUser?: string | null;
   linkedinUrl: string | null;
   socialLinks?: string | null;
-  availability?: string | null;
   socialProof?: string | null;
   appVersion?: string | null;
   appEnvironment?: string | null;

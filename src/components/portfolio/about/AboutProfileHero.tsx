@@ -10,6 +10,7 @@ import { ProfileCard } from "@/components/ui/ProfileCard";
 import { RichTextContent } from "@/components/ui/RichTextContent";
 import { Download } from "lucide-react";
 import { SocialIcon } from "@/components/ui/SocialIcon";
+import { PublicCvActionButton, usePublicCv } from "@/components/portfolio/PublicCvSelectorModal";
 import { hyphenateText } from "@/lib/syllabify";
 import { getAllTitles } from "@/lib/profile-titles";
 
@@ -37,7 +38,6 @@ export interface ProfileData {
   githubUsername?: string | null;
   linkedinUrl?: string | null;
   socialLinks?: string | null;
-  availability?: string | null;
   socialProof?: string | null;
   ethosQuote?: string | null;
   ethosQuoteId?: string | null;
@@ -51,6 +51,7 @@ export interface AboutProfileHeroProps {
 export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
   const router = useRouter();
   const { language } = useLanguage();
+  const { hasCv } = usePublicCv();
   const isId = language === "id";
 
   // Parse multi-role titles dynamically
@@ -287,21 +288,14 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
             </div>
 
             {/* Actions & Verified Social Channels (Centered on mobile, left-aligned on desktop) */}
-            {(profile?.cvUrl || allSocialLinks.length > 0) && (
+            {(hasCv || allSocialLinks.length > 0) && (
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-                {profile?.cvUrl && (
-                  <a
-                    href={profile.cvUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-sans font-medium transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                    <span>
-                      <T k="aboutPage.downloadCv" fallback="Download Verified CV" />
-                    </span>
-                  </a>
-                )}
+                <PublicCvActionButton className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/80 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700 active:scale-[0.985] motion-reduce:transform-none text-slate-800 dark:text-slate-200 text-xs font-sans font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+                  <Download className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" aria-hidden="true" />
+                  <span>
+                    <T k="aboutPage.downloadCv" fallback="Download Verified CV" />
+                  </span>
+                </PublicCvActionButton>
 
                 {allSocialLinks.length > 0 && (
                   <div className="flex items-center gap-1 p-1 rounded-full bg-stone-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 backdrop-blur-sm">

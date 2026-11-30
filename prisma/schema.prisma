@@ -80,7 +80,7 @@ model Profile {
   wakatimeUser   String?  // WakaTime username / API key
   linkedinUrl  String?
   socialLinks  String?  @db.Text // JSON serialised SocialLink[] array
-  availability String?  // Status ketersediaan hero (e.g. "Available for advisory & full-stack development")
+  availability String?  // Legacy kolom status ketersediaan (dinonaktifkan)
   socialProof  String?  // Social proof badge text (e.g. "Trusted by Tier-1 Orgs // $420M+ scale handled")
   pgpKey       String?  // Fingerprint PGP
   matrixHandle String?  // Handle Matrix Chat
@@ -367,12 +367,14 @@ model Resume {
   fileSize       Int       // Ukuran berkas dalam bytes (Maksimal 5MB)
   versionTag     String?   // Tag versi e.g. "ATS Friendly", "Creative", "ID", "EN"
   isPrimary      Boolean   @default(false) // Ditandai sebagai CV utama publik
+  isActive       Boolean   @default(true)  // Status aktif/nonaktif untuk unduhan publik
   downloadCount  Int       @default(0)     // Jumlah unduhan
   description    String?   @db.Text        // Deskripsi / peruntukan versi CV
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
   @@index([isPrimary])
+  @@index([isActive])
   @@index([createdAt])
 }
 

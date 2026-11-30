@@ -1,21 +1,17 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Award, Eye, ExternalLink } from "lucide-react";
+import { Award, Eye, ExternalLink } from "lucide-react";
 import { Input, Button, Badge } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
 
 interface SocialHeroTabProps {
-  availability: string;
-  setAvailability: (val: string) => void;
   socialProof: string;
   setSocialProof: (val: string) => void;
 }
 
 export function SocialHeroTab({
-  availability,
-  setAvailability,
   socialProof,
   setSocialProof,
 }: SocialHeroTabProps) {
@@ -34,11 +30,11 @@ export function SocialHeroTab({
         <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-[#27272a]/70">
           <div>
             <h4 className="text-sm font-bold text-zinc-900 dark:text-white font-geist flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              {sDict.heroTitle}
+              <Award className="w-4 h-4 text-amber-500" />
+              {sDict.labelSocialProof}
             </h4>
             <p className="text-xs text-zinc-500 dark:text-[#a1a1aa]">
-              {sDict.heroDesc}
+              {sDict.helperSocialProof}
             </p>
           </div>
 
@@ -53,27 +49,15 @@ export function SocialHeroTab({
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <Input
-            type="text"
-            label={sDict.labelAvailability}
-            placeholder={sDict.placeholderAvailability}
-            value={availability}
-            onChange={(e) => setAvailability(e.target.value)}
-            helperText={sDict.helperAvailability}
-            leftIcon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
-          />
-
-          <Input
-            type="text"
-            label={sDict.labelSocialProof}
-            placeholder={sDict.placeholderSocialProof}
-            value={socialProof}
-            onChange={(e) => setSocialProof(e.target.value)}
-            helperText={sDict.helperSocialProof}
-            leftIcon={<Award className="w-4 h-4 text-amber-500" />}
-          />
-        </div>
+        <Input
+          type="text"
+          label={sDict.labelSocialProof}
+          placeholder={sDict.placeholderSocialProof}
+          value={socialProof}
+          onChange={(e) => setSocialProof(e.target.value)}
+          helperText={sDict.helperSocialProof}
+          leftIcon={<Award className="w-4 h-4 text-amber-500" />}
+        />
       </div>
 
       {/* 2. Live Interactive Hero Preview Card with local Badge components */}
@@ -84,17 +68,6 @@ export function SocialHeroTab({
           icon={<Eye className="w-3 h-3 text-[#ffb2b6]" />}
         >
           {sDict.heroPreviewTitle}
-        </Badge>
-
-        {/* Hero Availability Pill using local Badge component */}
-        <Badge
-          variant="emerald"
-          size="md"
-          className="shadow-lg backdrop-blur-md px-4 py-1.5"
-        >
-          <span className="font-semibold font-geist text-xs">
-            {availability || "Available for advisory & full-stack development"}
-          </span>
         </Badge>
 
         {/* Hero Title Mockup */}

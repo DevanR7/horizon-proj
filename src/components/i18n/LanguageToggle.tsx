@@ -148,7 +148,7 @@ export function LanguageToggle({ className = "", variant = "pill" }: LanguageTog
         aria-label={`Switch to ${language === "en" ? "Indonesian" : "English"}`}
         title={`Beralih ke ${language === "en" ? "Bahasa Indonesia" : "English"}`}
         className={cn(
-          "relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-sky-500/40 bg-white/80 dark:bg-slate-900/70 backdrop-blur-md text-xs font-geist font-medium text-slate-700 dark:text-slate-300 transition-all cursor-pointer select-none group shadow-xs min-h-[44px]",
+          "relative inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-transparent bg-transparent hover:bg-black/5 dark:hover:bg-white/10 text-xs font-geist font-medium text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer select-none group min-h-[44px] min-w-[44px]",
           className
         )}
       >
@@ -159,14 +159,14 @@ export function LanguageToggle({ className = "", variant = "pill" }: LanguageTog
           }}
           transition={{ duration: 0.35, ease: "easeInOut" }}
         >
-          <Globe className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 group-hover:scale-110 transition-transform" />
+          <Globe className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 group-hover:scale-110 transition-transform" aria-hidden="true" />
         </motion.div>
         <motion.span
           key={language}
           initial={{ opacity: 0.3, y: -2 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="font-mono font-bold uppercase tracking-wider text-xs text-sky-700 dark:text-sky-400"
+          className="font-geist font-semibold uppercase tracking-wider text-xs text-slate-800 dark:text-slate-200 group-hover:text-slate-950 dark:group-hover:text-white"
         >
           {language.toUpperCase()}
         </motion.span>

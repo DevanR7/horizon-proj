@@ -10,29 +10,34 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function generateMetadata() {
+  const defaultDesc =
+    "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.";
   try {
     const pageHeader = await getPageHeader("experience");
+    const description = stripHtml(pageHeader.subheading) || defaultDesc;
     return {
       title: "Experience",
-      description:
-        stripHtml(pageHeader.subheading) ||
-        "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.",
+      description,
+      alternates: {
+        canonical: "/experience",
+      },
       openGraph: {
-        title: "Horizon | Experience",
-        description:
-          stripHtml(pageHeader.subheading) ||
-          "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.",
+        title: "Experience | Horizon",
+        description,
+        url: "/experience",
       },
     };
   } catch {
     return {
       title: "Experience",
-      description:
-        "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.",
+      description: defaultDesc,
+      alternates: {
+        canonical: "/experience",
+      },
       openGraph: {
-        title: "Horizon | Experience",
-        description:
-          "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.",
+        title: "Experience | Horizon",
+        description: defaultDesc,
+        url: "/experience",
       },
     };
   }
@@ -76,8 +81,7 @@ export default async function ExperiencePage() {
 
   const profile: ProfileDTO | null = profileData
     ? {
-        cvUrl: profileData.cvUrl,
-        availability: profileData.availability,
+        cvUrl: profileData.cvUrl ? "/api/resume/download" : null,
         experienceHeading: profileData.experienceHeading,
         experienceHeadingId: profileData.experienceHeadingId,
         experienceDesc: profileData.experienceDesc,

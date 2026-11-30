@@ -1,4 +1,5 @@
 import React from "react";
+import { serializeSafeJsonLd } from "@/lib/sanitize";
 
 interface JsonLdProps {
   name: string;
@@ -77,12 +78,112 @@ export function JsonLd({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(personSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(websiteSchema) }}
       />
     </>
   );
 }
+
+export interface ProjectJsonLdProps {
+  title: string;
+  slug: string;
+  description: string;
+  category?: string | null;
+  techStack?: string[];
+  imageUrl?: string | null;
+  demoUrl?: string | null;
+  repoUrl?: string | null;
+  authorName?: string | null;
+  siteUrl?: string;
+  updatedAt?: Date | string | null;
+}
+
+export function ProjectJsonLd({
+  title,
+  slug,
+  description,
+  category,
+  techStack = [],
+  imageUrl,
+  demoUrl,
+  repoUrl,
+  authorName = "Devan Ramiro Putra, Tjen",
+  siteUrl = "https://horizon.dev",
+  updatedAt,
+}: ProjectJsonLdProps) {
+  const baseUrl = siteUrl.replace(/\/+$/, "");
+  const canonicalUrl = `${baseUrl}/projects/${encodeURIComponent(slug)}`;
+  const resolvedImage = imageUrl
+    ? imageUrl.startsWith("http")
+      ? imageUrl
+      : `${baseUrl}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`
+    : undefined;
+
+  const projectSchema = {
+    "@context": "https://schema.org",
+    "@type": repoUrl ? "SoftwareSourceCode" : "CreativeWork",
+    name: title,
+    headline: title,
+    description,
+    url: canonicalUrl,
+    ...(resolvedImage ? { image: resolvedImage } : {}),
+    ...(category ? { genre: category } : {}),
+    ...(techStack.length > 0 ? { keywords: techStack.join(", ") } : {}),
+    ...(repoUrl ? { codeRepository: repoUrl } : {}),
+    ...(demoUrl ? { targetProduct: { "@type": "WebApplication", name: title, url: demoUrl } } : {}),
+    ...(updatedAt
+      ? {
+          dateModified:
+            updatedAt instanceof Date ? updatedAt.toISOString() : new Date(updatedAt).toISOString(),
+        }
+      : {}),
+    author: {
+      "@type": "Person",
+      name: authorName || "Devan Ramiro Putra, Tjen",
+      url: baseUrl,
+    },
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: baseUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Projects",
+        item: `${baseUrl}/projects`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: title,
+        item: canonicalUrl,
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(projectSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(breadcrumbSchema) }}
+      />
+    </>
+  );
+}
+

@@ -138,6 +138,8 @@ export function ContactSection({
           setMessage={formState.setMessage}
           honeypot={formState.honeypot}
           setHoneypot={formState.setHoneypot}
+          turnstileRef={formState.turnstileRef}
+          onTurnstileTokenChange={formState.handleTurnstileTokenChange}
           isPending={formState.isPending}
           isSubmitted={formState.isSubmitted}
           setIsSubmitted={formState.setIsSubmitted}

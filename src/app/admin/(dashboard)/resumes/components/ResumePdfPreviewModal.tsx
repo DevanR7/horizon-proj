@@ -13,13 +13,14 @@ import {
 } from "lucide-react";
 import { Modal, Button, Badge, Tooltip, toast } from "@/components/ui";
 import { ResumeItem } from "./ResumeCard";
-import { setPrimaryResumeAction } from "../actions";
+import { setPrimaryResumeAction, toggleResumeActiveAction } from "../actions";
 
 interface ResumePdfPreviewModalProps {
   isOpen: boolean;
   onClose: () => void;
   resume: ResumeItem | null;
   onPrimaryChanged?: (id: number) => void;
+  onActiveChanged?: (id: number, isActive: boolean) => void;
 }
 
 function formatBytes(bytes: number) {
@@ -44,8 +45,10 @@ export function ResumePdfPreviewModal({
   onClose,
   resume,
   onPrimaryChanged,
+  onActiveChanged,
 }: ResumePdfPreviewModalProps) {
   const [isSettingPrimary, startPrimaryTransition] = useTransition();
+  const [isTogglingActive, startActiveTransition] = useTransition();
 
   if (!resume) return null;
 
@@ -59,6 +62,23 @@ export function ResumePdfPreviewModal({
         if (onPrimaryChanged) onPrimaryChanged(resume.id);
       } else {
         toast.error(res.error || "Gagal mengatur CV utama.");
+      }
+    });
+  };
+
+  const handleToggleActive = () => {
+    const nextState = !resume.isActive;
+    startActiveTransition(async () => {
+      const res = await toggleResumeActiveAction(resume.id, nextState);
+      if (res.success) {
+        toast.success(
+          nextState
+            ? `"${resume.title}" diaktifkan untuk unduhan publik.`
+            : `"${resume.title}" dinonaktifkan dari unduhan publik.`
+        );
+        if (onActiveChanged) onActiveChanged(resume.id, nextState);
+      } else {
+        toast.error(res.error || "Gagal mengubah status aktif CV.");
       }
     });
   };
@@ -79,9 +99,13 @@ export function ResumePdfPreviewModal({
               <h3 className="text-sm sm:text-base font-bold font-geist text-zinc-900 dark:text-white truncate">
                 {resume.title}
               </h3>
-              {resume.isPrimary && (
+              {resume.isActive ? (
                 <Badge variant="emerald" size="sm">
-                  UTAMA PUBLIK
+                  {resume.isPrimary ? "UTAMA PUBLIK" : "AKTIF"}
+                </Badge>
+              ) : (
+                <Badge variant="zinc" size="sm">
+                  NONAKTIF
                 </Badge>
               )}
               {resume.versionTag && (
@@ -97,7 +121,28 @@ export function ResumePdfPreviewModal({
         </div>
       }
       headerExtra={
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={handleToggleActive}
+            disabled={isTogglingActive}
+            leftIcon={
+              <CheckCircle2
+                className={`w-3.5 h-3.5 ${
+                  resume.isActive ? "text-emerald-500" : "text-zinc-400"
+                }`}
+              />
+            }
+          >
+            {isTogglingActive
+              ? "Memproses..."
+              : resume.isActive
+              ? "Nonaktifkan"
+              : "Aktifkan"}
+          </Button>
+
           {!resume.isPrimary && (
             <Button
               type="button"

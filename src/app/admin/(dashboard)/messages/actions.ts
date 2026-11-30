@@ -12,6 +12,7 @@ import {
   getClientIp,
 } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { notifyNewContactMessage } from "@/lib/notifications";
 
 // Daftar domain email sementara (disposable/fake email) yang sering digunakan bot/spammer
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
@@ -172,15 +173,15 @@ export async function sendMessageAction(data: SendMessageInput) {
     }
   }
 
-  // 6. Cloudflare Turnstile CAPTCHA (jika token disertakan)
-  if (turnstileToken) {
-    const captchaCheck = await verifyTurnstileToken(turnstileToken, clientIp);
-    if (!captchaCheck.success) {
-      return {
-        success: false,
-        error: captchaCheck.error || "Verifikasi keamanan CAPTCHA gagal. Silakan coba lagi.",
-      };
-    }
+  // 6. Cloudflare Turnstile CAPTCHA (Wajib diverifikasi pada sisi server agar tidak dapat dilewati bot)
+  const captchaCheck = await verifyTurnstileToken(turnstileToken, clientIp);
+  if (!captchaCheck.success) {
+    return {
+      success: false,
+      error:
+        captchaCheck.error ||
+        "Verifikasi keamanan CAPTCHA belum selesai atau gagal. Silakan coba lagi.",
+    };
   }
 
   // 7. Validasi Kolom Wajib Dasar
@@ -290,13 +291,24 @@ export async function sendMessageAction(data: SendMessageInput) {
     return { success: false, error: "Nama dan pesan wajib mengandung teks yang valid." };
   }
 
-  await prisma.message.create({
+  const savedMessage = await prisma.message.create({
     data: {
       name: cleanName,
       email,
       subject: cleanSubject,
       message: cleanMessage,
     },
+  });
+
+  await notifyNewContactMessage({
+    id: savedMessage.id,
+    name: cleanName,
+    email,
+    subject: cleanSubject,
+    message: cleanMessage,
+    createdAt: savedMessage.createdAt,
+  }).catch((err) => {
+    console.warn("[ContactAction] Real-time notification failed non-fatally:", err);
   });
 
   safeRevalidate(["/admin/messages", "/admin"]);

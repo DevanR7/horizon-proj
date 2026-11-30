@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,22 +21,37 @@ interface WakaTimeStatsResponse {
   lastUpdated?: string;
 }
 
-let cachedData: {
+interface CacheEntry {
   username: string;
   payload: WakaTimeStatsResponse;
   expiresAt: number;
-} | null = null;
+}
 
+const wakatimeCache = new Map<string, CacheEntry>();
 const CACHE_DURATION_MS = 30 * 60 * 1000; // 30 minutes cache
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    let rawUsername = searchParams.get("username")?.trim();
+    const requestedUsername = searchParams.get("username")?.trim();
 
-    if (!rawUsername) {
-      const profile = await prisma.profile.findFirst().catch(() => null);
-      rawUsername = (profile as any)?.wakatimeUser?.trim() || null;
+    const profile = await prisma.profile.findFirst().catch(() => null);
+    const configuredUsername =
+      (profile as { wakatimeUser?: string | null } | null)?.wakatimeUser?.trim() ||
+      null;
+
+    // Hanya izinkan override ?username=... yang berbeda dari profil publik apabila pemanggil adalah ADMIN
+    let rawUsername = configuredUsername;
+    if (
+      requestedUsername &&
+      requestedUsername.toLowerCase() !== (configuredUsername || "").toLowerCase()
+    ) {
+      const adminSession = await getSession().catch(() => null);
+      if (adminSession?.role === "ADMIN") {
+        rawUsername = requestedUsername;
+      }
+    } else if (requestedUsername) {
+      rawUsername = requestedUsername;
     }
 
     if (!rawUsername) {
@@ -49,10 +65,19 @@ export async function GET(req: NextRequest) {
     }
 
     const username = rawUsername.replace(/^@/, "");
-    const now = Date.now();
+    if (!/^[a-zA-Z0-9._-]{1,60}$/.test(username)) {
+      return NextResponse.json(
+        { connected: false, error: "Format username WakaTime tidak valid." },
+        { status: 400 }
+      );
+    }
 
-    if (cachedData && cachedData.username === username && now < cachedData.expiresAt) {
-      return NextResponse.json(cachedData.payload, {
+    const cacheKey = username.toLowerCase();
+    const now = Date.now();
+    const cached = wakatimeCache.get(cacheKey);
+
+    if (cached && now < cached.expiresAt) {
+      return NextResponse.json(cached.payload, {
         headers: {
           "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=86400",
           "X-Cache": "HIT",
@@ -60,9 +85,17 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // Attempt to query WakaTime public user stats
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
+    const storeCache = (payload: WakaTimeStatsResponse) => {
+      if (wakatimeCache.size >= 5 && !wakatimeCache.has(cacheKey)) {
+        const oldestKey = wakatimeCache.keys().next().value;
+        if (oldestKey) wakatimeCache.delete(oldestKey);
+      }
+      wakatimeCache.set(cacheKey, {
+        username,
+        payload,
+        expiresAt: now + CACHE_DURATION_MS,
+      });
+    };
 
     try {
       const res = await fetch(
@@ -72,12 +105,10 @@ export async function GET(req: NextRequest) {
             Accept: "application/json",
             "User-Agent": "HorizonPortfolioTelemetry/1.0",
           },
-          signal: controller.signal,
+          signal: AbortSignal.timeout(6000),
           next: { revalidate: 1800 },
         }
       );
-
-      clearTimeout(timeout);
 
       if (res.ok) {
         const json = await res.json();
@@ -96,11 +127,7 @@ export async function GET(req: NextRequest) {
           lastUpdated: new Date().toISOString(),
         };
 
-        cachedData = {
-          username,
-          payload,
-          expiresAt: now + CACHE_DURATION_MS,
-        };
+        storeCache(payload);
 
         return NextResponse.json(payload, {
           headers: {
@@ -111,11 +138,8 @@ export async function GET(req: NextRequest) {
       }
     } catch {
       // In case of timeout or non-public stats, return connected status with username
-    } finally {
-      clearTimeout(timeout);
     }
 
-    // Graceful fallback response when user exists but details require auth
     const fallbackPayload: WakaTimeStatsResponse = {
       connected: true,
       username,
@@ -125,11 +149,7 @@ export async function GET(req: NextRequest) {
       lastUpdated: new Date().toISOString(),
     };
 
-    cachedData = {
-      username,
-      payload: fallbackPayload,
-      expiresAt: now + CACHE_DURATION_MS,
-    };
+    storeCache(fallbackPayload);
 
     return NextResponse.json(fallbackPayload);
   } catch (error) {

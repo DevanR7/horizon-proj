@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
+import prisma from "@/lib/prisma";
 import { getProfile } from "@/lib/profile";
+import { getPrimaryTitle } from "@/lib/profile-titles";
+import { getSiteHostname } from "@/lib/utils";
 
 export const runtime = "nodejs";
 
@@ -10,11 +13,33 @@ export const size = {
 };
 export const contentType = "image/png";
 
+const FALLBACK_TECH_BADGES = [
+  "Next.js",
+  "TypeScript",
+  "React",
+  "PostgreSQL",
+  "Laravel",
+  "Tailwind CSS",
+];
+
 export default async function OpenGraphImage() {
-  const profile = await getProfile().catch(() => null);
+  const [profile, dbSkills] = await Promise.all([
+    getProfile().catch(() => null),
+    prisma.skill
+      .findMany({
+        select: { name: true, isFeatured: true },
+        orderBy: [{ isFeatured: "desc" }, { order: "asc" }],
+        take: 6,
+      })
+      .catch(() => []),
+  ]);
 
   const name = profile?.name || "Devan Ramiro Putra, Tjen";
-  const title = profile?.title || "Full-Stack Software Engineer & Systems Architect";
+  const title =
+    getPrimaryTitle(profile?.title) || "Full-Stack Software Engineer & Systems Architect";
+  const siteHostname = getSiteHostname("horizon.dev");
+  const techBadges =
+    dbSkills.length > 0 ? dbSkills.map((s) => s.name).slice(0, 6) : FALLBACK_TECH_BADGES;
 
   return new ImageResponse(
     (
@@ -193,24 +218,22 @@ export default async function OpenGraphImage() {
         >
           {/* Tech Badges */}
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            {["Next.js", "TypeScript", "React", "PostgreSQL", "Laravel", "Tailwind CSS"].map(
-              (tech) => (
-                <div
-                  key={tech}
-                  style={{
-                    padding: "6px 14px",
-                    borderRadius: "8px",
-                    backgroundColor: "rgba(255, 255, 255, 0.06)",
-                    border: "1px solid rgba(255, 255, 255, 0.12)",
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    color: "#e4e4e7",
-                  }}
-                >
-                  {tech}
-                </div>
-              )
-            )}
+            {techBadges.map((tech) => (
+              <div
+                key={tech}
+                style={{
+                  padding: "6px 14px",
+                  borderRadius: "8px",
+                  backgroundColor: "rgba(255, 255, 255, 0.06)",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "#e4e4e7",
+                }}
+              >
+                {tech}
+              </div>
+            ))}
           </div>
 
           {/* Domain / Attribution Marker */}
@@ -225,9 +248,9 @@ export default async function OpenGraphImage() {
               letterSpacing: "0.05em",
             }}
           >
-            <span>horizon.dev</span>
+            <span>{siteHostname}</span>
             <span style={{ color: "#0284c7" }}>&bull;</span>
-            <span style={{ color: "#38bdf8" }}>Verified Portfolio</span>
+            <span style={{ color: "#38bdf8" }}>Portfolio Archive</span>
           </div>
         </div>
       </div>

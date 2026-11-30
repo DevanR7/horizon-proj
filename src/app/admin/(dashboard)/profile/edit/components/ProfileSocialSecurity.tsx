@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Award, ShieldCheck, Key, Radio } from "lucide-react";
+import { Award, ShieldCheck, Key, Radio } from "lucide-react";
 import { Input } from "@/components/ui";
 import { SocialLinkItem } from "@/types/social";
 import { ProfileSocialLinksManager } from "./ProfileSocialLinksManager";
@@ -14,11 +14,8 @@ interface ProfileSocialSecurityProps {
   onGithubChange?: (val: string) => void;
   linkedinUrl?: string;
   onLinkedinChange?: (val: string) => void;
-  availability?: string;
-  onAvailabilityChange?: (val: string) => void;
   defaultGithubUrl?: string | null;
   defaultLinkedinUrl?: string | null;
-  defaultAvailability?: string | null;
   defaultSocialProof?: string | null;
   defaultPgpKey?: string | null;
   defaultMatrixHandle?: string | null;
@@ -31,11 +28,8 @@ export function ProfileSocialSecurity({
   onGithubChange,
   linkedinUrl,
   onLinkedinChange,
-  availability,
-  onAvailabilityChange,
   defaultGithubUrl,
   defaultLinkedinUrl,
-  defaultAvailability,
   defaultSocialProof,
   defaultPgpKey,
   defaultMatrixHandle,
@@ -67,37 +61,24 @@ export function ProfileSocialSecurity({
         />
       </div>
 
-      {/* 2. Status Ketersediaan & Social Proof Badge (Hero) */}
+      {/* 2. Social Proof Badge */}
       <div className="p-5 sm:p-6 rounded-2xl bg-zinc-50 dark:bg-[#0e0e11] border border-zinc-200 dark:border-[#27272a] flex flex-col gap-5">
         <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-200/80 dark:border-[#27272a]/60">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+          <Award className="w-4 h-4 text-amber-500" />
           <span className="font-bold text-zinc-900 dark:text-white text-xs uppercase tracking-wider font-geist">
-            {pDict.heroBadgeAvailabilityTitle}
+            {pDict.labelSocialProof}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <Input
-            type="text"
-            label={pDict.labelAvailabilityPill}
-            name="availability"
-            leftIcon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
-            value={availability !== undefined ? availability : defaultAvailability || ""}
-            onChange={(e) => onAvailabilityChange?.(e.target.value)}
-            placeholder="Available for high-impact advisory & development"
-            helperText={pDict.helperAvailabilityPill}
-          />
-
-          <Input
-            type="text"
-            label={pDict.labelSocialProof}
-            name="socialProof"
-            leftIcon={<Award className="w-4 h-4 text-amber-500" />}
-            defaultValue={defaultSocialProof || ""}
-            placeholder="Trusted by Tier-1 Orgs | $420M+ scale handled"
-            helperText={pDict.helperSocialProof}
-          />
-        </div>
+        <Input
+          type="text"
+          label={pDict.labelSocialProof}
+          name="socialProof"
+          leftIcon={<Award className="w-4 h-4 text-amber-500" />}
+          defaultValue={defaultSocialProof || ""}
+          placeholder="Trusted by Tier-1 Orgs | $420M+ scale handled"
+          helperText={pDict.helperSocialProof}
+        />
       </div>
 
       {/* 3. Security Credentials & Enclave Integration */}

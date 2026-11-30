@@ -8,29 +8,34 @@ import { stripHtml } from "@/lib/utils";
 export const revalidate = 60;
 
 export async function generateMetadata() {
+  const defaultDesc =
+    "Get in touch for technical leadership roles, systems architecture consulting, or direct engineering collaboration.";
   try {
     const pageHeader = await getPageHeader("contact");
+    const description = stripHtml(pageHeader.subheading) || defaultDesc;
     return {
       title: "Contact",
-      description:
-        stripHtml(pageHeader.subheading) ||
-        "Get in touch for technical leadership roles, systems architecture consulting, or direct engineering collaboration.",
+      description,
+      alternates: {
+        canonical: "/contact",
+      },
       openGraph: {
-        title: "Horizon | Contact",
-        description:
-          stripHtml(pageHeader.subheading) ||
-          "Get in touch for technical leadership roles, systems architecture consulting, or direct engineering collaboration.",
+        title: "Contact | Horizon",
+        description,
+        url: "/contact",
       },
     };
   } catch {
     return {
       title: "Contact",
-      description:
-        "Get in touch for technical leadership roles, systems architecture consulting, or direct engineering collaboration.",
+      description: defaultDesc,
+      alternates: {
+        canonical: "/contact",
+      },
       openGraph: {
-        title: "Horizon | Contact",
-        description:
-          "Get in touch for technical leadership roles, systems architecture consulting, or direct engineering collaboration.",
+        title: "Contact | Horizon",
+        description: defaultDesc,
+        url: "/contact",
       },
     };
   }

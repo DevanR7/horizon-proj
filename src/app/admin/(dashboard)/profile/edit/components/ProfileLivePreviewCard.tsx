@@ -29,7 +29,6 @@ interface ProfileLivePreviewCardProps {
   phone?: string | null;
   location?: string | null;
   cvUrl?: string | null;
-  availability?: string | null;
   githubUrl?: string | null;
   linkedinUrl?: string | null;
   socialLinks?: SocialLinkItem[];
@@ -44,7 +43,6 @@ export function ProfileLivePreviewCard({
   phone,
   location,
   cvUrl,
-  availability,
   githubUrl,
   linkedinUrl,
   socialLinks,
@@ -79,12 +77,6 @@ export function ProfileLivePreviewCard({
       </div>
 
       <div className="mt-5 flex flex-col items-center text-center">
-        {/* Availability Pill */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 mb-4 max-w-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-          <span className="truncate">{availability || "Available for high-impact advisory & development"}</span>
-        </div>
-
         {/* Vertical Cutout Box Preview */}
         <div className="w-36 h-48 rounded-2xl bg-gradient-to-b from-stone-900 via-zinc-900 to-black border border-zinc-200 dark:border-zinc-800 p-2 flex items-end justify-center overflow-hidden shadow-md mb-4 relative group">
           {previewAvatar ? (

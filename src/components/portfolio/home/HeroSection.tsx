@@ -2,30 +2,16 @@
 
 import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { ArrowUpRight, Mail, Pause, Play } from "lucide-react";
+import { ArrowUpRight, FileText, Mail, Pause, Play } from "lucide-react";
 import { HeroGreeting } from "@/components/portfolio/HeroGreeting";
+import { HeroHoloCard } from "@/components/portfolio/HeroHoloCard";
+import { PublicCvActionButton } from "@/components/portfolio/PublicCvSelectorModal";
 import { RotatingStaggeredText, StaggeredText } from "@/components/ui/StaggeredText";
 import { RichTextContent } from "@/components/ui/RichTextContent";
 import { getHeadlineTitles } from "@/lib/profile-titles";
 import { useLanguage } from "@/context/LanguageContext";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-const HeroLanyardCard = dynamic(
-  () =>
-    import("@/components/portfolio/HeroLanyardCard").then(
-      (mod) => mod.HeroLanyardCard
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="relative w-full h-[430px] sm:h-[490px] lg:h-full flex items-center justify-center lg:justify-end lg:pr-[10%] pointer-events-none">
-        <div className="w-[230px] sm:w-[260px] aspect-[1.6/2.25] rounded-2xl bg-slate-900/90 border border-slate-700/70 shadow-2xl animate-pulse" />
-      </div>
-    ),
-  }
-);
 
 export interface HeroSectionProps {
   profile?: {
@@ -39,7 +25,7 @@ export interface HeroSectionProps {
 export function HeroSection({ profile }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
-  const lanyardWrapRef = useRef<HTMLDivElement>(null);
+  const cardWrapRef = useRef<HTMLDivElement>(null);
   const { t, language } = useLanguage();
   const isId = language === "id";
   const [isRolePaused, setIsRolePaused] = useState(false);
@@ -59,8 +45,8 @@ export function HeroSection({ profile }: HeroSectionProps) {
 
     const heroEl = sectionRef.current;
     const leftColEl = leftColRef.current;
-    const lanyardEl = lanyardWrapRef.current;
-    if (!heroEl || !lanyardEl || !leftColEl) return;
+    const cardEl = cardWrapRef.current;
+    if (!heroEl || !cardEl || !leftColEl) return;
 
     const mm = gsap.matchMedia();
 
@@ -106,7 +92,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
           },
         });
 
-        gsap.to(lanyardEl, {
+        gsap.to(cardEl, {
           y: 14,
           ease: "none",
           scrollTrigger: {
@@ -127,7 +113,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
     <section
       ref={sectionRef}
       aria-label={isId ? "Pengenalan Utama" : "Hero Introduction"}
-      className="relative z-30 w-full pt-2 sm:pt-4 lg:pt-6 pb-4 sm:pb-8 overflow-x-clip"
+      className="relative z-30 w-full pt-2 sm:pt-4 lg:pt-6 pb-8 sm:pb-10 lg:pb-12 overflow-x-clip"
     >
       <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
@@ -301,27 +287,31 @@ export function HeroSection({ profile }: HeroSectionProps) {
                   {t.hero.getInTouch}
                 </span>
               </Link>
+
+              <PublicCvActionButton className="inline-flex items-center gap-2 min-h-[46px] px-4.5 py-2 rounded-xl border border-slate-900/15 dark:border-white/15 bg-transparent hover:bg-slate-900/5 dark:hover:bg-white/5 hover:border-slate-900/30 dark:hover:border-white/30 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white active:scale-[0.985] transition-[background-color,border-color,color,transform] duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-mono-canvas">
+                <FileText
+                  className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="font-geist text-sm font-medium tracking-tight whitespace-nowrap">
+                  {t.hero.downloadCv}
+                </span>
+              </PublicCvActionButton>
             </div>
           </div>
 
-          {/* Right Column Grid Spacer on Desktop */}
+          {/* Right Column: Floating Holo Card with Horizon Logo Hologram */}
           <div
-            className="hidden lg:block lg:col-span-5 h-[520px] xl:h-[550px] pointer-events-none"
-            aria-hidden="true"
-          />
-        </div>
-
-        {/* Unboxed Lanyard Canvas Layer: Spans full Hero width on desktop & full viewport width on mobile */}
-        <div
-          ref={lanyardWrapRef}
-          className="relative -mx-4 sm:-mx-6 lg:mx-0 lg:absolute lg:-top-6 lg:-bottom-10 lg:-inset-x-6 xl:-inset-x-10 z-30 pointer-events-none will-change-transform"
-        >
-          <HeroLanyardCard
-            avatarUrl={profile?.avatarUrl}
-            displayName={displayName}
-            roleTitle={titleWords[0]}
-            isId={isId}
-          />
+            ref={cardWrapRef}
+            className="lg:col-span-5 flex items-center justify-center lg:justify-end pt-2 sm:pt-4 lg:pt-2 pb-1 lg:pb-0 will-change-transform"
+          >
+            <HeroHoloCard
+              avatarUrl={profile?.avatarUrl}
+              displayName={displayName}
+              roleTitle={titleWords[0]}
+              isId={isId}
+            />
+          </div>
         </div>
       </div>
     </section>

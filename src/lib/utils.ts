@@ -62,3 +62,27 @@ export function getSafeRedirectUrl(url?: string | null, fallback = "/admin"): st
   return fallback;
 }
 
+/**
+ * Resolves the canonical public site origin from environment variables without trailing slash.
+ */
+export function getSiteUrl(fallback = "https://horizon.dev"): string {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXTAUTH_URL ||
+    fallback;
+  return raw.trim().replace(/\/+$/, "");
+}
+
+/**
+ * Extracts a clean hostname label (e.g. "horizon.dev") for visual attribution in OG cards.
+ */
+export function getSiteHostname(fallback = "horizon.dev"): string {
+  try {
+    return new URL(getSiteUrl(`https://${fallback}`)).host || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+

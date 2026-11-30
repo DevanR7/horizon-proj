@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import prisma, { isBuildPhase } from "@/lib/prisma";
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { ProjectsGrid, ProjectCardData } from "@/components/portfolio/ProjectsGrid";
@@ -6,16 +7,20 @@ import { CaseStudiesHeaderClient } from "@/components/portfolio/CaseStudiesHeade
 
 export const revalidate = 60;
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Projects",
   description: "Curated portfolio of distributed web systems, production platforms, and software architecture case studies.",
+  alternates: {
+    canonical: "/projects",
+  },
   openGraph: {
-    title: "Horizon | Projects",
+    title: "Projects | Horizon",
     description: "Curated portfolio of distributed web systems, production platforms, and software architecture case studies.",
+    url: "/projects",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Horizon | Projects",
+    title: "Projects | Horizon",
     description: "Curated portfolio of distributed web systems, production platforms, and software architecture case studies.",
   },
 };

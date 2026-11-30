@@ -1,5 +1,10 @@
 import { cache } from "react";
 import prisma, { isBuildPhase } from "@/lib/prisma";
+import {
+  findPrimaryActiveResume,
+  listActiveResumesPublic,
+  type PublicResumeSummary,
+} from "@/lib/resumes-db";
 
 /**
  * Cached profile fetcher.
@@ -72,3 +77,51 @@ export const getFeaturedProjects = cache(async (take: number = 5) => {
     throw error;
   }
 });
+
+export type PublicResumeOption = PublicResumeSummary;
+
+/**
+ * Cached active primary resume fetcher for public CV download endpoints.
+ */
+export const getPrimaryResume = cache(async () => {
+  try {
+    return await findPrimaryActiveResume();
+  } catch (error) {
+    if (isBuildPhase()) {
+      console.warn("[getPrimaryResume] Database tidak tersedia saat fase build:", error);
+      return null;
+    }
+    console.error("[getPrimaryResume] Gagal mengambil data CV utama:", error);
+    return null;
+  }
+});
+
+/**
+ * Cached list of all active resumes available for public selection & download.
+ */
+export const getActiveResumes = cache(async (): Promise<PublicResumeOption[]> => {
+  try {
+    return await listActiveResumesPublic();
+  } catch (error) {
+    if (isBuildPhase()) {
+      console.warn("[getActiveResumes] Database tidak tersedia saat fase build:", error);
+      return [];
+    }
+    console.error("[getActiveResumes] Gagal mengambil daftar CV aktif:", error);
+    return [];
+  }
+});
+
+/**
+ * Cached total count of resumes (active + inactive) to distinguish
+ * "all resumes intentionally deactivated" from "no Resume records created yet".
+ */
+export const getTotalResumesCount = cache(async (): Promise<number> => {
+  try {
+    return await prisma.resume.count();
+  } catch {
+    return 0;
+  }
+});
+
+

@@ -24,7 +24,6 @@ export interface ExperienceItemDTO {
 
 export interface ProfileDTO {
   cvUrl?: string | null;
-  availability?: string | null;
   experienceHeading?: string | null;
   experienceHeadingId?: string | null;
   experienceDesc?: string | null;

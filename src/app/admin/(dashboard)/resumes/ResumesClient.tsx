@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   FileText,
   Plus,
   ShieldCheck,
   Search,
-  Filter,
   CheckCircle2,
-  HardDrive,
+  XCircle,
   Trash2,
   ExternalLink,
 } from "lucide-react";
@@ -20,7 +19,7 @@ import {
   AdminFloatingBar,
 } from "@/components/admin";
 import { ResumeCard, ResumeItem } from "./components/ResumeCard";
-import { bulkDeleteResumesAction } from "./actions";
+import { bulkDeleteResumesAction, bulkSetResumesActiveAction } from "./actions";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
@@ -37,6 +36,8 @@ const ResumePdfPreviewModal = dynamic(
   { ssr: false }
 );
 
+type StatusFilter = "ALL" | "ACTIVE" | "INACTIVE";
+
 interface ResumesClientProps {
   initialResumes: ResumeItem[];
 }
@@ -45,6 +46,7 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
   const router = useRouter();
   const [resumes, setResumes] = useState<ResumeItem[]>(initialResumes);
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [selectedTag, setSelectedTag] = useState<string>("ALL");
 
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -54,7 +56,12 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
   // Bulk Selection State
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+  const [isBulkUpdatingStatus, setIsBulkUpdatingStatus] = useState(false);
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
+
+  useEffect(() => {
+    setResumes(initialResumes);
+  }, [initialResumes]);
 
   // Extract unique tags
   const tags = Array.from(
@@ -65,6 +72,9 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
     )
   );
 
+  const activeCount = resumes.filter((r) => r.isActive).length;
+  const inactiveCount = resumes.length - activeCount;
+
   // Filtered resumes
   const filteredResumes = resumes.filter((r) => {
     const matchesSearch =
@@ -72,10 +82,14 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
       r.fileName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (r.description && r.description.toLowerCase().includes(searchQuery.toLowerCase()));
 
-    const matchesTag =
-      selectedTag === "ALL" || r.versionTag === selectedTag;
+    const matchesStatus =
+      statusFilter === "ALL" ||
+      (statusFilter === "ACTIVE" && r.isActive) ||
+      (statusFilter === "INACTIVE" && !r.isActive);
 
-    return matchesSearch && matchesTag;
+    const matchesTag = selectedTag === "ALL" || r.versionTag === selectedTag;
+
+    return matchesSearch && matchesStatus && matchesTag;
   });
 
   const handleRefresh = () => {
@@ -103,6 +117,30 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
     setSelectedIds(new Set());
   };
 
+  const handleBulkSetActive = async (targetActive: boolean) => {
+    if (selectedIds.size === 0) return;
+    setIsBulkUpdatingStatus(true);
+    try {
+      const ids = Array.from(selectedIds);
+      const res = await bulkSetResumesActiveAction(ids, targetActive);
+      if (res.success) {
+        toast.success(
+          targetActive
+            ? `${res.count ?? ids.length} berkas CV diaktifkan untuk publik.`
+            : `${res.count ?? ids.length} berkas CV dinonaktifkan dari publik.`
+        );
+        setSelectedIds(new Set());
+        handleRefresh();
+      } else {
+        toast.error(res.error || "Gagal memperbarui status berkas CV.");
+      }
+    } catch {
+      toast.error("Terjadi kesalahan saat mengubah status berkas CV.");
+    } finally {
+      setIsBulkUpdatingStatus(false);
+    }
+  };
+
   const handleBulkDelete = async () => {
     if (selectedIds.size === 0) return;
     setIsBulkDeleting(true);
@@ -125,7 +163,7 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
     }
   };
 
-  const primaryResume = resumes.find((r) => r.isPrimary);
+  const primaryResume = resumes.find((r) => r.isActive && r.isPrimary);
 
   return (
     <div className="flex flex-col gap-6 font-sans pb-32">
@@ -134,7 +172,7 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
         category="MANAJEMEN DOKUMEN"
         badgeText="Multi-Version CV Repository"
         title="Berkas CV / Resume"
-        subtitle="Kelola beberapa versi Curriculum Vitae (PDF maksimal 5 MB) dengan proteksi validasi signature binary magic-byte."
+        subtitle="Kelola multi-versi Curriculum Vitae (PDF maksimal 5 MB) serta atur versi CV mana saja yang aktif ditampilkan ke pengunjung."
         actions={
           <div className="flex items-center gap-2">
             {primaryResume && (
@@ -166,7 +204,7 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
         }
       />
 
-      {/* 2. Security & Active Primary Info Banner */}
+      {/* 2. Security & Public Active CV Summary Banner */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Security Shield Banner */}
         <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-xs flex items-center gap-3.5">
@@ -181,23 +219,31 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
               </span>
             </h4>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed truncate">
-              Validasi ketat MIME type dan signature binary biner <code className="text-emerald-600 dark:text-emerald-400">%PDF-</code> untuk mencegah berkas jahat.
+              Validasi ketat MIME type dan signature binary <code className="text-emerald-600 dark:text-emerald-400">%PDF-</code> pada seluruh berkas CV.
             </p>
           </div>
         </div>
 
-        {/* Primary Active CV Banner */}
+        {/* Active Public CV Summary Banner */}
         <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200/90 dark:border-[#27272a] shadow-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#800020]/10 dark:bg-[#ffb2b6]/10 border border-[#800020]/20 dark:border-[#ffb2b6]/20 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+              <CheckCircle2
+                className={`w-5 h-5 ${
+                  activeCount > 0 ? "text-emerald-500" : "text-zinc-400"
+                }`}
+              />
             </div>
             <div className="min-w-0">
               <span className="text-[10px] uppercase font-mono font-bold text-zinc-400 block tracking-wider">
-                CV Utama Aktif (Publik)
+                Status Unduhan Publik ({activeCount} Aktif · {inactiveCount} Nonaktif)
               </span>
               <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white truncate block">
-                {primaryResume ? primaryResume.title : "Belum ada CV utama yang dipilih"}
+                {activeCount === 0
+                  ? "Semua CV nonaktif (Tombol CV publik disembunyikan)"
+                  : activeCount === 1 && primaryResume
+                  ? `1 CV aktif: ${primaryResume.title}`
+                  : `${activeCount} pilihan CV aktif (Utama: ${primaryResume?.title || "-"})`}
               </span>
             </div>
           </div>
@@ -209,28 +255,54 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
               rel="noopener noreferrer"
               className="text-xs font-semibold text-[#800020] dark:text-[#ffb2b6] hover:underline shrink-0"
             >
-              Lihat Berkas
+              Lihat Utama
             </a>
           )}
         </div>
       </div>
 
-      {/* 3. Search & Filter Bar */}
+      {/* 3. Search, Status Filter, & Version Tag Filter Bar */}
       {resumes.length > 0 && (
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="w-full sm:w-72">
-            <Input
-              placeholder="Cari versi CV..."
-              value={searchQuery}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-              leftIcon={<Search className="w-4 h-4 text-zinc-400" />}
-            />
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="w-full sm:w-64">
+              <Input
+                placeholder="Cari versi CV..."
+                value={searchQuery}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                leftIcon={<Search className="w-4 h-4 text-zinc-400" />}
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Chip
+                label={`Semua (${resumes.length})`}
+                selected={statusFilter === "ALL"}
+                onClick={() => setStatusFilter("ALL")}
+                variant="primary"
+                size="sm"
+              />
+              <Chip
+                label={`Aktif (${activeCount})`}
+                selected={statusFilter === "ACTIVE"}
+                onClick={() => setStatusFilter("ACTIVE")}
+                variant="primary"
+                size="sm"
+              />
+              <Chip
+                label={`Nonaktif (${inactiveCount})`}
+                selected={statusFilter === "INACTIVE"}
+                onClick={() => setStatusFilter("INACTIVE")}
+                variant="primary"
+                size="sm"
+              />
+            </div>
           </div>
 
           {tags.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap">
               <Chip
-                label={`Semua (${resumes.length})`}
+                label="Semua Tag"
                 selected={selectedTag === "ALL"}
                 onClick={() => setSelectedTag("ALL")}
                 variant="primary"
@@ -251,9 +323,9 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
         </div>
       )}
 
-      {/* Quick Selection Strip */}
+      {/* Quick Selection & Bulk Status Strip */}
       {filteredResumes.length > 0 && (
-        <div className="flex items-center justify-between px-3.5 py-2.5 bg-zinc-50 dark:bg-[#18181b] rounded-xl border border-zinc-200/70 dark:border-[#27272a]/70 text-xs">
+        <div className="flex items-center justify-between gap-3 flex-wrap px-3.5 py-2.5 bg-zinc-50 dark:bg-[#18181b] rounded-xl border border-zinc-200/70 dark:border-[#27272a]/70 text-xs">
           <div className="flex items-center gap-2.5">
             <AdminTableCheckbox
               checked={
@@ -276,14 +348,37 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
               </Badge>
             )}
           </div>
+
           {selectedIds.size > 0 && (
-            <button
-              type="button"
-              onClick={handleClearSelection}
-              className="text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-xs"
-            >
-              Batalkan Pilihan ({selectedIds.size})
-            </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => handleBulkSetActive(true)}
+                disabled={isBulkUpdatingStatus}
+                leftIcon={<CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
+              >
+                Aktifkan Terpilih
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => handleBulkSetActive(false)}
+                disabled={isBulkUpdatingStatus}
+                leftIcon={<XCircle className="w-3.5 h-3.5 text-zinc-500" />}
+              >
+                Nonaktifkan Terpilih
+              </Button>
+              <button
+                type="button"
+                onClick={handleClearSelection}
+                className="text-xs text-[#800020] dark:text-[#ffb2b6] hover:underline font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#800020] rounded-xs ml-1"
+              >
+                Batalkan ({selectedIds.size})
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -307,17 +402,35 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
         <div className="p-12 rounded-2xl border border-dashed border-zinc-200 dark:border-[#27272a] bg-white dark:bg-[#18181b] shadow-xs">
           <AdminEmptyState
             icon={<FileText className="w-10 h-10 text-[#800020] dark:text-[#ffb2b6]" />}
-            title="Belum Ada Berkas CV"
-            description="Unggah berkas CV versi pertama Anda (PDF, maksimal 5 MB) untuk mengaktifkan tombol unduhan CV di portofolio publik."
+            title={resumes.length > 0 ? "Tidak Ada CV yang Cocok" : "Belum Ada Berkas CV"}
+            description={
+              resumes.length > 0
+                ? "Tidak ada versi CV yang sesuai dengan filter pencarian atau status saat ini."
+                : "Unggah berkas CV versi pertama Anda (PDF, maksimal 5 MB) untuk mengaktifkan tombol unduhan CV di portofolio publik."
+            }
             action={
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setIsUploadOpen(true)}
-                leftIcon={<Plus className="w-4 h-4" />}
-              >
-                Unggah CV Pertama
-              </Button>
+              resumes.length > 0 ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setStatusFilter("ALL");
+                    setSelectedTag("ALL");
+                  }}
+                >
+                  Reset Filter
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => setIsUploadOpen(true)}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  Unggah CV Pertama
+                </Button>
+              )
             }
           />
         </div>
@@ -351,7 +464,21 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
           onPrimaryChanged={() => {
             handleRefresh();
             if (previewingResume) {
-              setPreviewingResume({ ...previewingResume, isPrimary: true });
+              setPreviewingResume({
+                ...previewingResume,
+                isPrimary: true,
+                isActive: true,
+              });
+            }
+          }}
+          onActiveChanged={(_id, nextActive) => {
+            handleRefresh();
+            if (previewingResume) {
+              setPreviewingResume({
+                ...previewingResume,
+                isActive: nextActive,
+                isPrimary: nextActive ? previewingResume.isPrimary : false,
+              });
             }
           }}
         />
@@ -362,7 +489,7 @@ export function ResumesClient({ initialResumes }: ResumesClientProps) {
         show={selectedIds.size > 0}
         status="changed"
         message={`${selectedIds.size} berkas CV dipilih`}
-        description="Lakukan aksi serentak untuk berkas CV yang dipilih"
+        description="Gunakan tombol Aktifkan / Nonaktifkan pada bilah pilihan atau hapus berkas terpilih"
         saveLabel="Hapus Terpilih"
         saveIcon={<Trash2 className="w-4 h-4" />}
         onSave={() => setShowBulkDeleteConfirm(true)}

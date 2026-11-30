@@ -1,20 +1,19 @@
 import { ReactNode } from "react";
-import { getProfile, getFeaturedProjects, getQuickSearchProjects } from "@/lib/profile";
+import {
+  getProfile,
+  getFeaturedProjects,
+  getQuickSearchProjects,
+  getActiveResumes,
+  getTotalResumesCount,
+} from "@/lib/profile";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { Footer } from "@/components/portfolio/Footer";
 import { FloatingContactButton } from "@/components/portfolio/FloatingContactButton";
 import { PublicCommandPalette } from "@/components/portfolio/PublicCommandPalette";
-import {
-  ColorBendsBackground,
-  BackgroundModel,
-} from "@/components/portfolio/ColorBendsBackground";
-import { LightfallBackground } from "@/components/portfolio/LightfallBackground";
-import { GradientWavesBackground } from "@/components/portfolio/GradientWavesBackground";
-import { ScannerBackground } from "@/components/portfolio/ScannerBackground";
-import { BeamsBackground } from "@/components/portfolio/BeamsBackground";
-import { ParticlesBackground } from "@/components/portfolio/ParticlesBackground";
+import { PublicCvProvider } from "@/components/portfolio/PublicCvSelectorModal";
+import type { BackgroundModel } from "@/components/portfolio/ColorBendsBackground";
+import { PortfolioBackgroundHost } from "@/components/portfolio/PortfolioBackgroundHost";
 import { NoiseOverlay } from "@/components/portfolio/NoiseOverlay";
-import { InteractiveDotGrid } from "@/components/ui/InteractiveDotGrid";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { PublicAlertHost } from "@/components/ui/PublicAlertModal";
 import { SmoothScrollProvider } from "@/components/portfolio/SmoothScrollProvider";
@@ -50,15 +49,20 @@ export async function PortfolioShell({
 }: PortfolioShellProps) {
   const isColorBendsActive = showColorBends || showAurora;
   const isMono = themeScheme === "monochrome";
-  const [profile, featuredProjects, searchProjects] = await Promise.all([
-    getProfile(),
-    getFeaturedProjects(5),
-    getQuickSearchProjects(10),
-  ]);
+  const [profile, featuredProjects, searchProjects, activeResumes, totalResumesCount] =
+    await Promise.all([
+      getProfile(),
+      getFeaturedProjects(5),
+      getQuickSearchProjects(10),
+      getActiveResumes(),
+      getTotalResumesCount(),
+    ]);
   const displayName = profile?.name || "Horizon";
+  const hasLegacyCv = totalResumesCount === 0 && Boolean(profile?.cvUrl);
 
   return (
     <SmoothScrollProvider>
+      <PublicCvProvider resumes={activeResumes} hasLegacyCv={hasLegacyCv}>
       <div
         className={
           isMono
@@ -66,39 +70,18 @@ export async function PortfolioShell({
             : "bg-white dark:bg-[#0b0f17] font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-sky-500/30 selection:text-white relative min-h-screen overflow-x-hidden transition-colors duration-300"
         }
       >
-        {/* Dynamic Color Bends Background & Interactive Dot Matrix */}
-        {isColorBendsActive && <ColorBendsBackground variant={backgroundModel} />}
-
-        {/* Lightfall WebGL Kinetic Streaks Background */}
-        {showLightfall && <LightfallBackground />}
-
-        {/* Gradient Waves Raymarched 3D Plasma Background */}
-        {showGradientWaves && <GradientWavesBackground />}
-
-        {/* Scanner TS-TW WebGL Radar Background */}
-        {showScanner && <ScannerBackground themeScheme={themeScheme} />}
-
-        {/* Beams Architectural WebGL Ray Background (ReactBits-style) */}
-        {showBeams && <BeamsBackground />}
-
-        {/* Particles WebGL Constellation Background (ReactBits official) */}
-        {showParticles && <ParticlesBackground />}
-
-        {/* Interactive Blueprint Dot Grid Background (ReactBits-inspired 2D Canvas) */}
-        {showDotGrid && (
-          <div
-            aria-hidden="true"
-            style={{
-              maskImage:
-                "linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 45%, rgba(0,0,0,0.18) 82%, rgba(0,0,0,0) 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 45%, rgba(0,0,0,0.18) 82%, rgba(0,0,0,0) 100%)",
-            }}
-            className="fixed inset-0 z-0 pointer-events-none"
-          >
-            <InteractiveDotGrid accent="sky" dotSize={1.15} gap={22} proximity={130} />
-          </div>
-        )}
+        {/* On-demand lazy-loaded WebGL / Canvas backgrounds */}
+        <PortfolioBackgroundHost
+          showColorBends={isColorBendsActive}
+          backgroundModel={backgroundModel}
+          showLightfall={showLightfall}
+          showGradientWaves={showGradientWaves}
+          showScanner={showScanner}
+          showDotGrid={showDotGrid}
+          showBeams={showBeams}
+          showParticles={showParticles}
+          themeScheme={themeScheme}
+        />
 
         {/* Tactile Analog Film Grain & Dotted Noise Overlay (Texture over reactive backgrounds) */}
         {showNoise && <NoiseOverlay />}
@@ -140,6 +123,7 @@ export async function PortfolioShell({
           appNode={profile?.appNode}
         />
       </div>
+      </PublicCvProvider>
     </SmoothScrollProvider>
   );
 }
