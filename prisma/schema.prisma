@@ -34,6 +34,7 @@ model User {
   email     String   @unique
   password  String   // Hashed password menggunakan bcrypt
   name      String?
+  avatarUrl String?  // Foto profil khusus akun login admin (terpisah dari foto portofolio publik)
   role             String          @default("ADMIN")
   tokenVersion     Int             @default(1)
   twoFactorEnabled Boolean         @default(false)

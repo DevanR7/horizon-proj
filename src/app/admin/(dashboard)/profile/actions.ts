@@ -10,6 +10,7 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
 import { parseProfileTitles, serializeProfileTitles } from "@/lib/profile-titles";
 import { sanitizeHtml, sanitizeUrl } from "@/lib/sanitize";
+import { deleteStoredFile } from "@/lib/storage";
 
 export async function updateProfileAction(formData: FormData) {
   try {
@@ -321,6 +322,48 @@ export async function updateAdminCredentialsAction(formData: FormData) {
 // Backwards compatibility alias
 export async function changeAdminPasswordAction(formData: FormData) {
   return updateAdminCredentialsAction(formData);
+}
+
+/**
+ * Memperbarui foto profil khusus akun login admin (User.avatarUrl)
+ * secara terpisah agar tidak memengaruhi foto avatar portofolio publik (Profile.avatarUrl).
+ */
+export async function updateAdminAvatarAction(rawAvatarUrl: string | null) {
+  try {
+    const session = await requireAdmin();
+
+    const trimmed = rawAvatarUrl?.trim() || null;
+    const sanitized = trimmed ? sanitizeUrl(trimmed, { allowRelative: true }) : null;
+    if (trimmed && !sanitized) {
+      return { success: false, error: "URL foto profil admin tidak valid." };
+    }
+
+    const currentUser = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { avatarUrl: true },
+    });
+
+    if (!currentUser) {
+      return { success: false, error: "Akun administrator tidak ditemukan." };
+    }
+
+    if (currentUser.avatarUrl && currentUser.avatarUrl !== sanitized) {
+      await deleteStoredFile(currentUser.avatarUrl);
+    }
+
+    await prisma.user.update({
+      where: { id: session.userId },
+      data: { avatarUrl: sanitized },
+    });
+
+    safeRevalidate(["/admin", "/admin/profile"]);
+
+    return { success: true, avatarUrl: sanitized };
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error("Update admin avatar error:", error);
+    return { success: false, error: "Gagal memperbarui foto profil login: " + msg };
+  }
 }
 
 function safeRevalidate(paths: string[]) {

@@ -15,7 +15,14 @@ export type { SessionPayload };
 const getSessionUserById = cache(async (userId: number) => {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, role: true, tokenVersion: true },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      avatarUrl: true,
+      role: true,
+      tokenVersion: true,
+    },
   });
 });
 
@@ -137,6 +144,8 @@ export async function getVerifiedSession(): Promise<SessionPayload | null> {
   return {
     ...session,
     email: user.email,
+    name: user.name ?? null,
+    avatarUrl: user.avatarUrl ?? null,
     role: user.role,
     tokenVersion: user.tokenVersion,
   };

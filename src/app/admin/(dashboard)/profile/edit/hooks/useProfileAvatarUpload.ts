@@ -6,8 +6,9 @@ interface UseProfileAvatarUploadProps {
 }
 
 export function useProfileAvatarUpload({ initialAvatarUrl }: UseProfileAvatarUploadProps = {}) {
-  const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl || "");
-  const [previewAvatar, setPreviewAvatar] = useState(initialAvatarUrl || "");
+  const savedInitialUrl = initialAvatarUrl || "";
+  const [avatarUrl, setAvatarUrl] = useState(savedInitialUrl);
+  const [previewAvatar, setPreviewAvatar] = useState(savedInitialUrl);
   const [isUploading, setIsUploading] = useState(false);
   const [showManualUrl, setShowManualUrl] = useState(false);
 
@@ -130,6 +131,16 @@ export function useProfileAvatarUpload({ initialAvatarUrl }: UseProfileAvatarUpl
     toast.info("Foto profil dihapus dari pratinjau. Klik 'Simpan Perubahan' di floating bar untuk menerapkan.");
   };
 
+  const handleResetToInitial = () => {
+    setAvatarUrl(savedInitialUrl);
+    setPreviewAvatar(savedInitialUrl);
+    selectedFileRef.current = null;
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    toast.info("Foto avatar dikembalikan ke kondisi awal sebelum diedit.");
+  };
+
+  const hasAvatarChanges = avatarUrl !== savedInitialUrl;
+
   return {
     avatarUrl,
     setAvatarUrl,
@@ -143,10 +154,12 @@ export function useProfileAvatarUpload({ initialAvatarUrl }: UseProfileAvatarUpl
     isCropperOpen,
     setIsCropperOpen,
     cropperImageSrc,
+    hasAvatarChanges,
     handleFileChange,
     handleOpenCropperCurrent,
     handleUseOriginal,
     handleCropComplete,
     handleRemoveAvatar,
+    handleResetToInitial,
   };
 }

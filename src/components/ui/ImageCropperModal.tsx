@@ -176,6 +176,27 @@ export function ImageCropperModal({
     setIsSepia(false);
   }, []);
 
+  // Reset all cropper settings (shape, transform, orientation, and color adjustments)
+  const resetAll = useCallback(() => {
+    setShape(cropShape);
+    resetTransform();
+    resetColors();
+  }, [cropShape, resetTransform, resetColors]);
+
+  const hasAnyModification =
+    shape !== cropShape ||
+    scale !== 1 ||
+    position.x !== 0 ||
+    position.y !== 0 ||
+    rotation !== 0 ||
+    flipH ||
+    flipV ||
+    brightness !== 100 ||
+    contrast !== 100 ||
+    saturation !== 100 ||
+    isGrayscale ||
+    isSepia;
+
   // Handle switching stencil shape preset
   const handleShapeChange = (newShape: CropShape) => {
     if (newShape === shape) return;
@@ -194,7 +215,7 @@ export function ImageCropperModal({
     img.crossOrigin = "anonymous";
     img.onload = () => {
       setImage(img);
-      resetTransform();
+      resetAll();
     };
     img.onerror = () => {
       console.error("Gagal memuat gambar untuk cropper.");
@@ -621,29 +642,42 @@ export function ImageCropperModal({
       }
       footer={
         <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 w-full">
-          {onUseOriginal ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {onUseOriginal && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  setIsProcessing(true);
+                  try {
+                    await onUseOriginal();
+                    onClose();
+                  } finally {
+                    setIsProcessing(false);
+                  }
+                }}
+                disabled={isProcessing}
+                leftIcon={<ImageIcon className="w-3.5 h-3.5 text-purple-400" />}
+                className="text-purple-600 dark:text-purple-300 hover:text-purple-700 dark:hover:text-white border-purple-500/30 hover:border-purple-500/60 font-medium"
+              >
+                Gunakan Foto Asli (Tanpa Crop)
+              </Button>
+            )}
+
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={async () => {
-                setIsProcessing(true);
-                try {
-                  await onUseOriginal();
-                  onClose();
-                } finally {
-                  setIsProcessing(false);
-                }
-              }}
-              disabled={isProcessing}
-              leftIcon={<ImageIcon className="w-3.5 h-3.5 text-purple-400" />}
-              className="text-purple-600 dark:text-purple-300 hover:text-purple-700 dark:hover:text-white border-purple-500/30 hover:border-purple-500/60 font-medium"
+              onClick={resetAll}
+              disabled={isProcessing || !hasAnyModification}
+              leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+              className="text-zinc-600 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400"
+              title="Kembalikan semua pengaturan crop, rotasi, dan warna ke awal"
             >
-              Gunakan Foto Asli (Tanpa Crop)
+              Reset Semua
             </Button>
-          ) : (
-            <div />
-          )}
+          </div>
 
           <div className="flex items-center justify-end gap-2.5 shrink-0">
             <Button

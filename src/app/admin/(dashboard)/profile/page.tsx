@@ -22,6 +22,8 @@ export default async function AdminProfilePage() {
       profile={profile}
       initialAboutHeader={aboutHeader}
       adminEmail={session?.email}
+      adminName={session?.name ?? null}
+      adminAvatarUrl={session?.avatarUrl ?? null}
     />
   );
 }

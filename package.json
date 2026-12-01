@@ -13,6 +13,7 @@
     "reset-admin": "tsx scripts/reset-admin.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1182.0",
     "@hugeicons/core-free-icons": "^4.3.5",
     "@hugeicons/react": "^1.1.10",
     "@prisma/client": "^6.19.3",

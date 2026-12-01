@@ -101,8 +101,8 @@ export default async function AdminDashboardLayout({
   return (
     <AdminLayoutShell
       adminEmail={session.email || profile?.email || "admin@portfolio.com"}
-      adminName={profile?.name || "Principal Admin"}
-      avatarUrl={profile?.avatarUrl || null}
+      adminName={session.name || profile?.name || "Principal Admin"}
+      avatarUrl={session.avatarUrl ?? null}
       unreadCount={unreadMessagesCount}
       appVersion={profile?.appVersion || "v1.0.0"}
       recentNotifications={recentMessages.map((m) => ({

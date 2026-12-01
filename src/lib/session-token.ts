@@ -6,6 +6,8 @@ export interface SessionPayload {
   userId: number;
   email: string;
   role: string;
+  name?: string | null;
+  avatarUrl?: string | null;
   tokenVersion?: number;
   exp?: number;
   iat?: number;

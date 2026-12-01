@@ -271,6 +271,18 @@ export function ProfileEditClient({ profile }: { profile: ProfileData | null }) 
         }
       />
 
+      <div className="rounded-xl border border-zinc-200/90 dark:border-[#27272a] bg-zinc-50/80 dark:bg-[#141418] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+        <span>
+          Halaman ini khusus mengatur <strong className="text-zinc-900 dark:text-white">Profil Publik Portofolio (CRM)</strong> yang tampil di web publik.
+        </span>
+        <Link
+          href="/admin/profile"
+          className="font-semibold text-[#800020] dark:text-[#ffb2b6] hover:underline shrink-0"
+        >
+          Ubah Foto / Akun Login Admin →
+        </Link>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Form Container (Left Column - 8 Cols) */}
         <div className="lg:col-span-8">

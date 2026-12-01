@@ -28,23 +28,32 @@ export function AdminSessionManager() {
 
   const [mounted, setMounted] = useState(false);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const expiresAtRef = React.useRef<number | null>(null);
+  const lastSyncRef = React.useRef<number>(0);
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  // Sinkronisasi status sesi dengan server
-  const syncWithServer = useCallback(async () => {
+  // Sinkronisasi status sesi dengan server (dengan cooldown agar fokus tab tidak membanjiri DB)
+  const syncWithServer = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastSyncRef.current < 15_000) {
+      return;
+    }
+    lastSyncRef.current = now;
+
     try {
       const res = await checkSessionStatusAction();
       if (!res.authenticated || res.remainingSeconds <= 0) {
-        if (expiresAt !== null) {
+        if (expiresAtRef.current !== null) {
           setIsExpired(true);
           setShowWarningModal(true);
         }
         return;
       }
 
+      expiresAtRef.current = res.expiresAt;
       setExpiresAt(res.expiresAt);
       setRemainingSeconds(res.remainingSeconds);
 
@@ -58,24 +67,24 @@ export function AdminSessionManager() {
     } catch (err) {
       console.warn("[AdminSessionManager] Gagal memeriksa status sesi:", err);
     }
-  }, [expiresAt]);
+  }, []);
 
   // Mount effect & event listener saat pengguna kembali ke tab
   useEffect(() => {
     setMounted(true);
-    syncWithServer();
+    syncWithServer(true);
 
     // Sinkronisasi ulang saat tab kembali aktif
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        syncWithServer();
+        syncWithServer(false);
       }
     };
 
     window.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("focus", handleVisibilityChange);
 
-    const interval = setInterval(syncWithServer, SERVER_SYNC_INTERVAL_MS);
+    const interval = setInterval(() => syncWithServer(true), SERVER_SYNC_INTERVAL_MS);
 
     return () => {
       window.removeEventListener("visibilitychange", handleVisibilityChange);

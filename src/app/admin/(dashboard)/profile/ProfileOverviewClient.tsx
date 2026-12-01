@@ -64,10 +64,14 @@ export function ProfileOverviewClient({
   profile,
   initialAboutHeader,
   adminEmail,
+  adminName,
+  adminAvatarUrl,
 }: {
   profile: ProfileData | null;
   initialAboutHeader: PageHeaderItem;
   adminEmail?: string | null;
+  adminName?: string | null;
+  adminAvatarUrl?: string | null;
 }) {
   const { t, language } = useLanguage();
   const isEn = language === "en";
@@ -154,9 +158,123 @@ export function ProfileOverviewClient({
         }
       />
 
-      {/* 2. Connected Public Headers Section */}
-      <div className="flex flex-col gap-3.5">
-        <div className="space-y-0.5">
+      {/* 2. Section 1: Profil Publik Portofolio (CRM) */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-zinc-200/70 dark:border-[#27272a]/70">
+          <div className="space-y-0.5">
+            <h2 className="text-sm font-bold font-geist text-zinc-900 dark:text-white">
+              {isEn ? "Public Portfolio Profile (CRM)" : "Profil Publik Portofolio (CRM)"}
+            </h2>
+            <p className="text-xs text-zinc-500 dark:text-[#a1a1aa]">
+              {isEn
+                ? "Identity, avatar, bio, and public contact information displayed on your portfolio website."
+                : "Identitas, foto avatar, bio, dan kontak publik yang tampil di halaman portofolio Anda."}
+            </p>
+          </div>
+          <span className="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+            {isEn ? "Public Web" : "Tampil di Web Publik"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Identitas Publik (8 Cols) */}
+          <div className="lg:col-span-8 flex flex-col gap-6">
+            <ProfileHeroIdentityCard profile={profile} titles={titles} />
+          </div>
+
+          {/* Right Column: Kontak & Modul Terkait (4 Cols) */}
+          <div className="lg:col-span-4 flex flex-col gap-6">
+            {/* Kontak Publik */}
+            <ProfileContactCard
+              email={profile.email}
+              phone={profile.phone}
+              location={profile.location}
+              copiedKey={copiedKey}
+              onCopy={handleCopy}
+            />
+
+            {/* Quick Hub: Modul Terpisah */}
+            <div className="rounded-2xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-[#18181b] p-5 shadow-xs font-sans space-y-3.5">
+              <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#27272a]">
+                <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white uppercase tracking-wider">
+                  {isEn ? "Related Independent Modules" : "Modul Terkait"}
+                </span>
+              </div>
+
+              {/* Menu CV / Resumes */}
+              <Link
+                href="/admin/resumes"
+                className="group p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/40 transition-all flex items-center justify-between gap-3 block"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#800020]/10 dark:bg-[#ffb2b6]/10 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors block truncate">
+                      {isEn ? "CV & Resumes Management" : "Berkas CV / Resume"}
+                    </span>
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                      {isEn ? "Multi-version PDF upload (Max 5MB)" : "Multi-versi berkas PDF (Maks 5MB)"}
+                    </span>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] group-hover:translate-x-0.5 transition-all shrink-0" />
+              </Link>
+
+              {/* Menu Social & Telemetri */}
+              <Link
+                href="/admin/social"
+                className="group p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/40 transition-all flex items-center justify-between gap-3 block"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <Share2 className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors block truncate">
+                      {isEn ? "Social & Integrations" : "Sosial & Telemetri"}
+                    </span>
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                      {isEn ? "GitHub, Discord, & Social channels" : "GitHub, Discord, & Tautan Jejaring"}
+                    </span>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Section 2: Akun Login Admin (Privat — Tidak Memengaruhi Portofolio) */}
+      <div className="flex flex-col gap-4 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-zinc-200/70 dark:border-[#27272a]/70">
+          <div className="space-y-0.5">
+            <h2 className="text-sm font-bold font-geist text-zinc-900 dark:text-white">
+              {isEn ? "Admin Login Account (Private)" : "Akun Login Admin (Privat)"}
+            </h2>
+            <p className="text-xs text-zinc-500 dark:text-[#a1a1aa]">
+              {isEn
+                ? "Manage your dashboard login avatar, email, and password independently from the public portfolio."
+                : "Atur foto profil login, email masuk, dan kata sandi dashboard secara terpisah tanpa memengaruhi web portofolio."}
+            </p>
+          </div>
+          <span className="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-md text-[11px] font-semibold bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+            {isEn ? "Dashboard Only" : "Khusus Dashboard"}
+          </span>
+        </div>
+
+        <ProfileSecurityEnclaveCard
+          adminEmail={adminEmail || profile.email}
+          adminName={adminName || profile.name}
+          adminAvatarUrl={adminAvatarUrl}
+        />
+      </div>
+
+      {/* 4. Section 3: Pengaturan Header Halaman Publik (Sekunder) */}
+      <div className="flex flex-col gap-3.5 pt-2">
+        <div className="space-y-0.5 pb-1 border-b border-zinc-200/70 dark:border-[#27272a]/70">
           <h3 className="text-sm font-bold font-geist text-zinc-900 dark:text-white flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-[#800020] dark:text-[#ffb2b6]" />
             {pDict.sectionHeadersTitle}
@@ -210,78 +328,6 @@ export function ProfileOverviewClient({
                 </Button>
               </Link>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Main Two-Column Clean Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Identitas & Keamanan Akun (8 Cols) */}
-        <div className="lg:col-span-8 flex flex-col gap-6">
-          <ProfileHeroIdentityCard profile={profile} titles={titles} />
-          <ProfileSecurityEnclaveCard adminEmail={adminEmail || profile.email} />
-        </div>
-
-        {/* Right Column: Kontak & Modul Terkait (4 Cols) */}
-        <div className="lg:col-span-4 flex flex-col gap-6">
-          {/* Kontak Publik */}
-          <ProfileContactCard
-            email={profile.email}
-            phone={profile.phone}
-            location={profile.location}
-            copiedKey={copiedKey}
-            onCopy={handleCopy}
-          />
-
-          {/* Quick Hub: Modul Terpisah */}
-          <div className="rounded-2xl border border-zinc-200/90 dark:border-[#27272a] bg-white dark:bg-[#18181b] p-5 shadow-xs font-sans space-y-3.5">
-            <div className="flex items-center gap-2 pb-2 border-b border-zinc-100 dark:border-[#27272a]">
-              <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white uppercase tracking-wider">
-                {isEn ? "Related Independent Modules" : "Modul Terkait"}
-              </span>
-            </div>
-
-            {/* Menu CV / Resumes */}
-            <Link
-              href="/admin/resumes"
-              className="group p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/40 transition-all flex items-center justify-between gap-3 block"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-[#800020]/10 dark:bg-[#ffb2b6]/10 text-[#800020] dark:text-[#ffb2b6] flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] transition-colors block truncate">
-                    {isEn ? "CV & Resumes Management" : "Berkas CV / Resume"}
-                  </span>
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                    {isEn ? "Multi-version PDF upload (Max 5MB)" : "Multi-versi berkas PDF (Maks 5MB)"}
-                  </span>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-[#800020] dark:group-hover:text-[#ffb2b6] group-hover:translate-x-0.5 transition-all shrink-0" />
-            </Link>
-
-            {/* Menu Social & Telemetri */}
-            <Link
-              href="/admin/social"
-              className="group p-3.5 rounded-xl bg-zinc-50 dark:bg-[#121215] border border-zinc-200/80 dark:border-[#27272a] hover:border-[#800020]/40 dark:hover:border-[#ffb2b6]/40 transition-all flex items-center justify-between gap-3 block"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <Share2 className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs font-bold font-geist text-zinc-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors block truncate">
-                    {isEn ? "Social & Integrations" : "Sosial & Telemetri"}
-                  </span>
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                    {isEn ? "GitHub, Discord, & Social channels" : "GitHub, Discord, & Tautan Jejaring"}
-                  </span>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
-            </Link>
           </div>
         </div>
       </div>

@@ -72,6 +72,7 @@ export function ProfileIdentityTab({
     avatarUrl,
     previewAvatar,
     isUploading,
+    hasAvatarChanges,
     showManualUrl,
     setShowManualUrl,
     fileInputRef,
@@ -80,6 +81,7 @@ export function ProfileIdentityTab({
     setAvatarUrl,
     setPreviewAvatar,
     handleRemoveAvatar,
+    handleResetToInitial,
   } = avatarUpload;
 
   return (
@@ -89,6 +91,7 @@ export function ProfileIdentityTab({
         avatarUrl={avatarUrl}
         previewAvatar={previewAvatar}
         isUploading={isUploading}
+        hasAvatarChanges={hasAvatarChanges}
         showManualUrl={showManualUrl}
         setShowManualUrl={setShowManualUrl}
         fileInputRef={fileInputRef}
@@ -97,6 +100,7 @@ export function ProfileIdentityTab({
         setAvatarUrl={setAvatarUrl}
         setPreviewAvatar={setPreviewAvatar}
         handleRemoveAvatar={handleRemoveAvatar}
+        handleResetToInitial={handleResetToInitial}
       />
 
       {/* 2. Name Input */}

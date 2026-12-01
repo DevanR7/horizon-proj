@@ -5,7 +5,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
 
 const PRISMA_SCHEMA_SIGNATURE = "resume-isActive-v1";
 
-const MAX_CONCURRENT_DB_OPERATIONS = 6;
+const MAX_CONCURRENT_DB_OPERATIONS = 4;
 const retryGuardStorage = new AsyncLocalStorage<boolean>();
 
 let activeOperations = 0;
@@ -47,8 +47,9 @@ export function normalizeDatabaseUrl(rawUrl?: string): string | undefined {
       parsed.searchParams.set("connect_timeout", "10");
     }
 
-    if (!parsed.searchParams.has("pool_timeout")) {
-      parsed.searchParams.set("pool_timeout", "15");
+    const currentPoolTimeout = Number(parsed.searchParams.get("pool_timeout") || "0");
+    if (!parsed.searchParams.has("pool_timeout") || (Number.isFinite(currentPoolTimeout) && currentPoolTimeout < 30)) {
+      parsed.searchParams.set("pool_timeout", "30");
     }
 
     return parsed.toString();

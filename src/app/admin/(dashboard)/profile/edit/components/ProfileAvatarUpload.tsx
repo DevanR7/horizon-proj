@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Camera, UploadCloud, Crop, Trash2, User, Info, Link2 } from "lucide-react";
+import { Camera, UploadCloud, Crop, Trash2, User, Info, Link2, RotateCcw } from "lucide-react";
 import { Button, Input } from "@/components/ui";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -9,6 +9,7 @@ interface ProfileAvatarUploadProps {
   avatarUrl: string;
   previewAvatar: string;
   isUploading: boolean;
+  hasAvatarChanges?: boolean;
   showManualUrl: boolean;
   setShowManualUrl: (val: boolean) => void;
   setAvatarUrl: (val: string) => void;
@@ -17,12 +18,14 @@ interface ProfileAvatarUploadProps {
   handleFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleOpenCropperCurrent: () => void;
   handleRemoveAvatar: () => void;
+  handleResetToInitial?: () => void;
 }
 
 export function ProfileAvatarUpload({
   avatarUrl,
   previewAvatar,
   isUploading,
+  hasAvatarChanges = false,
   showManualUrl,
   setShowManualUrl,
   setAvatarUrl,
@@ -31,6 +34,7 @@ export function ProfileAvatarUpload({
   handleFileSelect,
   handleOpenCropperCurrent,
   handleRemoveAvatar,
+  handleResetToInitial,
 }: ProfileAvatarUploadProps) {
   const { t } = useLanguage();
   const pDict = t.admin.profile;
@@ -129,6 +133,21 @@ export function ProfileAvatarUpload({
                 leftIcon={<Trash2 className="w-3.5 h-3.5" />}
               >
                 {pDict.btnDeletePhoto}
+              </Button>
+            )}
+
+            {/* Reset to initial saved DB avatar if modified */}
+            {hasAvatarChanges && handleResetToInitial && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isUploading}
+                onClick={handleResetToInitial}
+                leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                className="text-zinc-600 dark:text-zinc-300"
+              >
+                Reset ke Foto Awal
               </Button>
             )}
           </div>
