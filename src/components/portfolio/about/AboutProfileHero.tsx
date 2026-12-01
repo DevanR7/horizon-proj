@@ -111,7 +111,7 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
   }, [socialLinks, profile?.githubUrl, profile?.githubUsername, profile?.linkedinUrl]);
 
   // Fallbacks for avatar, name & handle
-  const avatarSrc = profile?.avatarUrl || "/profile-placeholder.png";
+  const avatarSrc = profile?.avatarUrl || "";
   const name = profile?.name || "Devan Ramiro Putra, Tjen";
 
   // Prioritize Instagram handle from socialLinks -> GitHub username -> Name slug

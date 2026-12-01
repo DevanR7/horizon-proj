@@ -74,8 +74,14 @@ function loadBitmap(url: string, withCors: boolean): Promise<HTMLImageElement | 
 }
 
 async function resolveSafeImage(url: string): Promise<HTMLImageElement | null> {
+  if (!url) return null;
   const first = await loadBitmap(url, true);
   if (first) return first;
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    const proxied = `/_next/image?url=${encodeURIComponent(url)}&w=1200&q=90`;
+    const viaNext = await loadBitmap(proxied, false);
+    if (viaNext) return viaNext;
+  }
   if (url.startsWith("/")) {
     return loadBitmap(url, false);
   }
@@ -139,7 +145,7 @@ async function renderFrontCardAssetUrl(
   renderScale = 0.78
 ): Promise<string> {
   const { canvas, ctx } = createScaledCardCanvas(renderScale);
-  if (!ctx) return "/stitch/hero-portrait.png";
+  if (!ctx) return "";
 
   // 1. Deep studio navy-slate card substrate
   const bg = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
@@ -437,7 +443,7 @@ export function HeroHoloCard({
   roleTitle,
   isId = false,
 }: HeroHoloCardProps) {
-  const resolvedSource = avatarUrl || "/stitch/hero-portrait.png";
+  const resolvedSource = avatarUrl?.trim() || "";
   const prefersReduced = useReducedMotion();
   const [isFlipped, setIsFlipped] = useState(false);
   const [isMotionPaused, setIsMotionPaused] = useState(false);
@@ -478,17 +484,12 @@ export function HeroHoloCard({
       const isCompactViewport = window.innerWidth < 768;
       const renderScale = isCompactViewport ? 0.56 : 0.78;
 
-      const loaded = await resolveSafeImage(resolvedSource);
-      const fallbackLoaded =
-        loaded ||
-        (resolvedSource !== "/stitch/hero-portrait.png"
-          ? await resolveSafeImage("/stitch/hero-portrait.png")
-          : null);
+      const loaded = resolvedSource ? await resolveSafeImage(resolvedSource) : null;
 
       if (!active) return;
 
       const front = trackUrl(
-        await renderFrontCardAssetUrl(fallbackLoaded, displayName, roleTitle, renderScale)
+        await renderFrontCardAssetUrl(loaded, displayName, roleTitle, renderScale)
       );
       await yieldToMain();
       if (!active) return;
@@ -497,7 +498,7 @@ export function HeroHoloCard({
       await yieldToMain();
       if (!active) return;
 
-      const mask = trackUrl(await renderPortraitMaskAssetUrl(fallbackLoaded, renderScale));
+      const mask = trackUrl(await renderPortraitMaskAssetUrl(loaded, renderScale));
       await yieldToMain();
       if (!active) return;
 
