@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -9,13 +9,35 @@ import {
   ArrowLeft,
   Home,
   Compass,
-  Copy,
-  Check,
+  FolderGit2,
+  Layers,
+  Mail,
+  LogIn,
+  ArrowUpRight,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
+import {
+  resolveHttpErrorDefinition,
+  type HttpErrorCode,
+} from "@/lib/http-errors";
+import { CornerErrorMessage } from "@/components/ui/CornerErrorMessage";
 
-export type PortfolioErrorType = "404" | "403" | "401" | "500";
+export type PortfolioErrorType =
+  | "400"
+  | "401"
+  | "403"
+  | "404"
+  | "405"
+  | "408"
+  | "429"
+  | "500"
+  | "502"
+  | "503"
+  | "504"
+  | "505"
+  | "database"
+  | "chunk";
 
 export interface PortfolioErrorStateProps {
   type?: PortfolioErrorType;
@@ -26,6 +48,7 @@ export interface PortfolioErrorStateProps {
   error?: Error & { digest?: string };
   reset?: () => void;
   attemptedPath?: string;
+  languageOverride?: "id" | "en";
   className?: string;
 }
 
@@ -37,81 +60,39 @@ export function PortfolioErrorState({
   error,
   reset,
   attemptedPath,
+  languageOverride,
   className,
 }: PortfolioErrorStateProps) {
   const router = useRouter();
   const currentPathname = usePathname();
-  const { language } = useLanguage();
+  const { language: contextLanguage } = useLanguage();
+  const language = languageOverride || contextLanguage;
   const isId = language === "id";
 
-  const [copied, setCopied] = useState(false);
-  const [pathCopied, setPathCopied] = useState(false);
-  const [mountedPath, setMountedPath] = useState<string>("");
+  const clientPath = useSyncExternalStore(
+    () => () => {},
+    () => (typeof window !== "undefined" ? window.location.pathname : ""),
+    () => currentPathname || ""
+  );
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setMountedPath(attemptedPath || window.location.pathname);
-    }
-  }, [attemptedPath, currentPathname]);
+  const effectivePath = attemptedPath || clientPath || currentPathname || "";
 
-  const effectivePath = attemptedPath || mountedPath || currentPathname || "";
+  const definition = resolveHttpErrorDefinition({
+    type,
+    statusCode,
+    error,
+  });
+  const copy = isId ? definition.id : definition.en;
+  const effectiveCode: HttpErrorCode | string =
+    statusCode !== undefined && statusCode !== null && String(statusCode).trim().length > 0
+      ? String(statusCode).trim().toUpperCase()
+      : definition.code;
 
-  // Content configuration per error type
-  const is403 = type === "403" || type === "401";
-  const is500 = type === "500" || Boolean(error);
-  const is404 = !is403 && !is500;
+  const effectiveTitle = title || copy.title;
+  const effectiveDescription = description || copy.description;
 
-  const isChunkError =
-    error?.name === "ChunkLoadError" ||
-    Boolean(
-      error?.message &&
-        (error.message.includes("ChunkLoadError") ||
-          error.message.includes("Failed to load chunk") ||
-          error.message.includes("Loading chunk"))
-    );
-
-  const effectiveCode = statusCode || (isChunkError ? "SYNC" : is404 ? "404" : is403 ? "403" : "500");
-
-  let defaultTitle = isId ? "Halaman Tidak Ditemukan" : "Page Not Found";
-  let defaultDesc = isId
-    ? "Halaman yang Anda tuju tidak tersedia atau telah dipindahkan ke tautan baru."
-    : "The page you are looking for doesn't exist or may have been moved.";
-
-  if (isChunkError) {
-    defaultTitle = isId ? "Pembaruan Versi Tersedia" : "New Version Available";
-    defaultDesc = isId
-      ? "Aplikasi telah diperbarui ke versi terbaru. Silakan klik Muat Ulang untuk memperbarui aset halaman."
-      : "The application has been updated with new assets. Please click Refresh to update the page.";
-  } else if (is403) {
-    defaultTitle = isId ? "Akses Dibatasi" : "Access Restricted";
-    defaultDesc = isId
-      ? "Arsip atau proyek ini bersifat terbatas atau membutuhkan izin otorisasi khusus."
-      : "This archive or project is private or requires authorized access.";
-  } else if (is500) {
-    defaultTitle = isId ? "Terjadi Kendala Sistem" : "Something Went Wrong";
-    defaultDesc = isId
-      ? "Terjadi kendala saat memuat halaman ini. Silakan coba muat ulang atau kembali ke beranda."
-      : "An unexpected issue occurred while loading this page. Please try refreshing or return to the home page.";
-  }
-
-  const effectiveTitle = title || defaultTitle;
-  const effectiveDescription = description || defaultDesc;
-
-  const handleCopyPath = () => {
-    if (effectivePath) {
-      navigator.clipboard.writeText(effectivePath);
-      setPathCopied(true);
-      setTimeout(() => setPathCopied(false), 2000);
-    }
-  };
-
-  const handleCopyError = () => {
-    if (error?.message) {
-      navigator.clipboard.writeText(error.message);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
+  const is404 = definition.code === "404";
+  const is401 = definition.code === "401";
 
   const handleRefresh = () => {
     window.location.reload();
@@ -125,144 +106,232 @@ export function PortfolioErrorState({
     }
   };
 
+  const statusToneClass =
+    definition.severity === "error"
+      ? "text-rose-700 dark:text-rose-400"
+      : definition.severity === "warning"
+      ? "text-amber-700 dark:text-amber-300"
+      : "text-sky-700 dark:text-sky-400";
+
+  const safeDestinations = [
+    {
+      href: "/",
+      label: isId ? "Beranda Utama" : "Home",
+      path: "/",
+      icon: Home,
+    },
+    {
+      href: "/projects",
+      label: isId ? "Karya & Proyek" : "Projects",
+      path: "/projects",
+      icon: FolderGit2,
+    },
+    {
+      href: "/experience",
+      label: isId ? "Pengalaman" : "Experience",
+      path: "/experience",
+      icon: Layers,
+    },
+    {
+      href: "/contact",
+      label: isId ? "Kontak & Laporan" : "Contact",
+      path: "/contact",
+      icon: Mail,
+    },
+  ];
+
+  // Ensure corner error panel always displays meaningful context even for HTTP status pages without a JS Error object
+  const cornerErrorDetail =
+    error?.message ||
+    `${copy.protocolLabel}: ${effectiveDescription}`;
+
   return (
-    <div
+    <section
+      aria-labelledby="portfolio-error-heading"
       className={cn(
-        "w-full max-w-2xl mx-auto px-4 sm:px-6 py-16 sm:py-24 flex flex-col items-center justify-center text-center font-sans relative",
+        "w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20 lg:py-24 font-sans relative",
         className
       )}
     >
-      {/* Subtle Ambient Radial Glow */}
-      <div
-        aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[440px] h-[220px] sm:h-[280px] bg-sky-500/[0.06] dark:bg-sky-400/[0.08] blur-[100px] pointer-events-none rounded-full"
-      />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left Column: Focal Status Code, Explanation & Primary Recovery */}
+        <div className="lg:col-span-7 flex flex-col items-start text-left">
+          <div className="w-full pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+            <p
+              className={cn(
+                "font-mono text-xs font-semibold uppercase tracking-wider mb-3",
+                statusToneClass
+              )}
+            >
+              {copy.protocolLabel}
+            </p>
+            <div className="font-geist text-6xl sm:text-7xl lg:text-[5.5rem] font-bold tracking-tighter tabular-nums leading-none text-slate-900 dark:text-slate-100 select-none">
+              {effectiveCode}
+            </div>
+          </div>
 
-      {/* Clean Typography: Large Muted Number Header */}
-      <span className="font-geist text-6xl sm:text-7xl font-bold tracking-tight text-stone-300/80 dark:text-stone-700/80 select-none block mb-1">
-        {effectiveCode}
-      </span>
-
-      {/* Headline Title */}
-      <h1 className="font-geist text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-3 leading-snug">
-        {effectiveTitle}
-      </h1>
-
-      {/* Concise Natural Description */}
-      <p className="max-w-md text-xs sm:text-sm text-stone-600 dark:text-stone-400 font-normal leading-relaxed mb-6">
-        {effectiveDescription}
-      </p>
-
-      {/* Clean Attempted Route Display (Simple Monospace Text, not a noisy box) */}
-      {is404 && effectivePath && (
-        <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-lg bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono text-stone-600 dark:text-stone-400 max-w-full">
-          <span className="text-[11px] text-stone-400 select-none">URL:</span>
-          <span className="truncate max-w-[200px] sm:max-w-sm font-medium text-stone-800 dark:text-stone-200">
-            {effectivePath}
-          </span>
-          <button
-            type="button"
-            onClick={handleCopyPath}
-            className="p-1 rounded hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors cursor-pointer"
-            title={isId ? "Salin URL" : "Copy URL"}
+          <h1
+            id="portfolio-error-heading"
+            className="font-geist text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-4 leading-tight"
           >
-            {pathCopied ? (
-              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
-          </button>
-        </div>
-      )}
+            {effectiveTitle}
+          </h1>
 
-      {/* Technical Error Snippet for 500 / Runtime Error */}
-      {error?.message && (
-        <div className="w-full max-w-md mb-6 p-3 rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left font-mono text-xs">
-          <div className="flex items-center justify-between mb-1 text-[10px] text-stone-500 uppercase font-semibold">
-            <span>{isId ? "Pesan Error:" : "Error Detail:"}</span>
+          <p className="max-w-xl text-sm sm:text-base text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-8">
+            {effectiveDescription}
+          </p>
+
+          {/* Action Row: Clear primary vs secondary hierarchy with >= 44px touch targets */}
+          <div className="flex flex-wrap items-center gap-3">
+            {reset && (
+              <button
+                type="button"
+                onClick={() => reset()}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-xs sm:text-sm transition-colors cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0f17]"
+              >
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <span>{isId ? "Coba Lagi" : "Try Again"}</span>
+              </button>
+            )}
+
+            {!reset && is401 && (
+              <Link
+                href="/admin/login"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-xs sm:text-sm transition-colors cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0f17]"
+              >
+                <LogIn className="w-4 h-4" aria-hidden="true" />
+                <span>{isId ? "Masuk ke Akun" : "Sign In"}</span>
+              </Link>
+            )}
+
+            {!reset && !is401 && definition.primaryAction === "refresh" && (
+              <button
+                type="button"
+                onClick={handleRefresh}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-xs sm:text-sm transition-colors cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0f17]"
+              >
+                <RotateCw className="w-4 h-4" aria-hidden="true" />
+                <span>{isId ? "Muat Ulang Halaman" : "Refresh Page"}</span>
+              </button>
+            )}
+
+            {(reset || (!is401 && definition.primaryAction !== "refresh")) && (
+              <Link
+                href="/"
+                className={cn(
+                  "min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0f17]",
+                  !reset && definition.primaryAction !== "refresh"
+                    ? "bg-slate-900 hover:bg-slate-800 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950"
+                    : "bg-white dark:bg-[#101726] hover:bg-slate-100 dark:hover:bg-[#162032] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+                )}
+              >
+                <Home className="w-4 h-4" aria-hidden="true" />
+                <span>{isId ? "Kembali ke Beranda" : "Return Home"}</span>
+              </Link>
+            )}
+
+            {reset && (
+              <button
+                type="button"
+                onClick={handleRefresh}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#101726] hover:bg-slate-100 dark:hover:bg-[#162032] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-medium text-xs sm:text-sm transition-colors cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              >
+                <RotateCw className="w-4 h-4 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+                <span>{isId ? "Muat Ulang" : "Refresh"}</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={handleCopyError}
-              className="inline-flex items-center gap-1 text-stone-500 hover:text-stone-900 dark:hover:text-stone-300 transition-colors cursor-pointer"
+              onClick={handleBack}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#101726] hover:bg-slate-100 dark:hover:bg-[#162032] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-medium text-xs sm:text-sm transition-colors cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
-              {copied ? (
-                <>
-                  <Check className="w-3 h-3 text-emerald-500" />
-                  <span className="text-emerald-500">{isId ? "Tersalin" : "Copied"}</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3 h-3" />
-                  <span>{isId ? "Salin" : "Copy"}</span>
-                </>
-              )}
+              <ArrowLeft className="w-4 h-4 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+              <span>{isId ? "Halaman Sebelumnya" : "Previous Page"}</span>
             </button>
+
+            {is404 && (
+              <Link
+                href="/projects"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#101726] hover:bg-slate-100 dark:hover:bg-[#162032] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-medium text-xs sm:text-sm transition-colors cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              >
+                <Compass className="w-4 h-4 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+                <span>{isId ? "Jelajahi Karya" : "Explore Works"}</span>
+              </Link>
+            )}
           </div>
-          <p className="text-[11px] text-rose-600 dark:text-rose-400/90 break-words leading-relaxed max-h-24 overflow-y-auto">
-            {error.message}
-          </p>
         </div>
-      )}
 
-      {/* Action Buttons: Clean, Classic, Professional */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-        {/* Reset button (if runtime error boundary) */}
-        {reset && (
-          <button
-            type="button"
-            onClick={() => reset()}
-            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer active:scale-[0.98]"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>{isId ? "Coba Lagi" : "Try Again"}</span>
-          </button>
-        )}
+        {/* Right Column: Structured Recovery Guidance & Verified Destinations */}
+        <div className="lg:col-span-5 w-full">
+          <div className="rounded-2xl bg-white dark:bg-[#101726] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+            <h2 className="font-geist text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">
+              {copy.recoveryTitle}
+            </h2>
 
-        {/* Refresh / Muat Ulang */}
-        <button
-          type="button"
-          onClick={handleRefresh}
-          className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium text-xs sm:text-sm transition-all cursor-pointer active:scale-[0.98]"
-        >
-          <RotateCw className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" />
-          <span>{isId ? "Muat Ulang" : "Refresh"}</span>
-        </button>
+            <ol className="space-y-3 mb-6">
+              {copy.recoverySteps.map((step, idx) => (
+                <li key={idx} className="flex items-start gap-3 text-xs sm:text-[13px] leading-relaxed">
+                  <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-[#162032] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                    {idx + 1}
+                  </span>
+                  <span className="text-slate-700 dark:text-slate-300">{step}</span>
+                </li>
+              ))}
+            </ol>
 
-        {/* Back / Kembali */}
-        <button
-          type="button"
-          onClick={handleBack}
-          className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium text-xs sm:text-sm transition-all cursor-pointer active:scale-[0.98]"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" />
-          <span>{isId ? "Kembali" : "Back"}</span>
-        </button>
-
-        {/* Home / Beranda */}
-        <Link
-          href="/"
-          className={cn(
-            "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-[0.98]",
-            !reset
-              ? "bg-slate-900 hover:bg-slate-800 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 shadow-sm"
-              : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
-          )}
-        >
-          <Home className="w-3.5 h-3.5" />
-          <span>{isId ? "Beranda" : "Home"}</span>
-        </Link>
-
-        {/* Explore Works / Jelajahi Karya (For 404) */}
-        {is404 && (
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-transparent hover:bg-stone-200/60 dark:hover:bg-[#2A2624]/60 text-stone-600 dark:text-stone-400 font-medium text-xs sm:text-sm transition-all cursor-pointer"
-          >
-            <Compass className="w-3.5 h-3.5" />
-            <span>{isId ? "Jelajahi Karya" : "Explore Works"}</span>
-          </Link>
-        )}
+            <div className="pt-5 border-t border-slate-200 dark:border-slate-800">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-3">
+                {isId ? "Destinasi Terverifikasi" : "Verified Destinations"}
+              </h3>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                {safeDestinations.map((dest) => {
+                  const Icon = dest.icon;
+                  return (
+                    <li key={dest.href}>
+                      <Link
+                        href={dest.href}
+                        className="min-h-[44px] flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0f17] hover:bg-slate-100 dark:hover:bg-[#162032] border border-slate-200/80 dark:border-slate-800 hover:border-sky-600/40 dark:hover:border-sky-400/40 transition-colors cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Icon
+                            className="w-4 h-4 text-slate-600 dark:text-slate-400 group-hover:text-sky-700 dark:group-hover:text-sky-400 shrink-0 transition-colors"
+                            aria-hidden="true"
+                          />
+                          <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+                            {dest.label}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                            {dest.path}
+                          </span>
+                          <ArrowUpRight
+                            className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+
+      {/* Bottom-left corner error diagnostic message dock */}
+      <CornerErrorMessage
+        statusCode={effectiveCode}
+        severity={definition.severity}
+        message={cornerErrorDetail}
+        digest={error?.digest}
+        attemptedPath={effectivePath}
+        language={language}
+        variant="portfolio"
+        defaultExpanded={Boolean(error?.message)}
+      />
+    </section>
   );
 }

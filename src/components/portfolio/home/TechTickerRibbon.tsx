@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { TechIcon } from "@/components/ui/TechIcons";
 import { useLanguage } from "@/context/LanguageContext";
 import { gsap } from "gsap";
@@ -20,8 +19,6 @@ export interface TechTickerRibbonProps {
 export function TechTickerRibbon({ items }: TechTickerRibbonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const tweenRef = useRef<gsap.core.Tween | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const { language } = useLanguage();
   const isId = language === "id";
@@ -48,14 +45,12 @@ export function TechTickerRibbon({ items }: TechTickerRibbonProps) {
         duration: 40,
         repeat: -1,
       });
-      tweenRef.current = marqueeTween;
 
       ScrollTrigger.create({
         trigger: container,
         start: "top bottom",
         end: "bottom top",
         onUpdate: (self) => {
-          if (marqueeTween.paused()) return;
           const vel = Math.abs(self.getVelocity());
           if (vel > 50) {
             const boost = Math.min(vel / 380, 2.2);
@@ -78,25 +73,21 @@ export function TechTickerRibbon({ items }: TechTickerRibbonProps) {
       });
 
       handleMouseEnter = () => {
-        if (!marqueeTween.paused()) {
-          gsap.to(marqueeTween, {
-            timeScale: 0.15,
-            duration: 0.35,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-        }
+        gsap.to(marqueeTween, {
+          timeScale: 0.15,
+          duration: 0.35,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
       };
 
       handleMouseLeave = () => {
-        if (!marqueeTween.paused()) {
-          gsap.to(marqueeTween, {
-            timeScale: 1,
-            duration: 0.7,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-        }
+        gsap.to(marqueeTween, {
+          timeScale: 1,
+          duration: 0.7,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
       };
 
       container.addEventListener("mouseenter", handleMouseEnter);
@@ -106,20 +97,9 @@ export function TechTickerRibbon({ items }: TechTickerRibbonProps) {
     return () => {
       if (handleMouseEnter) container.removeEventListener("mouseenter", handleMouseEnter);
       if (handleMouseLeave) container.removeEventListener("mouseleave", handleMouseLeave);
-      tweenRef.current = null;
       ctx.revert();
     };
   }, []);
-
-  useEffect(() => {
-    const tween = tweenRef.current;
-    if (!tween) return;
-    if (isPaused) {
-      tween.pause();
-    } else {
-      tween.resume();
-    }
-  }, [isPaused]);
 
   if (prefersReducedMotion) {
     return (
@@ -204,40 +184,6 @@ export function TechTickerRibbon({ items }: TechTickerRibbonProps) {
                 ))}
               </div>
             </div>
-          </div>
-
-          {/* Accessible Pause / Play Control for Continuous Motion (R-39) */}
-          <div className="pr-3 sm:pr-5 pl-2 shrink-0 bg-transparent">
-            <button
-              type="button"
-              onClick={() => setIsPaused((prev) => !prev)}
-              aria-pressed={isPaused}
-              aria-label={
-                isPaused
-                  ? isId
-                    ? "Putar pita teknologi"
-                    : "Play tech stack marquee"
-                  : isId
-                  ? "Jeda pita teknologi"
-                  : "Pause tech stack marquee"
-              }
-              title={
-                isPaused
-                  ? isId
-                    ? "Putar pita teknologi"
-                    : "Resume marquee"
-                  : isId
-                  ? "Jeda pita teknologi"
-                  : "Pause marquee"
-              }
-              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
-            >
-              {isPaused ? (
-                <Play className="w-3.5 h-3.5" aria-hidden="true" />
-              ) : (
-                <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-              )}
-            </button>
           </div>
         </div>
       </div>

@@ -3,7 +3,6 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Pause, Play } from "lucide-react";
 import { HoloCard } from "@/components/ui/HoloCard";
 
 export interface HeroHoloCardProps {
@@ -446,7 +445,6 @@ export function HeroHoloCard({
   const resolvedSource = avatarUrl?.trim() || "";
   const prefersReduced = useReducedMotion();
   const [isFlipped, setIsFlipped] = useState(false);
-  const [isMotionPaused, setIsMotionPaused] = useState(false);
   const [webglReady, setWebglReady] = useState(false);
   const [webglUnsupported, setWebglUnsupported] = useState(false);
   const [assets, setAssets] = useState<{
@@ -547,7 +545,7 @@ export function HeroHoloCard({
     };
   }, [resolvedSource, displayName, roleTitle]);
 
-  const shouldFloat = !isMotionPaused && !prefersReduced;
+  const shouldFloat = !prefersReduced;
 
   return (
     <div className="relative flex flex-col items-center w-full max-w-[340px]">
@@ -661,7 +659,7 @@ export function HeroHoloCard({
         )}
       </motion.div>
 
-      {/* Soft grounded floor shadow beneath floating card + discreet motion toggle */}
+      {/* Soft grounded floor shadow beneath floating card */}
       <div className="mt-3 relative w-[252px] sm:w-[292px] lg:w-[312px] xl:w-[332px] flex items-center justify-center min-h-[44px]">
         <motion.div
           aria-hidden="true"
@@ -677,39 +675,6 @@ export function HeroHoloCard({
           }
           className="w-44 sm:w-52 h-3 rounded-full bg-slate-950/50 dark:bg-black/75 blur-md pointer-events-none"
         />
-
-        {!prefersReduced && (
-          <button
-            type="button"
-            onClick={() => setIsMotionPaused((prev) => !prev)}
-            aria-pressed={isMotionPaused}
-            aria-label={
-              isMotionPaused
-                ? isId
-                  ? "Lanjutkan animasi kartu mengambang"
-                  : "Resume floating card motion"
-                : isId
-                ? "Jeda animasi kartu mengambang"
-                : "Pause floating card motion"
-            }
-            title={
-              isMotionPaused
-                ? isId
-                  ? "Lanjutkan animasi mengambang"
-                  : "Resume float motion"
-                : isId
-                ? "Jeda animasi mengambang"
-                : "Pause float motion"
-            }
-            className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
-          >
-            {isMotionPaused ? (
-              <Play className="w-3 h-3" strokeWidth={1.5} aria-hidden="true" />
-            ) : (
-              <Pause className="w-3 h-3" strokeWidth={1.5} aria-hidden="true" />
-            )}
-          </button>
-        )}
       </div>
     </div>
   );

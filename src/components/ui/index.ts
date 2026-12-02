@@ -11,6 +11,7 @@ export * from "./Select";
 export * from "./ImageCropperModal";
 export * from "./Dropzone";
 export * from "./Toast";
+export * from "./CornerErrorMessage";
 export * from "./PublicAlertModal";
 export * from "./InteractiveDotGrid";
 export * from "./ScrollReveal";

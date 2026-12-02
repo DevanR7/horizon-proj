@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { PortfolioErrorState } from "@/components/portfolio/PortfolioErrorState";
+import { PublicErrorFrame } from "@/components/portfolio/PublicErrorFrame";
 
 export default function AboutError({
   error,
@@ -15,7 +16,7 @@ export default function AboutError({
   }, [error]);
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center py-12 px-4">
+    <PublicErrorFrame>
       <PortfolioErrorState
         type="500"
         error={error}
@@ -23,6 +24,6 @@ export default function AboutError({
         title="Gagal Memuat Profil & Filosofi Rekayasa"
         description="Terjadi kendala saat memuat biografi, pilar kapabilitas, dan riwayat kolaborasi. Silakan coba muat ulang."
       />
-    </div>
+    </PublicErrorFrame>
   );
 }

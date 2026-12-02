@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminErrorState } from "@/components/admin/AdminErrorState";
 
 export const metadata: Metadata = {
-  title: "403 - Akses Ditolak | Horizon Admin",
+  title: "403: Akses Ditolak | Horizon Admin",
   description: "Anda tidak memiliki otorisasi keamanan untuk mengakses direktori ini.",
 };
 
@@ -12,8 +12,6 @@ export default function AdminForbidden() {
     <AdminErrorState
       type="403"
       statusCode="403"
-      title="Akses Dibatasi"
-      description="Sesi administrator Anda tidak memiliki izin atau otorisasi yang memadai untuk membuka halaman atau tindakan ini."
       showSecurityNotice={true}
     />
   );

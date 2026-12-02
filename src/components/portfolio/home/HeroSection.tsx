@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect } from "react";
 import Link from "next/link";
-import { ArrowUpRight, FileText, Mail, Pause, Play } from "lucide-react";
+import { ArrowUpRight, FileText, Mail } from "lucide-react";
 import { HeroGreeting } from "@/components/portfolio/HeroGreeting";
 import { HeroHoloCard } from "@/components/portfolio/HeroHoloCard";
 import { PublicCvActionButton } from "@/components/portfolio/PublicCvSelectorModal";
@@ -28,7 +28,6 @@ export function HeroSection({ profile }: HeroSectionProps) {
   const cardWrapRef = useRef<HTMLDivElement>(null);
   const { t, language } = useLanguage();
   const isId = language === "id";
-  const [isRolePaused, setIsRolePaused] = useState(false);
 
   const displayName = profile?.name || "Devan Ramiro Putra, Tjen";
   const titleWords = getHeadlineTitles(profile?.title);
@@ -129,49 +128,16 @@ export function HeroSection({ profile }: HeroSectionProps) {
               className="mt-3 sm:mt-4 min-h-[64px] sm:min-h-[52px] flex flex-wrap items-center justify-center lg:justify-start gap-2"
             >
               {titleWords.length > 1 ? (
-                <>
-                  <RotatingStaggeredText
-                    words={titleWords}
-                    duration={3500}
-                    animationDuration={0.38}
-                    segmentBy="chars"
-                    direction="top"
-                    blur={false}
-                    delay={18}
-                    paused={isRolePaused}
-                    className="font-geist text-2xl sm:text-3xl lg:text-[2.25rem] text-sky-700 dark:text-sky-400 font-semibold tracking-tight leading-snug text-center lg:text-left"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setIsRolePaused((prev) => !prev)}
-                    aria-pressed={isRolePaused}
-                    aria-label={
-                      isRolePaused
-                        ? isId
-                          ? "Lanjutkan rotasi peran"
-                          : "Resume role rotation"
-                        : isId
-                        ? "Jeda rotasi peran"
-                        : "Pause role rotation"
-                    }
-                    title={
-                      isRolePaused
-                        ? isId
-                          ? "Lanjutkan rotasi peran"
-                          : "Resume role rotation"
-                        : isId
-                        ? "Jeda rotasi peran"
-                        : "Pause role rotation"
-                    }
-                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0"
-                  >
-                    {isRolePaused ? (
-                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                    ) : (
-                      <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                    )}
-                  </button>
-                </>
+                <RotatingStaggeredText
+                  words={titleWords}
+                  duration={3500}
+                  animationDuration={0.38}
+                  segmentBy="chars"
+                  direction="top"
+                  blur={false}
+                  delay={18}
+                  className="font-geist text-2xl sm:text-3xl lg:text-[2.25rem] text-sky-700 dark:text-sky-400 font-semibold tracking-tight leading-snug text-center lg:text-left"
+                />
               ) : (
                 <StaggeredText
                   text={titleWords[0]}

@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { PortfolioErrorState } from "@/components/portfolio/PortfolioErrorState";
+import { PublicErrorFrame } from "@/components/portfolio/PublicErrorFrame";
 
 export default function GlobalError({
   error,
@@ -11,7 +12,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Graceful recovery for ChunkLoadError (triggered when client has stale chunks after dev recompile or new build deployment)
+    // Auto-reload once on stale deployment ChunkLoadError
     const isChunkError =
       error?.name === "ChunkLoadError" ||
       Boolean(
@@ -25,7 +26,6 @@ export default function GlobalError({
       const chunkReloadKey = "horizon_chunk_reload_ts";
       const lastReload = sessionStorage.getItem(chunkReloadKey);
       const now = Date.now();
-      // Auto-reload once if not reloaded within the last 15 seconds
       if (!lastReload || now - Number(lastReload) > 15000) {
         sessionStorage.setItem(chunkReloadKey, String(now));
         window.location.reload();
@@ -33,12 +33,12 @@ export default function GlobalError({
       }
     }
 
-    console.error("[GlobalError] Application runtime error:", error);
+    console.error("[RootErrorBoundary] Application runtime error:", error);
   }, [error]);
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#f8f9ff] dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100 px-4 font-sans relative selection:bg-sky-500/30 selection:text-white">
+    <PublicErrorFrame>
       <PortfolioErrorState type="500" error={error} reset={reset} />
-    </div>
+    </PublicErrorFrame>
   );
 }

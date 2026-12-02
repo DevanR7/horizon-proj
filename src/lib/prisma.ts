@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import dotenv from "dotenv";
 import { Prisma, PrismaClient } from "@prisma/client";
 
 const PRISMA_SCHEMA_SIGNATURE = "resume-isActive-v1";
@@ -216,25 +218,67 @@ function resolvePrismaClientClass(): typeof PrismaClient {
   return PrismaClient;
 }
 
-function createPrismaClient() {
-  if (typeof window !== "undefined") {
-    return new Proxy({} as PrismaClient, {
-      get() {
-        throw new Error(
-          "PrismaClient cannot be executed in the browser environment. Move database operations to Server Components, Route Handlers, or Server Actions."
-        );
-      },
-    }) as unknown as ReturnType<typeof buildExtendedClient>["extended"];
+function readLatestEnvDatabaseUrl(): string | undefined {
+  if (
+    typeof window !== "undefined" ||
+    process.env.NODE_ENV === "production" ||
+    isBuildPhase()
+  ) {
+    return process.env.DATABASE_URL?.trim() || undefined;
   }
 
-  const { baseClient, extended } = buildExtendedClient();
-  globalForPrisma.prismaBase = baseClient;
-  globalForPrisma.prismaSchemaSignature = PRISMA_SCHEMA_SIGNATURE;
-  return extended;
+  const cwd = process.cwd();
+  const candidates = [".env", ".env.local"];
+  let latestMtimeMs = 0;
+
+  for (const filename of candidates) {
+    const filePath = path.join(cwd, filename);
+    try {
+      if (fs.existsSync(filePath)) {
+        const mtimeMs = fs.statSync(filePath).mtimeMs;
+        if (mtimeMs > latestMtimeMs) {
+          latestMtimeMs = mtimeMs;
+        }
+      }
+    } catch {
+      // Ignore unreadable env file metadata
+    }
+  }
+
+  const currentEnvUrl = process.env.DATABASE_URL?.trim();
+  const shouldReloadFromDisk =
+    !currentEnvUrl ||
+    (latestMtimeMs > 0 && latestMtimeMs !== globalForPrisma.prismaEnvMtimeMs);
+
+  if (shouldReloadFromDisk && latestMtimeMs > 0) {
+    let parsedUrl: string | undefined;
+    for (const filename of candidates) {
+      const filePath = path.join(cwd, filename);
+      try {
+        if (fs.existsSync(filePath)) {
+          const parsed = dotenv.parse(fs.readFileSync(filePath, "utf8"));
+          const val = parsed.DATABASE_URL?.trim();
+          if (val) {
+            parsedUrl = val;
+          }
+        }
+      } catch {
+        // Ignore parse failures while user is mid-edit on .env
+      }
+    }
+
+    globalForPrisma.prismaEnvMtimeMs = latestMtimeMs;
+    if (parsedUrl) {
+      process.env.DATABASE_URL = parsedUrl;
+      return parsedUrl;
+    }
+  }
+
+  return currentEnvUrl || undefined;
 }
 
-function buildExtendedClient() {
-  const datasourceUrl = normalizeDatabaseUrl(process.env.DATABASE_URL);
+function buildExtendedClient(rawDatabaseUrl?: string) {
+  const datasourceUrl = normalizeDatabaseUrl(rawDatabaseUrl);
   const ClientClass = resolvePrismaClientClass();
 
   const baseClient = new ClientClass({
@@ -263,20 +307,47 @@ const globalForPrisma = globalThis as unknown as {
   prisma: ExtendedPrismaClient | undefined;
   prismaBase: PrismaClient | undefined;
   prismaSchemaSignature: string | undefined;
+  prismaDatabaseUrl: string | undefined;
+  prismaEnvMtimeMs: number | undefined;
 };
 
-if (
-  typeof window === "undefined" &&
-  globalForPrisma.prisma &&
-  globalForPrisma.prismaSchemaSignature !== PRISMA_SCHEMA_SIGNATURE
-) {
-  globalForPrisma.prismaBase?.$disconnect().catch(() => {});
-  globalForPrisma.prisma = undefined;
-  globalForPrisma.prismaBase = undefined;
+function getActivePrismaClient(): ExtendedPrismaClient {
+  if (typeof window !== "undefined") {
+    return new Proxy({} as PrismaClient, {
+      get() {
+        throw new Error(
+          "PrismaClient cannot be executed in the browser environment. Move database operations to Server Components, Route Handlers, or Server Actions."
+        );
+      },
+    }) as unknown as ExtendedPrismaClient;
+  }
+
+  const resolvedUrl = normalizeDatabaseUrl(readLatestEnvDatabaseUrl());
+  const needsRebuild =
+    !globalForPrisma.prisma ||
+    globalForPrisma.prismaSchemaSignature !== PRISMA_SCHEMA_SIGNATURE ||
+    globalForPrisma.prismaDatabaseUrl !== resolvedUrl;
+
+  if (needsRebuild) {
+    if (globalForPrisma.prismaBase) {
+      globalForPrisma.prismaBase.$disconnect().catch(() => {});
+    }
+    const { baseClient, extended } = buildExtendedClient(resolvedUrl);
+    globalForPrisma.prisma = extended;
+    globalForPrisma.prismaBase = baseClient;
+    globalForPrisma.prismaSchemaSignature = PRISMA_SCHEMA_SIGNATURE;
+    globalForPrisma.prismaDatabaseUrl = resolvedUrl;
+  }
+
+  return globalForPrisma.prisma!;
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
-
-globalForPrisma.prisma = prisma;
+export const prisma: ExtendedPrismaClient = new Proxy({} as ExtendedPrismaClient, {
+  get(_target, prop) {
+    const client = getActivePrismaClient();
+    const value = Reflect.get(client, prop, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
 
 export default prisma;

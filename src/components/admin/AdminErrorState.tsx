@@ -1,32 +1,43 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  ShieldAlert,
   ShieldX,
-  Compass,
-  AlertTriangle,
-  Database,
   RotateCw,
   RotateCcw,
   ArrowLeft,
   LayoutDashboard,
-  Copy,
-  Check,
   LogIn,
   FolderKanban,
   GraduationCap,
   Award,
   Mail,
   Workflow,
+  ArrowUpRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
-import { Tooltip } from "@/components/ui/Tooltip";
+import { useOptionalSidebar } from "@/components/admin/SidebarContext";
+import { resolveHttpErrorDefinition } from "@/lib/http-errors";
+import { CornerErrorMessage } from "@/components/ui/CornerErrorMessage";
 
-export type AdminErrorType = "404" | "403" | "500" | "database" | "custom";
+export type AdminErrorType =
+  | "400"
+  | "401"
+  | "403"
+  | "404"
+  | "405"
+  | "408"
+  | "429"
+  | "500"
+  | "502"
+  | "503"
+  | "504"
+  | "505"
+  | "database"
+  | "chunk"
+  | "custom";
 
 export interface AdminErrorStateProps {
   type?: AdminErrorType;
@@ -69,85 +80,33 @@ export function AdminErrorState({
 }: AdminErrorStateProps) {
   const router = useRouter();
   const currentPathname = usePathname();
-  const [copied, setCopied] = useState(false);
-  const [pathCopied, setPathCopied] = useState(false);
-  const [mountedPath, setMountedPath] = useState<string>("");
+  const sidebar = useOptionalSidebar();
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setMountedPath(attemptedPath || window.location.pathname);
-    }
-  }, [attemptedPath, currentPathname]);
+  const clientPath = useSyncExternalStore(
+    () => () => {},
+    () => (typeof window !== "undefined" ? window.location.pathname : ""),
+    () => currentPathname || ""
+  );
 
-  const effectivePath = attemptedPath || mountedPath || currentPathname || "";
+  const effectivePath = attemptedPath || clientPath || currentPathname || "";
 
-  // Database error detection
-  const isDbConnectionError =
-    type === "database" ||
-    (error &&
-      (error.message?.includes("Can't reach database server") ||
-        error.message?.includes("Connection pool timeout") ||
-        error.message?.includes("Timed out fetching a new connection") ||
-        error.message?.includes("Server has closed the connection") ||
-        error.message?.includes("prepared statement") ||
-        error.message?.includes("pooled.db.prisma.io") ||
-        error.message?.includes("ECONNRESET") ||
-        error.message?.includes("ETIMEDOUT") ||
-        error.message?.includes("socket hang up") ||
-        error.message?.includes("P1001") ||
-        error.message?.includes("P1002") ||
-        error.message?.includes("P1008") ||
-        error.message?.includes("P1017") ||
-        error.message?.includes("P2024") ||
-        error.message?.includes("42P05")));
+  const definition = resolveHttpErrorDefinition({
+    type: type === "custom" ? undefined : type,
+    statusCode,
+    error,
+  });
+  const copy = definition.id;
 
-  // Determine effective status code & texts
-  let effectiveStatusCode = statusCode;
-  let effectiveTitle = title;
-  let effectiveDescription = description;
+  const effectiveCode =
+    statusCode !== undefined && statusCode !== null && String(statusCode).trim().length > 0
+      ? String(statusCode).trim().toUpperCase()
+      : definition.code;
 
-  if (isDbConnectionError) {
-    effectiveStatusCode = effectiveStatusCode || "Database Offline";
-    effectiveTitle = effectiveTitle || "Koneksi ke Server Database Terputus";
-    effectiveDescription =
-      effectiveDescription ||
-      "Koneksi menuju serverless database pool mengalami jeda respon jaringan atau sedang restart. Anda dapat mencoba menghubungkan kembali dengan menekan tombol Coba Lagi.";
-  } else if (type === "403") {
-    effectiveStatusCode = effectiveStatusCode || "403";
-    effectiveTitle = effectiveTitle || "Akses Dibatasi";
-    effectiveDescription =
-      effectiveDescription ||
-      "Sesi administrator Anda saat ini tidak memiliki izin atau otorisasi yang memadai untuk membuka halaman atau tindakan ini.";
-  } else if (type === "500" || error) {
-    effectiveStatusCode = effectiveStatusCode || "500";
-    effectiveTitle = effectiveTitle || "Terjadi Kendala Memuat Data";
-    effectiveDescription =
-      effectiveDescription ||
-      "Sistem admin mendeteksi adanya kendala saat memproses permintaan data pada halaman ini.";
-  } else {
-    // 404 default
-    effectiveStatusCode = effectiveStatusCode || "404";
-    effectiveTitle = effectiveTitle || "Halaman Tidak Ditemukan";
-    effectiveDescription =
-      effectiveDescription ||
-      "Rute atau halaman admin yang Anda tuju tidak terdaftar atau telah dipindahkan.";
-  }
+  const effectiveTitle = title || copy.title;
+  const effectiveDescription = description || copy.description;
 
-  const handleCopyError = () => {
-    if (error?.message) {
-      navigator.clipboard.writeText(error.message);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
-  const handleCopyPath = () => {
-    if (effectivePath) {
-      navigator.clipboard.writeText(effectivePath);
-      setPathCopied(true);
-      setTimeout(() => setPathCopied(false), 2000);
-    }
-  };
+  const isAuthRestricted =
+    definition.code === "401" || definition.code === "403" || type === "403";
 
   const handleRefresh = () => {
     if (onRefresh) {
@@ -169,236 +128,204 @@ export function AdminErrorState({
     }
   };
 
-  const is403 = type === "403";
-  const is404 = type === "404" && !error && !isDbConnectionError;
+  const statusToneClass =
+    definition.severity === "error"
+      ? "text-[#990026] dark:text-rose-400"
+      : definition.severity === "warning"
+      ? "text-amber-700 dark:text-amber-300"
+      : "text-zinc-700 dark:text-zinc-300";
+
+  // Keep bottom-left diagnostic dock clear of fixed AdminSidebar on lg+ viewports
+  const cornerOffsetClass = sidebar
+    ? sidebar.isCollapsed
+      ? "lg:left-[6.5rem]"
+      : "lg:left-[17.5rem]"
+    : "lg:left-6";
+
+  const cornerErrorDetail =
+    error?.message || `${copy.protocolLabel}: ${effectiveDescription}`;
 
   return (
-    <div
+    <section
+      aria-labelledby="admin-error-heading"
       className={cn(
-        "min-h-[70vh] flex items-center justify-center p-4 sm:p-6 lg:p-8 relative",
+        "w-full max-w-5xl mx-auto py-8 sm:py-12 px-2 sm:px-4 font-sans relative",
         className
       )}
     >
-      {/* Ambient Radial Aura behind Card */}
-      <div
-        aria-hidden="true"
-        className={cn(
-          "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[480px] h-[300px] sm:h-[400px] blur-[120px] pointer-events-none rounded-full transition-all duration-700",
-          is403
-            ? "bg-[#800020]/15 dark:bg-[#800020]/25"
-            : is404
-            ? "bg-amber-500/10 dark:bg-rose-900/15"
-            : "bg-amber-500/15 dark:bg-[#800020]/25"
-        )}
-      />
-
-      {/* Main Enclave Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        className="w-full max-w-xl rounded-2xl sm:rounded-3xl bg-white dark:bg-[#161619] border border-zinc-200/90 dark:border-white/10 shadow-2xl p-6 sm:p-8 flex flex-col items-center text-center relative z-10"
-      >
-        {/* Clean Hero Icon */}
-        <div
-          className={cn(
-            "w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center border mb-4 transition-all",
-            is403
-              ? "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400"
-              : is404
-              ? "bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400"
-              : isDbConnectionError
-              ? "bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400"
-              : "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400"
-          )}
-        >
-          {is403 ? (
-            <ShieldAlert className="w-7 h-7 sm:w-8 sm:h-8" />
-          ) : is404 ? (
-            <Compass className="w-7 h-7 sm:w-8 sm:h-8" />
-          ) : isDbConnectionError ? (
-            <Database className="w-7 h-7 sm:w-8 sm:h-8" />
-          ) : (
-            <AlertTriangle className="w-7 h-7 sm:w-8 sm:h-8" />
-          )}
-        </div>
-
-        {/* Clean Typographic Subtitle (Replaced AI pill badge) */}
-        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-1 block">
-          {effectiveStatusCode ? `Error ${effectiveStatusCode}` : "Pemberitahuan Sistem"}
-        </span>
-
-        {/* Main Heading */}
-        <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white mb-2 font-geist tracking-tight">
-          {effectiveTitle}
-        </h1>
-
-        {/* Descriptive Message */}
-        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-md mb-5">
-          {effectiveDescription}
-        </p>
-
-        {/* Clean URL Indicator for 404 */}
-        {is404 && effectivePath && (
-          <div className="w-full mb-5 px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-[#0e0e11] border border-zinc-200 dark:border-white/5 flex items-center justify-between text-left gap-3 text-xs font-mono">
-            <div className="min-w-0 flex-1">
-              <span className="text-[10px] text-zinc-400 dark:text-zinc-500 block uppercase font-medium">
-                URL Terkait:
-              </span>
-              <p className="text-zinc-800 dark:text-zinc-200 truncate font-medium">
-                {effectivePath}
-              </p>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        {/* Left Column: Focal Status Code, Headline & Operator Actions */}
+        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#161619] border border-zinc-200 dark:border-white/10 p-6 sm:p-8 shadow-xs">
+          <div className="pb-5 mb-5 border-b border-zinc-200 dark:border-white/10">
+            <p
+              className={cn(
+                "font-mono text-xs font-semibold uppercase tracking-wider mb-3",
+                statusToneClass
+              )}
+            >
+              {copy.protocolLabel}
+            </p>
+            <div className="font-geist text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tighter tabular-nums leading-none text-zinc-900 dark:text-white select-none">
+              {effectiveCode}
             </div>
-            <Tooltip content={pathCopied ? "Path tersalin!" : "Salin path URL"} side="top">
-              <button
-                type="button"
-                onClick={handleCopyPath}
-                className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-                aria-label="Salin path URL"
-              >
-                {pathCopied ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-500" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-              </button>
-            </Tooltip>
           </div>
-        )}
 
-        {/* Security Notice for 403 */}
-        {is403 && showSecurityNotice && (
-          <div className="w-full mb-5 p-3 rounded-xl bg-rose-500/[0.04] dark:bg-rose-500/[0.07] border border-rose-500/20 text-left">
-            <div className="flex items-start gap-2.5">
-              <ShieldX className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                <p className="font-semibold text-rose-700 dark:text-rose-300 mb-0.5">
-                  Proteksi Otorisasi
-                </p>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Halaman ini memerlukan kredensial administrator dengan hak akses khusus. Silakan periksa akun Anda atau login ulang.
-                </p>
+          <h1
+            id="admin-error-heading"
+            className="text-xl sm:text-3xl font-bold text-zinc-900 dark:text-white mb-3 font-geist tracking-tight leading-snug"
+          >
+            {effectiveTitle}
+          </h1>
+
+          <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed mb-6">
+            {effectiveDescription}
+          </p>
+
+          {/* Security Notice for 401 / 403 */}
+          {isAuthRestricted && showSecurityNotice && (
+            <div className="w-full mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60">
+              <div className="flex items-start gap-3">
+                <ShieldX
+                  className="w-4 h-4 text-[#990026] dark:text-rose-300 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div className="text-xs leading-relaxed">
+                  <p className="font-semibold text-rose-800 dark:text-rose-200 mb-0.5">
+                    Proteksi Otorisasi Console
+                  </p>
+                  <p className="text-zinc-700 dark:text-zinc-300">
+                    Halaman ini memerlukan kredensial administrator aktif dengan izin yang sesuai. Periksa sesi Anda atau masuk ulang dengan akun terdaftar.
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Technical Error Snippet for 500 / DB */}
-        {error?.message && (
-          <div className="w-full mb-5 p-3 rounded-xl bg-zinc-50 dark:bg-[#0e0e11] border border-zinc-200 dark:border-white/5 text-left relative">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] uppercase font-mono font-semibold text-zinc-400 dark:text-zinc-500">
-                Pesan Error:
-              </span>
+          {/* Operator Action Row */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            {reset && (
               <button
                 type="button"
-                onClick={handleCopyError}
-                className="inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors cursor-pointer"
-                aria-label="Salin pesan error"
+                onClick={() => reset()}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#800020] hover:bg-[#990026] border border-[#a51d35]/40 transition-colors active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990026] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161619]"
               >
-                {copied ? (
-                  <>
-                    <Check className="w-3 h-3 text-emerald-500" />
-                    <span className="text-emerald-500">Tersalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3 h-3" />
-                    <span>Salin</span>
-                  </>
-                )}
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <span>Coba Lagi</span>
               </button>
-            </div>
-            <p className="text-[11px] font-mono text-rose-600 dark:text-rose-400/90 break-words leading-relaxed max-h-24 overflow-y-auto">
-              {error.message}
-            </p>
-          </div>
-        )}
+            )}
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full mb-5">
-          {/* 1. Retry / Reset Button */}
-          {reset && (
             <button
               type="button"
-              onClick={() => reset()}
-              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#800020] via-[#990026] to-[#800020] hover:brightness-110 shadow-lg shadow-[#800020]/25 border border-[#a51d35]/30 transition-all active:scale-[0.98] cursor-pointer"
+              onClick={handleRefresh}
+              className={cn(
+                "min-h-[44px] inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990026]",
+                !reset && definition.primaryAction === "refresh"
+                  ? "text-white font-semibold bg-[#800020] hover:bg-[#990026] border border-[#a51d35]/40"
+                  : "text-zinc-800 dark:text-zinc-200 bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] border border-zinc-200 dark:border-white/10"
+              )}
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Coba Lagi</span>
+              <RotateCw className="w-4 h-4" aria-hidden="true" />
+              <span>Muat Ulang Halaman</span>
             </button>
-          )}
 
-          {/* 2. Refresh Button */}
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/10 transition-all active:scale-[0.98] cursor-pointer"
-          >
-            <RotateCw className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-            <span>Muat Ulang Halaman</span>
-          </button>
-
-          {/* 3. Back Button */}
-          <button
-            type="button"
-            onClick={handleBack}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/10 transition-all active:scale-[0.98] cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-            <span>Kembali</span>
-          </button>
-
-          {/* 4. Home / Dashboard Button */}
-          <Link
-            href="/admin"
-            className={cn(
-              "inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer",
-              !reset
-                ? "text-white bg-gradient-to-r from-[#800020] via-[#990026] to-[#800020] hover:brightness-110 shadow-lg shadow-[#800020]/25 border border-[#a51d35]/30"
-                : "text-zinc-800 dark:text-zinc-200 bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/10"
-            )}
-          >
-            <LayoutDashboard className="w-3.5 h-3.5" />
-            <span>Dashboard</span>
-          </Link>
-
-          {/* 5. Optional Relogin button for 403 */}
-          {is403 && (
-            <Link
-              href="/admin/login"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 border border-rose-200 dark:border-rose-900/50 transition-all active:scale-[0.98]"
+            <button
+              type="button"
+              onClick={handleBack}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] border border-zinc-200 dark:border-white/10 transition-colors active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990026]"
             >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Ganti Akun</span>
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Kembali</span>
+            </button>
+
+            <Link
+              href="/admin"
+              className={cn(
+                "min-h-[44px] inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990026]",
+                !reset && definition.primaryAction !== "refresh" && !isAuthRestricted
+                  ? "text-white bg-[#800020] hover:bg-[#990026] border border-[#a51d35]/40"
+                  : "text-zinc-800 dark:text-zinc-200 bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] border border-zinc-200 dark:border-white/10"
+              )}
+            >
+              <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
+              <span>Dashboard</span>
             </Link>
-          )}
+
+            {isAuthRestricted && (
+              <Link
+                href="/admin/login"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#800020] hover:bg-[#990026] border border-[#a51d35]/40 transition-colors active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990026]"
+              >
+                <LogIn className="w-4 h-4" aria-hidden="true" />
+                <span>Masuk / Ganti Akun</span>
+              </Link>
+            )}
+          </div>
         </div>
 
-        {/* Quick Navigation Links for 404 */}
-        {is404 && showQuickLinks && (
-          <div className="w-full pt-4 border-t border-zinc-200/80 dark:border-white/5">
-            <span className="block text-[10px] uppercase font-mono font-semibold text-zinc-400 dark:text-zinc-500 mb-2.5 tracking-wider">
-              Tautan Cepat Navigasi:
-            </span>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {DEFAULT_QUICK_LINKS.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-zinc-200/60 dark:border-white/5 transition-colors"
-                  >
-                    <Icon className="w-3 h-3 text-[#990026] dark:text-[#a51d35]" />
-                    <span>{link.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
+        {/* Right Column: Operator Checklist & Quick Module Navigation */}
+        <div className="lg:col-span-5 space-y-5">
+          <div className="rounded-2xl bg-white dark:bg-[#161619] border border-zinc-200 dark:border-white/10 p-5 sm:p-6 shadow-xs">
+            <h2 className="font-geist text-sm font-semibold text-zinc-900 dark:text-white mb-4">
+              {copy.recoveryTitle}
+            </h2>
+            <ol className="space-y-3">
+              {copy.recoverySteps.map((step, idx) => (
+                <li key={idx} className="flex items-start gap-3 text-xs sm:text-[13px] leading-relaxed">
+                  <span className="w-6 h-6 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                    {idx + 1}
+                  </span>
+                  <span className="text-zinc-700 dark:text-zinc-300">{step}</span>
+                </li>
+              ))}
+            </ol>
+
+            {showQuickLinks && (
+              <div className="mt-6 pt-5 border-t border-zinc-200 dark:border-white/10">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-3">
+                  Tautan Cepat Modul Admin
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                  {DEFAULT_QUICK_LINKS.map((link) => {
+                    const Icon = link.icon;
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-50 hover:bg-zinc-100 dark:bg-[#0e0e11] dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 transition-colors cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990026]"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Icon
+                            className="w-4 h-4 text-[#800020] dark:text-rose-300 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{link.label}</span>
+                        </div>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 group-hover:text-[#800020] dark:group-hover:text-rose-300 shrink-0 transition-colors"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </motion.div>
-    </div>
+        </div>
+      </div>
+
+      {/* Bottom-left corner diagnostic message dock (respects sidebar width on desktop) */}
+      <CornerErrorMessage
+        statusCode={effectiveCode}
+        severity={definition.severity}
+        message={cornerErrorDetail}
+        digest={error?.digest}
+        attemptedPath={effectivePath}
+        language="id"
+        variant="admin"
+        positionClassName={cornerOffsetClass}
+        defaultExpanded={Boolean(error?.message)}
+      />
+    </section>
   );
 }
