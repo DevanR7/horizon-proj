@@ -30,8 +30,10 @@ export function JsonLd({
     "@context": "https://schema.org",
     "@type": "Person",
     name,
-    jobTitle: jobTitle || "Full-Stack Software Engineer & Systems Architect",
-    description: description || "Executive Software Engineering & Systems Architecture Portfolio",
+    jobTitle: jobTitle || "Full-Stack Web Developer & Systems Analyst",
+    description:
+      description ||
+      "Information Systems graduate (Cum Laude, GPA 3.93) specializing in ERP architecture, full-stack web engineering, and 3D multimedia craft.",
     url: siteUrl,
     image: avatarUrl || undefined,
     sameAs: sameAs.length > 0 ? sameAs : undefined,
@@ -45,17 +47,19 @@ export function JsonLd({
         }
       : {}),
     knowsAbout: [
-      "Software Architecture",
+      "Information Systems Analysis",
+      "ERP Architecture",
       "Full-Stack Web Development",
+      "Laravel",
+      "Vue.js",
+      "Inertia.js",
       "Next.js",
       "React",
       "TypeScript",
-      "Node.js",
+      "MySQL",
       "PostgreSQL",
       "Prisma",
-      "Docker",
-      "Kubernetes",
-      "Distributed Systems",
+      "UI/UX & 3D Multimedia",
     ],
   };
 
@@ -63,11 +67,11 @@ export function JsonLd({
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Project Horizon",
-    alternateName: "Horizon Arc",
+    alternateName: "Devan Ramiro Putra Portfolio",
     url: siteUrl,
     description:
       description ||
-      "Executive developer portfolio and headless CMS powered by Next.js & Prisma Postgres",
+      "Portfolio of Devan Ramiro Putra, Tjen, S.Kom.: ERP architecture, full-stack web applications, and verified credentials.",
     publisher: {
       "@type": "Person",
       name,

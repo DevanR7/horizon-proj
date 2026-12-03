@@ -10,6 +10,7 @@ import { stripHtml } from "@/lib/utils";
 import type { ProfileDTO } from "../types";
 
 export interface ExperienceHeroHeaderProps {
+  activeTag?: string;
   activeHeading: string;
   activeDesc: string;
   profile?: ProfileDTO | null;
@@ -79,6 +80,7 @@ function MetricValueCounter({
 }
 
 export function ExperienceHeroHeader({
+  activeTag,
   activeHeading,
   activeDesc,
   spanText,
@@ -90,7 +92,7 @@ export function ExperienceHeroHeader({
   const { language } = useLanguage();
   const isId = language === "id";
 
-  const tag = isId ? "Karier & Rekam Jejak" : "Experience & Trajectory";
+  const tag = activeTag?.trim() || (isId ? "Rekam Jejak & Fondasi" : "Track Record & Foundations");
   const parsedSpan = parseLeadingMetric(spanText);
 
   return (

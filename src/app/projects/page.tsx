@@ -9,19 +9,22 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Curated portfolio of distributed web systems, production platforms, and software architecture case studies.",
+  description:
+    "Production web platforms and B2B operational systems built end to end, including a 40-module enterprise ERP and automated booking systems.",
   alternates: {
     canonical: "/projects",
   },
   openGraph: {
-    title: "Projects | Horizon",
-    description: "Curated portfolio of distributed web systems, production platforms, and software architecture case studies.",
+    title: "Projects | Devan Ramiro Putra",
+    description:
+      "Production web platforms and B2B operational systems built end to end, including a 40-module enterprise ERP and automated booking systems.",
     url: "/projects",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Projects | Horizon",
-    description: "Curated portfolio of distributed web systems, production platforms, and software architecture case studies.",
+    title: "Projects | Devan Ramiro Putra",
+    description:
+      "Production web platforms and B2B operational systems built end to end, including a 40-module enterprise ERP and automated booking systems.",
   },
 };
 

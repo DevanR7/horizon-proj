@@ -44,10 +44,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl("http://localhost:3000")),
   title: {
-    default: "Devan Ramiro Putra | Full-Stack Software Engineer",
-    template: "%s | Horizon",
+    default: "Devan Ramiro Putra, Tjen | Full-Stack Web Developer & Systems Analyst",
+    template: "%s | Devan Ramiro Putra",
   },
-  description: "Personal developer portfolio, systems architecture, and engineering case studies.",
+  description:
+    "Portfolio of Devan Ramiro Putra, Tjen, S.Kom. (Cum Laude, GPA 3.93): Full-Stack Web Developer, ERP Systems Analyst, and BNSP-certified 3D Multimedia practitioner.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
@@ -64,16 +65,16 @@ export const metadata: Metadata = {
     locale: "id_ID",
     alternateLocale: "en_US",
     url: "/",
-    siteName: "Horizon",
-    title: "Devan Ramiro Putra | Full-Stack Software Engineer",
+    siteName: "Project Horizon",
+    title: "Devan Ramiro Putra, Tjen | Full-Stack Web Developer & Systems Analyst",
     description:
-      "Personal developer portfolio, systems architecture, and engineering case studies.",
+      "Portfolio of Devan Ramiro Putra, Tjen, S.Kom. (Cum Laude, GPA 3.93): Full-Stack Web Developer, ERP Systems Analyst, and BNSP-certified 3D Multimedia practitioner.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Devan Ramiro Putra | Full-Stack Software Engineer",
+    title: "Devan Ramiro Putra, Tjen | Full-Stack Web Developer & Systems Analyst",
     description:
-      "Personal developer portfolio, systems architecture, and engineering case studies.",
+      "Portfolio of Devan Ramiro Putra, Tjen, S.Kom. (Cum Laude, GPA 3.93): Full-Stack Web Developer, ERP Systems Analyst, and BNSP-certified 3D Multimedia practitioner.",
   },
 };
 

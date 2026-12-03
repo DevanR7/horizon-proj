@@ -65,12 +65,12 @@ export function AboutCollaborationCta({
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-xl">
               <h3 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2.5">
-                {isId ? "Siap Membangun Sistem yang Terukur?" : "Ready to Engineer High-Impact Systems?"}
+                {isId ? "Tertarik Berkolaborasi atau Merekrut?" : "Open for Engineering Roles & Collaboration"}
               </h3>
               <p className="text-sm text-stone-600 dark:text-stone-300 font-light leading-relaxed">
                 {isId
-                  ? "Tersedia untuk konsultasi arsitektur sistem, perancangan aplikasi web full-stack, serta strategi pemasaran berbasis pertumbuhan."
-                  : "Available for systems architecture consulting, full-stack application development, and data-backed growth advisory."}
+                  ? "Terbuka untuk posisi Full-Stack Developer, Systems Analyst, dan pengembangan sistem ERP maupun aplikasi web bisnis dengan eksekusi yang rapi dan terukur."
+                  : "Available for Full-Stack Developer and Systems Analyst roles, ERP architecture, and custom business web application development."}
               </p>
             </div>
 
@@ -81,7 +81,7 @@ export function AboutCollaborationCta({
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-sans font-medium shadow-sm transition-all duration-200 group"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>{isId ? "Mulai Konsultasi" : "Start Conversation"}</span>
+                <span>{isId ? "Hubungi Langsung" : "Get in Touch"}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
@@ -90,7 +90,7 @@ export function AboutCollaborationCta({
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-sans font-medium transition-all duration-200"
               >
                 <Briefcase className="w-3.5 h-3.5" />
-                <span>{isId ? "Lihat Portofolio" : "Explore Portfolio"}</span>
+                <span>{isId ? "Lihat Karya Pilihan" : "View Selected Works"}</span>
               </Link>
             </div>
           </div>

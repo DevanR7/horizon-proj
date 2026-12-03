@@ -38,25 +38,31 @@ export function ExperiencePublicClient({
   const isId = language === "id";
   const prefersReduced = useReducedMotion();
 
+  const defaultTag = isId ? "Rekam Jejak & Fondasi" : "Track Record & Foundations";
+
   const defaultHeading = isId
     ? (profile?.experienceHeadingId ||
         profile?.experienceHeading ||
         header?.headingId ||
         header?.heading ||
-        "Pengalaman & Riwayat")
+        "Dari fondasi multimedia dan robotika menuju rekayasa sistem ERP produksi.")
     : (profile?.experienceHeading ||
         header?.heading ||
-        "Experience & Trajectory");
+        "From multimedia craft and robotics to production ERP engineering.");
 
   const defaultDesc = isId
     ? (profile?.experienceDescId ||
         profile?.experienceDesc ||
         header?.subheadingId ||
         header?.subheading ||
-        "Rekam jejak spesifik dalam rekayasa perangkat lunak, arsitektur sistem terdistribusi, dan desain produk skala enterprise. Berfokus pada keandalan infrastruktur backend serta antarmuka berkinerja optimal dengan dampak terukur.")
+        "Rekam jejak kronologis pengembangan web full-stack, digitalisasi alur kerja bisnis, pencapaian akademik Cum Laude (IPK 3,93), serta kepemimpinan organisasi mahasiswa.")
     : (profile?.experienceDesc ||
         header?.subheading ||
-        "Specialized track record in software engineering, distributed systems architecture, and enterprise product engineering. Focused on reliable infrastructure and high-performance user interfaces.");
+        "A chronological record of full-stack web engineering, enterprise workflow digitalization, Cum Laude academic honors in Information Systems, and student leadership.");
+
+  const activeTag = isId
+    ? (header?.tagId || header?.tag || defaultTag)
+    : (header?.tag || defaultTag);
 
   const activeHeading = isId
     ? (header?.headingId || header?.heading || defaultHeading)
@@ -468,6 +474,7 @@ export function ExperiencePublicClient({
     <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 sm:py-16 flex flex-col font-sans">
       {/* Top Editorial Header & Clean Metrics Strip */}
       <ExperienceHeroHeader
+        activeTag={activeTag}
         activeHeading={activeHeading}
         activeDesc={activeDesc}
         profile={profile}

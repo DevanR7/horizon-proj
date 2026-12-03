@@ -11,7 +11,7 @@ export const revalidate = 0;
 
 export async function generateMetadata() {
   const defaultDesc =
-    "Chronological documentation of production software engineering, systems architecture, academic foundations, and organizational leadership.";
+    "A chronological record of full-stack web engineering, enterprise workflow digitalization, Cum Laude academic honors in Information Systems, and student leadership.";
   try {
     const pageHeader = await getPageHeader("experience");
     const description = stripHtml(pageHeader.subheading) || defaultDesc;

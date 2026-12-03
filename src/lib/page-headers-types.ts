@@ -13,105 +13,110 @@ export interface PageHeaderItem {
 export const DEFAULT_PAGE_HEADERS: Record<string, PageHeaderItem> = {
   about: {
     pageKey: "about",
-    tag: "Personal Profile",
-    tagId: "Profil Pribadi",
-    heading: "Bridging systems analysis, modern technology, and business growth strategy.",
-    headingId: "Menjembatani analisis sistem, teknologi modern, dan strategi pertumbuhan bisnis.",
+    tag: "Profile & Work Ethic",
+    tagId: "Profil & Prinsip Kerja",
+    heading: "Information Systems rigor paired with multimedia craft and disciplined execution.",
+    headingId:
+      "Ketelitian analisis Sistem Informasi yang dipadukan dengan kepekaan visual multimedia dan eksekusi tuntas.",
     subheading:
-      "Multidisciplinary professional specializing in systems analysis, modern web engineering, and digital growth strategy. Experienced in transforming operational complexity into streamlined workflows while designing creative campaigns that drive measurable impact.",
+      "Information Systems graduate (Cum Laude, GPA 3.93) and BNSP-certified 3D visual practitioner building structured ERP platforms, full-stack web applications, and clear user interfaces.",
     subheadingId:
-      "Profesional multidisiplin yang berspesialisasi dalam analisis sistem, rekayasa web modern, dan strategi pertumbuhan digital. Berpengalaman mengubah kompleksitas operasional menjadi alur kerja yang terstruktur dan berdampak nyata.",
+      "Lulusan S1 Sistem Informasi (Cum Laude, IPK 3,93) dan pemegang sertifikasi BNSP 3D Illustration Artist yang membangun sistem ERP terstruktur, aplikasi web full-stack, serta antarmuka pengguna yang jernih dan terukur.",
     badge: null,
     badgeId: null,
   },
   process: {
     pageKey: "process",
-    tag: "Process & Methodology",
-    tagId: "Alur Kerja & Metodologi",
-    heading: "How I think, architect, and deliver digital systems.",
-    headingId: "Bagaimana saya merancang, membangun, dan merilis sistem.",
+    tag: "Workflow & Discipline",
+    tagId: "Alur Kerja & Disiplin Eksekusi",
+    heading: "From verified operational data to clean, finished production software.",
+    headingId: "Dari akurasi data operasional hingga perangkat lunak produksi yang rapi dan tuntas.",
     subheading:
-      "A disciplined, transparent approach to turning complex requirements into clean, performant, and maintainable software.",
+      "Every phase follows clear data verification, relational modeling, clean interface prototyping, and thorough testing before release.",
     subheadingId:
-      "Pendekatan terstruktur dan transparan untuk mengubah kebutuhan kompleks menjadi sistem yang bersih, andal, dan mudah dikelola.",
+      "Setiap tahapan bertumpu pada verifikasi data sebelum mengambil keputusan, pemodelan relasi yang rapi, desain antarmuka yang jelas, serta pengujian menyeluruh sebelum rilis.",
     badge: null,
     badgeId: null,
   },
   projects: {
     pageKey: "projects",
-    tag: null,
-    tagId: null,
-    heading: "Selected Works & Systems Archive",
-    headingId: "Arsip Sistem & Karya Terpilih",
+    tag: "Selected Works & Systems",
+    tagId: "Karya & Sistem Produksi",
+    heading: "Production web platforms and B2B operational systems built end to end.",
+    headingId: "Sistem web produksi dan platform operasional B2B yang dirancang hingga tuntas.",
     subheading:
-      "Systematic documentation of digital products, enterprise software architectures, and resilient high-throughput interfaces engineered with methodological precision.",
+      "Real-world implementations spanning a 40-module enterprise ERP architecture with over 100 relational tables and an automated reservation and payment platform.",
     subheadingId:
-      "Dokumentasi sistematis perancangan produk digital, arsitektur sistem skala enterprise, dan eksplorasi antarmuka berdaya tahan tinggi. Setiap proyek dirancang dengan ketelitian metodologis dan integritas teknik.",
+      "Implementasi nyata di dunia industri, mulai dari arsitektur ERP terpusat dengan 40 modul dan lebih dari 100 tabel relasional hingga sistem reservasi dan pembayaran terintegrasi.",
     badge: null,
     badgeId: null,
   },
   "case-studies": {
     pageKey: "case-studies",
-    tag: null,
-    tagId: null,
-    heading: "Selected Works & Systems Archive",
-    headingId: "Arsip Sistem & Karya Terpilih",
+    tag: "Selected Works & Systems",
+    tagId: "Karya & Sistem Produksi",
+    heading: "Production web platforms and B2B operational systems built end to end.",
+    headingId: "Sistem web produksi dan platform operasional B2B yang dirancang hingga tuntas.",
     subheading:
-      "Systematic documentation of digital products, enterprise software architectures, and resilient high-throughput interfaces engineered with methodological precision.",
+      "Real-world implementations spanning a 40-module enterprise ERP architecture with over 100 relational tables and an automated reservation and payment platform.",
     subheadingId:
-      "Dokumentasi sistematis perancangan produk digital, arsitektur sistem skala enterprise, dan eksplorasi antarmuka berdaya tahan tinggi. Setiap proyek dirancang dengan ketelitian metodologis dan integritas teknik.",
+      "Implementasi nyata di dunia industri, mulai dari arsitektur ERP terpusat dengan 40 modul dan lebih dari 100 tabel relasional hingga sistem reservasi dan pembayaran terintegrasi.",
     badge: null,
     badgeId: null,
   },
   experience: {
     pageKey: "experience",
-    tag: "Track Record & Pathway",
-    tagId: "Linimasa & Jejak Karir",
-    heading: "Production engineering & academic foundations built with discipline.",
-    headingId: "Pengalaman rekayasa sistem produksi & pondasi akademik yang teruji.",
+    tag: "Track Record & Foundations",
+    tagId: "Rekam Jejak & Fondasi",
+    heading: "From multimedia craft and robotics to production ERP engineering.",
+    headingId: "Dari fondasi multimedia dan robotika menuju rekayasa sistem ERP produksi.",
     subheading:
-      "A chronological timeline of hands-on software development, systems architecture, and academic milestones.",
+      "A chronological record of full-stack web engineering, enterprise workflow digitalization, Cum Laude academic honors in Information Systems, and student leadership.",
     subheadingId:
-      "Linimasa kronologis perjalanan pengembangan perangkat lunak, arsitektur sistem, dan capaian akademik.",
+      "Rekam jejak kronologis pengembangan web full-stack, digitalisasi alur kerja bisnis, pencapaian akademik Cum Laude (IPK 3,93), serta kepemimpinan organisasi mahasiswa.",
     badge: null,
     badgeId: null,
   },
   contact: {
     pageKey: "contact",
     tag: "Direct Channels & Collaboration",
-    tagId: "Saluran Komunikasi & Kolaborasi",
-    heading: "Let's build scalable systems that drive real growth.",
-    headingId: "Mari bangun sistem andal yang mendorong pertumbuhan nyata.",
+    tagId: "Kontak & Kolaborasi Profesional",
+    heading: "Open for engineering roles, systems analysis, and full-stack web collaboration.",
+    headingId:
+      "Terbuka untuk peran software engineering, analisis sistem, dan kolaborasi pengembangan web.",
     subheading:
-      "Get in touch for systems architecture consulting, technical advisory, full-stack web engineering, or direct project collaboration.",
+      "Reach out directly for full-time opportunities, ERP and web system consulting, or structured technical discussions. Every inquiry is answered clearly and respectfully.",
     subheadingId:
-      "Hubungi untuk konsultasi arsitektur sistem, saran teknis, pengembangan web full-stack, atau kolaborasi proyek langsung.",
+      "Hubungi langsung untuk peluang karier penuh waktu, konsultasi arsitektur sistem dan aplikasi web, atau diskusi proyek teknis dengan komunikasi yang jelas, sopan, dan terarah.",
     badge: null,
     badgeId: null,
   },
   certificates: {
     pageKey: "certificates",
-    tag: null,
-    tagId: null,
-    heading: "Certifications & Professional Honors",
-    headingId: "Sertifikasi & Lisensi Profesional",
+    tag: "Verified Credentials & HAKI",
+    tagId: "Sertifikasi, Kompetensi & HAKI",
+    heading:
+      "National vocational licenses, technical coursework, intellectual property, and language scores.",
+    headingId:
+      "Sertifikasi kompetensi nasional, pelatihan teknis, HAKI Kemenkumham, dan kemahiran bahasa.",
     subheading:
-      "A rigorous manifest of lifelong learning, architectural standards, and verified domain mastery audited by global and national institutions.",
+      "Documented credentials spanning BNSP 3D Illustration, APTI Motion Graphic, Dicoding software and SQL tracks, HAKI book copyright, robotics awards, TOEFL ITP, and IELC English fluency.",
     subheadingId:
-      "Manifestasi pembelajaran seumur hidup, rigor intelektual, dan penguasaan keahlian yang diaudit oleh institusi kredibel global dan nasional.",
+      "Arsip kredensial resmi yang mencakup sertifikasi BNSP 3D Illustration, APTI Motion Graphic, kelas pemrograman & SQL Dicoding, HAKI buku Kemenkumham, prestasi robotika, serta TOEFL ITP dan IELC.",
     badge: null,
     badgeId: null,
   },
   activities: {
     pageKey: "activities",
-    tag: "Leadership & Initiatives // 04",
-    tagId: "Kepemimpinan & Inisiatif // 04",
-    heading: "Activities, Community & Leadership Footprints",
-    headingId: "Kegiatan, Komunitas & Jejak Kepemimpinan",
+    tag: "Leadership & Academic Service",
+    tagId: "Kepemimpinan & Kontribusi Akademik",
+    heading:
+      "Student executive leadership, national event direction, and computer networking mentorship.",
+    headingId: "Kepemimpinan organisasi kemahasiswaan, manajemen acara, dan pendampingan praktikum.",
     subheading:
-      "A continuum of student governance, technical mentorship, community organizing, and academic symposium contributions.",
+      "Track record across BEM Faculty of Computer Science, FICPACT x INDODAX committee leadership, Computer Networking lab assistance, and cross-border academic exchange.",
     subheadingId:
-      "Meniti jejak kepemimpinan, kontribusi tata kelola organisasi, kepanitiaan strategis, dan pengabdian masyarakat.",
+      "Jejak kontribusi di BEM Fakultas Ilmu Komputer, kepanitiaan FICPACT x INDODAX, asisten dosen Jaringan Komputer, serta program pertukaran akademik internasional.",
     badge: null,
     badgeId: null,
   },

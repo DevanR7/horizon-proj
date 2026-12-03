@@ -15,13 +15,13 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useSmartTranslate } from "@/app/admin/(dashboard)/pillars-process/hooks/useSmartTranslate";
 import { FieldTranslateButton } from "@/app/admin/(dashboard)/pillars-process/components/FieldTranslateButton";
 
-const DEFAULT_EN_HEADING = "Production engineering & academic foundations built with discipline.";
+const DEFAULT_EN_HEADING = "From multimedia craft and robotics to production ERP engineering.";
 const DEFAULT_EN_DESC =
-  "A chronological timeline of hands-on software development, systems architecture, and academic milestones.";
+  "A chronological record of full-stack web engineering, enterprise workflow digitalization, Cum Laude academic honors in Information Systems, and student leadership.";
 
-const DEFAULT_ID_HEADING = "Pengalaman rekayasa sistem produksi & pondasi akademik yang teruji.";
+const DEFAULT_ID_HEADING = "Dari fondasi multimedia dan robotika menuju rekayasa sistem ERP produksi.";
 const DEFAULT_ID_DESC =
-  "Linimasa kronologis perjalanan pengembangan perangkat lunak, arsitektur sistem, dan capaian akademik.";
+  "Rekam jejak kronologis pengembangan web full-stack, digitalisasi alur kerja bisnis, pencapaian akademik Cum Laude (IPK 3,93), serta kepemimpinan organisasi mahasiswa.";
 
 interface ProfileExperienceTabProps {
   profile: ProfileData | null;
@@ -366,7 +366,7 @@ export function ProfileExperienceTab({ profile }: ProfileExperienceTabProps) {
 
         <div className="space-y-2">
           <span className="font-geist font-semibold text-[11px] text-[#800020] dark:text-[#ffb2b6] uppercase tracking-widest block">
-            TRACK RECORD &amp; PATHWAY
+            {langTab === "id" ? "REKAM JEJAK & FONDASI" : "TRACK RECORD & FOUNDATIONS"}
           </span>
           <h3 className="font-geist text-lg sm:text-xl font-bold text-zinc-900 dark:text-white leading-snug">
             {activePreviewHeading}

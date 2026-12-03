@@ -51,10 +51,12 @@ export interface ModularExploreGridProps {
 const DEFAULT_CARDS: ExploreCardItem[] = [
   {
     id: 1,
-    title: "About & Ethos",
-    titleId: "Etos Arsitektur & Profil",
-    description: "Work philosophy, systems thinking, and multidisciplinary capability pillars.",
-    descriptionId: "Filosofi kerja, pola pikir sistemik, dan pilar kapabilitas multidisiplin.",
+    title: "About & Work Ethos",
+    titleId: "Profil, Etos & Prinsip Kerja",
+    description:
+      "Information Systems honors background (GPA 3.93), professional work commitments, and 4 capability pillars.",
+    descriptionId:
+      "Latar belakang S1 Sistem Informasi (Cum Laude, IPK 3,93), komitmen kerja profesional, dan 4 pilar kapabilitas.",
     href: "/about",
     iconName: "Cpu",
     buttonText: "Read Profile",
@@ -64,66 +66,76 @@ const DEFAULT_CARDS: ExploreCardItem[] = [
   },
   {
     id: 2,
-    title: "Process & Flow",
-    titleId: "Alur & Metodologi",
-    description: "4-stage execution cycle: discovery, architecture design, verified delivery, and growth.",
-    descriptionId: "Siklus eksekusi 4 tahap: penjajakan, perancangan arsitektur, implementasi teruji, dan pertumbuhan.",
+    title: "Execution Process",
+    titleId: "Alur Kerja & Disiplin Eksekusi",
+    description:
+      "4-stage workflow from data verification and schema design to automated QA and clean production release.",
+    descriptionId:
+      "Pendekatan 4 tahap dari verifikasi data dan pemodelan database hingga pengujian otomatis dan rilis rapi.",
     href: "/about#process",
     iconName: "ShieldCheck",
     buttonText: "View Process",
-    buttonTextId: "Lihat Proses",
+    buttonTextId: "Lihat Alur Kerja",
     order: 2,
     isActive: true,
   },
   {
     id: 3,
-    title: "Case Studies",
-    titleId: "Studi Kasus Proyek",
-    description: "Production web systems, digital marketing campaigns, and creative showcase.",
-    descriptionId: "Aplikasi web produksi, sistem informasi terdistribusi, dan portofolio rekayasa.",
+    title: "Selected Works",
+    titleId: "Karya & Sistem Produksi",
+    description:
+      "Case studies covering a 40-module ERP (>100 tables), B2B portal, and automated reservation platform.",
+    descriptionId:
+      "Studi kasus sistem ERP 40 modul (>100 tabel), portal B2B, dan platform reservasi dengan payment gateway.",
     href: "/projects",
     iconName: "Layers",
     buttonText: "View Projects",
-    buttonTextId: "Lihat Proyek",
+    buttonTextId: "Lihat Karya",
     order: 3,
     isActive: true,
   },
   {
     id: 4,
-    title: "Track Record",
-    titleId: "Rekam Jejak Karier",
-    description: "Professional engineering trajectory, strategic responsibilities, and leadership impact.",
-    descriptionId: "Lintasan karier profesional, tanggung jawab strategis, dan dampak kepemimpinan.",
-    href: "/experience",
+    title: "Track Record & Education",
+    titleId: "Rekam Jejak & Pendidikan",
+    description:
+      "Industrial web engineering roles, vocational multimedia roots, and Cum Laude Information Systems degree.",
+    descriptionId:
+      "Riwayat rekayasa perangkat lunak industri, fondasi Multimedia SMK, hingga S1 Sistem Informasi Cum Laude.",
+    href: '/experience',
     iconName: "BriefcaseBusiness",
     buttonText: "View Experience",
-    buttonTextId: "Lihat Pengalaman",
+    buttonTextId: "Lihat Riwayat",
     order: 4,
     isActive: true,
   },
   {
     id: 5,
-    title: "Certifications & Honors",
-    titleId: "Sertifikasi & Lisensi",
-    description: "Verified cloud engineering credentials, technical certifications, and accreditations.",
-    descriptionId: "Kredensial rekayasa cloud terverifikasi, sertifikasi kompetensi, dan akreditasi keahlian.",
+    title: "Credentials & HAKI",
+    titleId: "Sertifikasi, Kursus & HAKI",
+    description:
+      "BNSP 3D, APTI Motion Graphic, Dicoding tracks, Kemenkumham HAKI book copyright, TOEFL ITP, and IELC.",
+    descriptionId:
+      "Sertifikat BNSP 3D, APTI Motion Graphic, Dicoding SQL & PM, HAKI buku Kemenkumham, TOEFL ITP, dan IELC.",
     href: "/certificates",
     iconName: "Award",
-    buttonText: "View Certifications",
-    buttonTextId: "Lihat Sertifikasi",
+    buttonText: "View Credentials",
+    buttonTextId: "Lihat Kredensial",
     order: 5,
     isActive: true,
   },
   {
     id: 6,
-    title: "Activity & Leadership",
-    titleId: "Kegiatan & Kepemimpinan",
-    description: "Governance footprints, technical community initiatives, and committee leadership.",
-    descriptionId: "Jejak kepengurusan organisasi, inisiatif komunitas teknologi, dan kepanitiaan.",
+    title: "Leadership & Community",
+    titleId: "Organisasi & Kepemimpinan",
+    description:
+      "BEM FIKOM executive board, FICPACT x INDODAX committee chair, lab teaching assistant, and academic exchange.",
+    descriptionId:
+      "Kepengurusan BEM FIKOM, Ketua Panitia FICPACT x INDODAX 2024, Asisten Dosen Jaringan Komputer, dan KKL.",
     href: "/experience?tab=organization",
     iconName: "Users",
-    buttonText: "View Organizations",
-    buttonTextId: "Lihat Organisasi & Aktivitas",
+    buttonText: "View Leadership",
+    buttonTextId: "Lihat Organisasi",
     order: 6,
     isActive: true,
   },
@@ -195,14 +207,14 @@ export function ModularExploreGrid({ cards }: ModularExploreGridProps) {
               id="explore-heading"
               className="font-geist text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white"
             >
-              <T k="explore.title" fallback="Explore the Multidisciplinary Portfolio" />
+              <T k="explore.title" fallback="Explore Profile, Systems & Credentials" />
             </h2>
           </GsapMaskReveal>
           <GsapReveal delay={0.07} yOffset={14} duration={0.6}>
             <p className="mt-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {isId
-                ? "Akses cepat ke profil profesional, studi kasus sistem, sertifikasi, dan rekam jejak."
-                : "Direct pathways to professional profile, engineering case studies, credentials, and track record."}
+                ? "Akses cepat ke profil Sistem Informasi, studi kasus ERP & aplikasi web, sertifikasi resmi, serta jejak kepemimpinan."
+                : "Direct pathways to Information Systems profile, ERP & web case studies, verified credentials, and leadership record."}
             </p>
           </GsapReveal>
         </div>

@@ -222,7 +222,7 @@ export function ExperienceTimelineCard({
     <article
       data-gsap-item
       data-period={periodLabel}
-      className="timeline-entry relative group"
+      className="timeline-entry relative group min-w-0"
     >
       {/* Static connector strictly bridging this node center to the next card's node center (never overshoots last dot) */}
       {hasNextCard && (
@@ -261,10 +261,10 @@ export function ExperienceTimelineCard({
       </div>
 
       {/* Monochrome Editorial Timeline Card with subtle GSAP Scroll Focus */}
-      <div className="p-5 sm:p-6 lg:p-7 bg-mono-surface rounded-2xl border border-mono-border-subtle transition-all duration-300 hover:border-mono-border-hover group-data-[card-active=true]:border-sky-500/35 dark:group-data-[card-active=true]:border-sky-400/35 group-data-[card-active=true]:shadow-[0_6px_28px_-14px_rgba(56,189,248,0.18)]">
+      <div className="p-5 sm:p-6 lg:p-7 bg-mono-surface rounded-2xl border border-mono-border-subtle transition-all duration-300 hover:border-mono-border-hover group-data-[card-active=true]:border-sky-500/35 dark:group-data-[card-active=true]:border-sky-400/35 group-data-[card-active=true]:shadow-[0_6px_28px_-14px_rgba(56,189,248,0.18)] min-w-0 overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-7">
           {/* Left Metadata Column (md:col-span-4) */}
-          <div className="md:col-span-4 flex flex-col gap-1.5">
+          <div className="md:col-span-4 min-w-0 flex flex-col gap-1.5">
             <div className="flex flex-wrap items-baseline gap-1.5">
               <span className="font-geist tabular-nums text-xs sm:text-sm font-semibold text-slate-900 dark:text-white tracking-tight">
                 {periodLabel}
@@ -301,7 +301,7 @@ export function ExperienceTimelineCard({
                         e.stopPropagation();
                         onSelectTech?.(tag);
                       }}
-                      className={`px-2.5 py-1 rounded-md border font-sans text-xs font-medium transition-colors cursor-pointer min-h-[34px] sm:min-h-0 motion-reduce:transition-none ${
+                      className={`max-w-full px-2.5 py-1 rounded-md border font-sans text-xs font-medium whitespace-normal break-words text-left transition-colors cursor-pointer min-h-[34px] sm:min-h-0 motion-reduce:transition-none ${
                         isActive
                           ? "bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300 font-semibold"
                           : "bg-mono-tag-bg border-mono-border-subtle text-mono-tag-text hover:border-mono-border-hover hover:text-slate-900 dark:hover:text-white"
@@ -317,10 +317,10 @@ export function ExperienceTimelineCard({
           </div>
 
           {/* Right Narrative Column (md:col-span-8) */}
-          <div className="md:col-span-8 flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-mono-border-subtle pb-2.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <h3 className="font-geist text-base sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
+          <div className="md:col-span-8 min-w-0 flex flex-col gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-mono-border-subtle pb-2.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+                <h3 className="font-geist text-base sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight break-words min-w-0">
                   {item.position}
                 </h3>
                 {item.isCurrent && (
@@ -330,7 +330,7 @@ export function ExperienceTimelineCard({
                 )}
               </div>
               {roleBadge && (
-                <span className="font-geist text-[11px] font-medium text-slate-700 dark:text-slate-300 bg-mono-surface-muted border border-mono-border-subtle px-2.5 py-0.5 rounded-full shrink-0">
+                <span className="inline-flex items-center max-w-full min-w-0 font-geist text-[11px] font-medium leading-snug text-slate-700 dark:text-slate-300 bg-mono-surface-muted border border-mono-border-subtle px-2.5 py-1 rounded-xl whitespace-normal break-words [overflow-wrap:anywhere] text-left">
                   {roleBadge}
                 </span>
               )}
@@ -436,10 +436,10 @@ export function ExperienceTimelineCard({
                       href={item.attachmentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full bg-mono-surface-muted border border-mono-border-subtle hover:border-mono-border-hover text-xs font-geist font-medium text-slate-700 dark:text-slate-200 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
+                      className="inline-flex items-center gap-1.5 max-w-full min-h-[36px] px-3 py-1.5 rounded-xl bg-mono-surface-muted border border-mono-border-subtle hover:border-mono-border-hover text-xs font-geist font-medium text-slate-700 dark:text-slate-200 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
                     >
                       <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>
+                      <span className="min-w-0 break-words text-left">
                         {item.attachmentName?.trim() || (isId ? "Lampiran Dokumentasi" : "Attachment")}
                       </span>
                       <ArrowUpRight className="w-3 h-3 opacity-65 shrink-0" aria-hidden="true" />

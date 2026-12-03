@@ -9,6 +9,7 @@ import { GsapReveal, GsapMaskReveal } from "@/components/ui/GsapReveal";
 import { stripHtml } from "@/lib/utils";
 
 export interface CertificatesHeroHeaderProps {
+  pageTag?: string;
   pageHeading: string;
   pageSubheading: string;
   totalCount: number;
@@ -66,6 +67,7 @@ function MetricCounter({
 }
 
 export function CertificatesHeroHeader({
+  pageTag,
   pageHeading,
   pageSubheading,
   totalCount,
@@ -76,13 +78,15 @@ export function CertificatesHeroHeader({
 }: CertificatesHeroHeaderProps) {
   const { language } = useLanguage();
   const hasRealData = totalCount > 0;
+  const resolvedTag =
+    pageTag?.trim() || (isId ? "Sertifikasi, Kompetensi & HAKI" : "Verified Credentials & HAKI");
 
   return (
     <header className="flex flex-col gap-6 sm:gap-8 mb-6 sm:mb-8">
       <div className="max-w-4xl">
         <GsapReveal delay={0} yOffset={10} duration={0.5}>
           <span className="font-sans font-semibold text-xs text-sky-700 dark:text-sky-400 uppercase tracking-wider block mb-3">
-            {isId ? "Arsip Kredensial Terverifikasi" : "Verified Credential Archive"}
+            {resolvedTag}
           </span>
         </GsapReveal>
 

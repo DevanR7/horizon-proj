@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     stripHtml(pageHeader?.subheading) ||
     stripHtml(profile?.bio) ||
-    "Professional background, systems analysis, production tech stack, engineering methodology, and architectural ethos.";
+    "Information Systems graduate (Cum Laude, GPA 3.93) and BNSP-certified 3D visual practitioner building structured ERP platforms, full-stack web applications, and clear user interfaces.";
 
   return {
     title: "About",

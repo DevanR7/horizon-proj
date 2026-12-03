@@ -11,7 +11,7 @@ export const revalidate = 0;
 
 export async function generateMetadata() {
   const defaultDesc =
-    "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya.";
+    "Arsip resmi sertifikasi kompetensi BNSP 3D Illustration, APTI Motion Graphic, pelatihan Dicoding SQL & pemrograman, HAKI buku Kemenkumham, serta TOEFL ITP dan IELC.";
   try {
     const pageHeader = await getPageHeader("certificates");
     const description = stripHtml(pageHeader.subheading) || defaultDesc;

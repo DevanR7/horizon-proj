@@ -70,6 +70,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ["motion", "ogl", "three"],
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [75, 90],
     remotePatterns: allowedImageHostnames.map((hostname) => ({
       protocol: "https" as const,
       hostname,

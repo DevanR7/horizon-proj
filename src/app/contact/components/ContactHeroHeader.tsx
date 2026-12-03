@@ -6,22 +6,27 @@ import { GsapReveal, GsapMaskReveal } from "@/components/ui/GsapReveal";
 import { stripHtml } from "@/lib/utils";
 
 interface ContactHeroHeaderProps {
+  activeTag?: string;
   activeHeading: string;
   activeDesc: string;
   isId: boolean;
 }
 
 export function ContactHeroHeader({
+  activeTag,
   activeHeading,
   activeDesc,
   isId,
 }: ContactHeroHeaderProps) {
+  const resolvedTag =
+    activeTag?.trim() || (isId ? "Kontak & Kolaborasi Profesional" : "Direct Channels & Collaboration");
+
   return (
     <header className="flex flex-col gap-5 mb-10 sm:mb-12">
       <div className="max-w-4xl">
         <GsapReveal delay={0} yOffset={10} duration={0.48}>
           <span className="font-sans font-semibold text-xs text-sky-700 dark:text-sky-400 uppercase tracking-wider block mb-3">
-            {isId ? "Kantor Komunikasi Langsung" : "Direct Communication Desk"}
+            {resolvedTag}
           </span>
         </GsapReveal>
 

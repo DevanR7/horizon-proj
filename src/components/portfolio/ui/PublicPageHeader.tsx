@@ -43,15 +43,15 @@ export function PublicPageHeader({
             isCenter ? "justify-center" : "justify-between"
           }`}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">
             {tag && (
-              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
+              <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider break-words max-w-full">
                 {tag}
               </span>
             )}
 
             {badge && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-geist font-medium bg-sky-500/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+              <span className="inline-flex items-center max-w-full px-2.5 py-0.5 rounded-xl text-[11px] font-geist font-medium leading-snug bg-sky-500/10 dark:bg-sky-400/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 whitespace-normal break-words">
                 {badge}
               </span>
             )}

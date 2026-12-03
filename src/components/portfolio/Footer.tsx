@@ -24,8 +24,8 @@ export interface FooterProps {
 }
 
 export function Footer({
-  displayName = "Horizon",
-  location = "Jakarta, ID",
+  displayName = "Devan Ramiro Putra, Tjen",
+  location = "Semarang, Indonesia",
   email,
   githubUrl,
   githubUsername,

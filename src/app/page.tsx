@@ -20,12 +20,12 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile().catch(() => null);
   const personName = profile?.name?.split(",")[0]?.trim() || "Devan Ramiro Putra";
-  const primaryRole = getPrimaryTitle(profile?.title) || "Full-Stack Software Engineer";
+  const primaryRole = getPrimaryTitle(profile?.title) || "Full-Stack Web Developer & Systems Analyst";
   const fullTitle = `${personName} | ${primaryRole}`;
   const bio =
-    stripHtml(profile?.bio) ||
     stripHtml(profile?.heroDesc) ||
-    "Personal portfolio and engineering exhibition crafted with modern web systems.";
+    stripHtml(profile?.bio) ||
+    "Information Systems graduate (Cum Laude, GPA 3.93) building end-to-end ERP platforms and full-stack web applications.";
 
   return {
     title: {

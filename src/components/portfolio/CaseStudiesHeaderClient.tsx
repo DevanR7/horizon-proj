@@ -74,13 +74,13 @@ export function CaseStudiesHeaderClient({
   const { language } = useLanguage();
   const isId = language === "id";
 
-  const defaultTag = isId ? "Karya & Rekayasa Sistem" : "Selected Engineering Works";
+  const defaultTag = isId ? "Karya & Sistem Produksi" : "Selected Works & Systems";
   const defaultHeading = isId
-    ? "Platform web, arsitektur sistem, dan rekayasa perangkat lunak."
-    : "Web platforms, systems architecture, and production engineering.";
+    ? "Sistem web produksi dan platform operasional B2B yang dirancang hingga tuntas."
+    : "Production web platforms and B2B operational systems built end to end.";
   const defaultDesc = isId
-    ? "Koleksi sistem aplikasi terdistribusi, arsitektur database, dan perkakas teknis yang dibangun untuk skalabilitas dan keandalan produksi."
-    : "Curated web platforms, database architectures, and technical systems engineered for scalability and production reliability.";
+    ? "Implementasi nyata di dunia industri, mulai dari arsitektur ERP terpusat dengan 40 modul dan lebih dari 100 tabel relasional hingga sistem reservasi dan pembayaran terintegrasi."
+    : "Real-world implementations spanning a 40-module enterprise ERP architecture with over 100 relational tables and an automated reservation and payment platform.";
 
   const activeTag = isId ? (header?.tagId || header?.tag || defaultTag) : (header?.tag || defaultTag);
   const activeHeading = isId ? (header?.headingId || header?.heading || defaultHeading) : (header?.heading || defaultHeading);

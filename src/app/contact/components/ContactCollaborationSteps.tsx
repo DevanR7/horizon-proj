@@ -19,12 +19,12 @@ export function ContactCollaborationSteps({
       <section className="flex flex-col gap-4 w-full">
         <div className="flex flex-col gap-1">
           <h3 className="text-lg sm:text-xl font-bold font-geist tracking-tight text-slate-900 dark:text-white">
-            {isId ? "Prinsip & Etika Kerja Sama" : "Engagement Principles"}
+            {isId ? "Etika Kerja & Prinsip Kolaborasi" : "Work Ethic & Engagement Principles"}
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
             {isId
-              ? "Standar komunikasi, kerahasiaan data, dan alur diskusi teknis."
-              : "Standards for communication turnaround, confidentiality, and discovery."}
+              ? "Komitmen komunikasi yang santun, verifikasi akurasi data, kerahasiaan sistem, dan respons terarah."
+              : "Commitments to respectful communication, data verification, confidentiality, and structured follow-through."}
           </p>
         </div>
 

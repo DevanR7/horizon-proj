@@ -7,8 +7,8 @@ import { GsapReveal } from "@/components/ui/GsapReveal";
 import type { ProfessionalChannelsProps } from "../types";
 
 export function ProfessionalChannels({
-  email = "devtjen@gmail.com",
-  phone = "+62 822 8945 9292",
+  email = "devanramiroputratjen@gmail.com",
+  phone = "+62 856-4761-5042",
   githubUrl,
   githubUsername = "DevanR7",
   linkedinUrl,
@@ -38,7 +38,7 @@ export function ProfessionalChannels({
   const whatsappSocial = activeSocialLinks.find(
     (item) => item.platform?.toLowerCase() === "whatsapp"
   );
-  const rawPhone = whatsappSocial?.url || phone || "+62 822 8945 9292";
+  const rawPhone = whatsappSocial?.url || phone || "+62 856-4761-5042";
   const cleanPhoneDigits = rawPhone.replace(/\D/g, "");
   const normalizedWaDigits = cleanPhoneDigits.startsWith("0")
     ? `62${cleanPhoneDigits.slice(1)}`

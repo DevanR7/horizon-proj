@@ -9,7 +9,7 @@ export const revalidate = 60;
 
 export async function generateMetadata() {
   const defaultDesc =
-    "Get in touch for technical leadership roles, systems architecture consulting, or direct engineering collaboration.";
+    "Open for full-stack web developer and systems analyst roles, ERP architecture consulting, and direct technical collaboration.";
   try {
     const pageHeader = await getPageHeader("contact");
     const description = stripHtml(pageHeader.subheading) || defaultDesc;

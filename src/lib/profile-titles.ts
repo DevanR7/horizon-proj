@@ -13,23 +13,23 @@ export interface ProfileTitleItem {
 export const DEFAULT_PROFILE_TITLES: ProfileTitleItem[] = [
   {
     id: "1",
-    title: "Systems Analyst & Solution Architect",
+    title: "Full-Stack Web Developer",
     isHeadline: true,
   },
   {
     id: "2",
-    title: "Digital Marketing & Growth Strategist",
+    title: "Systems Analyst & ERP Architect",
     isHeadline: true,
   },
   {
     id: "3",
-    title: "Creative Technologist & UI Engineer",
+    title: "UI Engineer & 3D Multimedia Technologist",
     isHeadline: true,
   },
   {
     id: "4",
-    title: "Full-Stack Web Developer",
-    isHeadline: true,
+    title: "Information Systems Specialist (S.Kom.)",
+    isHeadline: false,
   },
 ];
 
@@ -144,7 +144,7 @@ export function getHeadlineTitles(raw?: string | null): string[] {
     return [items[0].title];
   }
 
-  return ["Full-Stack Software Engineer & Systems Architect"];
+  return ["Full-Stack Web Developer & Systems Analyst"];
 }
 
 /**
@@ -162,7 +162,7 @@ export function getPrimaryTitle(raw?: string | null): string {
   const headlines = getHeadlineTitles(raw);
   if (headlines.length > 0) return headlines[0];
   const all = getAllTitles(raw);
-  return all[0] || "Full-Stack Software Engineer & Systems Architect";
+  return all[0] || "Full-Stack Web Developer & Systems Analyst";
 }
 
 /**

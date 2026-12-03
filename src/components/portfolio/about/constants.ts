@@ -52,54 +52,56 @@ export const PILLAR_COLORS = [
 export const DEFAULT_PILLARS = [
   {
     icon: Cpu,
-    title: "Systems & Business Workflow Analysis",
-    titleId: "Analisis Alur Kerja Bisnis & Sistem",
+    title: "Systems Analysis & ERP Architecture",
+    titleId: "Analisis Sistem & Arsitektur ERP",
     color: "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/25",
     description:
-      "Dekomposisi proses bisnis kompleks menjadi alur kerja terstruktur (BPMN), perancangan relasi data efisien, dan eliminasi bottleneck operasional.",
+      "Analisis proses bisnis secara mendalam, normalisasi basis data relasional berskala besar (>100 tabel), serta perancangan modul ERP terpusat dengan verifikasi akurasi data.",
     descriptionEn:
-      "Deconstructing complex business operations into structured BPMN workflows, architecting efficient data models, and eliminating bottlenecks.",
-    specs: ["Workflow Modeling", "ERD & Data Architecture", "Process Optimization"],
+      "In-depth business workflow decomposition, relational database normalization (>100 tables), and centralized ERP module design backed by verified data accuracy.",
+    specs: ["40-Module ERP Design", ">100 Relational Tables", "Data Integrity"],
   },
   {
     icon: Code,
-    title: "Modern Web & Application Engineering",
-    titleId: "Rekayasa Web Modern & Arsitektur Aplikasi",
+    title: "Full-Stack Web Engineering",
+    titleId: "Rekayasa Web Full-Stack",
     color: "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20",
     description:
-      "Pembangunan platform web responsif dan skalabel dengan arsitektur bersih, performa cepat, dan standar keamanan produksi teruji.",
+      "Pembangunan aplikasi web end-to-end menggunakan Laravel, Vue.js, Inertia.js, Next.js, dan TypeScript, lengkap dengan integrasi payment gateway, logistik, dan kontrol akses berbasis peran.",
     descriptionEn:
-      "Engineering resilient web platforms with clean architecture, sub-second latency, and production-tested security standards.",
-    specs: ["Full-Stack Next.js & Laravel", "Type-Safe Contracts", "Sub-Second Speed"],
+      "End-to-end web engineering with Laravel, Vue.js, Inertia.js, Next.js, and TypeScript, complete with payment and shipping integrations and role-based access control.",
+    specs: ["Laravel & Vue.js", "Next.js & TypeScript", "Payment & API Integration"],
   },
   {
-    icon: Zap,
-    title: "Data-Driven Marketing & Growth Strategy",
-    titleId: "Strategi Pertumbuhan & Pemasaran Berbasis Data",
+    icon: Palette,
+    title: "UI Engineering & 3D Multimedia Craft",
+    titleId: "Rekayasa Antarmuka & Visual Multimedia",
     color: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
     description:
-      "Perancangan funnel konversi, eksekusi iklan digital berbayar (Meta/Google), dan optimasi performa kampanye berbasis analitik nyata.",
+      "Memadukan ketelitian logika sistem dengan kepekaan visual dari latar belakang Multimedia SMK, sertifikasi BNSP 3D Illustration Artist, serta APTI Motion Graphic.",
     descriptionEn:
-      "Architecting conversion funnels, executing paid advertising campaigns (Meta/Google), and tuning performance through real data.",
-    specs: ["Funnel Architecture", "ROAS Optimization", "Conversion Tracking"],
+      "Combining structured systems logic with visual sensitivity rooted in vocational Multimedia, BNSP 3D Illustration certification, and APTI Motion Graphic mastery.",
+    specs: ["UI/UX Design Systems", "BNSP 3D Illustration", "Motion & Visual Clarity"],
   },
   {
-    icon: Layers,
-    title: "Creative Direction & Content Systems",
-    titleId: "Tata Kelola Konten & Arahan Kreatif",
+    icon: ShieldCheck,
+    title: "Execution Discipline & Technical Leadership",
+    titleId: "Disiplin Eksekusi & Kepemimpinan Teknis",
     color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
     description:
-      "Membangun identitas merek yang kohesif, desain antarmuka pengguna UI/UX interaktif, serta produksi materi kreatif berdaya pikat tinggi.",
+      "Komitmen kerja tuntas dari perencanaan hingga pengujian otomatis (PHPUnit & Pest), penyusunan dokumentasi teknis ber-HAKI, serta kepemimpinan tim lintas divisi.",
     descriptionEn:
-      "Crafting cohesive brand identities, interactive UI/UX design systems, and compelling visual storytelling assets.",
-    specs: ["UI/UX Design Systems", "Visual Storytelling", "Multimedia Production"],
+      "Start-to-finish delivery discipline backed by automated testing (PHPUnit & Pest), HAKI-registered technical authorship, and cross-functional team coordination.",
+    specs: ["Start-to-Finish Delivery", "Automated QA (Pest/PHPUnit)", "HAKI & Team Leadership"],
   },
 ];
 
 export const DEFAULT_ETHOS = {
-  quoteEn: "Systems must be engineered with architectural discipline, designed with human intuition, and measured by real business velocity.",
-  quoteId: "Sistem harus direkayasa dengan disiplin arsitektur, dirancang dengan intuisi manusia, dan diukur melalui akselerasi bisnis nyata.",
-  author: "Devan Ramiro Putra, Tjen",
-  tagEn: "Architectural Ethos & Philosophy",
-  tagId: "Filosofi & Etos Arsitektur",
+  quoteEn:
+    "Every system should stand on *verified data accuracy*, take shape through *clear and intuitive interfaces*, and be delivered with _start-to-finish execution discipline_.",
+  quoteId:
+    "Setiap sistem harus dibangun di atas *akurasi data yang terverifikasi*, dirancang dengan *antarmuka yang jernih dan manusiawi*, serta diselesaikan dengan _disiplin kerja hingga tuntas_.",
+  author: "Devan Ramiro Putra, Tjen, S.Kom.",
+  tagEn: "Work Ethos & Commitments",
+  tagId: "Etos & Prinsip Kerja",
 };

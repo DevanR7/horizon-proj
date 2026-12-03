@@ -39,16 +39,16 @@ export function AboutClientsSection({ partners = [] }: AboutClientsSectionProps)
           <div>
             <div className="mb-2">
               <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
-                {isId ? "Rekam Jejak & Klien Nyata" : "Production Engagements & Clients"}
+                {isId ? "Klien & Implementasi Industri" : "Industry Engagements & Clients"}
               </span>
             </div>
             <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2.5">
-              {isId ? "Klien, Mitra & Kolaborasi Terpercaya" : "Trusted Clients & Industry Collaborations"}
+              {isId ? "Mitra & Klien Kolaborasi Nyata" : "Verified Client & Industry Collaborations"}
             </h2>
             <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 font-light max-w-2xl leading-relaxed">
               {isId
-                ? "Daftar perusahaan komersial, studio kreatif, dan institusi yang telah berkolaborasi dalam perancangan sistem web, otomasi operasional, dan identitas digital."
-                : "Real-world commercial brands, creative studios, and institutions collaborated with for web architectures, workflow automation, and digital traction."}
+                ? "Perusahaan dan studio tempat saya merancang sistem ERP B2B, katalog operasional, serta platform reservasi dan pembayaran berbasis web."
+                : "Businesses and studios I collaborated with to engineer B2B ERP systems, operational workflows, and web-based booking and payment platforms."}
             </p>
           </div>
 

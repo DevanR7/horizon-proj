@@ -6,8 +6,8 @@ import { ProfessionalChannels } from "./ProfessionalChannels";
 import { CommunityChannels } from "./CommunityChannels";
 
 export function ContactProfileCard({
-  email = "devtjen@gmail.com",
-  phone = "+62 822 8945 9292",
+  email = "devanramiroputratjen@gmail.com",
+  phone = "+62 856-4761-5042",
   githubUrl,
   githubUsername = "DevanR7",
   linkedinUrl,

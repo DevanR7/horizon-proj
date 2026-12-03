@@ -63,7 +63,7 @@ export function openPublicCommandPalette() {
 }
 
 export function PublicCommandPalette({
-  email = "hello@horizon.dev",
+  email = "devanramiroputratjen@gmail.com",
   projects = [],
 }: PublicCommandPaletteProps) {
   const router = useRouter();
@@ -165,7 +165,7 @@ export function PublicCommandPalette({
   // Copy email action handler
   const handleCopyEmail = useCallback(() => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(email || "hello@horizon.dev");
+      navigator.clipboard.writeText(email || "devanramiroputratjen@gmail.com");
       setCopiedEmail(true);
       setTimeout(() => {
         setCopiedEmail(false);
@@ -180,7 +180,7 @@ export function PublicCommandPalette({
       {
         id: "action-copy-email",
         title: isId ? "Salin Alamat Email Kontak" : "Copy Contact Email",
-        subtitle: email || "hello@horizon.dev",
+        subtitle: email || "devanramiroputratjen@gmail.com",
         category: "actions",
         icon: copiedEmail ? Check : Copy,
         badge: copiedEmail ? (isId ? "Tersalin!" : "Copied!") : undefined,
@@ -275,11 +275,13 @@ export function PublicCommandPalette({
       },
       {
         id: "nav-certificates",
-        title: isId ? "Sertifikasi & Lisensi Terakreditasi" : "Certifications & Credentials",
-        subtitle: isId ? "Validasi kompetensi cloud, keamanan, dan arsitektur data" : "Accredited cloud, security, and data architecture credentials",
+        title: isId ? "Sertifikasi, Kursus & HAKI" : "Credentials & HAKI",
+        subtitle: isId
+          ? "Sertifikasi BNSP 3D, APTI Motion Graphic, Dicoding, HAKI buku, TOEFL ITP, dan IELC"
+          : "BNSP 3D, APTI Motion Graphic, Dicoding, HAKI book copyright, TOEFL ITP, and IELC",
         category: "navigation",
         icon: Award,
-        keywords: ["certificates", "sertifikat", "lisensi", "akreditasi", "ujian"],
+        keywords: ["certificates", "sertifikat", "lisensi", "akreditasi", "ujian", "haki", "bnsp"],
         action: () => {
           setIsOpen(false);
           router.push("/certificates");
@@ -287,20 +289,24 @@ export function PublicCommandPalette({
       },
       {
         id: "nav-process",
-        title: isId ? "Metodologi Rekayasa Perangkat Lunak" : "Engineering Process & Principles",
-        subtitle: isId ? "Siklus hidup pengembangan: analisis beban, verifikasi ketat, zero-downtime" : "Development lifecycle: load analysis, rigorous verification, zero-downtime",
+        title: isId ? "Alur Kerja & Disiplin Eksekusi" : "Workflow & Execution Discipline",
+        subtitle: isId
+          ? "4 tahap kerja: verifikasi data, desain relasional & UI, implementasi, serta pengujian otomatis"
+          : "4-stage delivery: data verification, relational & UI design, engineering, and automated QA",
         category: "navigation",
         icon: Workflow,
         keywords: ["process", "proses", "metodologi", "lifecycle", "prinsip", "standar"],
         action: () => {
           setIsOpen(false);
-          router.push("/process");
+          router.push("/about#process");
         },
       },
       {
         id: "nav-about",
-        title: isId ? "Profil Pengembang & Filosofi" : "About Developer & Ethos",
-        subtitle: isId ? "Latar belakang teknik, etos kerja, dan spesialisasi sistem" : "Technical background, engineering ethos, and systems specialization",
+        title: isId ? "Profil, Etos & Prinsip Kerja" : "About Profile & Work Ethos",
+        subtitle: isId
+          ? "Latar belakang S1 Sistem Informasi Cum Laude (IPK 3,93), komitmen kerja, dan 4 pilar kapabilitas"
+          : "Information Systems Cum Laude honors (GPA 3.93), work ethic, and 4 capability pillars",
         category: "navigation",
         icon: User,
         keywords: ["about", "tentang", "profil", "biodata", "biografi"],

@@ -64,16 +64,16 @@ export function AboutTechStackSection({ skills = [] }: AboutTechStackSectionProp
           <div>
             <div className="mb-2">
               <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
-                {isId ? "Ekosistem & Keahlian Teknis" : "Technical Fluency & Ecosystem"}
+                {isId ? "Teknologi & Alat Produksi" : "Production Stack & Tooling"}
               </span>
             </div>
             <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2.5">
-              {isId ? "Stack Teknologi & Standar Arsitektur" : "Production-Tested Technologies"}
+              {isId ? "Stack Teknologi yang Teruji di Proyek Nyata" : "Production-Tested Technologies"}
             </h2>
             <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 font-light max-w-2xl leading-relaxed">
               {isId
-                ? "Bahasa pemrograman, framework modern, basis data, dan antarmuka API yang digunakan untuk membangun sistem berkinerja tinggi."
-                : "Languages, modern frameworks, databases, and APIs applied in production to deliver resilient and scalable systems."}
+                ? "Bahasa pemrograman, framework web, dan basis data relasional yang saya gunakan secara langsung untuk membangun ERP 40 modul, portal B2B, dan sistem reservasi."
+                : "Languages, web frameworks, and relational databases applied directly in production across a 40-module ERP, B2B portals, and reservation platforms."}
             </p>
           </div>
 

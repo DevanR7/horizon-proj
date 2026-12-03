@@ -74,16 +74,39 @@ function loadBitmap(url: string, withCors: boolean): Promise<HTMLImageElement | 
 
 async function resolveSafeImage(url: string): Promise<HTMLImageElement | null> {
   if (!url) return null;
-  const first = await loadBitmap(url, true);
-  if (first) return first;
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    const proxied = `/_next/image?url=${encodeURIComponent(url)}&w=1200&q=90`;
-    const viaNext = await loadBitmap(proxied, false);
-    if (viaNext) return viaNext;
-  }
-  if (url.startsWith("/")) {
+
+  if (url.startsWith("data:")) {
     return loadBitmap(url, false);
   }
+
+  if (url.startsWith("/")) {
+    const directLocal = await loadBitmap(url, false);
+    if (directLocal) return directLocal;
+    return loadBitmap(`/_next/image?url=${encodeURIComponent(url)}&w=1200&q=75`, false);
+  }
+
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    try {
+      if (typeof window !== "undefined" && new URL(url).origin === window.location.origin) {
+        const sameOriginDirect = await loadBitmap(url, false);
+        if (sameOriginDirect) return sameOriginDirect;
+      }
+    } catch {
+      // Fall through to optimizer / CORS loader if URL parsing fails
+    }
+
+    // Next.js 16 enforces `images.qualities` allowlists (default `[75]`); try `q=90` then `q=75`
+    // before direct CORS so non-CORS CDNs (e.g. R2 custom domains) decode cleanly on same origin.
+    for (const quality of [90, 75]) {
+      const proxied = `/_next/image?url=${encodeURIComponent(url)}&w=1200&q=${quality}`;
+      const viaNext = await loadBitmap(proxied, false);
+      if (viaNext) return viaNext;
+    }
+
+    const directCors = await loadBitmap(url, true);
+    if (directCors) return directCors;
+  }
+
   return null;
 }
 
@@ -485,6 +508,16 @@ export function HeroHoloCard({
       const loaded = resolvedSource ? await resolveSafeImage(resolvedSource) : null;
 
       if (!active) return;
+
+      // Never hide the working SSR portrait behind a portrait-less WebGL canvas if a portrait URL exists
+      // yet could not be decoded into a canvas-safe bitmap.
+      if (resolvedSource && !loaded) {
+        const back = trackUrl(await renderBackCardAssetUrl(displayName, roleTitle, renderScale));
+        if (!active) return;
+        setAssets({ back });
+        setWebglUnsupported(true);
+        return;
+      }
 
       const front = trackUrl(
         await renderFrontCardAssetUrl(loaded, displayName, roleTitle, renderScale)

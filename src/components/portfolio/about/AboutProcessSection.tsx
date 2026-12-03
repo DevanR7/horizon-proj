@@ -44,16 +44,16 @@ export function AboutProcessSection({ steps = [] }: AboutProcessSectionProps) {
         <div className="mb-10 sm:mb-14">
           <div className="mb-2.5">
             <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
-              {isId ? "Metodologi & Alur Arsitektur" : "Engineering Execution & Architecture"}
+              {isId ? "Alur Kerja & Disiplin Eksekusi" : "Workflow & Execution Discipline"}
             </span>
           </div>
           <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-3">
-            {isId ? "Bagaimana Saya Merancang & Membangun Sistem" : "How I Architect & Deliver Systems"}
+            {isId ? "Cara Saya Menganalisis, Merancang & Menuntaskan Sistem" : "How I Analyze, Architect & Deliver Systems"}
           </h2>
           <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 font-light max-w-3xl leading-relaxed">
             {isId
-              ? "Pendekatan 4-tahap terstruktur dan transparan: dari dekonstruksi masalah, pemodelan domain, rekayasa kode bersih, hingga pengujian rilis produksi."
-              : "A disciplined 4-stage technical lifecycle: from scoping and domain modeling to clean code engineering and resilient production deployment."}
+              ? "Pendekatan 4 tahap yang bertumpu pada verifikasi akurasi data, pemodelan relasional yang rapi, kejelasan antarmuka, dan pengujian menyeluruh hingga tuntas."
+              : "A 4-stage workflow grounded in data verification before decisions, normalized relational design, clear user interfaces, and thorough automated verification."}
           </p>
         </div>
       </ScrollReveal>

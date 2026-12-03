@@ -135,8 +135,8 @@ export function FeaturedProjectsSection({ projects }: FeaturedProjectsSectionPro
             <GsapReveal delay={0.07} yOffset={14} duration={0.6}>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 max-w-xl">
                 {isId
-                  ? "Sistem web produksi, aplikasi bisnis, dan studi kasus arsitektur yang telah diterapkan."
-                  : "Production web systems, business platforms, and engineering case studies."}
+                  ? "Sistem ERP terpusat, portal klien B2B, dan aplikasi web produksi yang dirancang hingga tuntas."
+                  : "Centralized ERP systems, B2B portals, and production web applications built end to end."}
               </p>
             </GsapReveal>
           </div>

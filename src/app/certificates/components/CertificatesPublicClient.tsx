@@ -114,16 +114,23 @@ export function CertificatesPublicClient({
     previewCert,
   ]);
 
+  const pageTag = isId
+    ? header?.tagId || header?.tag || "Sertifikasi, Kompetensi & HAKI"
+    : header?.tag || "Verified Credentials & HAKI";
+
   const pageHeading = isId
-    ? header?.headingId || header?.heading || "Sertifikasi & Lisensi Profesional"
-    : header?.heading || "Certifications & Credentials";
+    ? header?.headingId ||
+      header?.heading ||
+      "Sertifikasi kompetensi nasional, pelatihan teknis, HAKI Kemenkumham, dan kemahiran bahasa."
+    : header?.heading ||
+      "National vocational licenses, technical coursework, intellectual property, and language scores.";
 
   const pageSubheading = isId
     ? header?.subheadingId ||
       header?.subheading ||
-      "Dokumentasi resmi sertifikasi profesi, lisensi kompetensi teknik, spesialisasi arsitektur cloud, serta sertifikat pembelajaran berkelanjutan yang telah terverifikasi keabsahannya."
+      "Arsip kredensial resmi yang mencakup sertifikasi BNSP 3D Illustration, APTI Motion Graphic, kelas pemrograman & SQL Dicoding, HAKI buku Kemenkumham, prestasi robotika, serta TOEFL ITP dan IELC."
     : header?.subheading ||
-      "Official documentation of professional certifications, engineering competencies, cloud architecture credentials, and verified continuous learning achievements.";
+      "Documented credentials spanning BNSP 3D Illustration, APTI Motion Graphic, Dicoding software and SQL tracks, HAKI book copyright, robotics awards, TOEFL ITP, and IELC English fluency.";
 
   // Real database summary counts
   const { activeCount, lifetimeCount, issuerCount } = useMemo(() => {
@@ -267,6 +274,7 @@ export function CertificatesPublicClient({
     <div className="w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 sm:py-16 flex flex-col gap-8 sm:gap-10 font-sans text-mono-text-primary">
       {/* 1. EDITORIAL HERO HEADER & REAL KPI STRIP */}
       <CertificatesHeroHeader
+        pageTag={pageTag}
         pageHeading={pageHeading}
         pageSubheading={pageSubheading}
         totalCount={certifications.length}

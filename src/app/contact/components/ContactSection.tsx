@@ -19,7 +19,7 @@ import { ContactCollaborationSteps } from "./ContactCollaborationSteps";
 import { ContactFaqAccordion } from "./ContactFaqAccordion";
 
 export function ContactSection({
-  email = "devtjen@gmail.com",
+  email = "devanramiroputratjen@gmail.com",
   githubUrl,
   githubUsername = "DevanR7",
   linkedinUrl,
@@ -34,13 +34,17 @@ export function ContactSection({
   const { language } = useLanguage();
   const isId = language === "id";
 
+  const defaultTag = isId ? "Kontak & Kolaborasi Profesional" : "Direct Channels & Collaboration";
   const defaultHeading = isId
-    ? "Mari bangun sistem andal yang mendorong pertumbuhan nyata."
-    : "Let's build reliable systems that drive tangible growth.";
+    ? "Terbuka untuk peran software engineering, analisis sistem, dan kolaborasi pengembangan web."
+    : "Open for engineering roles, systems analysis, and full-stack web collaboration.";
   const defaultDesc = isId
-    ? "Terbuka untuk diskusi peluang karier, perancangan arsitektur sistem, pengembangan aplikasi web, atau konsultasi digitalisasi alur bisnis."
-    : "Open for discussions on career opportunities, systems architecture, web application development, or business workflow digitalization consulting.";
+    ? "Hubungi langsung untuk peluang karier penuh waktu, konsultasi arsitektur sistem dan aplikasi web, atau diskusi proyek teknis dengan komunikasi yang jelas, sopan, dan terarah."
+    : "Reach out directly for full-time opportunities, ERP and web system consulting, or structured technical discussions. Every inquiry is answered clearly and respectfully.";
 
+  const activeTag = isId
+    ? header?.tagId || header?.tag || defaultTag
+    : header?.tag || defaultTag;
   const activeHeading = isId
     ? header?.headingId || header?.heading || defaultHeading
     : header?.heading || defaultHeading;
@@ -102,6 +106,7 @@ export function ContactSection({
     <div className="w-full flex flex-col font-sans">
       {/* 1. Editorial Hero Header */}
       <ContactHeroHeader
+        activeTag={activeTag}
         activeHeading={activeHeading}
         activeDesc={activeDesc}
         isId={isId}

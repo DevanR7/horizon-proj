@@ -22,13 +22,13 @@ export function AboutHeaderClient({
   const { hasCv } = usePublicCv();
   const isId = language === "id";
 
-  const defaultTag = isId ? "Pilar & Kapabilitas" : "Ethos & Capabilities";
+  const defaultTag = isId ? "Profil & Prinsip Kerja" : "Profile & Work Ethic";
   const defaultHeading = isId
-    ? "Menjembatani analisis sistem, teknologi modern, dan strategi pertumbuhan bisnis."
-    : "Bridging systems analysis, modern technology, and business growth strategy.";
+    ? "Ketelitian analisis Sistem Informasi yang dipadukan dengan kepekaan visual multimedia dan eksekusi tuntas."
+    : "Information Systems rigor paired with multimedia craft and disciplined execution.";
   const defaultDesc = isId
-    ? (header?.subheadingId || header?.subheading || profileBio || "Profesional multidisiplin yang berspesialisasi dalam analisis sistem, rekayasa web modern, dan strategi pertumbuhan digital.")
-    : (header?.subheading || profileBio || "Multidisciplinary professional specializing in systems analysis, modern web engineering, and digital growth strategy.");
+    ? (header?.subheadingId || header?.subheading || profileBio || "Lulusan S1 Sistem Informasi (Cum Laude, IPK 3,93) dan pemegang sertifikasi BNSP 3D Illustration Artist yang membangun sistem ERP terstruktur, aplikasi web full-stack, serta antarmuka pengguna yang jernih dan terukur.")
+    : (header?.subheading || profileBio || "Information Systems graduate (Cum Laude, GPA 3.93) and BNSP-certified 3D visual practitioner building structured ERP platforms, full-stack web applications, and clear user interfaces.");
 
   const activeTag = isId ? (header?.tagId || header?.tag || defaultTag) : (header?.tag || defaultTag);
   const activeHeading = isId ? (header?.headingId || header?.heading || defaultHeading) : (header?.heading || defaultHeading);

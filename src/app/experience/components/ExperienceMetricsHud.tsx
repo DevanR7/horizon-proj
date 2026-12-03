@@ -25,7 +25,7 @@ export function ExperienceMetricsHud({
     <ScrollReveal direction="up" distance={16} delay={60}>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-12">
         {/* Metric 1: Work Roles */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-rose-500/30 transition-all">
+        <div className="min-w-0 p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-rose-500/30 transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
               <T k="expPage.rolesCount" fallback="Work Roles" />
@@ -45,7 +45,7 @@ export function ExperienceMetricsHud({
         </div>
 
         {/* Metric 2: Academic Degrees */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-sky-500/30 transition-all">
+        <div className="min-w-0 p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-sky-500/30 transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
               <T k="expPage.degreesCount" fallback="Academic Degrees" />
@@ -65,7 +65,7 @@ export function ExperienceMetricsHud({
         </div>
 
         {/* Metric 3: Career Span */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-sky-500/40 transition-all">
+        <div className="min-w-0 p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-sky-500/40 transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
               <T k="expPage.careerSpan" fallback="Track Record Span" />
@@ -82,7 +82,7 @@ export function ExperienceMetricsHud({
         </div>
 
         {/* Metric 4: Latest Production Role */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-emerald-500/30 transition-all">
+        <div className="min-w-0 p-5 sm:p-6 rounded-2xl bg-white/70 dark:bg-zinc-900/40 backdrop-blur-md border border-zinc-200/70 dark:border-white/[0.06] shadow-xs flex flex-col justify-between hover:border-emerald-500/30 transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
               <T k="expPage.latestRoleLabel" fallback="Peran Terkini" />

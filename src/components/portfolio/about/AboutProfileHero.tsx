@@ -59,7 +59,7 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
     return getAllTitles(profile?.title);
   }, [profile?.title]);
 
-  const primaryRole = roleList[0] || "Systems Analyst & Solution Architect";
+  const primaryRole = roleList[0] || "Full-Stack Web Developer";
 
   // Parse social links dynamically
   const socialLinks: SocialLinkItem[] = useMemo(() => {
@@ -132,8 +132,8 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
 
   // Eyebrow tag: Clean, concise personal profile label (no wrapper badge, no beacon, customisable via CMS)
   const profileLabel = isId
-    ? header?.tagId || "Profil Pribadi"
-    : header?.tag || "Personal Profile";
+    ? header?.tagId || "Profil & Prinsip Kerja"
+    : header?.tag || "Profile & Work Ethic";
 
   // Measure line-ends so bullets only appear BETWEEN items on the same line, NEVER trailing at line ends
   const rolesContainerRef = useRef<HTMLDivElement>(null);
@@ -277,8 +277,8 @@ export function AboutProfileHero({ profile, header }: AboutProfileHeroProps) {
                 content={profile?.bio}
                 fallback={
                   isId
-                    ? "Profesional multidisiplin yang berspesialisasi dalam analisis sistem informasi, arsitektur web modern, dan strategi pertumbuhan digital."
-                    : "Multidisciplinary professional specializing in systems analysis, modern web engineering, and digital growth strategy."
+                    ? "Lulusan S1 Sistem Informasi (Cum Laude, IPK 3,93) dengan latar belakang Multimedia SMK dan sertifikasi BNSP 3D Illustration Artist. Menggabungkan ketelitian analisis sistem ERP dengan kepekaan desain antarmuka dan eksekusi kerja yang tuntas."
+                    : "Information Systems graduate (Cum Laude, GPA 3.93) with a vocational Multimedia foundation and BNSP 3D Illustration certification, combining ERP systems analysis with clear UI design and disciplined execution."
                 }
                 defaultAlign="justify"
                 hyphenatePlain={true}

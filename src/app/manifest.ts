@@ -2,9 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Devan Ramiro Putra | Software Engineer & Systems Architect",
+    name: "Devan Ramiro Putra, Tjen | Full-Stack Web Developer & Systems Analyst",
     short_name: "Devan",
-    description: "Personal developer portfolio and engineering case studies crafted with modern web systems.",
+    description:
+      "Portfolio of Devan Ramiro Putra, Tjen, S.Kom. (Cum Laude, GPA 3.93): ERP systems architecture, full-stack web engineering, and 3D multimedia craft.",
     start_url: "/",
     display: "standalone",
     background_color: "#0b0f17",

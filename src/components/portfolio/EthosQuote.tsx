@@ -14,10 +14,10 @@ interface EthosQuoteProps {
 }
 
 const DEFAULT_QUOTE_ID =
-  "Fokus utama adalah memadukan *analisis sistem terstruktur*, *desain antarmuka intuitif*, dan _strategi pertumbuhan berbasis data_ untuk menciptakan produk yang kokoh dan berdampak nyata.";
+  "Setiap sistem harus dibangun di atas *akurasi data yang terverifikasi*, dirancang dengan *antarmuka yang jernih dan manusiawi*, serta diselesaikan dengan _disiplin kerja hingga tuntas_.";
 
 const DEFAULT_QUOTE_EN =
-  "Focus is on blending *structured systems analysis*, *intuitive creative design*, and _data-driven growth strategy_ to build resilient, high-impact digital products.";
+  "Every system should stand on *verified data accuracy*, take shape through *clear and intuitive interfaces*, and be delivered with _start-to-finish execution discipline_.";
 
 /**
  * Wraps text-node words inside [data-ethos-word] spans without modifying rich HTML tags or alignment,

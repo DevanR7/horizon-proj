@@ -6,7 +6,7 @@ import { getSiteHostname } from "@/lib/utils";
 
 export const runtime = "nodejs";
 
-export const alt = "Devan Ramiro Putra | Software Engineer & Systems Architect Portfolio";
+export const alt = "Devan Ramiro Putra, Tjen | Full-Stack Web Developer & Systems Analyst Portfolio";
 export const size = {
   width: 1200,
   height: 630,
@@ -36,7 +36,7 @@ export default async function OpenGraphImage() {
 
   const name = profile?.name || "Devan Ramiro Putra, Tjen";
   const title =
-    getPrimaryTitle(profile?.title) || "Full-Stack Software Engineer & Systems Architect";
+    getPrimaryTitle(profile?.title) || "Full-Stack Web Developer & Systems Analyst";
   const siteHostname = getSiteHostname("horizon.dev");
   const techBadges =
     dbSkills.length > 0 ? dbSkills.map((s) => s.name).slice(0, 6) : FALLBACK_TECH_BADGES;
@@ -120,7 +120,7 @@ export default async function OpenGraphImage() {
                   textTransform: "uppercase",
                 }}
               >
-                Engineering & Architecture
+                Engineering & Systems Analysis
               </span>
             </div>
           </div>
@@ -154,7 +154,7 @@ export default async function OpenGraphImage() {
                 textTransform: "uppercase",
               }}
             >
-              Portfolio & Engineering Showcase
+              Systems, Web & 3D Craft
             </span>
           </div>
         </div>
@@ -178,7 +178,7 @@ export default async function OpenGraphImage() {
               color: "#38bdf8",
             }}
           >
-            Engineering Case Studies & Systems
+            Information Systems · Web · 3D Visuals
           </span>
           <h1
             style={{

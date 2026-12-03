@@ -77,16 +77,16 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
         <div className="mb-10 sm:mb-12">
           <div className="mb-2">
             <span className="font-geist font-semibold text-[11px] sm:text-xs text-sky-600 dark:text-sky-400 uppercase tracking-wider">
-              {isId ? "Fondasi & Kapabilitas Rekayasa" : "Architectural Foundations & Disciplines"}
+              {isId ? "Kompetensi & Prinsip Eksekusi" : "Core Disciplines & Execution"}
             </span>
           </div>
           <h2 className="font-geist text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-3">
-            {isId ? "4 Pilar Kapabilitas Multidisiplin" : "4 Multidisciplinary Engineering Pillars"}
+            {isId ? "4 Pilar Kapabilitas Sistem & Visual" : "4 Systems & Visual Engineering Pillars"}
           </h2>
           <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 font-light max-w-2xl leading-relaxed">
             {isId
-              ? "Sinergi terpadu antara analisis sistem, rekayasa web berkecepatan tinggi, perancangan kampanye pertumbuhan terukur, dan tata kelola media kreatif."
-              : "A structured convergence of workflow analysis, modern web engineering, data-backed growth marketing, and cohesive creative design."}
+              ? "Perpaduan antara analisis sistem informasi (Cum Laude, IPK 3,93), pengembangan web full-stack, kepekaan antarmuka dari latar belakang multimedia 3D, serta disiplin kerja hingga tuntas."
+              : "A grounded combination of Information Systems analysis (Cum Laude, GPA 3.93), full-stack web engineering, interface clarity from a 3D multimedia background, and start-to-finish execution discipline."}
           </p>
         </div>
       </ScrollReveal>
@@ -136,7 +136,7 @@ export function AboutPillarsGrid({ dbPillars = [] }: AboutPillarsGridProps) {
                     {pillar.specs.map((spec, sIdx) => (
                       <span
                         key={sIdx}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800 text-[11px] font-sans font-medium text-slate-700 dark:text-slate-300"
+                        className="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800 text-[11px] font-sans font-medium leading-snug text-slate-700 dark:text-slate-300 whitespace-normal break-words text-left"
                         style={{ hyphens: "manual", wordBreak: "normal" }}
                         lang={isId ? "id" : "en"}
                       >
