@@ -111,7 +111,7 @@ export async function createResumeAction(formData: FormData) {
 }
 
 /**
- * Update resume metadata, active status, or primary status
+ * Update resume metadata, active/primary status, and optionally replace the stored PDF file
  */
 export async function updateResumeAction(id: number, formData: FormData) {
   try {
@@ -123,6 +123,7 @@ export async function updateResumeAction(id: number, formData: FormData) {
     const description = rawDescription ? sanitizeHtml(rawDescription) : null;
     const requestedPrimary = formData.get("isPrimary") === "true";
     const rawIsActive = formData.get("isActive");
+    const rawNewFileUrl = (formData.get("fileUrl") as string)?.trim() || "";
 
     if (!title) {
       return { success: false, error: "Judul / Nama Versi CV wajib diisi." };
@@ -131,6 +132,28 @@ export async function updateResumeAction(id: number, formData: FormData) {
     const existing = await findResumeById(id);
     if (!existing) {
       return { success: false, error: "Berkas CV tidak ditemukan." };
+    }
+
+    let fileReplacement:
+      | { fileUrl: string; fileName: string; fileSize: number }
+      | undefined;
+
+    if (rawNewFileUrl) {
+      const sanitizedFileUrl = sanitizeUrl(rawNewFileUrl, { allowRelative: true });
+      if (!sanitizedFileUrl) {
+        return { success: false, error: "URL berkas PDF CV pengganti tidak valid." };
+      }
+
+      const rawFileName = (formData.get("fileName") as string)?.trim();
+      const parsedSize = parseInt((formData.get("fileSize") as string) || "0", 10);
+      fileReplacement = {
+        fileUrl: sanitizedFileUrl,
+        fileName: rawFileName || existing.fileName || "Resume.pdf",
+        fileSize:
+          Number.isFinite(parsedSize) && parsedSize >= 0
+            ? parsedSize
+            : existing.fileSize,
+      };
     }
 
     const requestedActive =
@@ -151,7 +174,16 @@ export async function updateResumeAction(id: number, formData: FormData) {
       description,
       isActive: effectiveActive,
       isPrimary: effectivePrimary,
+      ...(fileReplacement ?? {}),
     });
+
+    if (
+      fileReplacement &&
+      existing.fileUrl &&
+      fileReplacement.fileUrl !== existing.fileUrl
+    ) {
+      await deleteStoredFile(existing.fileUrl).catch(() => null);
+    }
 
     await syncPrimaryResumeInvariants();
     safeRevalidate();

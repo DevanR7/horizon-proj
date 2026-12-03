@@ -48,7 +48,7 @@ function buildCspHeader(frameAncestors: "'self'" | "'none'"): string {
   const directives = [
     "default-src 'self'",
     "base-uri 'self'",
-    "object-src 'none'",
+    "object-src 'self' blob:",
     "form-action 'self'",
     `frame-ancestors ${frameAncestors}`,
     `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${
@@ -60,7 +60,7 @@ function buildCspHeader(frameAncestors: "'self'" | "'none'"): string {
     "media-src 'self' data: blob: https:",
     "font-src 'self' data:",
     "connect-src 'self' https:",
-    "frame-src 'self' https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com",
+    "frame-src 'self' blob: https:",
   ];
   return directives.join("; ");
 }
@@ -177,6 +177,29 @@ const nextConfig: NextConfig = {
           {
             key: "X-Content-Type-Options",
             value: "nosniff",
+          },
+        ],
+      },
+      {
+        // Izinkan dokumen PDF lokal & unduhan CV dirender plugin PDF browser di frame same-origin
+        source: "/uploads/:path*.pdf",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'self'; object-src 'self' blob:; frame-ancestors 'self'",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+        ],
+      },
+      {
+        source: "/api/resume/download",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'self'; object-src 'self' blob:; frame-ancestors 'self'",
           },
         ],
       },

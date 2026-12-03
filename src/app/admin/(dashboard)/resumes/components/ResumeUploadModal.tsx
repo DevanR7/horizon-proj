@@ -16,6 +16,11 @@ import {
   FormValidationSchema,
 } from "@/components/admin";
 import { createResumeAction } from "../actions";
+import {
+  RESUME_MAX_SIZE_MB,
+  uploadResumePdfFile,
+  validateResumePdfFile,
+} from "../lib/resume-file";
 
 interface ResumeUploadModalProps {
   isOpen: boolean;
@@ -46,9 +51,6 @@ const resumeUploadValidationSchema: FormValidationSchema<ResumeUploadValidationF
     elementId: "resume-upload-tag",
   },
 };
-
-const MAX_SIZE_MB = 5;
-const MAX_BYTES = MAX_SIZE_MB * 1024 * 1024;
 
 export function ResumeUploadModal({
   isOpen,
@@ -88,18 +90,10 @@ export function ResumeUploadModal({
   const handleFileValidation = (selectedFile: File) => {
     setUploadError(null);
 
-    // 1. Check Extension & MIME
-    const extension = selectedFile.name.split(".").pop()?.toLowerCase();
-    if (extension !== "pdf" || selectedFile.type !== "application/pdf") {
-      setUploadError("Format berkas tidak valid. Hanya berkas PDF (.pdf) yang diperbolehkan.");
-      toast.error("Format tidak didukung. Harap pilih berkas PDF.");
-      return false;
-    }
-
-    // 2. Check Size (5MB)
-    if (selectedFile.size > MAX_BYTES) {
-      setUploadError(`Ukuran berkas (${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB) melebihi batas maksimal ${MAX_SIZE_MB} MB.`);
-      toast.error(`Ukuran berkas melebihi batas maksimal ${MAX_SIZE_MB} MB.`);
+    const validation = validateResumePdfFile(selectedFile);
+    if (!validation.valid) {
+      setUploadError(validation.error);
+      toast.error(validation.toastMessage);
       return false;
     }
 
@@ -134,25 +128,14 @@ export function ResumeUploadModal({
 
     try {
       // 1. Upload to secure endpoint with magic bytes inspection
-      const uploadFormData = new FormData();
-      uploadFormData.append("file", file);
-
-      const uploadRes = await fetch("/api/admin/resumes/upload", {
-        method: "POST",
-        body: uploadFormData,
-      });
-
-      const uploadData = await uploadRes.json();
-      if (!uploadRes.ok || !uploadData.success) {
-        throw new Error(uploadData.error || "Gagal mengunggah berkas CV.");
-      }
+      const uploadData = await uploadResumePdfFile(file);
 
       // 2. Save metadata via server action
       const actionFormData = new FormData();
       actionFormData.set("title", title.trim());
       actionFormData.set("fileUrl", uploadData.url);
-      actionFormData.set("fileName", uploadData.fileName || file.name);
-      actionFormData.set("fileSize", String(uploadData.fileSize || file.size));
+      actionFormData.set("fileName", uploadData.fileName);
+      actionFormData.set("fileSize", String(uploadData.fileSize));
       actionFormData.set("versionTag", versionTag.trim());
       actionFormData.set("description", description.trim());
       actionFormData.set("isActive", String(isActive));
@@ -271,7 +254,7 @@ export function ResumeUploadModal({
                   Klik untuk memilih atau seret berkas PDF ke sini
                 </span>
                 <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">
-                  Hanya berkas format .pdf dengan ukuran maksimal 5 MB
+                  Hanya berkas format .pdf dengan ukuran maksimal {RESUME_MAX_SIZE_MB} MB
                 </span>
               </div>
             </div>

@@ -20,6 +20,7 @@ import {
   toggleResumeActiveAction,
 } from "../actions";
 import { stripHtml } from "@/lib/utils";
+import { formatResumeBytes } from "../lib/resume-file";
 
 export interface ResumeItem {
   id: number;
@@ -42,14 +43,6 @@ interface ResumeCardProps {
   onRefresh: () => void;
   isSelected?: boolean;
   onSelect?: () => void;
-}
-
-function formatBytes(bytes: number) {
-  if (bytes === 0) return "0 Bytes";
-  const k = 1024;
-  const sizes = ["Bytes", "KB", "MB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 }
 
 function formatDate(dateInput: Date | string) {
@@ -203,7 +196,7 @@ export function ResumeCard({
                 )}
                 <span className="flex items-center gap-1 font-mono">
                   <HardDrive className="w-3 h-3" />
-                  {formatBytes(resume.fileSize)}
+                  {formatResumeBytes(resume.fileSize)}
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">

@@ -265,6 +265,9 @@ export async function updateResumeRecord(
     description: string | null;
     isActive: boolean;
     isPrimary: boolean;
+    fileUrl?: string;
+    fileName?: string;
+    fileSize?: number;
   }
 ): Promise<ResumeRecord> {
   try {
@@ -276,19 +279,37 @@ export async function updateResumeRecord(
   } catch (error) {
     if (!isStaleResumeSchemaError(error)) throw error;
 
-    const rows = await prisma.$queryRaw<ResumeRecord[]>`
-      UPDATE "Resume"
-      SET title = ${input.title},
-          "versionTag" = ${input.versionTag},
-          description = ${input.description},
-          "isActive" = ${input.isActive},
-          "isPrimary" = ${input.isPrimary},
-          "updatedAt" = NOW()
-      WHERE id = ${id}
-      RETURNING id, title, "fileUrl", "fileName", "fileSize", "versionTag",
-                "isPrimary", "isActive", "downloadCount", description,
-                "createdAt", "updatedAt"
-    `;
+    const rows =
+      input.fileUrl !== undefined
+        ? await prisma.$queryRaw<ResumeRecord[]>`
+            UPDATE "Resume"
+            SET title = ${input.title},
+                "versionTag" = ${input.versionTag},
+                description = ${input.description},
+                "isActive" = ${input.isActive},
+                "isPrimary" = ${input.isPrimary},
+                "fileUrl" = ${input.fileUrl},
+                "fileName" = ${input.fileName ?? "Resume.pdf"},
+                "fileSize" = ${input.fileSize ?? 0},
+                "updatedAt" = NOW()
+            WHERE id = ${id}
+            RETURNING id, title, "fileUrl", "fileName", "fileSize", "versionTag",
+                      "isPrimary", "isActive", "downloadCount", description,
+                      "createdAt", "updatedAt"
+          `
+        : await prisma.$queryRaw<ResumeRecord[]>`
+            UPDATE "Resume"
+            SET title = ${input.title},
+                "versionTag" = ${input.versionTag},
+                description = ${input.description},
+                "isActive" = ${input.isActive},
+                "isPrimary" = ${input.isPrimary},
+                "updatedAt" = NOW()
+            WHERE id = ${id}
+            RETURNING id, title, "fileUrl", "fileName", "fileSize", "versionTag",
+                      "isPrimary", "isActive", "downloadCount", description,
+                      "createdAt", "updatedAt"
+          `;
     return normalizeResumeRow(rows[0]);
   }
 }
