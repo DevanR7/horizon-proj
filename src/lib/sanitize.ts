@@ -163,7 +163,10 @@ interface ParsedTagAttribute {
   value: string;
 }
 
-function parseAttributes(attrSource: string): ParsedTagAttribute[] {
+function parseAttributes(
+  attrSource: string,
+  preserveCase = false
+): ParsedTagAttribute[] {
   const attrs: ParsedTagAttribute[] = [];
   let i = 0;
   const len = attrSource.length;
@@ -175,7 +178,8 @@ function parseAttributes(attrSource: string): ParsedTagAttribute[] {
 
     const nameStart = i;
     while (i < len && !/[\s=/>"']/.test(attrSource[i])) i++;
-    const rawName = attrSource.slice(nameStart, i).toLowerCase();
+    const originalName = attrSource.slice(nameStart, i);
+    const rawName = preserveCase ? originalName : originalName.toLowerCase();
 
     if (!rawName) {
       i++;
@@ -467,6 +471,52 @@ export interface SvgSanitizeResult {
   error?: string;
 }
 
+// Case-sensitive SVG XML attributes whose casing must remain exact for browsers to honor them
+const SVG_CAMELCASE_ATTRS = new Map<string, string>([
+  ["viewbox", "viewBox"],
+  ["preserveaspectratio", "preserveAspectRatio"],
+  ["gradientunits", "gradientUnits"],
+  ["gradienttransform", "gradientTransform"],
+  ["patternunits", "patternUnits"],
+  ["patterncontentunits", "patternContentUnits"],
+  ["patterntransform", "patternTransform"],
+  ["clippathunits", "clipPathUnits"],
+  ["maskunits", "maskUnits"],
+  ["maskcontentunits", "maskContentUnits"],
+  ["filterunits", "filterUnits"],
+  ["primitiveunits", "primitiveUnits"],
+  ["spreadmethod", "spreadMethod"],
+  ["stddeviation", "stdDeviation"],
+  ["basefrequency", "baseFrequency"],
+  ["numoctaves", "numOctaves"],
+  ["stitchtiles", "stitchTiles"],
+  ["tablevalues", "tableValues"],
+  ["markerwidth", "markerWidth"],
+  ["markerheight", "markerHeight"],
+  ["refx", "refX"],
+  ["refy", "refY"],
+  ["markerunits", "markerUnits"],
+  ["textlength", "textLength"],
+  ["lengthadjust", "lengthAdjust"],
+  ["startoffset", "startOffset"],
+  ["pathlength", "pathLength"],
+  ["specularconstant", "specularConstant"],
+  ["specularexponent", "specularExponent"],
+  ["surfacescale", "surfaceScale"],
+  ["diffuseconstant", "diffuseConstant"],
+  ["kernelmatrix", "kernelMatrix"],
+  ["kernelunitlength", "kernelUnitLength"],
+  ["targetx", "targetX"],
+  ["targety", "targetY"],
+  ["edgemode", "edgeMode"],
+  ["pointsatx", "pointsAtX"],
+  ["pointsaty", "pointsAtY"],
+  ["pointsatz", "pointsAtZ"],
+  ["limitingconeangle", "limitingConeAngle"],
+  ["xlink:href", "xlink:href"],
+  ["xml:space", "xml:space"],
+]);
+
 const ALLOWED_SVG_TAGS = new Set([
   "svg",
   "g",
@@ -655,11 +705,12 @@ export function validateAndSanitizeSvg(svgContent: string): SvgSanitizeResult {
       continue;
     }
 
-    const attrs = parseAttributes(coreInside.slice(cursor));
+    const attrs = parseAttributes(coreInside.slice(cursor), true);
     const safeAttrs: string[] = [];
 
     for (const attr of attrs) {
       const attrName = attr.name.toLowerCase();
+      const canonicalAttrName = SVG_CAMELCASE_ATTRS.get(attrName) || attr.name;
       if (attrName.startsWith("on")) {
         return {
           isValid: false,
@@ -668,7 +719,7 @@ export function validateAndSanitizeSvg(svgContent: string): SvgSanitizeResult {
         };
       }
 
-      if (!/^[a-zA-Z_:][a-zA-Z0-9_.:-]*$/.test(attr.name)) {
+      if (!/^[a-zA-Z_:][a-zA-Z0-9_.:-]*$/.test(canonicalAttrName)) {
         continue;
       }
 
@@ -677,7 +728,7 @@ export function validateAndSanitizeSvg(svgContent: string): SvgSanitizeResult {
       if (attrName === "href" || attrName === "xlink:href") {
         // Hanya izinkan referensi ID internal (#gradientId) di dalam SVG
         if (/^#[a-zA-Z0-9_.-]+$/.test(decodedVal)) {
-          safeAttrs.push(`${attr.name}="${escapeHtmlAttr(decodedVal)}"`);
+          safeAttrs.push(`${canonicalAttrName}="${escapeHtmlAttr(decodedVal)}"`);
         }
         continue;
       }
@@ -685,7 +736,7 @@ export function validateAndSanitizeSvg(svgContent: string): SvgSanitizeResult {
       if (attrName === "style") {
         const safeStyle = sanitizeSvgCss(attr.value);
         if (safeStyle) {
-          safeAttrs.push(`style="${escapeHtmlAttr(safeStyle)}"`);
+          safeAttrs.push(`${canonicalAttrName}="${escapeHtmlAttr(safeStyle)}"`);
         }
         continue;
       }
@@ -701,11 +752,11 @@ export function validateAndSanitizeSvg(svgContent: string): SvgSanitizeResult {
 
       if (/url\s*\(/i.test(decodedVal)) {
         const cleanedUrlAttr = sanitizeSvgCss(attr.value);
-        safeAttrs.push(`${attr.name}="${escapeHtmlAttr(cleanedUrlAttr)}"`);
+        safeAttrs.push(`${canonicalAttrName}="${escapeHtmlAttr(cleanedUrlAttr)}"`);
         continue;
       }
 
-      safeAttrs.push(`${attr.name}="${escapeHtmlAttr(attr.value)}"`);
+      safeAttrs.push(`${canonicalAttrName}="${escapeHtmlAttr(attr.value)}"`);
     }
 
     const attrStr = safeAttrs.length > 0 ? ` ${safeAttrs.join(" ")}` : "";
@@ -827,7 +878,7 @@ export function verifyUploadedFileMagicBytes(
       return buffer.subarray(0, 4).toString("ascii") === "OggS";
 
     case "image/svg+xml": {
-      const head = buffer.subarray(0, 1024).toString("utf8").trimStart();
+      const head = buffer.subarray(0, 8192).toString("utf8").replace(/^\uFEFF/, "").trimStart();
       return head.startsWith("<svg") || head.startsWith("<?xml") || head.includes("<svg");
     }
 

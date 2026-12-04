@@ -61,10 +61,18 @@ test("validateAndSanitizeSvg blocks XXE and inline scripts while allowing clean 
   const xssSvg = `<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" onload="alert(1)"/></svg>`;
   assert.equal(validateAndSanitizeSvg(xssSvg).isValid, false);
 
-  const cleanSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>`;
+  const cleanSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="800px" height="800px" viewBox="0 0 32 32" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38bdf8"/></linearGradient></defs><path d="M0 0h24v24H0z" fill="url(#g)"/></svg>`;
   const res = validateAndSanitizeSvg(cleanSvg);
   assert.equal(res.isValid, true);
   assert.equal(res.sanitized.includes("<path"), true);
+  assert.equal(res.sanitized.includes('viewBox="0 0 32 32"'), true);
+  assert.equal(res.sanitized.includes('preserveAspectRatio="xMidYMid meet"'), true);
+  assert.equal(res.sanitized.includes('gradientUnits="userSpaceOnUse"'), true);
+
+  const lowerViewBoxSvg = `<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h24v24H0z"/></svg>`;
+  const repairedRes = validateAndSanitizeSvg(lowerViewBoxSvg);
+  assert.equal(repairedRes.isValid, true);
+  assert.equal(repairedRes.sanitized.includes('viewBox="0 0 24 24"'), true);
 });
 
 test("verifyUploadedFileMagicBytes checks real binary headers", () => {

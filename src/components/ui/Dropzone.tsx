@@ -119,10 +119,12 @@ export function Dropzone({
         toast.success("Berkas berhasil diunggah!");
         return data.url;
       } else {
+        setPreviewUrl(value || null);
         toast.error(data.error || "Gagal mengunggah berkas.");
         return null;
       }
     } catch (err: any) {
+      setPreviewUrl(value || null);
       toast.error("Terjadi kesalahan saat mengunggah: " + err.message);
       return null;
     } finally {
@@ -273,10 +275,21 @@ export function Dropzone({
       clean.endsWith(".jpg") ||
       clean.endsWith(".jpeg") ||
       clean.endsWith(".webp") ||
+      clean.endsWith(".avif") ||
       clean.endsWith(".svg") ||
       clean.endsWith(".gif") ||
       (urlOrName.startsWith("blob:") && Boolean(pendingFileRef.current?.type.startsWith("image/"))) ||
       urlOrName.startsWith("data:image/")
+    );
+  };
+
+  const isSvgFile = (urlOrName: string | null) => {
+    if (!urlOrName) return false;
+    const clean = urlOrName.split("?")[0].split("#")[0].toLowerCase();
+    return (
+      clean.endsWith(".svg") ||
+      (urlOrName.startsWith("blob:") && Boolean(pendingFileRef.current?.type.includes("svg"))) ||
+      urlOrName.startsWith("data:image/svg+xml")
     );
   };
 
@@ -295,6 +308,7 @@ export function Dropzone({
 
   const currentIsPdf = isPdfFile(previewUrl || fileName);
   const currentIsImage = isImageFile(previewUrl || fileName);
+  const currentIsSvg = isSvgFile(previewUrl || fileName);
   const currentIsVideo = isVideoFile(previewUrl || fileName);
 
 
@@ -425,14 +439,19 @@ export function Dropzone({
                     "relative rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800/80 shadow-md flex items-center justify-center bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#27272a_1px,transparent_1px)] bg-[size:10px_10px]",
                     aspectRatioPreview === "landscape" && "w-full max-w-xs h-36",
                     aspectRatioPreview === "portrait" && "w-32 h-44",
-                    aspectRatioPreview === "square" && "w-28 h-28 p-2",
-                    aspectRatioPreview === "auto" && "max-h-40 w-auto p-2"
+                    aspectRatioPreview === "square" && "w-28 h-28 p-2.5",
+                    aspectRatioPreview === "auto" && (currentIsSvg ? "w-28 h-28 p-2.5" : "max-h-40 w-auto p-2")
                   )}
                 >
                   <img
                     src={previewUrl}
                     alt="Preview File"
-                    className="max-h-full max-w-full object-contain aspect-square filter drop-shadow-sm select-none"
+                    className={cn(
+                      "object-contain filter drop-shadow-sm select-none",
+                      aspectRatioPreview === "auto" && !currentIsSvg
+                        ? "max-h-36 max-w-full aspect-square"
+                        : "w-full h-full"
+                    )}
                   />
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <span className="text-[11px] font-medium text-white px-2 py-1 rounded bg-black/60 backdrop-blur-xs">
