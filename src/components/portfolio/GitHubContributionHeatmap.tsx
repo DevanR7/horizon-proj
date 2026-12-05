@@ -266,10 +266,10 @@ export function GitHubContributionHeatmap({
     return grouped;
   }, [data]);
 
-  // Month labels aligned to week column indices
+  // Month labels aligned to week column indices (skip cramped partial edge months)
   const monthLabels = useMemo(() => {
     if (weeks.length === 0) return [];
-    const labels: { label: string; weekIndex: number }[] = [];
+    const rawLabels: { label: string; weekIndex: number }[] = [];
     let lastMonth = "";
 
     weeks.forEach((week, wIdx) => {
@@ -278,13 +278,22 @@ export function GitHubContributionHeatmap({
         const d = new Date(`${firstDay.date}T00:00:00`);
         const m = d.toLocaleString(localeCode, { month: "short" });
         if (m !== lastMonth) {
-          labels.push({ label: m, weekIndex: wIdx });
+          rawLabels.push({ label: m, weekIndex: wIdx });
           lastMonth = m;
         }
       }
     });
 
-    return labels;
+    return rawLabels.filter((curr, idx) => {
+      const next = rawLabels[idx + 1];
+      if (idx === 0 && next && next.weekIndex - curr.weekIndex < 3) {
+        return false;
+      }
+      if (idx === rawLabels.length - 1 && weeks.length - curr.weekIndex < 2) {
+        return false;
+      }
+      return true;
+    });
   }, [weeks, localeCode]);
 
   const getLevelColorClass = (level: number) => {
@@ -535,14 +544,17 @@ export function GitHubContributionHeatmap({
               </div>
             ) : (
               <div className="table-scrollbar pb-2">
-                <div className="min-w-[740px] flex flex-col gap-1.5 relative">
+                <div className="w-full min-w-[740px] flex flex-col gap-1.5 relative px-0.5 pt-0.5">
                   {/* Month Labels Row */}
-                  <div className="relative h-4 text-[11px] font-sans font-medium text-slate-600 dark:text-slate-400 select-none">
+                  <div
+                    className="grid gap-[3px] sm:gap-1 h-4 text-[11px] font-sans font-medium text-slate-600 dark:text-slate-400 select-none"
+                    style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
+                  >
                     {monthLabels.map((m) => (
                       <span
                         key={`${m.label}-${m.weekIndex}`}
-                        style={{ left: `${m.weekIndex * 14.5}px` }}
-                        className="absolute top-0"
+                        style={{ gridColumnStart: m.weekIndex + 1 }}
+                        className="row-start-1 whitespace-nowrap leading-4"
                       >
                         {m.label}
                       </span>
@@ -551,12 +563,13 @@ export function GitHubContributionHeatmap({
 
                   {/* Heatmap Columns Grid */}
                   <div
-                    className="flex gap-[3.5px]"
+                    className="grid gap-[3px] sm:gap-1 py-0.5"
+                    style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
                     role="grid"
                     aria-label={isId ? "Kalender kontribusi harian" : "Daily contribution calendar"}
                   >
                     {weeks.map((week, wIdx) => (
-                      <div key={`w-${wIdx}`} className="flex flex-col gap-[3.5px]" role="row">
+                      <div key={`w-${wIdx}`} className="flex flex-col gap-[3px] sm:gap-1" role="row">
                         {week.map((day, dIdx) => {
                           const { formattedDate, countLabel } = formatDayLabel(day);
                           const isSelected = selectedDay?.date === day.date;
@@ -590,7 +603,7 @@ export function GitHubContributionHeatmap({
                               }}
                               onMouseLeave={() => setHoveredDay(null)}
                               className={cn(
-                                "w-[11px] h-[11px] rounded-[2px] border transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:z-20 cursor-pointer p-0",
+                                "w-full aspect-square rounded-[2px] sm:rounded-[3px] border transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:z-20 cursor-pointer p-0",
                                 isSelected && "ring-2 ring-sky-600 dark:ring-sky-400",
                                 getLevelColorClass(day.level)
                               )}
