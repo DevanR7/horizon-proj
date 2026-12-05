@@ -20,8 +20,14 @@ import type {
   ExperiencePublicClientProps,
   TabKey,
   EngagementFilter,
+  ActivityCategoryKey,
 } from "../types";
-import { extractExperienceMetadata } from "../types";
+import {
+  extractExperienceMetadata,
+  ACTIVITY_CATEGORY_ORDER,
+  ACTIVITY_CATEGORY_META,
+  getOrganizationCategoryKey,
+} from "../types";
 import { ExperienceHeroHeader } from "./ExperienceHeroHeader";
 import { ExperienceTimelineSection } from "./ExperienceTimelineSection";
 
@@ -75,6 +81,7 @@ export function ExperiencePublicClient({
   // Filter and Search States
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   const [engagementFilter, setEngagementFilter] = useState<EngagementFilter>("ALL");
+  const [activityCategoryFilter, setActivityCategoryFilter] = useState<"ALL" | ActivityCategoryKey>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTech, setSelectedTech] = useState<string | null>(null);
   const [expandedCards, setExpandedCards] = useState<Set<number>>(new Set());
@@ -166,6 +173,7 @@ export function ExperiencePublicClient({
     setSearchQuery("");
     setSelectedTech(null);
     setEngagementFilter("ALL");
+    setActivityCategoryFilter("ALL");
   }, []);
 
   const internshipExperiences = useMemo(
@@ -296,6 +304,32 @@ export function ExperiencePublicClient({
     [organizationExperiences, matchesFilter]
   );
 
+  const organizationCategoryGroups = useMemo(() => {
+    const buckets = new Map<ActivityCategoryKey, ExperienceItemDTO[]>();
+    for (const key of ACTIVITY_CATEGORY_ORDER) {
+      buckets.set(key, []);
+    }
+    for (const item of filteredOrganization) {
+      const key = getOrganizationCategoryKey(item);
+      buckets.get(key)!.push(item);
+    }
+    return ACTIVITY_CATEGORY_ORDER.map((key) => {
+      const meta = ACTIVITY_CATEGORY_META[key];
+      return {
+        key,
+        title: isId ? meta.titleId : meta.titleEn,
+        shortLabel: isId ? meta.shortId : meta.shortEn,
+        items: buckets.get(key) || [],
+      };
+    }).filter((group) => group.items.length > 0);
+  }, [filteredOrganization, isId]);
+
+  const visibleOrganizationGroups = useMemo(() => {
+    if (activityCategoryFilter === "ALL") return organizationCategoryGroups;
+    const filtered = organizationCategoryGroups.filter((g) => g.key === activityCategoryFilter);
+    return filtered.length > 0 ? filtered : organizationCategoryGroups;
+  }, [organizationCategoryGroups, activityCategoryFilter]);
+
   const hasCorporateWork = filteredCorporate.length > 0;
   const hasInternships = filteredInternships.length > 0;
   const hasEducation = filteredEducation.length > 0;
@@ -321,7 +355,7 @@ export function ExperiencePublicClient({
       case "education":
         return filteredEducation;
       case "organization":
-        return filteredOrganization;
+        return visibleOrganizationGroups.flatMap((g) => g.items);
       case "all":
       default:
         return [
@@ -337,6 +371,7 @@ export function ExperiencePublicClient({
     filteredInternships,
     filteredEducation,
     filteredOrganization,
+    visibleOrganizationGroups,
   ]);
 
   const currentVisibleIds = useMemo(
@@ -910,20 +945,24 @@ export function ExperiencePublicClient({
                 )}
 
                 {hasOrganizations && (
-                  <ExperienceTimelineSection
-                    sectionId="section-organization"
-                    title={
-                      isId
-                        ? "Kepemimpinan, Organisasi & Aktivitas"
-                        : "Leadership, Organizations & Activities"
-                    }
-                    items={filteredOrganization}
-                    expandedCards={expandedCards}
-                    toggleCard={toggleCard}
-                    onSelectTech={handleSelectTech}
-                    selectedTech={selectedTech}
-                    categoryKey="organisasi"
-                  />
+                  <div
+                    id="section-organization"
+                    className="scroll-mt-24 flex flex-col gap-10 sm:gap-12"
+                  >
+                    {organizationCategoryGroups.map((group) => (
+                      <ExperienceTimelineSection
+                        key={group.key}
+                        sectionId={`section-organization-${group.key.toLowerCase()}`}
+                        title={group.title}
+                        items={group.items}
+                        expandedCards={expandedCards}
+                        toggleCard={toggleCard}
+                        onSelectTech={handleSelectTech}
+                        selectedTech={selectedTech}
+                        categoryKey="organisasi"
+                      />
+                    ))}
+                  </div>
                 )}
               </>
             )}
@@ -977,19 +1016,64 @@ export function ExperiencePublicClient({
             )}
 
             {activeTab === "organization" && hasOrganizations && (
-              <ExperienceTimelineSection
-                title={
-                  isId
-                    ? "Kepemimpinan, Organisasi & Aktivitas"
-                    : "Leadership, Organizations & Activities"
-                }
-                items={filteredOrganization}
-                expandedCards={expandedCards}
-                toggleCard={toggleCard}
-                onSelectTech={handleSelectTech}
-                selectedTech={selectedTech}
-                categoryKey="organisasi"
-              />
+              <div className="flex flex-col gap-8 sm:gap-10">
+                {organizationCategoryGroups.length > 1 && (
+                  <div
+                    role="group"
+                    aria-label={isId ? "Filter kategori aktivitas" : "Filter activity category"}
+                    className="flex flex-wrap items-center gap-1.5 -mt-2"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setActivityCategoryFilter("ALL")}
+                      className={`inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full border text-xs font-geist font-medium transition-colors cursor-pointer ${
+                        activityCategoryFilter === "ALL"
+                          ? "bg-sky-500/12 border-sky-500/40 text-sky-700 dark:text-sky-300 font-semibold"
+                          : "bg-mono-surface border-mono-border-subtle hover:border-mono-border-hover text-slate-600 dark:text-slate-300"
+                      }`}
+                    >
+                      <span>{isId ? "Semua Kategori" : "All Categories"}</span>
+                      <span className="text-[10px] tabular-nums opacity-75">
+                        {filteredOrganization.length}
+                      </span>
+                    </button>
+                    {organizationCategoryGroups.map((group) => {
+                      const isSelected = activityCategoryFilter === group.key;
+                      return (
+                        <button
+                          key={group.key}
+                          type="button"
+                          onClick={() => setActivityCategoryFilter(group.key)}
+                          className={`inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full border text-xs font-geist font-medium transition-colors cursor-pointer ${
+                            isSelected
+                              ? "bg-sky-500/12 border-sky-500/40 text-sky-700 dark:text-sky-300 font-semibold"
+                              : "bg-mono-surface border-mono-border-subtle hover:border-mono-border-hover text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          <span>{group.shortLabel}</span>
+                          <span className="text-[10px] tabular-nums opacity-75">
+                            {group.items.length}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {visibleOrganizationGroups.map((group) => (
+                  <ExperienceTimelineSection
+                    key={group.key}
+                    sectionId={`section-organization-${group.key.toLowerCase()}`}
+                    title={group.title}
+                    items={group.items}
+                    expandedCards={expandedCards}
+                    toggleCard={toggleCard}
+                    onSelectTech={handleSelectTech}
+                    selectedTech={selectedTech}
+                    categoryKey="organisasi"
+                  />
+                ))}
+              </div>
             )}
           </motion.div>
         </AnimatePresence>

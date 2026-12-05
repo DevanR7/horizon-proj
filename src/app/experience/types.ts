@@ -42,6 +42,86 @@ export type TabKey = "all" | "work" | "internship" | "education" | "organization
 
 export type EngagementFilter = "ALL" | "FULL_TIME" | "CONTRACT" | "FREELANCE";
 
+export type ActivityCategoryKey =
+  | "ORGANIZATION"
+  | "CAMPUS_EVENT"
+  | "ACADEMIC"
+  | "VOLUNTEER"
+  | "COMPETITION"
+  | "OTHER";
+
+export const ACTIVITY_CATEGORY_ORDER: ActivityCategoryKey[] = [
+  "ORGANIZATION",
+  "CAMPUS_EVENT",
+  "ACADEMIC",
+  "VOLUNTEER",
+  "COMPETITION",
+  "OTHER",
+];
+
+export const ACTIVITY_CATEGORY_META: Record<
+  ActivityCategoryKey,
+  {
+    titleId: string;
+    titleEn: string;
+    shortId: string;
+    shortEn: string;
+  }
+> = {
+  ORGANIZATION: {
+    titleId: "Kepemimpinan & Organisasi",
+    titleEn: "Leadership & Organizations",
+    shortId: "Organisasi",
+    shortEn: "Organizations",
+  },
+  CAMPUS_EVENT: {
+    titleId: "Kepanitiaan & Event Kampus",
+    titleEn: "Committees & Campus Events",
+    shortId: "Kepanitiaan & Event",
+    shortEn: "Committees & Events",
+  },
+  ACADEMIC: {
+    titleId: "Akademik & Asistensi Lab",
+    titleEn: "Academic & Lab Assistantships",
+    shortId: "Akademik & Lab",
+    shortEn: "Academic & Lab",
+  },
+  VOLUNTEER: {
+    titleId: "Relawan & Pengabdian Masyarakat",
+    titleEn: "Volunteering & Community Service",
+    shortId: "Relawan & Sosial",
+    shortEn: "Volunteering",
+  },
+  COMPETITION: {
+    titleId: "Kompetisi & Delegasi",
+    titleEn: "Competitions & Delegations",
+    shortId: "Kompetisi",
+    shortEn: "Competitions",
+  },
+  OTHER: {
+    titleId: "Aktivitas Lainnya",
+    titleEn: "Other Activities",
+    shortId: "Lainnya",
+    shortEn: "Other",
+  },
+};
+
+export function getOrganizationCategoryKey(item: ExperienceItemDTO): ActivityCategoryKey {
+  const raw = item.activityType?.toUpperCase();
+  if (!raw) return "ORGANIZATION";
+  if (
+    raw === "ORGANIZATION" ||
+    raw === "CAMPUS_EVENT" ||
+    raw === "ACADEMIC" ||
+    raw === "VOLUNTEER" ||
+    raw === "COMPETITION" ||
+    raw === "OTHER"
+  ) {
+    return raw;
+  }
+  return "OTHER";
+}
+
 // Helper for formatting period
 export function formatExperiencePeriod(
   startDateStr: string,
