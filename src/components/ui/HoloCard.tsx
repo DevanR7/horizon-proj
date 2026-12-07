@@ -701,7 +701,7 @@ export function HoloCard({
         Math.abs(state.tiltX - targetX) +
         Math.abs(state.tiltY - targetY);
       calm = motion > 0.02 ? 0 : calm + dt;
-      if (!visible || (!drifting && !pointer.inside && calm > 0.3)) return;
+      if (!visible || document.hidden || (!drifting && !pointer.inside && calm > 0.3)) return;
       raf = requestAnimationFrame(tick);
     };
 
@@ -714,7 +714,7 @@ export function HoloCard({
     wakeRef.current = wake;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -821,9 +821,13 @@ export function HoloCard({
     resizeObserver.observe(canvas);
     const visibility = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) wake();
+      if (visible && !document.hidden) wake();
     });
     visibility.observe(root);
+    const onVisibilityChange = () => {
+      if (!document.hidden && visible) wake();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     resize();
 
     return () => {
@@ -835,6 +839,7 @@ export function HoloCard({
       loadMaskRef.current = null;
       resizeObserver.disconnect();
       visibility.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (gl) {
         gl.deleteTexture(texture);
         gl.deleteTexture(patternTexture);

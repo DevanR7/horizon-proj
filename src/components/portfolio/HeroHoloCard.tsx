@@ -2,8 +2,13 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "motion/react";
-import { HoloCard } from "@/components/ui/HoloCard";
+
+const HoloCard = dynamic(
+  () => import("@/components/ui/HoloCard").then((m) => m.HoloCard),
+  { ssr: false }
+);
 
 export interface HeroHoloCardProps {
   avatarUrl?: string | null;
@@ -25,6 +30,14 @@ const HORIZON_LOGO_PATHS = [
   "M1108.43 1658.39l208.5 0c119.11,0 203.69,-56.23 256.17,-213.07l172.18 -514.66c-127.71,-30.07 -257.71,-38.2 -391,-14.91l-245.84 742.64z",
 ];
 
+let cachedLogoPaths: Path2D[] | null = null;
+function getHorizonLogoPaths(): Path2D[] {
+  if (!cachedLogoPaths) {
+    cachedLogoPaths = HORIZON_LOGO_PATHS.map((d) => new Path2D(d));
+  }
+  return cachedLogoPaths;
+}
+
 function drawHorizonLogo(
   ctx: CanvasRenderingContext2D,
   centerX: number,
@@ -42,8 +55,7 @@ function drawHorizonLogo(
   ctx.scale(scale, scale);
   ctx.translate(-HORIZON_LOGO_VB_W / 2, -HORIZON_LOGO_VB_H / 2);
 
-  for (const d of HORIZON_LOGO_PATHS) {
-    const path = new Path2D(d);
+  for (const path of getHorizonLogoPaths()) {
     if (fillStyle) {
       ctx.fillStyle = fillStyle;
       ctx.fill(path);
@@ -146,7 +158,8 @@ function canvasToAssetUrl(canvas: HTMLCanvasElement): Promise<string> {
             resolve(canvas.toDataURL("image/png"));
           }
         },
-        "image/png"
+        "image/webp",
+        0.88
       );
       return;
     }
@@ -503,7 +516,8 @@ export function HeroHoloCard({
       if (!active) return;
 
       const isCompactViewport = window.innerWidth < 768;
-      const renderScale = isCompactViewport ? 0.56 : 0.78;
+      const artScale = isCompactViewport ? 0.45 : 0.62;
+      const fxScale = isCompactViewport ? 0.34 : 0.44;
 
       const loaded = resolvedSource ? await resolveSafeImage(resolvedSource) : null;
 
@@ -512,7 +526,7 @@ export function HeroHoloCard({
       // Never hide the working SSR portrait behind a portrait-less WebGL canvas if a portrait URL exists
       // yet could not be decoded into a canvas-safe bitmap.
       if (resolvedSource && !loaded) {
-        const back = trackUrl(await renderBackCardAssetUrl(displayName, roleTitle, renderScale));
+        const back = trackUrl(await renderBackCardAssetUrl(displayName, roleTitle, artScale));
         if (!active) return;
         setAssets({ back });
         setWebglUnsupported(true);
@@ -520,20 +534,20 @@ export function HeroHoloCard({
       }
 
       const front = trackUrl(
-        await renderFrontCardAssetUrl(loaded, displayName, roleTitle, renderScale)
+        await renderFrontCardAssetUrl(loaded, displayName, roleTitle, artScale)
       );
       await yieldToMain();
       if (!active) return;
 
-      const pattern = trackUrl(await renderHorizonHoloPatternAssetUrl(renderScale));
+      const pattern = trackUrl(await renderHorizonHoloPatternAssetUrl(fxScale));
       await yieldToMain();
       if (!active) return;
 
-      const mask = trackUrl(await renderPortraitMaskAssetUrl(loaded, renderScale));
+      const mask = trackUrl(await renderPortraitMaskAssetUrl(loaded, fxScale));
       await yieldToMain();
       if (!active) return;
 
-      const back = trackUrl(await renderBackCardAssetUrl(displayName, roleTitle, renderScale));
+      const back = trackUrl(await renderBackCardAssetUrl(displayName, roleTitle, artScale));
       if (!active) return;
 
       setAssets({ front, back, pattern, mask });
@@ -551,11 +565,11 @@ export function HeroHoloCard({
     if (ric) {
       idleHandle = ric(() => {
         void composeCardAssets();
-      }, { timeout: 1200 });
+      }, { timeout: 2200 });
     } else {
       fallbackTimer = setTimeout(() => {
         void composeCardAssets();
-      }, 120);
+      }, 350);
     }
 
     return () => {
