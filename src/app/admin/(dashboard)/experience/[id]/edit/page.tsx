@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const numId = parseInt(id, 10);
-  if (isNaN(numId)) return { title: "Edit Pengalaman | Horizon Admin" };
+  if (isNaN(numId)) return { title: "Edit Pengalaman" };
 
   const experience = await prisma.experience.findUnique({
     where: { id: numId },
@@ -19,8 +19,8 @@ export async function generateMetadata({
 
   return {
     title: experience
-      ? `Edit: ${experience.position} | Horizon Admin`
-      : "Edit Pengalaman | Horizon Admin",
+      ? `Edit: ${experience.position}`
+      : "Edit Pengalaman",
     description: "Perbarui informasi riwayat pengalaman profesional dan akademik.",
   };
 }

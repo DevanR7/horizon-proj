@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { ProjectDetailClient } from "./ProjectDetailClient";
 
 export const metadata: Metadata = {
-  title: "Detail Proyek | Horizon Admin",
+  title: "Detail Proyek",
   description: "Lihat detail komprehensif dan metrik hasil proyek portofolio.",
 };
 

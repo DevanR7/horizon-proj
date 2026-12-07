@@ -11,16 +11,16 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const pillarId = parseInt(id, 10);
-  if (isNaN(pillarId)) return { title: "Pillar Not Found | Horizon Admin" };
+  if (isNaN(pillarId)) return { title: "Pillar Not Found" };
 
   const pillar = await prisma.capabilityPillar.findUnique({
     where: { id: pillarId },
   });
 
-  if (!pillar) return { title: "Pillar Not Found | Horizon Admin" };
+  if (!pillar) return { title: "Pillar Not Found" };
 
   return {
-    title: `${pillar.title} | Horizon Admin`,
+    title: `${pillar.title}`,
     description: `Detail pilar kapabilitas ${pillar.title}`,
   };
 }

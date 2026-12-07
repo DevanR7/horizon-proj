@@ -1,7 +1,7 @@
 import { ProcessStepForm } from "../../components/ProcessStepForm";
 
 export const metadata = {
-  title: "Tambah Tahapan Metodologi | Horizon Admin",
+  title: "Tambah Tahapan Metodologi",
   description: "Form penambahan tahapan alur rekayasa dan metodologi baru untuk halaman /process.",
 };
 

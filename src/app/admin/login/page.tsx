@@ -16,7 +16,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin Sign In | Horizon",
+  title: "Admin Sign In",
   robots: {
     index: false,
     follow: false,

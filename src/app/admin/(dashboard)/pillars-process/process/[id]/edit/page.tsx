@@ -11,16 +11,16 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const stepId = parseInt(id, 10);
-  if (isNaN(stepId)) return { title: "Edit Step | Horizon Admin" };
+  if (isNaN(stepId)) return { title: "Edit Step" };
 
   const step = await prisma.processStep.findUnique({
     where: { id: stepId },
   });
 
-  if (!step) return { title: "Step Not Found | Horizon Admin" };
+  if (!step) return { title: "Step Not Found" };
 
   return {
-    title: `Edit Step ${step.stepNumber}: ${step.title} | Horizon Admin`,
+    title: `Edit Step ${step.stepNumber}: ${step.title}`,
     description: `Edit data tahapan metodologi ${step.stepNumber} - ${step.title}`,
   };
 }

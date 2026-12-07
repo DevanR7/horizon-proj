@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { CertificationForm } from "../components/CertificationForm";
 
 export const metadata: Metadata = {
-  title: "Tambah Sertifikasi | Horizon Admin",
+  title: "Tambah Sertifikasi",
   description: "Tambahkan kredensial sertifikasi dan lisensi profesional baru.",
 };
 

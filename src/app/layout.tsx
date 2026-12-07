@@ -43,10 +43,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl("http://localhost:3000")),
-  title: {
-    default: "Devan Ramiro Putra, Tjen | Full-Stack Web Developer & Systems Analyst",
-    template: "%s | Devan Ramiro Putra",
-  },
+  title: "Devan Ramiro Putra",
   description:
     "Portfolio of Devan Ramiro Putra, Tjen, S.Kom. (Cum Laude, GPA 3.93): Full-Stack Web Developer, ERP Systems Analyst, and BNSP-certified 3D Multimedia practitioner.",
   icons: {

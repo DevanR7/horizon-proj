@@ -5,7 +5,7 @@ import { PillarsProcessClient } from "./PillarsProcessClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Pillars & Process | Admin Dashboard",
+  title: "Pillars & Process",
   description: "Kelola 4 pilar kapabilitas dan 4 tahapan metodologi rekayasa.",
 };
 

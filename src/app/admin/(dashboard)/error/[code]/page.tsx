@@ -12,7 +12,7 @@ export async function generateMetadata({
   const resolved = normalizeHttpErrorCode(code);
   if (!resolved) {
     return {
-      title: "404: Halaman Tidak Ditemukan | Horizon Admin",
+      title: "404: Halaman Tidak Ditemukan",
     };
   }
   const def = HTTP_ERROR_CATALOG[resolved];

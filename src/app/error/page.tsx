@@ -5,7 +5,7 @@ import { NotFoundView } from "@/components/portfolio/NotFoundView";
 import { HTTP_ERROR_CATALOG, normalizeHttpErrorCode } from "@/lib/http-errors";
 
 export const metadata: Metadata = {
-  title: "Status & Pemulihan Sistem | Horizon",
+  title: "Status & Pemulihan Sistem",
   description: "Halaman informasi status HTTP dan pemulihan kendala layanan Horizon.",
   robots: {
     index: false,

@@ -1,7 +1,7 @@
 import { PillarForm } from "../../components/PillarForm";
 
 export const metadata = {
-  title: "Tambah Pilar Kapabilitas | Horizon Admin",
+  title: "Tambah Pilar Kapabilitas",
   description: "Form pembuatan pilar kapabilitas baru untuk halaman /about.",
 };
 

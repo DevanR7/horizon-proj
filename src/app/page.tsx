@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: {
-      absolute: fullTitle,
+      absolute: personName,
     },
     description: bio,
     alternates: {

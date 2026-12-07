@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const numId = parseInt(id, 10);
-  if (isNaN(numId)) return { title: "Detail Kegiatan | Horizon Admin" };
+  if (isNaN(numId)) return { title: "Detail Kegiatan" };
 
   const act = await prisma.activity.findUnique({
     where: { id: numId },
@@ -19,8 +19,8 @@ export async function generateMetadata({
 
   return {
     title: act
-      ? `${act.title} | Horizon Admin`
-      : "Detail Kegiatan | Horizon Admin",
+      ? `${act.title}`
+      : "Detail Kegiatan",
     description: "Detail riwayat kepengurusan kegiatan organisasi dan berkas bukti.",
   };
 }

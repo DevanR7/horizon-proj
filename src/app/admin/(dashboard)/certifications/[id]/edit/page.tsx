@@ -11,7 +11,7 @@ export async function generateMetadata({
   try {
     const { id } = await params;
     const numId = parseInt(id, 10);
-    if (isNaN(numId)) return { title: "Edit Sertifikasi | Horizon Admin" };
+    if (isNaN(numId)) return { title: "Edit Sertifikasi" };
 
     const cert = await withPrismaRetry(() =>
       prisma.certification.findUnique({
@@ -22,13 +22,13 @@ export async function generateMetadata({
 
     return {
       title: cert
-        ? `Edit: ${cert.name} | Horizon Admin`
-        : "Edit Sertifikasi | Horizon Admin",
+        ? `Edit: ${cert.name}`
+        : "Edit Sertifikasi",
       description: "Perbarui informasi kredensial sertifikasi dan lisensi profesional.",
     };
   } catch (error) {
     console.error("Failed to generate metadata for cert edit:", error);
-    return { title: "Edit Sertifikasi | Horizon Admin" };
+    return { title: "Edit Sertifikasi" };
   }
 }
 

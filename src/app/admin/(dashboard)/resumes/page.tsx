@@ -5,7 +5,7 @@ import { ResumesClient } from "./ResumesClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Berkas CV & Resume | Horizon Admin",
+  title: "Berkas CV & Resume",
   description: "Kelola multi-versi berkas Curriculum Vitae (PDF maksimal 5 MB) dengan proteksi validasi signature binary magic-byte.",
 };
 

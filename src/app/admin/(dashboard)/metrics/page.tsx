@@ -6,7 +6,7 @@ import { MetricItem } from "./components/MetricsStatsCards";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Key Metrics & Stats | Horizon Admin",
+  title: "Key Metrics & Stats",
   description: "Kelola statistik pencapaian, angka metrik animasi, dan integrasi telemetri.",
 };
 

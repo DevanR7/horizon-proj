@@ -6,7 +6,7 @@ import { FaqItemDTO } from "./types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Manajemen FAQ & Kolaborasi | Horizon Admin",
+  title: "Manajemen FAQ & Kolaborasi",
   description: "Kelola pertanyaan dan jawaban tanya-jawab pada halaman kontak publik.",
 };
 

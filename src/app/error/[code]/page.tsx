@@ -22,13 +22,13 @@ export async function generateMetadata({
   const resolved = normalizeHttpErrorCode(code);
   if (!resolved) {
     return {
-      title: "404: Halaman Tidak Ditemukan | Horizon",
+      title: "404: Halaman Tidak Ditemukan",
       robots: { index: false, follow: false },
     };
   }
   const def = HTTP_ERROR_CATALOG[resolved];
   return {
-    title: `${def.code}: ${def.id.title} | Horizon`,
+    title: `${def.code}: ${def.id.title}`,
     description: def.id.description,
     robots: {
       index: false,

@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { ProjectForm } from "../../components/ProjectForm";
 
 export const metadata: Metadata = {
-  title: "Edit Proyek | Horizon Admin",
+  title: "Edit Proyek",
   description: "Sunting detail dan konfigurasi studi kasus proyek di Horizon CMS.",
 };
 

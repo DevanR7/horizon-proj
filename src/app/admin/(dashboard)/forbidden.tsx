@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminErrorState } from "@/components/admin/AdminErrorState";
 
 export const metadata: Metadata = {
-  title: "403: Akses Ditolak | Horizon Admin",
+  title: "403: Akses Ditolak",
   description: "Anda tidak memiliki otorisasi keamanan untuk mengakses direktori ini.",
 };
 

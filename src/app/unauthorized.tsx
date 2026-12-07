@@ -2,7 +2,7 @@ import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { PortfolioErrorState } from "@/components/portfolio/PortfolioErrorState";
 
 export const metadata = {
-  title: "401: Autentikasi Diperlukan | Horizon",
+  title: "401: Autentikasi Diperlukan",
   description: "Otorisasi identitas diperlukan untuk membuka sumber daya ini.",
 };
 

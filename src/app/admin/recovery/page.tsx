@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Pemulihan Akun | Horizon Admin",
+  title: "Pemulihan Akun",
   robots: {
     index: false,
     follow: false,

@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { ActivityForm } from "../components/ActivityForm";
 
 export const metadata: Metadata = {
-  title: "Tambah Kegiatan & Organisasi | Horizon Admin",
+  title: "Tambah Kegiatan & Organisasi",
   description: "Tambahkan rekam jejak kepengurusan organisasi mahasiswa, kepanitiaan, atau asisten akademik baru.",
 };
 

@@ -11,7 +11,7 @@ export async function generateMetadata({
   try {
     const { id } = await params;
     const numId = parseInt(id, 10);
-    if (isNaN(numId)) return { title: "Edit Klien | Horizon Admin" };
+    if (isNaN(numId)) return { title: "Edit Klien" };
 
     const partner = await withPrismaRetry(() =>
       prisma.partner.findUnique({
@@ -22,13 +22,13 @@ export async function generateMetadata({
 
     return {
       title: partner
-        ? `Edit: ${partner.name} | Horizon Admin`
-        : "Edit Klien | Horizon Admin",
+        ? `Edit: ${partner.name}`
+        : "Edit Klien",
       description: "Perbarui informasi klien, logo brand, dan lingkup kerjasama.",
     };
   } catch (error) {
     console.error("Failed to generate metadata for client edit:", error);
-    return { title: "Edit Klien | Horizon Admin" };
+    return { title: "Edit Klien" };
   }
 }
 

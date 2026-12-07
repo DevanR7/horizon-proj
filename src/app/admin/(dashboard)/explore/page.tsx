@@ -6,7 +6,7 @@ import { ExploreCardItem } from "./types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Kartu Eksplorasi Modular Beranda | Horizon Admin",
+  title: "Kartu Eksplorasi Modular Beranda",
   description: "Kelola kartu navigasi modular bento 3D di halaman beranda.",
 };
 

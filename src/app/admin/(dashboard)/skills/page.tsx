@@ -4,7 +4,7 @@ import { SkillsClient, SkillItem } from "./SkillsClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Skills & Tech Stack | Horizon Admin",
+  title: "Skills & Tech Stack",
   description: "Kelola keahlian dan teknologi pada running ribbon halaman utama.",
 };
 

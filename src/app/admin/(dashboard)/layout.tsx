@@ -9,10 +9,7 @@ import { AdminErrorState } from "@/components/admin/AdminErrorState";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: {
-    template: "%s | Horizon Admin",
-    default: "Dashboard | Horizon Admin",
-  },
+  title: "Dashboard",
   description: "Project Horizon CMS & Portfolio Management Dashboard",
   robots: {
     index: false,

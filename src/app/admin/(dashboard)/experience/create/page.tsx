@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { ExperienceForm } from "../components/ExperienceForm";
 
 export const metadata: Metadata = {
-  title: "Tambah Riwayat Pengalaman | Horizon Admin",
+  title: "Tambah Riwayat Pengalaman",
   description: "Tambahkan riwayat pengalaman kerja, pendidikan, atau organisasi baru.",
 };
 

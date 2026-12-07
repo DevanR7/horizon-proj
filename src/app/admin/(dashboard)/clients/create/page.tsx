@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { PartnerForm } from "../components/PartnerForm";
 
 export const metadata: Metadata = {
-  title: "Tambah Klien & Partner | Horizon Admin",
+  title: "Tambah Klien & Partner",
   description: "Tambahkan entitas klien komersial, mitra kolaborasi, atau instansi baru ke portofolio.",
 };
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MetricForm } from "../components/MetricForm";
 
 export const metadata: Metadata = {
-  title: "Tambah Metrik Baru | Horizon Admin",
+  title: "Tambah Metrik Baru",
   description: "Tambahkan angka pencapaian produksi dan metrik kuantitatif baru di Horizon CMS.",
 };
 

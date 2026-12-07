@@ -18,13 +18,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const numId = parseInt(id, 10);
-  if (isNaN(numId)) return { title: "Detail Metrik | Horizon Admin" };
+  if (isNaN(numId)) return { title: "Detail Metrik" };
 
   const metric = await getMetricById(numId).catch(() => null);
   return {
     title: metric
-      ? `${metric.prefix || ""}${metric.value}${metric.suffix || ""} ${metric.label} | Horizon Admin`
-      : "Detail Metrik | Horizon Admin",
+      ? `${metric.prefix || ""}${metric.value}${metric.suffix || ""} ${metric.label}`
+      : "Detail Metrik",
     description: "Detail konfigurasi metrik pencapaian produksi portofolio.",
   };
 }

@@ -17,13 +17,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const numId = parseInt(id, 10);
-  if (isNaN(numId)) return { title: "Edit Keahlian | Horizon Admin" };
+  if (isNaN(numId)) return { title: "Edit Keahlian" };
 
   const skill = await getSkillById(numId).catch(() => null);
   return {
     title: skill
-      ? `Edit: ${skill.name} | Horizon Admin`
-      : "Edit Keahlian | Horizon Admin",
+      ? `Edit: ${skill.name}`
+      : "Edit Keahlian",
     description: "Perbarui informasi dan aset logo teknologi.",
   };
 }

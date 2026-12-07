@@ -7,7 +7,7 @@ import { EntityCounts } from "./types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Cadangan & Pemulihan Data | Horizon Admin",
+  title: "Cadangan & Pemulihan Data",
   description: "Ekspor dan impor snapshot lengkap seluruh basis data portofolio.",
 };
 

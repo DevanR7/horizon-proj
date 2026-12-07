@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin Login | Horizon",
+  title: "Admin Login",
   description: "Secure Administrator Authentication",
   robots: {
     index: false,

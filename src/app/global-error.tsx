@@ -83,7 +83,7 @@ export default function GlobalRootError({
       suppressHydrationWarning
     >
       <head>
-        <title>{isId ? "500: Kendala Sistem | Horizon" : "500: System Error | Horizon"}</title>
+        <title>{isId ? "500: Kendala Sistem" : "500: System Error"}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
       <body className="min-h-screen w-full flex flex-col justify-between bg-[#f8f9ff] dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100 font-sans antialiased">

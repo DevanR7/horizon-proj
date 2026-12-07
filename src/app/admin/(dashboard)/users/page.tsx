@@ -7,7 +7,7 @@ import type { UserItem, AuditLogItem } from "./types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Pengelola & Keamanan 2FA | Horizon Admin",
+  title: "Pengelola & Keamanan 2FA",
 };
 
 export default async function AdminUsersPage() {

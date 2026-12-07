@@ -4,7 +4,7 @@ import { SocialClient } from "./SocialClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Social Media & Presence | Horizon Admin",
+  title: "Social Media & Presence",
   description: "Kelola seluruh kanal sosial media, profil pengembang, GitHub telemetry, dan Discord Lanyard Rich Presence.",
 };
 

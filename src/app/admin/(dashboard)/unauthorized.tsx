@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminErrorState } from "@/components/admin/AdminErrorState";
 
 export const metadata: Metadata = {
-  title: "401: Otorisasi Diperlukan | Horizon Admin",
+  title: "401: Otorisasi Diperlukan",
   description: "Otorisasi akun diperlukan untuk mengakses halaman ini.",
 };
 

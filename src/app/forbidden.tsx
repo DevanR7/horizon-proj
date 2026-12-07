@@ -2,7 +2,7 @@ import { PortfolioShell } from "@/components/portfolio/PortfolioShell";
 import { PortfolioErrorState } from "@/components/portfolio/PortfolioErrorState";
 
 export const metadata = {
-  title: "403: Akses Dibatasi | Horizon",
+  title: "403: Akses Dibatasi",
   description: "Arsip ini dilindungi oleh otorisasi khusus atau kebijakan keamanan.",
 };
 

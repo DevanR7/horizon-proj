@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { SkillForm } from "../components/SkillForm";
 
 export const metadata: Metadata = {
-  title: "Tambah Keahlian & Tech Stack | Horizon Admin",
+  title: "Tambah Keahlian & Tech Stack",
   description: "Tambahkan teknologi atau keahlian baru ke running ticker pita beranda dan portofolio.",
 };
 
