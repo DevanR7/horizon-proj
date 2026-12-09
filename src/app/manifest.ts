@@ -2,11 +2,11 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Devan Ramiro Putra, Tjen | Full-Stack Web Developer & Systems Analyst",
-    short_name: "Devan",
-    description:
-      "Portfolio of Devan Ramiro Putra, Tjen, S.Kom. (Cum Laude, GPA 3.93): ERP systems architecture, full-stack web engineering, and 3D multimedia craft.",
-    start_url: "/",
+    name: "Project Horizon",
+    short_name: "Project Horizon",
+    description: "Project Horizon CMS & Portfolio Management Dashboard.",
+    start_url: "/admin",
+    scope: "/admin",
     display: "standalone",
     background_color: "#0b0f17",
     theme_color: "#0b0f17",
@@ -25,27 +25,27 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
     ],
-    categories: ["portfolio", "developer", "productivity", "utilities"],
+    categories: ["productivity", "utilities", "business"],
     shortcuts: [
       {
+        name: "Dashboard",
+        url: "/admin",
+        description: "Open Project Horizon admin overview",
+      },
+      {
         name: "Projects",
-        url: "/projects",
-        description: "View curated portfolio projects and case studies",
+        url: "/admin/projects",
+        description: "Manage portfolio projects and case studies",
       },
       {
         name: "Experience",
-        url: "/experience",
-        description: "Career and education timeline",
+        url: "/admin/experience",
+        description: "Manage career and education timeline",
       },
       {
-        name: "Contact",
-        url: "/contact",
-        description: "Send collaboration inquiry or proposal",
-      },
-      {
-        name: "Admin Dashboard",
-        url: "/admin",
-        description: "Access the Horizon management console",
+        name: "Messages",
+        url: "/admin/messages",
+        description: "View incoming contact inquiries",
       },
     ],
   };
