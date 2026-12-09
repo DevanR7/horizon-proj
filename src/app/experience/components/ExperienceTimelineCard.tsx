@@ -365,13 +365,13 @@ export function ExperienceTimelineCard({
                     [&_p]:leading-relaxed
                     [&_blockquote]:pl-3.5 [&_blockquote]:border-l-2 [&_blockquote]:border-mono-border-hover [&_blockquote]:italic [&_blockquote]:my-2
                     [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:mt-1.5 [&_ul]:list-none [&_ul]:pl-0
-                    [&_ol]:flex [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:mt-1.5 [&_ol]:pl-4
-                    [&_li]:relative [&_li]:flex [&_li]:items-start [&_li]:gap-2.5 [&_li]:leading-relaxed
+                    [&_ol]:flex [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:mt-1.5 [&_ol]:list-decimal [&_ol]:pl-5
+                    [&_li]:relative [&_li]:leading-relaxed [&_li>p]:m-0 [&_li>p+p]:mt-1.5
+                    [&_ul>li]:block [&_ul>li]:pl-4 [&_ul>li]:before:content-[''] [&_ul>li]:before:absolute [&_ul>li]:before:left-0 [&_ul>li]:before:top-[0.6em] [&_ul>li]:before:w-1.5 [&_ul>li]:before:h-1.5 [&_ul>li]:before:rounded-full [&_ul>li]:before:bg-sky-600/70 dark:[&_ul>li]:before:bg-sky-400/70
                     [&_li>strong]:text-slate-900 dark:[&_li>strong]:text-white [&_li>strong]:font-semibold
                     [&_li>b]:text-slate-900 dark:[&_li>b]:text-white [&_li>b]:font-semibold
                     [&_strong]:text-slate-900 dark:[&_strong]:text-white [&_strong]:font-semibold
                     [&_b]:text-slate-900 dark:[&_b]:text-white [&_b]:font-semibold
-                    [&_ul>li]:before:content-[''] [&_ul>li]:before:w-1.5 [&_ul>li]:before:h-1.5 [&_ul>li]:before:rounded-full [&_ul>li]:before:bg-sky-600/70 dark:[&_ul>li]:before:bg-sky-400/70 [&_ul>li]:before:shrink-0 [&_ul>li]:before:mt-2
                     [&_[align='justify']]:text-justify [&_[align='justify']_*]:text-justify
                     [&_[align='left']]:text-left [&_[align='left']_*]:text-left
                     [&_[align='center']]:text-center [&_[align='center']_*]:text-center
